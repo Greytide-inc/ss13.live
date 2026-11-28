@@ -3,6 +3,14 @@ import * as rt from "#runtime";
 import type { Frame, Value } from "#runtime";
 const { T, g, add, fmt } = rt;
 
+// tg_js fix (2017 tg bug): the cartridge's Topic didn't check what the cartridge allows (only the PDA's screen hid the buttons),
+// so a made-up href opened records, sent signals or posted news with any cartridge. Each choice needs its app's access bit.
+const CART_CHOICE_ACCESS: Record<string, number> = {
+	"Medical Records": 8, "Security Records": 1, "Status": 2048, "Power Select": 2, "Supply Orders": 4096,
+	"Newscaster Access": 512, "Newscaster Message": 512, "Newscaster Switch Channel": 512,
+};
+const CART_SIGNAL_CHOICES = ["Send Signal", "Signal Frequency", "Signal Code"];
+
 
 rt.type(7010, "/obj/item/weapon/cartridge", "/obj/item/weapon", {
 	radio: null,
@@ -330,6 +338,10 @@ rt.def("/obj/item/weapon/cartridge/proc/Topic", function* Topic(f: Frame, href: 
 		return f.dot;
 	}
 	let $0: any = rt.at(href_list, "choice");
+	if (typeof $0 === "string" && (CART_CHOICE_ACCESS[$0] !== undefined && !rt.bitAnd(this.access, CART_CHOICE_ACCESS[$0])
+		|| CART_SIGNAL_CHOICES.includes($0) && !this.radio)) {
+		$0 = null;
+	}
 	if ($0 === "Medical Records") {
 		this.active1 = find_record("id", rt.at(href_list, "target"), GLOB.data_core.general);
 		if (this.active1) {
@@ -411,22 +423,30 @@ rt.def("/obj/item/weapon/cartridge/proc/Topic", function* Topic(f: Frame, href: 
 		yield* this.host_pda.Topic(null, rt.alist(f, ["choice", num2text(this.host_pda.mode)]));
 		return f.dot;
 	}
-	if (rt.at(href_list, "op")) {
-		const item = rt.at(href_list, "op");
+	const item = rt.at(href_list, "op");
+	if (item === "control") {
+		// tg_js fix (2017 tg bug): locate() of the href's ref named any object in the world; only a bot can be the one controlled.
+		this.active_bot = null;
+		$e = rt.locateIn(f, rt.at(href_list, "bot"), rt.world());
+		if (rt.istype($e, T("/mob/living/simple_animal/bot"))) {
+			this.active_bot = $e;
+		}
+	}
+	// tg_js fix (2017 tg bug): any bot could be controlled by its ref; only one the Bots Access list shows (on, on this z, remote
+	// control on, a kind this cartridge's bot_access_flags allow), checked again at every command. The user is next to the PDA.
+	const B: Value = this.active_bot, here: Value = rt.getStep(f, f.usr, 0);
+	if (B !== null && !(B.on && here && B.z == here.z && !B.remote_disabled && rt.bitAnd(this.bot_access_flags, B.bot_type))) {
+		this.active_bot = null;
+	}
+	if (item) {
 		if (item === "control") {
-			// tg_js fix (2017 tg bug): locate() of the href's ref named any object in the world; only a bot can be the one controlled.
-			this.active_bot = null;
-			$e = rt.locateIn(f, rt.at(href_list, "bot"), rt.world());
-			if (rt.istype($e, T("/mob/living/simple_animal/bot"))) {
-				this.active_bot = $e;
-			}
 		} else if (item === "botlist") {
 			this.active_bot = null;
 		} else if (item === "summon") {
 			if (this.active_bot !== null)
-			yield* this.active_bot.bot_control({ command: "summon", user_turf: rt.getStep(f, f.usr, 0), user_access: this.host_pda.GetAccess() });
+			yield* this.active_bot.bot_control({ command: "summon", user_turf: here, user_access: this.host_pda.GetAccess() });
 		} else if (this.active_bot !== null) {
-			yield* this.active_bot.bot_control({ command: rt.at(href_list, "op"), user: f.usr });
+			yield* this.active_bot.bot_control({ command: item, user: f.usr });
 		}
 	}
 	if (rt.at(href_list, "mule") && this.active_bot !== null) {

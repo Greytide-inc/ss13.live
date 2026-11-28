@@ -108,7 +108,7 @@ rt.def("/datum/preferences/proc/New", function* New(f: Frame, C: Value) {
 	if (rt.istype(C, T("/client"))) {
 		if (!IsGuestKey(C.key)) {
 			this.load_path(C.ckey);
-			this.unlock_content = C.IsByondMember();
+			this.unlock_content = 1; // tg_js: no BYOND membership here, so every player gets tg's member extras (OOC colour, ghost form and orbit, 8 slots)
 			if (this.unlock_content) {
 				this.max_save_slots = 8;
 			}
@@ -394,12 +394,6 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 			$0 = "Nearest Creatures";
 		}
 		dat += `<b>Ghost pda:</b> <a href='?_src_=prefs;preference=ghost_pda'>${$0}</a><br>`;
-		if (rt.bitAnd(this.toggles, 64)) {
-			$0 = "Yes";
-		} else {
-			$0 = "No";
-		}
-		dat += `<b>Midround Antagonist:</b> <a href='?_src_=prefs;preference=allow_midround_antag'>${$0}</a><br>`;
 		if (GLOB.config.allow_Metadata) {
 			dat += "<b>OOC Notes:</b> <a href='?_src_=prefs;preference=metadata;task=input'>Edit </a><br>";
 		}
@@ -427,12 +421,6 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 				dat += `<b>OOC:</b> <span style='border: 1px solid #161616; background-color: ${$0};'>&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=ooccolor;task=input'>Change</a><br>`;
 			}
 			if (this.unlock_content) {
-				if (rt.bitAnd(this.toggles, 16)) {
-					$0 = "Public";
-				} else {
-					$0 = "Hidden";
-				}
-				dat += `<b>BYOND Membership Publicity:</b> <a href='?_src_=prefs;preference=publicity'>${$0}</a><br>`;
 				dat += `<b>Ghost Form:</b> <a href='?_src_=prefs;task=input;preference=ghostform'>${this.ghost_form}</a><br>`;
 				dat += `<B>Ghost Orbit: </B> <a href='?_src_=prefs;task=input;preference=ghostorbit'>${this.ghost_orbit}</a><br>`;
 			}
@@ -825,13 +813,13 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 		const item_2 = rt.at(href_list, "preference");
 		if (item_2 === "ghostform") {
 			if (this.unlock_content) {
-				if (new_form = (yield* g.op(f, "Prompt", [1], [null, "Thanks for supporting BYOND", "Thanks for supporting BYOND - Choose your ghostly form:", user, GLOB.ghost_forms]))) {
+				if (new_form = (yield* g.op(f, "Prompt", [1], [null, "Ghost form", "Choose your ghostly form:", user, GLOB.ghost_forms]))) {
 					this.ghost_form = new_form;
 				}
 			}
 		} else if (item_2 === "ghostorbit") {
 			if (this.unlock_content) {
-				if (new_orbit = (yield* g.op(f, "Prompt", [1], [null, "Thanks for supporting BYOND", "Thanks for supporting BYOND - Choose your ghostly orbit:", user, GLOB.ghost_orbits]))) {
+				if (new_orbit = (yield* g.op(f, "Prompt", [1], [null, "Ghost orbit", "Choose your ghostly orbit:", user, GLOB.ghost_orbits]))) {
 					this.ghost_orbit = new_orbit;
 				}
 			}
@@ -1155,8 +1143,6 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			(rt.modSrcVar(f, "chat_toggles", 512, rt.bitXor));
 		} else if (item_2 === "ghost_pda") {
 			(rt.modSrcVar(f, "chat_toggles", 256, rt.bitXor));
-		} else if (item_2 === "allow_midround_antag") {
-			(rt.modSrcVar(f, "toggles", 64, rt.bitXor));
 		} else if (item_2 === "parallaxup") {
 			this.parallax = Wrap(this.parallax + 1, -1, 4);
 			if (this.parent && this.parent.mob && this.parent.mob.hud_used) {

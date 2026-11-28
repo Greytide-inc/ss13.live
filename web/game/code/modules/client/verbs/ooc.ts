@@ -68,15 +68,9 @@ rt.def("/client/verb/ooc", function* ooc(f: Frame, msg: Value) {
 	log_ooc(`${this.mob.name}/${this.key} : ${raw_msg}`);
 	this.mob.log_message(`${this.key}: ${raw_msg}`, "OOC log");
 	let keyname: Value = this.key;
-	if (this.prefs.unlock_content) {
-		if (rt.bitAnd(this.prefs.toggles, 16)) {
-			if (this.prefs.ooccolor) {
-				$0 = this.prefs.ooccolor;
-			} else {
-				$0 = GLOB.normal_ooc_colour;
-			}
-			keyname = `<font color='${$0}'>${bicon(icon(rt.rsc("icons/member_content.dmi"), "blag"))}${keyname}</font>`;
-		}
+	// tg_js: everyone may pick an OOC colour; tg's "BYOND member" badge in front of the name is gone.
+	if (this.prefs.ooccolor) {
+		keyname = `<font color='${this.prefs.ooccolor}'>${keyname}</font>`;
 	}
 	for (C of each(GLOB.clients, T("/client"))) {
 		if (rt.bitAnd(C.prefs.chat_toggles, 1)) {
@@ -162,11 +156,6 @@ rt.def("/client/proc/reset_ooc", function reset_ooc(f: Frame) {
 // ooc.dm:103
 rt.def("/client/verb/colorooc", function* colorooc(f: Frame) {
 	let new_ooccolor: Value = null;
-	if (!this.holder || check_rights_for(this, 2)) {
-		if (!this.is_content_unlocked()) {
-			return f.dot;
-		}
-	}
 	if (new_ooccolor = (yield* g.op(f, "Prompt", [257], [this.prefs.ooccolor, "OOC color", "Please select your OOC color.", this, null]))) {
 		this.prefs.ooccolor = sanitize_ooccolor(new_ooccolor);
 		this.prefs.save_preferences();
@@ -177,9 +166,6 @@ rt.def("/client/verb/colorooc", function* colorooc(f: Frame) {
 // ooc.dm:119
 rt.def("/client/verb/resetcolorooc", function resetcolorooc(f: Frame) {
 	if (!(!this.holder || check_rights_for(this, 2))) return f.dot;
-	if (!this.is_content_unlocked()) {
-		return f.dot;
-	}
 	this.prefs.ooccolor = rt.initial(f, this.prefs, "ooccolor");
 	this.prefs.save_preferences();
 	return f.dot;
@@ -195,97 +181,9 @@ rt.def("/client/verb/admin_notice", function admin_notice(f: Frame) {
 	return f.dot;
 }, false, { verb: { name: "Adminnotice", category: "Admin", desc: "Check the admin notice if it has been set" } });
 
-// ooc.dm:140
-rt.def("/client/verb/fix_chat", function* fix_chat(f: Frame) {
-	let action: Value = null;
-	if (!this.chatOutput || !rt.istype(this.chatOutput, T("/datum/chatOutput"))) {
-		if ((action = (yield* alert(this, "Invalid Chat Output data found!\nRecreate data?", "Wot?", "Recreate Chat Output data", "Cancel"))) != "Recreate Chat Output data") {
-			return f.dot;
-		}
-		this.chatOutput = (yield* new_(T("/datum/chatOutput"), this));
-		yield* this.chatOutput.start();
-		if ((action = (yield* alert(this, "Goon chat reloading, wait a bit and tell me if it's fixed", "", "Fixed", "Nope"))) == "Fixed") {
-			log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by re-creating the chatOutput datum`);
-		} else {
-			yield* this.chatOutput.load();
-			if ((action = (yield* alert(this, "How about now? (give it a moment (it may also try to load twice))", "", "Yes", "No"))) == "Yes") {
-				log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by re-creating the chatOutput datum and forcing a load()`);
-			} else {
-				if ((action = (yield* alert(this, "Welp, I'm all out of ideas. Try closing byond and reconnecting.\nWe could also disable fancy chat and re-enable oldchat", "", "Thanks anyways", "Switch to old chat"))) == "Switch to old chat") {
-					winset(this, "output", "is-visible=true;is-disabled=false");
-					winset(this, "browseroutput", "is-visible=false");
-				}
-				log_game(`GOONCHAT: ${key_name(this)} Failed to fix their goonchat window after recreating the chatOutput and forcing a load()`);
-			}
-		}
-	} else if (this.chatOutput.loaded) {
-		const subject = (action = (yield* alert(this, "ChatOutput seems to be loaded\nDo you want me to force a reload, wiping the chat log or just refresh the chat window because it broke/went away?", "Hmmm", "Force Reload", "Refresh", "Cancel")));
-		if (subject === "Force Reload") {
-			this.chatOutput.loaded = 0;
-			yield* this.chatOutput.start();
-			if ((action = (yield* alert(this, "Goon chat reloading, wait a bit and tell me if it's fixed", "", "Fixed", "Nope"))) == "Fixed") {
-				log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by forcing a start()`);
-			} else {
-				yield* this.chatOutput.load();
-				if ((action = (yield* alert(this, "How about now? (give it a moment (it may also try to load twice))", "", "Yes", "No"))) == "Yes") {
-					log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by forcing a load()`);
-				} else {
-					if ((action = (yield* alert(this, "Welp, I'm all out of ideas. Try closing byond and reconnecting.\nWe could also disable fancy chat and re-enable oldchat", "", "Thanks anyways", "Switch to old chat"))) == "Switch to old chat") {
-						winset(this, "output", "is-visible=true;is-disabled=false");
-						winset(this, "browseroutput", "is-visible=false");
-					}
-					log_game(`GOONCHAT: ${key_name(this)} Failed to fix their goonchat window forcing a start() and forcing a load()`);
-				}
-			}
-		} else if (subject === "Refresh") {
-			this.chatOutput.showChat();
-			if ((action = (yield* alert(this, "Goon chat refreshing, wait a bit and tell me if it's fixed", "", "Fixed", "Nope, force a reload"))) == "Fixed") {
-				log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by forcing a show()`);
-			} else {
-				this.chatOutput.loaded = 0;
-				yield* this.chatOutput.load();
-				if ((action = (yield* alert(this, "How about now? (give it a moment)", "", "Yes", "No"))) == "Yes") {
-					log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by forcing a load()`);
-				} else {
-					if ((action = (yield* alert(this, "Welp, I'm all out of ideas. Try closing byond and reconnecting.\nWe could also disable fancy chat and re-enable oldchat", "", "Thanks anyways", "Switch to old chat"))) == "Switch to old chat") {
-						winset(this, "output", "is-visible=true;is-disabled=false");
-						winset(this, "browseroutput", "is-visible=false");
-					}
-					log_game(`GOONCHAT: ${key_name(this)} Failed to fix their goonchat window forcing a show() and forcing a load()`);
-				}
-			}
-		}
-		return f.dot;
-	} else {
-		yield* this.chatOutput.start();
-		if ((action = (yield* alert(this, "Manually loading Chat, wait a bit and tell me if it's fixed", "", "Fixed", "Nope"))) == "Fixed") {
-			log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by manually calling start()`);
-		} else {
-			yield* this.chatOutput.load();
-			yield* alert(this, "How about now? (give it a moment (it may also try to load twice))", "", "Yes", "No");
-			if (action == "Yes") {
-				log_game(`GOONCHAT: ${key_name(this)} Had to fix their goonchat by manually calling start() and forcing a load()`);
-			} else {
-				if ((action = (yield* alert(this, "Welp, I'm all out of ideas. Try closing byond and reconnecting.\nWe could also disable fancy chat and re-enable oldchat", "", "Thanks anyways", "Switch to old chat"))) == "Switch to old chat") {
-					winset(this, "output", list2params(rt.alist(f, ["on-show", "", "is-disabled", "false", "is-visible", "true"])));
-					winset(this, "browseroutput", "is-disabled=true;is-visible=false");
-				}
-				log_game(`GOONCHAT: ${key_name(this)} Failed to fix their goonchat window after manually calling start() and forcing a load()`);
-			}
-		}
-	}
-	return f.dot;
-}, true, { verb: { name: "Fix chat", category: "OOC" } });
+// tg_js: /client/verb/fix_chat ("Fix chat") removed: it repaired tg's goonchat window, which this game doesn't have (the page's own chat pane stands in).
 
-// ooc.dm:226
-rt.def("/client/verb/motd", function motd(f: Frame) {
-	if (GLOB.join_motd) {
-		to_chat(this, `<div class="motd">${GLOB.join_motd}</div>`);
-	} else {
-		to_chat(this, "<span class='notice'>The Message of the Day has not been set.</span>");
-	}
-	return f.dot;
-}, false, { verb: { name: "MOTD", category: "OOC", desc: "Check the Message of the Day" } });
+// tg_js: /client/verb/motd ("MOTD") removed: the welcome message already shows on joining.
 
 // ooc.dm:242
 rt.def("/client/proc/ignore_key", function ignore_key(f: Frame, client: Value) {

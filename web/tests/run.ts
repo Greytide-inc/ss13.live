@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { repoRoot } from "../src/tools/repo-root.js";
 import { loadGame } from "../src/tools/game-tree.js";
 import { VM } from "../src/vm/interpreter.js";
-import { findMacro, overrideOf, parseKey } from "../src/vm/clients.js";
+import { findMacro, overrideOf, panelTab, parseKey } from "../src/vm/clients.js";
 import { clickParams, screenLoc } from "../src/render/click-params.js";
 import { ArgType as A, parseArgs, pickByName } from "../src/vm/command-line.js";
 import { parseSkin } from "../src/vm/skin.js";
@@ -128,6 +128,23 @@ function runTgSmoke(): void {
 			const v = (type: string, cmd: string) => vm.clients.verbs(tree.getType(type)!).get(cmd)?.path ?? null;
 			return [v("/client", ".moveup"), v("/client", ".northeast"), v("/client", ".center"), v("/mob/living/carbon/human", "resist"), v("/client", "nope")];
 		}, ["/client/verb/moveup", "/client/proc/Northeast", "/client/proc/Center", "/mob/living/verb/resist", null]],
+		// Side panel tabs: a verb named with a leading dot (.moveup, .center, .update_ping) is BYOND's hidden kind and gets no tab;
+		// tg's goonchat "Fix chat", the 2017 Changelog, MOTD and Ping are gone (nothing here they work with).
+		["verb panel tabs", () => {
+			const v = (type: string, cmd: string) => vm.clients.verbs(tree.getType(type)!).get(cmd) ?? null;
+			const tab = (type: string, cmd: string) => { const p = v(type, cmd); return p ? panelTab(p) : "missing"; };
+			return [tab("/client", ".moveup"), tab("/client", ".center"), tab("/client", ".update_ping"), tab("/client", "ooc"), tab("/mob/living/carbon/human", "resist"),
+				tab("/client", "fix-chat"), tab("/client", "changelog"), tab("/client", "motd"), tab("/client", "ping")];
+		}, [null, null, null, "OOC", "IC", "missing", "missing", "missing", "missing"]],
+		// Leftover tg buttons that do nothing here: typed wiki/forum/rules (tg's 2017 websites), the AI's empty Resist, "Toggle Midround
+		// Antagonist" (nothing reads it), and admin buttons that need BYOND (log downloads, sticky bans, reloading a BYOND admin list).
+		["dead tg buttons gone", () => {
+			const tab = (type: string, cmd: string) => { const p = vm.clients.verbs(tree.getType(type)!).get(cmd); return p ? panelTab(p) : "missing"; };
+			const has = (type: string, name: string) => tree.getType(type)?.procs.has(name) ?? false;
+			return [tab("/client", "wiki"), tab("/client", "forum"), tab("/client", "rules"), tab("/client", "github"), tab("/mob/living/silicon/ai", "resist"),
+				has("/datum/verbs/menu/Settings/Ghost/togglemidroundantag", "togglemidroundantag"), has("/client", "getserverlog"),
+				has("/client", "stickybanpanel"), has("/client", "reload_admins"), has("/datum/admins", "view_txt_log"), has("/datum/admins", "view_atk_log"), has("/client", "readmin")];
+		}, ["missing", "missing", "missing", null, null, false, false, false, false, false, false, true]],
 		// pt-a: a verb command runs the most derived override (tg's client/Northwest(), not the built-in .northwest that steps the mob);
 		// a verb with no override (.north, .moveup) is unchanged. `verbs` list entries are the first definition, like a client's own list.
 		["verb commands run overrides", () => {

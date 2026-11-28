@@ -251,11 +251,4 @@ rt.def("/proc/list2stickyban", function list2stickyban(f: Frame, ban: Value) {
 	return f.dot;
 });
 
-// stickyban.dm:246
-rt.def("/client/proc/stickybanpanel", function* stickybanpanel(f: Frame) {
-	if (!this.holder) {
-		return f.dot;
-	}
-	yield* this.holder.stickyban_show();
-	return f.dot;
-}, true, { verb: { name: "Sticky Ban Panel", category: "Admin" } });
+// tg_js: /client/proc/stickybanpanel ("Sticky Ban Panel") removed: BYOND's sticky-ban store doesn't exist here, so bans never showed or held.

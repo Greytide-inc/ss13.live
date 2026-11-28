@@ -64,7 +64,7 @@ export function createChatFilter(pane, storage = globalThis.localStorage) {
 	panel.id = "cf-panel"; panel.hidden = true;
 	panel.innerHTML = "<b>Show</b>" + CATEGORIES.map((c) => `<label><input type="checkbox" data-cat="${c.id}"> ${c.label}</label>`).join("") + '<b>Highlight words (comma separated)</b><input type="text" id="cf-words" autocomplete="off" spellcheck="false">'
 		+ '<b>Game</b><label>Sight shadows <select id="cf-shadows"><option value="tg">tg (black squares)</option><option value="smooth">smoothed tg</option><option value="full">cast shadows</option></select></label>'
-		+ '<label>Theme <select id="cf-theme"><option value="light">light (tg)</option><option value="dark">dark</option></select></label>';
+		+ '<label>Theme <select id="cf-theme"><option value="dark">dark</option><option value="light">light (tg)</option></select></label>';
 	for (const cb of panel.querySelectorAll("input[data-cat]")) {
 		cb.checked = !state.hidden.includes(cb.dataset.cat);
 		cb.addEventListener("change", () => {
@@ -83,8 +83,8 @@ export function createChatFilter(pane, storage = globalThis.localStorage) {
 	sh.addEventListener("change", () => { try { storage.setItem("ss13-shadows", sh.value); } catch {} dispatchEvent(new Event("ss13-shadows")); sh.blur(); }); // blur: a focused select takes WASD (S picks "smoothed tg")
 	// the page theme: dark = .dark on <html>, the colours are in output.css
 	const th = panel.querySelector("#cf-theme");
-	try { th.value = storage.getItem("ss13-theme") ?? "light"; } catch {}
-	if (!th.value) th.value = "light";
+	try { th.value = storage.getItem("ss13-theme") ?? "dark"; } catch {}
+	if (!th.value) th.value = "dark";
 	const applyTheme = () => document.documentElement.classList.toggle("dark", th.value === "dark");
 	applyTheme();
 	th.addEventListener("change", () => { try { storage.setItem("ss13-theme", th.value); } catch {} applyTheme(); th.blur(); });

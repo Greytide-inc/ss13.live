@@ -48,7 +48,7 @@ rt.def("/datum/chatmessage/proc/New", function* New(f: Frame, C: Value, S: Value
 	this.I.maptext_width = RUNECHAT_WIDTH;
 	this.I.maptext_height = this.height;
 	this.I.maptext_x = -44;
-	this.I.maptext = `<div align='center' style='color:${color};font-size:7.5pt;${style}text-shadow:1px 1px 1px #000;'>${text}</div>`;
+	this.I.maptext = `<div align='center' style='color:${color};font-family:"Grand9K Pixel";font-size:6pt;${style}text-shadow:1px 1px 1px #000;'>${text}</div>`;
 	this.I.alpha = 255;
 	if (!this.owner.runechat_lines) {
 		this.owner.runechat_lines = list();
@@ -165,7 +165,7 @@ rt.def("/datum/balloon_alert/proc/New", function* New(f: Frame, C: Value, target
 	this.I.maptext_height = 12;
 	this.I.maptext_x = -32;
 	this.I.maptext_y = 24;
-	this.I.maptext = `<div align='center' style='color:#ffffff;font-size:6pt;text-shadow:1px 1px 1px #000;'>${text}</div>`;
+	this.I.maptext = `<div align='center' style='color:#ffffff;font-family:"Grand9K Pixel";font-size:6pt;text-shadow:1px 1px 1px #000;'>${text}</div>`;
 	this.I.alpha = 255;
 	this.owner.images += this.I;
 	rt.op(f, "Animate", [2, BALLOON_ALERT_FADE], [null, this.I, "maptext_y", 36, "time", BALLOON_ALERT_LIFESPAN]);

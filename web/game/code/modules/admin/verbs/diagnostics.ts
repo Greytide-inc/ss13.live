@@ -98,15 +98,4 @@ rt.def("/client/proc/radio_report", function radio_report(f: Frame) {
 }, false, { verb: { name: "Radio report", category: "Debug" } });
 
 // diagnostics.dm:93
-rt.def("/client/proc/reload_admins", function* reload_admins(f: Frame) {
-	let confirm: Value = null;
-	if (!this.holder) {
-		return f.dot;
-	}
-	if ((confirm = (yield* alert(this, "Are you sure you want to reload all admins?", "Confirm", "Yes", "No"))) != "Yes") {
-		return f.dot;
-	}
-	yield* load_admins();
-	message_admins(`${key_name_admin(f.usr)} manually reloaded admins`);
-	return f.dot;
-}, true, { verb: { name: "Reload Admins", category: "Admin" } });
+// tg_js: /client/proc/reload_admins ("Reload Admins") removed: it emptied the admin list and refilled it from BYOND's, which is empty here.

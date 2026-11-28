@@ -922,8 +922,14 @@ rt.def("/obj/machinery/door/airlock/proc/Topic", function* Topic(f: Frame) {
 	if (f.args[2] === null) {
 		f.args[2] = 0;
 	}
+	const silicon = rt.istype(f.usr, T("/mob/living/silicon"));
 	if (!f.args[2]) {
 		yield* parent_proc();
+		// Not tg: a window href (not an AI hotkey's nowindow call) must come from a silicon that could open the window from
+		// where it is: tg ignored machinery's canUseTopic here, so a pAI or a cyborg anywhere could bolt, shock or open any door.
+		if (silicon && !IsAdminGhost(f.usr) && (!f.usr.canUseTopic(this) || f.usr.default_can_use_topic(this) < UI_INTERACTIVE)) {
+			return f.dot;
+		}
 	}
 	if (f.usr.incapacitated() && !IsAdminGhost(f.usr)) {
 		return f.dot;
@@ -939,7 +945,7 @@ rt.def("/obj/machinery/door/airlock/proc/Topic", function* Topic(f: Frame) {
 	if (get_dist(this, f.usr) <= 1 && isturf(this.loc) && this.panel_open) {
 		yield* f.usr.set_machine(this);
 	}
-	if (rt.istype(f.usr, T("/mob/living/silicon")) && this.canAIControl(f.usr) || IsAdminGhost(f.usr)) {
+	if (silicon && this.canAIControl(f.usr) || IsAdminGhost(f.usr)) {
 		if (rt.at(f.args[1], "aiDisable")) {
 			const subject = (code = text2num(rt.at(f.args[1], "aiDisable")));
 			if (subject === 1) {

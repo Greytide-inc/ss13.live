@@ -4,44 +4,7 @@ import type { Frame, Value } from "#runtime";
 const { T } = rt;
 
 
-// interface.dm:6
-rt.def("/client/verb/wiki", function* wiki(f: Frame) {
-	if (GLOB.config.wikiurl) {
-		if ((yield* alert("This will open the wiki in your browser. Are you sure?", null, "Yes", "No")) == "No") {
-			return f.dot;
-		}
-		rt.op(f, "Link", [], [this, GLOB.config.wikiurl], false);
-	} else {
-		to_chat(this, "<span class='danger'>The wiki URL is not set in the server configuration.</span>");
-	}
-	return f.dot;
-}, true, { hidden: true, verb: { name: "wiki", desc: "Visit the wiki." } });
-
-// interface.dm:18
-rt.def("/client/verb/forum", function* forum(f: Frame) {
-	if (GLOB.config.forumurl) {
-		if ((yield* alert("This will open the forum in your browser. Are you sure?", null, "Yes", "No")) == "No") {
-			return f.dot;
-		}
-		rt.op(f, "Link", [], [this, GLOB.config.forumurl], false);
-	} else {
-		to_chat(this, "<span class='danger'>The forum URL is not set in the server configuration.</span>");
-	}
-	return f.dot;
-}, true, { hidden: true, verb: { name: "forum", desc: "Visit the forum." } });
-
-// interface.dm:30
-rt.def("/client/verb/rules", function* rules(f: Frame) {
-	if (GLOB.config.rulesurl) {
-		if ((yield* alert("This will open the rules in your browser. Are you sure?", null, "Yes", "No")) == "No") {
-			return f.dot;
-		}
-		rt.op(f, "Link", [], [this, GLOB.config.rulesurl], false);
-	} else {
-		to_chat(this, "<span class='danger'>The rules URL is not set in the server configuration.</span>");
-	}
-	return f.dot;
-}, true, { hidden: true, verb: { name: "rules", desc: "Show Server Rules." } });
+// tg_js: /client/verb/wiki, forum and rules removed: they opened tg's 2017 websites (ss13.live has none of its own).
 
 // interface.dm:42
 rt.def("/client/verb/github", function* github(f: Frame) {
@@ -80,17 +43,7 @@ rt.def("/client/verb/hotkeys_help", function hotkeys_help(f: Frame) {
 	return f.dot;
 }, false, { verb: { name: "hotkeys-help", category: "OOC" } });
 
-// interface.dm:86
-rt.def("/client/verb/changelog", function* changelog(f: Frame) {
-	let changelog: Value = null;
-	yield* (changelog = (yield* get_asset_datum(T("/datum/asset/simple/changelog")))).send(this);
-	rt.op(f, "Browse", [], [this, rt.rsc("html/changelog.html"), "window=changes;size=675x650"], false);
-	if (this.prefs.lastchangelog == GLOB.changelog_hash) return f.dot;
-	this.prefs.lastchangelog = GLOB.changelog_hash;
-	this.prefs.save_preferences();
-	winset(this, "infowindow.changelog", "font-style=;");
-	return f.dot;
-}, true, { verb: { name: "Changelog", category: "OOC" } });
+// tg_js: /client/verb/changelog ("Changelog") removed: it showed tg's 2017 change list, not this game's.
 
 // interface.dm:96
 rt.def("/mob/proc/hotkey_help", function hotkey_help(f: Frame) {

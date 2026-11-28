@@ -202,29 +202,10 @@ rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/Events/toggle_arrivalrattle/
 	return (!rt.bitAnd(C.prefs.toggles, 8192) ? 1 : 0);
 });
 
+// tg_js: the "Toggle Midround Antagonist" verb and its checkbox removed: nothing in tg ever read the setting. The type stays (type ids are positions).
 rt.type(882, "/datum/verbs/menu/Settings/Ghost/togglemidroundantag", "/datum/verbs/menu/Settings/Ghost", {
 	abstract: 1,
 	checkbox: 2,
-});
-
-// preferences_toggles.dm:111
-rt.def("/datum/verbs/menu/Settings/Ghost/togglemidroundantag/verb/togglemidroundantag", function togglemidroundantag(f: Frame) {
-	let $1: any;
-	(rt.modField(f, f.usr.client.prefs, "toggles", 64, rt.bitXor));
-	f.usr.client.prefs.save_preferences();
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.toggles, 64)) {
-		$1 = "now";
-	} else {
-		$1 = "no longer";
-	}
-	to_chat($0, `You will ${$1} be considered for midround antagonist positions.`);
-	return f.dot;
-}, false, { verb: { name: "Toggle Midround Antagonist", category: "Preferences", desc: "Midround Antagonist" } });
-
-// preferences_toggles.dm:116
-rt.def("/datum/verbs/menu/Settings/Ghost/togglemidroundantag/proc/Get_checked", function Get_checked(f: Frame, C: Value) {
-	return rt.bitAnd(C.prefs.toggles, 64);
 });
 
 rt.type(884, "/datum/verbs/menu/Settings/Sound/toggletitlemusic", "/datum/verbs/menu/Settings/Sound", {
@@ -436,11 +417,7 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalghost_forms", function Init
 // preferences_toggles.dm:254
 rt.def("/client/proc/pick_form", function* pick_form(f: Frame) {
 	let new_form: Value = null, O: Value = null;
-	if (!this.is_content_unlocked()) {
-		yield* alert("This setting is for accounts with BYOND premium only.");
-		return f.dot;
-	}
-	if (!(new_form = (yield* g.op(f, "Prompt", [1], [null, "Thanks for supporting BYOND", "Thanks for supporting BYOND - Choose your ghostly form:", this, GLOB.ghost_forms])))) return f.dot;
+	if (!(new_form = (yield* g.op(f, "Prompt", [1], [null, "Ghost form", "Choose your ghostly form:", this, GLOB.ghost_forms])))) return f.dot;
 	this.prefs.ghost_form = new_form;
 	this.prefs.save_preferences();
 	if (!rt.istype(this.mob, T("/mob/dead/observer"))) return f.dot;
@@ -458,11 +435,7 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalghost_orbits", function Ini
 // preferences_toggles.dm:268
 rt.def("/client/proc/pick_ghost_orbit", function* pick_ghost_orbit(f: Frame) {
 	let new_orbit: Value = null, O: Value = null;
-	if (!this.is_content_unlocked()) {
-		yield* alert("This setting is for accounts with BYOND premium only.");
-		return f.dot;
-	}
-	if (!(new_orbit = (yield* g.op(f, "Prompt", [1], [null, "Thanks for supporting BYOND", "Thanks for supporting BYOND - Choose your ghostly orbit:", this, GLOB.ghost_orbits])))) return f.dot;
+	if (!(new_orbit = (yield* g.op(f, "Prompt", [1], [null, "Ghost orbit", "Choose your ghostly orbit:", this, GLOB.ghost_orbits])))) return f.dot;
 	this.prefs.ghost_orbit = new_orbit;
 	this.prefs.save_preferences();
 	if (!rt.istype(this.mob, T("/mob/dead/observer"))) return f.dot;
@@ -489,16 +462,13 @@ rt.def("/client/proc/pick_ghost_accs", function* pick_ghost_accs(f: Frame) {
 
 // preferences_toggles.dm:298
 rt.def("/client/verb/pick_ghost_customization", function* pick_ghost_customization(f: Frame) {
-	if (this.is_content_unlocked()) {
-		const subject = (yield* alert("Which setting do you want to change?", null, "Ghost Form", "Ghost Orbit", "Ghost Accessories"));
-		if (subject === "Ghost Form") {
-			yield* this.pick_form();
-		} else if (subject === "Ghost Orbit") {
-			yield* this.pick_ghost_orbit();
-		} else if (subject === "Ghost Accessories") {
-			yield* this.pick_ghost_accs();
-		}
-	} else {
+	// tg_js: every player gets tg's BYOND-member ghost settings (form, orbit), not only accessories.
+	const subject = (yield* alert("Which setting do you want to change?", null, "Ghost Form", "Ghost Orbit", "Ghost Accessories"));
+	if (subject === "Ghost Form") {
+		yield* this.pick_form();
+	} else if (subject === "Ghost Orbit") {
+		yield* this.pick_ghost_orbit();
+	} else if (subject === "Ghost Accessories") {
 		yield* this.pick_ghost_accs();
 	}
 	return f.dot;

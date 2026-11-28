@@ -176,14 +176,16 @@ check("wrapMaptextDoc wraps each <br> line separately, keeps align", wrapMaptext
 	{ align: "center", valign: "middle", lines: [[run("abcd")], [run("ef")]] }, 2, uniform(1),
 ), { align: "center", valign: "middle", lines: [[run("ab")], [run("cd")], [run("ef")]] });
 
-// a style with text-shadow draws a black 1 px outline (4 offset copies) under each run; plain maptext draws one copy.
+// a style with text-shadow draws a black 1 px outline (8 offset copies, all round) under each run; plain maptext draws one copy.
 {
-	const fake = () => { const calls: [string, number, number][] = []; let fill = ""; const ctx: any = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, measureText: (t: string) => ({ width: t.length * 5 }), fillText(t: string, x: number, y: number) { calls.push([fill, x, y]); }, set fillStyle(v: string) { fill = v; }, get fillStyle() { return fill; } }; return { ctx, calls }; };
+	const fake = () => { const calls: [string, number, number][] = []; let fill = ""; const ctx: any = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, measureText: (t: string) => ({ width: t.length * 5 }), fillText(t: string, x: number, y: number) { calls.push([fill, x, y]); }, strokeText(t: string, x: number, y: number) { calls.push(["stroke", x, y]); }, set fillStyle(v: string) { fill = v; }, get fillStyle() { return fill; } }; return { ctx, calls }; };
 	const box = { maptextX: 0, maptextY: 0, maptextWidth: 64, maptextHeight: 16 };
 	const plain = fake(); drawMaptext(plain.ctx, { ...box, maptext: "<div style='color:#fff'>hi</div>" } as any, 0, 0, 32);
 	const shadowed = fake(); drawMaptext(shadowed.ctx, { ...box, maptext: "<div style='color:#fff;text-shadow:1px 1px 1px #000;'>hi</div>" } as any, 0, 0, 32);
 	check("maptext without text-shadow draws once", plain.calls.length, 1);
-	check("maptext with text-shadow draws 4 black copies then the text", [shadowed.calls.length, shadowed.calls.slice(0, 4).every((c) => c[0] === "#000000"), shadowed.calls[4][0]], [5, true, "#fff"]);
+	check("maptext with text-shadow draws 8 black copies then the text", [shadowed.calls.length, shadowed.calls.slice(0, 8).every((c) => c[0] === "#000000"), shadowed.calls[8][0]], [9, true, "#fff"]);
+	check("font-family is kept on the run (first family, quotes off)", parseMaptext("<span style=\"font-family: 'Grand9K Pixel', Arial; font-size:6pt\">hi</span>").lines[0][0].family, "Grand9K Pixel");
+	check("no font-family: the run has none (Arial)", "family" in parseMaptext("<span style='font-size:6pt'>hi</span>").lines[0][0], false);
 }
 
 console.log(failures === 0 ? "\nALL MAPTEXT TESTS PASSED" : `\n${failures} maptext test failure(s)`);

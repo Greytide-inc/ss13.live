@@ -159,6 +159,11 @@ function pdaAcc(f: Frame, cart: Value, bit: any) {
 	return truthy(cart) && truthy(rt.bitAnd(rt.fv(f, "access", cart), bit));
 }
 
+// tg_js fix (2017 tg bug): Topic took any page number, so a made-up href opened the records, supply, power or newscaster pages
+// with any cartridge (only ui_data hid the buttons). A cartridge app's page (and its sub-pages: 441 is under 44) needs the access
+// that shows its button on the home screen ("radio": a signaler, the only radio a cartridge has; "bots": any bot_access_flags).
+const PDA_PAGE_NEEDS: Record<number, number | string> = { 40: "radio", 41: 16, 42: 2048, 43: 2, 44: 8, 45: 1, 47: 4096, 49: 128, 53: 512, 99: 512, 54: "bots" };
+
 // PDA.dm:113
 rt.def("/obj/item/device/pda/proc/attack_self", function* attack_self(f: Frame, user: Value) {
 	yield* user.set_machine(this);
@@ -434,12 +439,13 @@ rt.def("/obj/item/device/pda/proc/Topic", function* Topic(f: Frame, href: Value,
 				this.scanmode = 4;
 			}
 		} else if (item === "Honk") {
-			if (!(this.last_noise && rt.worldTime(f) < this.last_noise + 20)) {
+			// tg_js fix (2017 tg bug): Honk, Trombone and Drone Phone worked by href with any cartridge (or none).
+			if (pdaAcc(f, this.cartridge, 32) && !(this.last_noise && rt.worldTime(f) < this.last_noise + 20)) {
 				playsound(this.loc, rt.rsc("sound/items/bikehorn.ogg"), 50, 1);
 				this.last_noise = rt.worldTime(f);
 			}
 		} else if (item === "Trombone") {
-			if (!(this.last_noise && rt.worldTime(f) < this.last_noise + 20)) {
+			if (pdaAcc(f, this.cartridge, 32) && !(this.last_noise && rt.worldTime(f) < this.last_noise + 20)) {
 				playsound(this.loc, rt.rsc("sound/misc/sadtrombone.ogg"), 50, 1);
 				this.last_noise = rt.worldTime(f);
 			}
@@ -450,6 +456,9 @@ rt.def("/obj/item/device/pda/proc/Topic", function* Topic(f: Frame, href: Value,
 				this.scanmode = 5;
 			}
 		} else if (item === "Drone Phone") {
+			if (!pdaAcc(f, this.cartridge, 16384)) {
+				return f.dot;
+			}
 			A = get_area(U);
 			alert_s = (yield* g.op(f, "Prompt", [1], [null, "Ping Drones", "Alert severity level", U, list("Low", "Medium", "High", "Critical")]));
 			if (A && alert_s) {
@@ -492,9 +501,15 @@ rt.def("/obj/item/device/pda/proc/Topic", function* Topic(f: Frame, href: Value,
 			}
 		} else if (item === "Message") {
 			_P = rt.locateIn(f, rt.at(href_list, "target"), rt.world());
-			yield* this.create_message(U, _P);
+			// tg_js fix (2017 tg bug): the target was any PDA, even a hidden one or one with its messenger off; only the ones the list shows.
+			if (rt.istype(_P, T("/obj/item/device/pda")) && _P.owner && !_P.toff && !_P.hidden) {
+				yield* this.create_message(U, _P);
+			}
 		} else if (item === "MessageAll") {
-			yield* this.send_to_all(U);
+			// tg_js fix (2017 tg bug): "Send To All" worked by href without a cartridge that allows it.
+			if (this.cartridge && this.cartridge.spam_enabled) {
+				yield* this.send_to_all(U);
+			}
 		} else if (item === "cart") {
 			if (this.cartridge) {
 				yield* this.cartridge.special(U, href_list);
@@ -526,7 +541,10 @@ rt.def("/obj/item/device/pda/proc/Topic", function* Topic(f: Frame, href: Value,
 		} else {
 			// tg_js fix (2017 tg bug): any other choice went text2num'd straight into mode, so a made-up href left it null, negative or fractional. Only a page number (a whole number 0..999) is taken.
 			_T = text2num(rt.at(href_list, "choice"));
-			if (typeof _T === "number" && Number.isInteger(_T) && _T >= 0 && _T <= 999) {
+			const need = typeof _T === "number" ? PDA_PAGE_NEEDS[_T >= 100 ? Math.floor(_T / 10) : _T] : undefined, C: Value = this.cartridge;
+			const allowed = need === undefined || C !== null && (need === "radio" ? truthy(C.radio)
+				: need === "bots" ? truthy(C.bot_access_flags) : truthy(rt.bitAnd(C.access, need)));
+			if (typeof _T === "number" && Number.isInteger(_T) && _T >= 0 && _T <= 999 && allowed) {
 				this.mode = _T;
 			}
 		}

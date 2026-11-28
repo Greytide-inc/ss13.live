@@ -95,14 +95,7 @@ rt.def("/client/proc/Topic", function* Topic(f: Frame) {
 	return f.dot;
 }, true, { args: ["href", "href_list", "hsrc"] });
 
-// client_procs.dm:107
-rt.def("/client/proc/is_content_unlocked", function is_content_unlocked(f: Frame) {
-	if (!this.prefs.unlock_content) {
-		to_chat(this, "Become a BYOND member to access member-perks and features, as well as support the engine that makes this game possible. Only 10 bucks for 3 months! <a href='http://www.byond.com/membership'>Click Here to find out more</a>.");
-		return 0;
-	}
-	return 1;
-});
+// tg_js: /client/proc/is_content_unlocked removed: it showed a "Become a BYOND member" advert; every player has the member extras here.
 
 // client_procs.dm:113
 rt.def("/client/proc/handle_spam_prevention", function handle_spam_prevention(f: Frame, message: Value, mute_type: Value) {
@@ -276,14 +269,7 @@ rt.def("/client/proc/New", function* New(f: Frame) {
 		GLOB.void = (yield* new_(T("/obj/screen/click_catcher")));
 	}
 	this.screen += GLOB.void;
-	if (this.prefs.lastchangelog != GLOB.changelog_hash && !is_creative()) { // tg_js: Creative starts quietly
-		to_chat(this, "<span class='info'>You have unread updates in the changelog.</span>");
-		if (GLOB.config.aggressive_changelog) {
-			yield* this.changelog();
-		} else {
-			winset(this, "infowindow.changelog", "font-style=bold");
-		}
-	}
+	// tg_js: no "unread updates in the changelog" notice: the Changelog verb is gone.
 	if (rt.isIn(f, this.ckey, GLOB.clientmessages)) {
 		for (message of each(rt.index(GLOB.clientmessages, this.ckey))) {
 			to_chat(this, message);

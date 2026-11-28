@@ -27,8 +27,4 @@ rt.def("/client/verb/display_ping", function display_ping(f: Frame, time: Value)
 	return f.dot;
 }, false, { verb: { name: ".display_ping" }, argTypes: [{ type: 32 }] });
 
-// ping.dm:22
-rt.def("/client/verb/ping", function ping(f: Frame) {
-	winset(this, null, `command=.display_ping+${rt.worldTime(f) + rt.world().tick_lag * rt.tickUsage(f) / 100}`);
-	return f.dot;
-}, false, { verb: { name: "Ping", category: "OOC" } });
+// tg_js: /client/verb/ping ("Ping") removed: it asked the page to send .display_ping back, which the page never does. The Status tab shows the ping.

@@ -12,7 +12,8 @@ import * as PIXI from "pixi.js";
 import { TILE_PX } from "./station-client.js";
 import { ANIM, CLOCK, incPlace, sameFit } from "./inc-place.js";
 import { icons, sortPrepared, viewStats, type DrawItem, type PlaneMaster, type Prepared, type SortedPrepared, type ViewBackend } from "./client-scene.js";
-import { BLEND, GRID_BIAS, placeItem, sameItems, type LayerState } from "./pixi-sprites.js";
+import { BLEND, GRID_BIAS, overlayText, placeItem, sameItems, setTextOverlay, type LayerState } from "./pixi-sprites.js";
+import { clearSharpMaptext, sharpMaptext } from "./maptext.js";
 import { makeChunks } from "./pixi-chunks.js";
 import { makeShadow } from "./pixi-shadow.js";
 
@@ -194,6 +195,7 @@ export async function createPixiBackend(opts: { screen?: boolean } = {}): Promis
 		}
 		for (const st of planes.values()) st.container.scale.set(s);
 		const chunked = useScene && s < 1 && chunks.on;
+		setTextOverlay(screen && !chunked); // the chunked (zoomed-out) path keeps speech in its chunk textures
 		if (chunks.setMode(chunked, s)) {
 			for (const st of planes.values()) { st.p = null; st.sig = ""; st.hudLoItems = []; st.hudHiItems = []; }
 		}
@@ -243,10 +245,64 @@ export async function createPixiBackend(opts: { screen?: boolean } = {}): Promis
 		const tc = performance.now();
 		app.renderer.render({ container: app.stage });
 		if (sync) gl.finish();
+		drawTextOverlay();
 		viewStats.rComp += performance.now() - tc;
 		const info = `canvas ${sizeW}x${sizeH} (view ${p.canvasW}x${p.canvasH}, scale ${scale.toFixed(4)}), ${planes.size} plane textures of that size (~${Math.round(planes.size * sizeW * sizeH * 4 / 1048576)} MB)${chunks.info()}, MAX_TEXTURE_SIZE ${maxTex}, devicePixelRatio ${devicePixelRatio}, CSS box ${app.canvas.clientWidth}x${app.canvas.clientHeight}`;
 		if (info !== viewStats.pixiInfo) viewStats.pixiInfo = info;
 		if (chunked) chunks.logZoom(); // the first redraw at a new view size, with the chunk textures it created
+	}
+	// Speech text over the game picture, at screen pixels: the picture is drawn at view size and stretched up by the page, which smudged
+	// small text. A 2D canvas the size of the canvas's on-screen box, laid over it; the text goes where its blank sprite (overlayText) would draw.
+	let overlay: HTMLCanvasElement | null = null, overlayKey = "", overlayDrawn = false;
+	const tmpM = new PIXI.Matrix();
+	// the speech font (tg's Grand9K Pixel, CC BY 4.0: tgui/assets/fonts). Until it loads, speech uses Arial; then the cached pictures are redrawn.
+	if (screen && typeof FontFace === "function") {
+		const face = new FontFace("Grand9K Pixel", `url(${new URL("tgui/assets/fonts/Grand9K_Pixel.ttf", document.baseURI)})`);
+		face.load().then((f) => { document.fonts.add(f); clearSharpMaptext(); overlayKey = ""; }, () => { /* no font: Arial stays */ });
+	}
+	function drawTextOverlay(): void {
+		if (!overlayText.size && !overlayDrawn) return;
+		const c = app.canvas, parent = c.parentElement;
+		if (!parent) return;
+		if (!overlay || overlay.parentElement !== parent) {
+			overlay = document.createElement("canvas");
+			overlay.className = "client-text";
+			overlay.style.cssText = "position:absolute;pointer-events:none";
+			c.after(overlay);
+			overlayKey = "";
+		}
+		const dpr = devicePixelRatio, key = `${c.offsetLeft},${c.offsetTop},${c.offsetWidth},${c.offsetHeight},${dpr}`;
+		if (key !== overlayKey) {
+			overlayKey = key;
+			Object.assign(overlay.style, { left: `${c.offsetLeft}px`, top: `${c.offsetTop}px`, width: `${c.offsetWidth}px`, height: `${c.offsetHeight}px`, clipPath: getComputedStyle(c).clipPath });
+			overlay.width = Math.max(1, Math.round(c.offsetWidth * dpr));
+			overlay.height = Math.max(1, Math.round(c.offsetHeight * dpr));
+		}
+		const ctx = overlay.getContext("2d")!;
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.clearRect(0, 0, overlay.width, overlay.height);
+		overlayDrawn = false;
+		const kx = overlay.width / sizeW, ky = overlay.height / sizeH;
+		const roots = new Map<PIXI.Container, PlaneState>();
+		for (const st of planes.values()) if (st.out.parent === app.stage && st.out.alpha > 0) { roots.set(st.container, st); roots.set(st.hudLo.container, st); roots.set(st.hudHi.container, st); roots.set(st.comp, st); }
+		for (const [sp, a] of overlayText) {
+			if (!sp.visible) { overlayText.delete(sp); continue; }
+			let root: PIXI.Container = sp;
+			while (root.parent) root = root.parent;
+			const st = roots.get(root);
+			const alpha = (st?.out.alpha ?? 0) * (a.alpha / 255);
+			if (alpha <= 0) continue;
+			const m = sp.getGlobalTransform(tmpM, false); // root container pixels = canvas pixels; the sprite sits at its box's top-left
+			const k = kx * m.a, pic = sharpMaptext(a, k);
+			if (!pic) continue;
+			// the picture is drawn a whole number of screen pixels per game pixel (pic.unit), the view k: keep the box's anchor (where its text lines up) in place
+			const doc = a.maptext!, ax = /text-align:\s*left|align=.left/.test(doc) ? 0 : /text-align:\s*right|align=.right/.test(doc) ? 1 : 0.5;
+			const bx = kx * m.tx + ax * a.maptextWidth * (k - pic.unit), by = ky * m.ty + a.maptextHeight * (k - pic.unit);
+			ctx.globalAlpha = alpha;
+			ctx.drawImage(pic.img, Math.round(bx - pic.x), Math.round(by - pic.y));
+			overlayDrawn = true;
+		}
+		ctx.globalAlpha = 1;
 	}
 	const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
 	(globalThis as Record<string, unknown>).pixiDebug = { app, planes, get sorted() { return sorted; } }; // probes (worker-boot --probe)

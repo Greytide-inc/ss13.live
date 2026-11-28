@@ -3136,9 +3136,10 @@ rt.def("/mob/living/silicon/ai/proc/can_buckle", function can_buckle(f: Frame) {
 });
 
 
+// tg_js: hidden: an AI has nothing to resist, so the button did nothing.
 rt.def("/mob/living/silicon/ai/resist", function resist(f: Frame) {
 	return f.dot;
-}, false, { verb: { name: "Resist", category: "IC" } });
+}, false, { hidden: true, verb: { name: "Resist", category: "IC" } });
 
 
 rt.def("/mob/living/silicon/ai/proc/attack_slime", function attack_slime(f: Frame, user: Value) {

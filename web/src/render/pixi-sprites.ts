@@ -5,7 +5,7 @@ import * as PIXI from "pixi.js";
 import { cellRect, dirIndex } from "../dmi/dmi.js";
 import { findState } from "./sprite-lookup.js";
 import { byondMatrixToCanvas } from "./byond-transform.js";
-import { drawMaptext, maptextBoxRect } from "./maptext.js";
+import { drawMaptext, maptextBoxRect, maptextOutlined } from "./maptext.js";
 import { frameForState, isLighting, matrixTintedRect, TILE_PX, type LoadedIcon } from "./station-client.js";
 import { sameFit } from "./inc-place.js";
 import { icons, type DrawItem, type HudFit } from "./client-scene.js";
@@ -21,6 +21,15 @@ const sources = new WeakMap<HTMLImageElement, PIXI.TextureSource>();
 const frames = new Map<string, PIXI.Texture>(); // "icon|x,y,w,h" -> a cell of the sheet
 const canvasTex = new WeakMap<HTMLCanvasElement, PIXI.Texture>();
 const maptexts = new Map<string, PIXI.Texture>();
+
+/** Outlined maptext (speech) drawn sharp by pixi-view's text overlay instead of into the plane: each is a blank sprite that
+ *  keeps the text's place (moved, shifted and HUD-fitted like any sprite), mapped to its appearance. Off: drawn into the plane as before. */
+export const overlayText = new Map<PIXI.Sprite, Appearance>();
+let overlayOn = false;
+export function setTextOverlay(on: boolean): void {
+	overlayOn = on;
+	if (!on) overlayText.clear();
+}
 
 export function nearest<T extends PIXI.TextureSource>(s: T): T {
 	s.scaleMode = "nearest";
@@ -130,6 +139,7 @@ export function sprite(st: LayerState): PIXI.Sprite {
 	}
 	st.used++;
 	s.visible = true;
+	if (overlayText.size) overlayText.delete(s); // the caller sets what it draws now
 	return s;
 }
 
@@ -215,9 +225,11 @@ export function place(st: LayerState, a: Appearance, originX: number, originY: n
 		}
 	}
 	if (withMaptext && a.maptext) {
-		const m = maptextSprite(a, originX + a.pixelX, originY - a.pixelY);
+		const sharp = overlayOn && maptextOutlined(a);
+		const m = sharp ? { tex: PIXI.Texture.EMPTY, ...maptextBoxRect(a, originX + a.pixelX, originY - a.pixelY, TILE_PX) } : maptextSprite(a, originX + a.pixelX, originY - a.pixelY);
 		if (m) {
 			const s = sprite(st);
+			if (sharp) overlayText.set(s, a);
 			s.texture = m.tex;
 			s.tint = 0xffffff;
 			s.alpha = 1;

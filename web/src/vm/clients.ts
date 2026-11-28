@@ -92,6 +92,13 @@ const verbCommand = (p: DMProc): string => {
 	return n;
 };
 
+/** The side panel tab a verb is listed in, or null: `set category = ""`, `set hidden` and a name starting with "." (BYOND hides those) get none; no category is "Commands". */
+export const panelTab = (p: DMProc): string | null => {
+	const cat = p.verb?.category;
+	if (cat === "" || p.attributes & ProcAttr.Hidden || verbCommand(p).startsWith(".")) return null;
+	return cat ?? "Commands";
+};
+
 const READ_ONLY = new Set(["key", "ckey", "address", "computer_id", "connection", "byond_version", "byond_build"]);
 
 /** A value as plain JSON data (objects by type and name, files by path). */
@@ -587,7 +594,7 @@ export class Clients {
 	// Stat() runs for each client at most once a second (guess: the BYOND reference wasn't readable here; DreamSeeker
 	// refreshes the panel about that often). `statpanel("X")` records tab X and says whether X is the one shown
 	// (client.statpanel); stat() lines are kept only for the shown panel. Verb categories are extra tabs after those
-	// (default category "Commands"; `set category = null` and `set hidden` verbs are skipped). A stat tab appears only
+	// (default category "Commands"; `set category = null`, `set hidden` and dot-named verbs are skipped: panelTab). A stat tab appears only
 	// once statpanel() named it; the first one seen becomes client.statpanel if it was empty.
 	// Not modelled: icons next to atoms, Stat() sleeping, per-tab refresh rates.
 
@@ -619,9 +626,9 @@ export class Clients {
 		if (!ctx.active && ctx.tabs.length) { c.setVar("statpanel", ctx.tabs[0]); ctx = run(); }
 		const verbTabs = new Map<string, { name: string; cmd: string }[]>();
 		for (const src of [usr, c]) if (src) for (const p of this.runtimeVerbs(src)) {
-			const cat = p.verb?.category;
-			if (cat === "" || p.attributes & ProcAttr.Hidden) continue;
-			const k = cat ?? "Commands", cmd = verbCommand(p);
+			const k = panelTab(p);
+			if (k === null) continue;
+			const cmd = verbCommand(p);
 			let l = verbTabs.get(k);
 			if (!l) verbTabs.set(k, (l = []));
 			if (!l.some((x) => x.cmd === cmd)) l.push({ name: String(verbDef(p, (q) => q.verb?.name)?.verb!.name ?? p.name).replace(/_/g, " "), cmd });
