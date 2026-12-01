@@ -2,7 +2,7 @@
 
 A standalone fork of Space Station 13 as it was on /tg/station in 2017, with quality-of-life features brought over from modern tg, running in a web browser with no BYOND. The whole game, about 400,000 lines of DM in its original form, now lives as TypeScript that you edit directly (a small subset of the language, shown below), and a TypeScript engine runs it. It plays single-player in one browser tab with nothing else running, or multiplayer through a small Node server: station, jobs, HUD, chat, tgui windows, sound, and round end and restart.
 
-Play it at https://ss13.live. Singleplayer is always there and runs on your own computer; Multiplayer opens when the game server is up, and the page shows whether it is.
+Play it at https://ss13.live. Singleplayer is always there and runs on your own computer; Multiplayer (https://play.ss13.live) opens when the game server is up, and the page shows whether it is.
 
 There is also a Creative mode: an endless flat floor where you can't be hurt and can build and spawn what you like, with no round, no announcements and no random events (`?map=creative` on the game page).
 
@@ -39,7 +39,7 @@ You need Node 24.
 ```bash
 cd web
 npm install
-npm run build:static          # builds the game in web/dist/
+npm run build:static          # builds the game in web/dist/ (~2 min and ~3 GB RAM the first time: it saves the lobby world)
 python3 -m http.server 8013 --directory dist
 ```
 
@@ -62,8 +62,9 @@ More commands are in [web/README.md](web/README.md). The rules for editing game 
 | Folder | Contents |
 |---|---|
 | `web/game/` | Game code (TypeScript) |
-| `web/src/` | Engine: `vm/` runs the game, `render/` draws, `worker/` is the game thread (the code that runs inside the Web Worker), plus `dmi/`, `vfs/`, `appearance/` |
+| `web/src/` | Engine: `vm/` runs the game, `render/` draws, `worker/` is the game thread (the code that runs inside the Web Worker), `translate/` is the compiler for game code, `tools/` the headless boot and check tools, plus `dmi/`, `vfs/`, `appearance/` |
 | `web/worker/` | The game page (`index.html` and its scripts): the client side, despite the folder's name |
+| `web/draw/`, `web/gallery/`, `web/skin/` | Developer test pages |
 | `web/site/` | The landing page at ss13.live |
 | `web/tests/` | Tests |
 | `web/tools/` | Build, boot, profiling and check scripts |

@@ -10,7 +10,7 @@
 // --no-click-now: a click waits for the next tick, as before netcode step 1 (by default it runs when it arrives and its answer goes out at once).
 // --empty-reset S: once everyone has left a world, a fresh one starts after S seconds with nobody back (default 900; 0 = never), so a
 //   visitor hours later doesn't walk into a dark, half-dead station.
-// --lobby: a normal round: every player arrives in tg's lobby (character setup, job preferences, Ready / late-join themselves).
+// --lobby: a normal round: every player arrives in tg's lobby (character setup, job preferences, Ready / late-join themselves). The first world after the server starts, and the one after an --empty-reset, start the round a second after the first player reaches the lobby (they Join Game at once); a world after a played round keeps the countdown.
 // Who is admin, and kick/ban. Behind a proxy (Caddy on this machine)
 //   every socket is local, so a local connection that carries X-Forwarded-For is a proxied player: its address is the last entry (the
 //   proxy's own). Being on this machine never makes a player admin: only a secret in the hello does (the page sends ?adminkey=). The host
@@ -207,8 +207,12 @@ function spawnWorker() {
 }
 // ps-rounds: tg called world.Reboot(): end this world's thread and start the next one; the connected players stay connected
 // and arrive in the new world's lobby (the first one is its start player, the rest connect as later hellos do).
-function nextRound() {
+// A world built for whoever turns up (the first after the server starts, or after an empty reset) skips the lobby countdown:
+// someone who finds the site with nobody there joins at once instead of waiting minutes. A round that ends in play keeps it.
+let forArrivals = true;
+function nextRound(empty = false) {
 	const old = worker;
+	forArrivals = empty;
 	round++; replacedAway.clear(); roundBans.keys.clear(); roundBans.blocks.clear(); // a new world answers no old disconnects; boot votes last one round
 	out(`[server] round over: starting world ${round} for ${clients.size} connected player(s)`);
 	started = false; workerReady = false; roundStarted = false; roundStartAt = 0; mapName = null; tickLines = 0;
@@ -310,7 +314,7 @@ function emptyCheck() {
 		emptyTimer = null;
 		if (clients.size || shuttingDown) return;
 		out(`[server] nobody connected for ${EMPTY_RESET_S} s: a fresh world`);
-		nextRound();
+		nextRound(true);
 	}, EMPTY_RESET_S * 1000);
 }
 function tryStart() {
@@ -329,6 +333,8 @@ function tryStart() {
 		if (map && !/^box(station)?$/i.test(map)) start.map = map; // Box is the default (and its snapshot is the plain one)
 		// test aids (tools/rounds-check.mjs): short rounds. --autojoin JOB late-joins the first player in every lobby once the round starts.
 		if (opt("--lobby-seconds", null)) start.lobbySeconds = Number(opt("--lobby-seconds"));
+		else if (isLobby && forArrivals) start.lobbySeconds = 1; // the round starts a second after the first player reaches the lobby: they Join Game straight away
+		if (isLobby) out(`[server] lobby countdown: ${start.lobbySeconds ? `${start.lobbySeconds} s` : "normal"}${forArrivals ? " (a world for whoever arrives)" : ""}`);
 		if (opt("--autojoin", null)) start.autojoin = opt("--autojoin");
 		if (opt("--endround", null)) start.endround = Number(opt("--endround"));
 		if (opt("--rounddelay", null)) start.rounddelay = Number(opt("--rounddelay"));
