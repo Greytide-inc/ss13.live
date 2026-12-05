@@ -158,7 +158,8 @@ rt.def("/obj/singularity/energy_ball/proc/new_mini_ball", function* new_mini_bal
 	}
 	(EB = (yield* new_(T("/obj/singularity/energy_ball"), this.loc, 0, 1))).transform *= pick(0.3, 0.4, 0.5, 0.6, 0.7);
 	let I: Value = icon(this.icon, this.icon_state, this.dir);
-	orbitsize -= (orbitsize = (I.Width() + I.Height()) * pick(0.4, 0.5, 0.6, 0.7, 0.8)) / rt.world().icon_size * (rt.world().icon_size * 0.25);
+	orbitsize = (I.Width() + I.Height()) * pick(0.4, 0.5, 0.6, 0.7, 0.8);
+	orbitsize -= orbitsize / rt.world().icon_size * (rt.world().icon_size * 0.25);
 	yield* EB.orbit(this, orbitsize, pick(0, 1), rand(10, 25), pick(3, 4, 5, 6, 36));
 	return f.dot;
 }, true);

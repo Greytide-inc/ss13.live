@@ -7,6 +7,7 @@ import { loadGame } from "../src/tools/game-tree.js";
 import { VM } from "../src/vm/interpreter.js";
 import { DMList, DMObject } from "../src/vm/objects.js";
 import type { Value } from "../src/vm/value.js";
+import { override, P } from "../src/translate/runtime.js";
 
 const { tree, install } = await loadGame();
 const vm = new VM(tree);
@@ -110,6 +111,22 @@ rule("ghost: brighten_color moves each channel 40% toward white", () => {
 	const g = bare("/mob/dead/observer");
 	return [call(g, "brighten_color", "000000"), call(g, "brighten_color", "f00"), call(g, "brighten_color", "ffffff"), call(g, "brighten_color", "abcd")];
 }, ["666666", "f66666", "ffffff", 0]);
+// The orbit radius tg works out: half the icon's width+height, less a quarter (32x32 icon: 32 - 8 = 24). The real orbit is
+// swapped for one that notes the radius. Bug 2026-12-05: `r -= (r = A) / ...` read r as null first, so the radius was -8.
+const radii: Value[] = [];
+override(P("/atom/movable/proc/orbit"), function* (_f: unknown, _A: Value, radius: Value, _c: Value, _s: Value, _seg: Value, _pre: Value, _lock: Value) { radii.push(radius); return null; }, true);
+rule("ghost: Orbit circles a 32x32 thing at radius 24", () => {
+	radii.length = 0;
+	call(bare("/mob/dead/observer"), "ManualFollow", bare("/obj/item/weapon/wrench"));
+	return radii;
+}, [24]);
+rule("ghost: an orbiting ghost glides at the speed of what it orbits", () => {
+	const g = bare("/mob/dead/observer", { glide_size: 32 }), h = bare("/mob/living/carbon/human", { glide_size: 10 });
+	const o = bare("/datum/orbit", { orbiter: g, orbiting: h, lock: 1 });
+	g.setVar("orbiting", o);
+	call(o, "Check", bare("/obj/structure/table"));
+	return g.getVar("glide_size");
+}, 10);
 
 // ---- vending (game/code/game/machinery/vending.ts) ----
 const stock = (pairs: [number, number][]) => new DMList(pairs.map(([amount, max_amount]) => bare("/datum/data/vending_product", { amount, max_amount })));

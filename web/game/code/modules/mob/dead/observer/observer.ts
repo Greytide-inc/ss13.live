@@ -416,7 +416,8 @@ rt.def("/mob/dead/observer/proc/ManualFollow", function* ManualFollow(f: Frame, 
 		return f.dot;
 	}
 	let I: Value = icon(target.icon, target.icon_state, target.dir);
-	orbitsize -= (orbitsize = (I.Width() + I.Height()) * 0.5) / rt.world().icon_size * (rt.world().icon_size * 0.25);
+	orbitsize = (I.Width() + I.Height()) * 0.5;
+	orbitsize -= orbitsize / rt.world().icon_size * (rt.world().icon_size * 0.25);
 	if (this.orbiting && this.orbiting.orbiting != target) {
 		to_chat(this, `<span class='notice'>Now orbiting ${target}.</span>`);
 	}

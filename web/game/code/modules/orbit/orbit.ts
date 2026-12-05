@@ -74,6 +74,9 @@ rt.def("/datum/orbit/proc/Check", function* Check(f: Frame, targetloc: Value) {
 		yield* this.orbiter.stop_orbit();
 		return f.dot;
 	}
+	// tg_js: the orbiter glides at the orbited thing's speed (later tg does the same). It kept its own: a ghost that had flown fast jumped
+	// ahead of a walking player each step, and its camera (which takes the faster glide of the two) with it.
+	if (rt.istype(this.orbiting, T("/atom/movable"))) this.orbiter.glide_size = this.orbiting.glide_size;
 	this.orbiter.loc = targetloc;
 	yield* this.orbiter.update_parallax_contents();
 	this.lastloc = this.orbiter.loc;
@@ -100,7 +103,7 @@ rt.def("/atom/movable/proc/orbit", function* orbit(f: Frame, A: Value, radius: V
 	if (pre_rotation) {
 		M = matrix(this.transform);
 		pre_rot = 90;
-		if (!clockwise || rt.istype(this, T("/mob/dead/observer"))) { // tg_js: ghosts keep tg's -90 lean while orbiting clockwise
+		if (!clockwise) {
 			pre_rot = -90;
 		}
 		M.Turn(pre_rot);
