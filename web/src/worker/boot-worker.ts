@@ -289,6 +289,21 @@ async function run(opts: StartMsg): Promise<void> {
 	// Real-time pacing (after round start, or from the lobby join): see pace.ts.
 	const pace: Pace = { wall: 0, tick: 0 };
 	let endRoundAt: number | null = null; // world.time to end the round at (-1: done)
+	// The server (tools/server.mjs --log-dir) keeps tg's own game.log and attack.log lines (say, OOC, PDA, bombs, attacks,
+	// admin actions) in its round log: in the world they live only in memory and are gone when the world ends. Never sent to players.
+	// Hooked twice: here (a fresh start writes the logs' first lines while starting) and again after startWorld, because
+	// loading a snapshot replaces the file layer and drops the hook (the live server starts from one: no chat was logged).
+	let gameLogAppend: ((p: string, text: string) => boolean) | null = null;
+	const hookGameLog = () => {
+		if (!(globalThis as { tgjsServer?: boolean }).tgjsServer || vm.vfs.appendText === gameLogAppend) return;
+		const append = vm.vfs.appendText.bind(vm.vfs);
+		vm.vfs.appendText = gameLogAppend = (p: string, text: string) => {
+			const kind = /^data\/logs\/.*\/(game|attack)\.log$/.exec(p.replace(/\\/g, "/"))?.[1];
+			if (kind) for (const line of text.split("\n")) if (line.trim()) post({ type: "gamelog", line: `[tg ${kind}] ${line}` });
+			return append(p, text);
+		};
+	};
+	hookGameLog();
 	vm.worldLog = (s: string) => {
 		log(s);
 		if (/^Initializations complete/.test(s)) initDone = true;
@@ -322,6 +337,7 @@ async function run(opts: StartMsg): Promise<void> {
 	const wctx: WorldStartCtx = { opts, vm, tree, bundle, log, post, secs, stage, snapNote, startStore, saveStore, skinText, busyWait, ROUND_START_RE, heapMB, yieldNow, freeBytes, world, setTicks: (n) => { ticks = n; }, setInitDone: () => { initDone = true; }, summary: () => stats.summary(), get fatal() { return fatal; } };
 	try {
 		if (await startWorld(wctx) === "snapfail") return;
+		hookGameLog(); // again: a snapshot load dropped the first hook
 		let lastYield = Date.now();
 		const js = makeJoins({ opts, vm, log, post, secs, playerKey, joinJob, lobbyMode, roundstartJoin, wantGender, pace, scenarioText, joins: () => joins,
 			get ticks() { return ticks; }, get initDone() { return initDone; }, get roundStart() { return roundStart; },

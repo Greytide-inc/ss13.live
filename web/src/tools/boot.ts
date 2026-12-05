@@ -430,6 +430,7 @@ try {
 		if (connectKey && !connected && (scen ? initDone : roundStart !== null)) {
 			connected = true;
 			if (scen) holdLobby(vm); // scenario: hold the lobby countdown until the player is Ready, then start the round at once
+			if (scen?.mode) { vm.globals[vm.tree.globalNames.indexOf("master_mode")] = scen.mode; log(`[scenario] game mode set to ${scen.mode}`); } // header `mode: NAME`: the round starts as that mode (what a won game mode vote does)
 			log(`[vm-boot] connecting client ${connectKey} at ${secs()} s wall, world.time ${vm.sched.time}`);
 			const c = vm.clients.connect(connectKey);
 			const mob = c?.getVar("mob");

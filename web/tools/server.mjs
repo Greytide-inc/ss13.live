@@ -352,6 +352,7 @@ function onWorkerMessage(m) {
 	if (m.type === "hotResult") { fs.writeFileSync(path.join(hotDir, `${port}.out.json`), JSON.stringify(m)); return; }
 	if (m.type === "worker-ready") { workerReady = true; out("[server] worker ready, waiting for the first player"); tryStart(); return; }
 	if (m.type === "log") { out(m.line); const b = /^\[server-ban\] ([a-z0-9@]+) (\S+)$/.exec(m.line); if (b) addBan(b[1], b[2] === "-" ? null : b[2]); const ub = /^\[server-unban\] ([a-z0-9@]+)$/.exec(m.line); if (ub) removeBan(ub[1]); const rb = /^\[server-roundban\] ([a-z0-9@]+) (\S+)$/.exec(m.line); if (rb) addRoundBan(rb[1], rb[2] === "-" ? null : rb[2]); const nm = /^\[server-nextmap\] ([a-z0-9_]+)$/.exec(m.line); if (nm) { nextMap = nm[1]; out(`[server] next world's map: ${nextMap}`); } if (/Game start took/.test(m.line)) { roundStarted = true; roundStartAt = Date.now(); } const mp = /^Loading (.+)\.\.\.$/.exec(m.line); if (mp) mapName = mp[1]; if (/live:/.test(m.line)) tickLines++; }
+	if (m.type === "gamelog") { out(m.line); return; } // tg's game.log/attack.log lines (chat, bombs, attacks): the round log only, never to players
 	if (m.type === "milestone") out(`[server] milestone ${m.name} (${m.s}s)`);
 	if (m.type === "rtIcon") rtIcons.push(m); // replayed to a connecting client (the views it gets use these URLs)
 	if (m.type === "log" || m.type === "milestone" || m.type === "done") { backlog.push(m); if (backlog.length > 500) backlog.shift(); }

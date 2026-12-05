@@ -4,7 +4,7 @@
 // script on the same seed issues the same inputs at the same ticks on any engine.
 //
 // TICK is a tick number, or `Ns` (seconds, 20 ticks a second, e.g. `5s:` or `2.5s:`).
-// A scenario file (web/scenarios/NAME.txt) is a script with header lines `map: NAME`, `job: JOB`, `seed: N`, `length: SECONDS`
+// A scenario file (web/scenarios/NAME.txt) is a script with header lines `map: NAME`, `job: JOB`, `seed: N`, `length: SECONDS`, optional `mode: NAME` (the game mode the round starts as)
 // (parseHeader reads them; parseScript skips them), plus optional, repeatable `expect: REGEX` (some log line must match) and
 // `expect-not: REGEX` (no log line may match): boot.ts --scenario NAME runs it and prints ok/FAIL per line (the page ignores them). No Node imports here: the page worker uses this file too.
 //
@@ -77,9 +77,9 @@ export const TICKS_PER_SECOND = 20;
 
 /** The header of a scenario file: `map: NAME`, `job: JOB`, `seed: N`, `length: SECONDS` (after the spawn), `expect:` / `expect-not:` regexes
  *  (repeatable, in file order). Unset keys are absent. */
-export interface ScenarioHeader { map?: string; job?: string; seed?: number; length?: number; expect?: string[]; expectNot?: string[] }
+export interface ScenarioHeader { map?: string; job?: string; mode?: string; seed?: number; length?: number; expect?: string[]; expectNot?: string[] }
 
-const HEADER_RE = /^(map|job|seed|length|expect-not|expect)\s*:\s*(.*)$/i;
+const HEADER_RE = /^(map|job|mode|seed|length|expect-not|expect)\s*:\s*(.*)$/i;
 
 /** Reads the header lines of a scenario file (comment lines `# job: X` as in the diff scripts don't count). */
 export function parseHeader(src: string): ScenarioHeader {
@@ -88,7 +88,7 @@ export function parseHeader(src: string): ScenarioHeader {
 		const m = HEADER_RE.exec(raw.trim());
 		if (!m) continue;
 		const k = m[1].toLowerCase(), v = m[2].trim();
-		if (k === "map") h.map = v; else if (k === "job") h.job = v;
+		if (k === "map") h.map = v; else if (k === "job") h.job = v; else if (k === "mode") h.mode = v;
 		else if (k === "expect") (h.expect ??= []).push(v);
 		else if (k === "expect-not") (h.expectNot ??= []).push(v);
 		else h[k as "seed" | "length"] = Number(v);

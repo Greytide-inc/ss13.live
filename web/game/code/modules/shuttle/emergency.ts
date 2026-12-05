@@ -401,7 +401,14 @@ rt.def("/obj/docking_port/mobile/emergency/proc/check", function* check(f: Frame
 		if (time_left <= 0 && !GLOB.SSshuttle.emergencyNoEscape) {
 			A_2 = null;
 			for (A_2 of each(GLOB.SSshuttle.mobile)) {
-				yield* (M_3 = A_2).on_emergency_launch();
+				// tg_js: every escape pod flew off in the same tick as the shuttle (~200 ms of a ~280 ms tick, lag logs 2026-12-03).
+				// Pause between pods; after a pause, skip pods deleted meanwhile and stop if the launch was called off.
+				if (rt.tickUsage(f) > GLOB.current_ticklimit) {
+					yield* stoplag();
+					if (this.gc_destroyed || this.mode !== "igniting" || GLOB.SSshuttle.emergencyNoEscape) return f.dot;
+				}
+				if ((M_3 = A_2).gc_destroyed) continue;
+				yield* M_3.on_emergency_launch();
 			}
 			areas = list();
 			E = null;

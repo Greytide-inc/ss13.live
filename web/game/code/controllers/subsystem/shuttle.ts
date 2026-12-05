@@ -548,8 +548,18 @@ rt.def("/datum/controller/subsystem/shuttle/proc/generate_transit_dock", functio
 	new_transit_dock.assigned_area = A;
 	yield* new_transit_dock.setDir(angle2dir(dock_angle));
 	for (i_20 of each(new_transit_dock.assigned_turfs)) {
+		// tg_js: the escape shuttle's strip is ~1,500 turfs, built in one tick (~220 ms here, 300-500 ms on the server, lag logs
+		// 2026-12-03): spread over ticks like the zone search above. The shuttle waits: assigned_transit is only set at the end.
+		if (rt.tickUsage(f) > GLOB.current_ticklimit) {
+			yield* stoplag();
+		}
 		yield* (_T_21 = i_20).ChangeTurf(transit_path);
 		(rt.modField(f, _T_21, "flags", 16777213, rt.bitAnd));
+	}
+	// tg_js: the loop above can pause, so the shuttle or its new dock may have been deleted meanwhile (a shuttle swapped in).
+	if (M.gc_destroyed || new_transit_dock.gc_destroyed) {
+		if (!new_transit_dock.gc_destroyed) yield* qdel(new_transit_dock, { force: 1 });
+		return 0;
 	}
 	M.assigned_transit = new_transit_dock;
 	return 1;

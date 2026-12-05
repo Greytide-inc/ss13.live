@@ -4,6 +4,8 @@ import { parentPort, workerData } from "node:worker_threads";
 import { readFile } from "node:fs/promises";
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { PerformanceObserver, constants } from "node:perf_hooks";
+import { getHeapStatistics } from "node:v8";
 
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
@@ -36,6 +38,15 @@ if (workerData.saves) {
 }
 globalThis.tgjsServer = true; // game code reads this: single-player-only features (zoom out) are off on a server
 globalThis.postMessage = (m) => parentPort.postMessage(m);
+// The worker's "heap N MB" log notes read performance.memory, which only Chrome has: this thread's own heap here.
+if (!performance.memory) Object.defineProperty(performance, "memory", { get: () => ({ usedJSHeapSize: getHeapStatistics().used_heap_size }) });
+// Lag logs (2026-12-03): the server logged 300-500 ms "woke late" stalls and long ticks with no cause. A JS garbage collection
+// of 100 ms or more (TGJS_GC_LOG_MS to change) gets its own round log line, so a stall at the same second is known to be one.
+const gcLogMs = Number(process.env.TGJS_GC_LOG_MS) > 0 ? Number(process.env.TGJS_GC_LOG_MS) : 100; // unset, empty or 0: 100
+const gcKinds = { [constants.NODE_PERFORMANCE_GC_MAJOR]: "full", [constants.NODE_PERFORMANCE_GC_MINOR]: "young", [constants.NODE_PERFORMANCE_GC_INCREMENTAL]: "incremental", [constants.NODE_PERFORMANCE_GC_WEAKCB]: "weak callbacks" };
+new PerformanceObserver((list) => {
+	for (const e of list.getEntries()) if (e.duration >= gcLogMs) parentPort.postMessage({ type: "log", line: `[vm-boot] JS garbage collection ${e.duration.toFixed(0)} ms (${gcKinds[e.detail?.kind] ?? "other"}), heap now ${Math.round(getHeapStatistics().used_heap_size / 1048576)} MB` });
+}).observe({ entryTypes: ["gc"] });
 parentPort.on("message", (data) => { if (typeof globalThis.onmessage === "function") globalThis.onmessage({ data }); });
 await import(pathToFileURL(workerData.script).href);
 parentPort.postMessage({ type: "worker-ready" });

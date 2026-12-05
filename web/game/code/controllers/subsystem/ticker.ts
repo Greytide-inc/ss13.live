@@ -173,20 +173,20 @@ rt.def("/datum/controller/subsystem/ticker/proc/setup", function* setup(f: Frame
 			}
 		}
 		if (!this.mode) {
-			if (!rt.len(f, runnable_modes)) {
-				to_chat(rt.world(), "<B>Unable to choose playable game mode.</B> Reverting to pre-game lobby.");
-				return 0;
+			if (!rt.len(f, runnable_modes)) { // tg_js: too few players for any mode: play extended instead of going back to the lobby forever
+				to_chat(rt.world(), "<B>Unable to choose playable game mode.</B> Starting extended instead.");
+				this.hide_mode = 0;
+				this.mode = (yield* GLOB.config.pick_mode("extended"));
+			} else {
+				this.mode = pickweight(runnable_modes);
 			}
-			this.mode = pickweight(runnable_modes);
 		}
 	} else {
 		this.mode = (yield* GLOB.config.pick_mode(GLOB.master_mode));
-		if (!this.mode.can_start()) {
-			to_chat(rt.world(), `<B>Unable to start ${this.mode.name}.</B> Not enough players, ${this.mode.required_players} players and ${this.mode.required_enemies} eligible antagonists needed. Reverting to pre-game lobby.`);
+		if (!this.mode.can_start()) { // tg_js: play extended instead of going back to the lobby forever
+			to_chat(rt.world(), `<B>Unable to start ${this.mode.name}.</B> Not enough players, ${this.mode.required_players} players and ${this.mode.required_enemies} eligible antagonists needed. Starting extended instead.`);
 			yield* qdel(this.mode);
-			this.mode = null;
-			yield* GLOB.SSjob.ResetOccupations();
-			return 0;
+			this.mode = (yield* GLOB.config.pick_mode("extended"));
 		}
 	}
 	if (rt.tickUsage(f) > GLOB.current_ticklimit) {
@@ -200,6 +200,15 @@ rt.def("/datum/controller/subsystem/ticker/proc/setup", function* setup(f: Frame
 	yield* GLOB.SSjob.DivideOccupations();
 	if (rt.tickUsage(f) > GLOB.current_ticklimit) {
 		yield* stoplag();
+	}
+	if (!can_continue && !GLOB.Debug2 && this.mode.config_tag != "extended") { // tg_js: the mode found no one to make its bad guys: play extended instead of going back to the lobby forever
+		to_chat(rt.world(), `<B>Unable to set up ${this.mode.name}.</B> Starting extended instead.`);
+		yield* qdel(this.mode);
+		yield* GLOB.SSjob.ResetOccupations();
+		this.hide_mode = 0;
+		this.mode = (yield* GLOB.config.pick_mode("extended"));
+		can_continue = (yield* this.mode.pre_setup());
+		yield* GLOB.SSjob.DivideOccupations();
 	}
 	if (!GLOB.Debug2) {
 		if (!can_continue) {

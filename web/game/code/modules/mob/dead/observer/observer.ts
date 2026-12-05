@@ -64,6 +64,7 @@ rt.type(5096, "/mob/dead/observer", "/mob/dead", {
 	sight: 60,
 	see_invisible: 60,
 	see_in_dark: 100,
+	lighting_alpha: 0, // ss13.live: ghosts start with no darkness (LIGHTING_PLANE_ALPHA_INVISIBLE); Toggle Darkness still cycles it
 	invisibility: 60,
 });
 
