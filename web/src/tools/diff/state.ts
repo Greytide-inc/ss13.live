@@ -19,14 +19,7 @@
 import { closeSync, openSync, writeSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import type { Frame, VM } from "../../vm/interpreter.js";
-import { DMProc, DMType, ListLiteral, Resource } from "../../vm/objtree.js";
-import { DMList, DMObject, taggedDatums, type VarShape } from "../../vm/objects.js";
-import { GCFlag, heap } from "../../vm/gc.js";
-import { refNext } from "../../vm/refs.js";
-import { DMAtom, Kind } from "../../vm/world.js";
-import type { Thread } from "../../vm/scheduler.js";
-import type { Value } from "../../vm/value.js";
+import { type Frame, type VM, DMProc, DMType, ListLiteral, Resource, DMList, DMObject, taggedDatums, type VarShape, GCFlag, heap, refNext, DMAtom, Kind, type Thread, type Value } from "../../vm/index.js";
 
 const sha = (s: string): string => createHash("sha1").update(s).digest("hex").slice(0, 12);
 /** atoms' vars kept outside `vals` (written out from the atom's own fields) or derived from the type. */

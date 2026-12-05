@@ -1,5 +1,5 @@
 // sw-popup.test - the offline copy (?offline=1) serves popup.html to a sandboxed frame with the server stopped (headless Chromium, copy of web/dist).
-// Usage: node tests/static/sw-popup.test.mjs   (copies dist to build/sw-popup-test, ~150 MB; about 1 minute)
+// Usage: npm run test:sw-popup (fails on purpose until the offline-popup bug is fixed; copies dist to build/sw-popup-test, ~150 MB; about 1 minute)
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { cpSync, rmSync, readFileSync, existsSync, statSync } from "node:fs";

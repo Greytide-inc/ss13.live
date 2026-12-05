@@ -1,9 +1,7 @@
 // tick-aids-tgui - the boot worker's tgui test aid (?tgui=TYPE, --tgui-set, --tgui-watch, hot2's fresh): opens one window, then logs what changes.
 // Moved out of tick-aids.ts makeTickAids; its state lives in one TguiState object (T), shared by the four steps below.
 
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { refOf } from "../vm/refs.js";
-import { isTruthy, stringify } from "../vm/value.js";
+import { DMList, DMObject, live, refOf, isTruthy, stringify } from "../vm/index.js";
 import { holdLobby } from "./test-aids.js";
 import type { TickAidsCtx } from "./tick-aids.js";
 

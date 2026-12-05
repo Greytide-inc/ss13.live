@@ -1,6 +1,6 @@
 // run-views - each tick's view updates and output for every joined player, moved out of boot-worker.ts's run().
 
-import type { VM } from "../vm/interpreter.js";
+import type { VM } from "../vm/index.js";
 import { zIconsMs } from "./client-view.js";
 import { buildClientView } from "./client-view-dump.js";
 import type { StartMsg } from "./messages.js";

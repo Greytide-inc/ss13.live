@@ -17,15 +17,8 @@
 //   expose their JS locals with `f.vars`; the temporary threads are marked `rootsKnown` so safe points
 //   (locate(ref), new /savefile, a Del() candidate's release on return) still run inside them.
 
-import { EndProc, Frame, GenRequest, type VM } from "../vm/interpreter.js";
-import { live } from "../vm/objects.js";
-import { isTruthy, type Value } from "../vm/value.js";
-import { DMProc } from "../vm/objtree.js";
-import type { ProcMeta } from "../vm/json.js";
+import { EndProc, Frame, GenRequest, type VM, live, isTruthy, type Value, DMProc, type ProcMeta, errorSource, noteBundle, declaredPaths, setGlobalInit, setTailStarter } from "../vm/index.js";
 import { installFastAir } from "./fast-air.js";
-import { errorSource, noteBundle } from "./error-lines.js";
-import { declaredPaths, setGlobalInit } from "../vm/typedefs.js";
-import { setTailStarter } from "../vm/snapshot.js";
 import { vm, setVM, defs, plain, gens, nParams, natives, fullStack, enterHook, setHook, type PlainFn, type GenFn, type Gen } from "./runtime-state.js";
 import { installVarProps } from "./runtime-vars.js";
 import { startTail } from "./runtime-new.js";
@@ -36,12 +29,12 @@ export * from "./runtime-calls.js";
 export * from "./runtime-ops.js";
 export * from "./runtime-vars.js";
 // the game files declare the type tree, globals and string table with these (src/vm/typedefs.ts).
-export { type, typePath, procRef, globals, maps, procDecls } from "../vm/typedefs.js";
+export { type, typePath, procRef, globals, maps, procDecls } from "../vm/index.js";
 
-export { add, subtract, multiply, divide, modulus, power, bitAnd, bitOr, bitXor, shiftLeft, shiftRight } from "../vm/interpreter.js";
-export { isTruthy as truthy, isEqual } from "../vm/value.js";
-export type { Frame } from "../vm/interpreter.js";
-export type { Value } from "../vm/value.js";
+export { add, subtract, multiply, divide, modulus, power, bitAnd, bitOr, bitXor, shiftLeft, shiftRight } from "../vm/index.js";
+export { isTruthy as truthy, isEqual } from "../vm/index.js";
+export type { Frame } from "../vm/index.js";
+export type { Value } from "../vm/index.js";
 
 
 export { EndProc };

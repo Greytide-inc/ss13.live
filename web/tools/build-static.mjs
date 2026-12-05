@@ -46,7 +46,7 @@ for (const f of ["vfs-bundle.json", "icon-sizes.json"]) cp(`web/build/${f}`, `we
 		if (r.status !== 0) throw new Error(`tools/translate-tg.mjs failed (exit ${r.status})`);
 	}
 	cp("web/build/translated-tg.js", "web/build/translated-tg.js");
-	cp("web/build/translated-tg.lines.json", "web/build/translated-tg.lines.json"); // read on the first runtime error (src/translate/error-lines.ts)
+	cp("web/build/translated-tg.lines.json", "web/build/translated-tg.lines.json"); // read on the first runtime error (src/vm/error-lines.ts)
 	cp("web/build/game-types.js", "web/build/game-types.js"); // step 3: the type tree, globals and strings (every page load)
 }
 cp("web/build/dist/src", "web/build/dist/src");

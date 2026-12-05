@@ -1,8 +1,7 @@
 // tick-aids-scenes - the boot worker's one-shot scene aids (?ride, ?crew, ?shoot, ?shake, ?goto, ?setup, ?lie), moved out of tick-aids.ts makeTickAids.
 // Each make...(ctx) holds its own state and returns the step run once per tick.
 
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { stringify } from "../vm/value.js";
+import { DMList, DMObject, live, stringify } from "../vm/index.js";
 import type { TickAidsCtx } from "./tick-aids.js";
 
 export function makeRide(ctx: TickAidsCtx) {

@@ -5,9 +5,7 @@
 import { pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ObjectTree } from "../vm/objtree.js";
-import { gameProgram } from "../vm/typedefs.js";
-import type { VM } from "../vm/interpreter.js";
+import { ObjectTree, gameProgram, type VM } from "../vm/index.js";
 
 // build/dist/src/tools/game-tree.js -> up 4 to web/
 let webDir = dirname(fileURLToPath(import.meta.url));

@@ -2,12 +2,7 @@
 // a generator proc called from one runs on a temporary thread), the per-call-site method caches (methodSite) and
 // try/catch. Split out of runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, genFramePool, MOVE_HOOKS, GenRequest } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { ArgsType } from "../vm/args-type.js";
-import { asDMError, DMRuntimeError, type Value } from "../vm/value.js";
-import { DMProc, DMType } from "../vm/objtree.js";
-import { Thread } from "../vm/scheduler.js";
+import { EndProc, Frame, genFramePool, MOVE_HOOKS, GenRequest, DMList, DMObject, live, ArgsType, asDMError, DMRuntimeError, type Value, DMProc, DMType, Thread } from "../vm/index.js";
 import { vm, plainFrames, plain, gens, nParams, natives, openTries, fullStack, enterHook, newPlainProc, setNewPlainProc, type PlainFn, type GenFn, type Gen, type GenLike } from "./runtime-state.js";
 import { invoke, EntryCall } from "./runtime.js";
 import { g, gCallSrc, gCallName } from "./runtime-gen.js";

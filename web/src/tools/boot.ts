@@ -49,19 +49,11 @@ import { pathToFileURL } from "node:url";
 import { dirname } from "node:path";
 import { resolve } from "node:path";
 import { repoRoot } from "./repo-root.js";
-import { VM, type RuntimeErrorRecord } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { refOf } from "../vm/refs.js";
-import { isTruthy } from "../vm/value.js";
-import { Kind } from "../vm/world.js";
-import { ObjectTree } from "../vm/objtree.js";
-import { gameProgram } from "../vm/typedefs.js";
+import { VM, type RuntimeErrorRecord, DMList, DMObject, live, refOf, isTruthy, Kind, ObjectTree, gameProgram, loadSnapshot, resumeWorld, saveSnapshot, TAIL_MARK, stress, stressStart, stressTakeGc, gcFrom, diffHook, setUpCreative } from "../vm/index.js";
 import { Vfs } from "../vfs/vfs.js";
 import { iconLoader, iconStatesReader } from "../dmi/dmi-node.js";
 import { iconSizeReader } from "./dmi-size.js";
 import { dumpClients } from "./client-dump.js";
-import { loadSnapshot, resumeWorld, saveSnapshot } from "../vm/snapshot.js";
-import { TAIL_MARK } from "../vm/scheduler.js";
 import { gzipSync } from "node:zlib";
 import { Session } from "node:inspector";
 import { dumpWorld } from "./dk1-dump.js";
@@ -69,11 +61,8 @@ import { ScriptPlayer, parseHeader, TICKS_PER_SECOND } from "../worker/scenario-
 import { holdLobby, readyAtRoundStart, restoreJobPrefs } from "../worker/test-aids.js";
 import { gunzipSync } from "node:zlib";
 import { BombProbe } from "./bomb1-probe.js";
-import { stress, stressStart, stressTakeGc, gcFrom } from "../vm/stress-log.js";
-import { diffHook } from "../vm/clockhook.js";
 import { randomInt } from "node:crypto";
 import type { VfsBundle } from "../vfs/bundle-format.js";
-import { setUpCreative } from "../vm/creative-map.js";
 
 const argv = process.argv.slice(2);
 const opt = (name: string, dflt: string) => {
@@ -103,7 +92,7 @@ let connected = false;
 const joinJob = opt("--join", scen?.job ?? "");
 const wantGender = opt("--gender", "");
 let joinTick: number | null = null;
-let savedJobPrefs: Record<string, import("../vm/value.js").Value> | null = null;
+let savedJobPrefs: Record<string, import("../vm/index.js").Value> | null = null;
 let genderClickAt = -1;
 const endRoundArg = opt("--endround", "");
 let endRoundAt: number | null = null; // world.time to set SSticker.force_ending

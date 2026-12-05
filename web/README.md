@@ -15,7 +15,7 @@ npm run build:static                    # full (~2 min): saved worlds, loads in 
 
 | Command | What it does |
 |---|---|
-| `npm test` | Every quick test (engine, page, drawing, icons, VFS, compare-logs, tgui fixtures; ~22 s: up to 8 at once, output in list order; `TEST_JOBS=1 npm test` runs them one by one), listed in `tests/all.mjs`: a new test goes there; one that measures real time goes in its `ALONE` list. Doesn't compile `game/`: run `node tools/translate-tg.mjs` after a game edit |
+| `npm test` | Every quick test (engine, page, drawing, icons, VFS, compare-logs, tgui fixtures; ~22 s: up to 8 at once, output in list order; `TEST_JOBS=1 npm test` runs them one by one), listed in `tests/all.mjs`: a new test goes there; one that measures real time goes in its `ALONE` list. Doesn't compile `game/`: run `node tools/translate-tg.mjs` after a game edit (it makes the game bundle and two other generated files only when missing, so a fresh copy passes) |
 | `npm run boot-check -- [--twice] NAME` | Boot headless in Node (~3.5 min), check the log: the 26 boot milestones in order (list in `src/tools/compare-logs.ts`) and no runtime. Rebundles `game/` when it changed. Exit 0 = clean |
 | `npm run build:static [-- --no-snapshot] [-- --dist build/NAME-dist]` | Build `dist/` (the game page) or your own test copy with `--dist`. Full builds save worlds for Box, Runtime and creative mode |
 | `node tools/csp.mjs` | After any edit to `worker/index.html`'s inline script: refreshes its CSP hashes (else the page runs nothing and never connects; `npm test` catches it) |

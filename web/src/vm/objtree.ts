@@ -10,7 +10,7 @@ import { NATIVE_PROCS } from "./native-procs.js";
 import type { Value } from "./value.js";
 import type { Frame, GenRequest } from "./interpreter.js";
 import { byondMarkers } from "./markers.js";
-import { procStart } from "../translate/error-lines.js";
+import { procStart } from "./error-lines.js";
 
 /** A 'file' literal such as 'icons/obj/foo.dmi'. Path is relative to the repo root.
  *  `compiled` marks a compile-time 'resource' literal (in BYOND, an .rsc cache entry), as opposed

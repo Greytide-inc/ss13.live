@@ -12,11 +12,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { VM } from "../vm/interpreter.js";
-import type { DMType } from "../vm/objtree.js";
+import { VM, type DMType, DMList, DMObject, NORTH, SOUTH, EAST, WEST } from "../vm/index.js";
 import { loadGame } from "./game-tree.js";
-import { DMList, DMObject } from "../vm/objects.js";
-import { NORTH, SOUTH, EAST, WEST } from "../vm/world.js";
 import { Vfs } from "../vfs/vfs.js";
 import type { VfsBundle } from "../vfs/bundle-format.js";
 import { buildAppearance, type BuiltAppearance } from "../appearance/appearance.js";

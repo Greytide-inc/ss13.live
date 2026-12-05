@@ -1,11 +1,7 @@
 // dk1-dump - One line per turf of the whole world (type, colour, area, flags, opacity, atmos neighbours, air, non-mob contents),
 // for comparing what the arrivals shuttle dock leaves behind between two builds. boot.ts calls it when DK_DUMP=FILE is set,
 // at the first tick boundary at or after world.time DK_DUMP_AT.
-import type { VM } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { Kind, type DMAtom } from "../vm/world.js";
-import { jsonEncode } from "../vm/natives-text.js";
-import type { Value } from "../vm/value.js";
+import { type VM, DMList, DMObject, live, Kind, type DMAtom, jsonEncode, type Value } from "../vm/index.js";
 
 const s = (v: Value): string => (v === null || v === undefined ? "" : typeof v === "object" && v instanceof DMObject && !(v instanceof DMList) ? `<${v.type.path}>` : v instanceof DMList ? jsonEncode(v) : String(v));
 

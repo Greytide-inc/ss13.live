@@ -2,12 +2,7 @@
 // vars read as properties, fields and indexes, modify and increment, and the for-loop `next`. Split out of
 // runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { Frame, formatString, cmpGe, cmpGt, cmpLe, cmpLt, type VM } from "../vm/interpreter.js";
-import { DMList, DMObject, FieldIC, listAndInPlace, listAssignFrom, listOr, listXor, live } from "../vm/objects.js";
-import { add, bitAnd, bitOr, bitXor, subtract } from "../vm/interpreter.js";
-import { type Value } from "../vm/value.js";
-import { DMType, Resource } from "../vm/objtree.js";
-import { GCNode, heap } from "../vm/gc.js";
+import { Frame, formatString, cmpGe, cmpGt, cmpLe, cmpLt, type VM, DMList, DMObject, FieldIC, listAndInPlace, listAssignFrom, listOr, listXor, live, add, bitAnd, bitOr, bitXor, subtract, type Value, DMType, Resource, GCNode, heap } from "../vm/index.js";
 import { vm } from "./runtime-state.js";
 
 // ---- values ---------------------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 // Node DMI loader (src/dmi/dmi-node.ts). Catches typos in hand-picked type paths/icon_states before
 // they reach the drawing page. Does not check dir/frame validity, just "does this state exist".
 //
-// Usage: part of npm test (needs web/build/2c/appearances.json: run npm run appearance-dump first).
+// Usage: part of npm test (needs web/build/2c/appearances.json: npm test makes it when missing, or npm run appearance-dump).
 
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

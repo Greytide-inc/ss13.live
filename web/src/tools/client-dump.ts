@@ -10,7 +10,7 @@ import { dirname, relative, resolve } from "node:path";
 import { encodeDmi } from "../dmi/dmi-node.js";
 import { evalRecipe } from "../dmi/icon-ops.js";
 import { repoRoot } from "./repo-root.js";
-import type { VM } from "../vm/interpreter.js";
+import type { VM } from "../vm/index.js";
 import { buildClientView } from "../worker/client-view-dump.js";
 
 // The view itself is built by client-view.ts (browser-safe, shared with the worker).

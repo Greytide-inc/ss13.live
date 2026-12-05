@@ -8,12 +8,7 @@
 // file. Nothing here is loaded unless boot.ts is given --diff.
 import { closeSync, mkdirSync, openSync, readFileSync, rmSync, unlinkSync, writeSync } from "node:fs";
 import { createHash } from "node:crypto";
-import type { Frame, VM } from "../../vm/interpreter.js";
-import type { DMProc } from "../../vm/objtree.js";
-import { clockHook, diffHook } from "../../vm/clockhook.js";
-import { DMList, DMObject } from "../../vm/objects.js";
-import { DMAtom, Kind } from "../../vm/world.js";
-import type { Value } from "../../vm/value.js";
+import { type Frame, type VM, type DMProc, clockHook, diffHook, DMList, DMObject, DMAtom, Kind, type Value } from "../../vm/index.js";
 import { StateDump } from "./state.js";
 
 /** 2017-06-15 12:00:00 UTC: a fixed "today"; noon, so +-12 h of world time stays inside one day. */

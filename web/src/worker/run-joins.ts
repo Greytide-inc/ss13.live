@@ -2,10 +2,7 @@
 // players who come and go while the round runs, late joins, the ?second test aid, and the log lines of where the first player is.
 // makeJoins(ctx) keeps the player records; step() runs once per tick, before the views are sent.
 
-import type { VM } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { refOf } from "../vm/refs.js";
-import { isTruthy, stringify, type Value } from "../vm/value.js";
+import { type VM, DMList, DMObject, live, refOf, isTruthy, stringify, type Value } from "../vm/index.js";
 import { ViewDiffer } from "./client-view.js";
 import { mouseSeen, type Player } from "./input.js";
 import { holdLobby, releaseLobby, readyAtRoundStart, restoreJobPrefs } from "./test-aids.js";

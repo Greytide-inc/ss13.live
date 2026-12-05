@@ -2,14 +2,10 @@
 // translated code, type tree, bundle, icon sizes/pixels), the VM with its icon hooks, and the savefile store.
 // loadWorld(ctx) returns what run() and the tick loop use afterwards.
 
-import { VM } from "../vm/interpreter.js";
-import { ObjectTree } from "../vm/objtree.js";
-import { gameProgram } from "../vm/typedefs.js";
+import { VM, ObjectTree, gameProgram, restoreSaves, setUpCreative, SIZE as CREATIVE_SIZE } from "../vm/index.js";
 import { Vfs } from "../vfs/vfs.js";
 import { openStore, isSavedPath, type FileStore } from "../vfs/persist.js";
 import type { VfsBundle } from "../vfs/bundle-format.js";
-import { restoreSaves } from "../vm/persist-replay.js";
-import { setUpCreative, SIZE as CREATIVE_SIZE } from "../vm/creative-map.js";
 import { parseHeader, parseScript } from "./scenario-script.js";
 import { encodeDmi } from "../dmi/png.js";
 import { type IconImage, evalRecipe } from "../dmi/icon-ops.js";

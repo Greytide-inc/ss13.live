@@ -48,8 +48,7 @@
 // is synchronous and the browser only inflates asynchronously. A runtime icon in a view update is sent as
 // a blob: URL of a real .dmi (png.ts encodeDmi), which the page loads like any other sheet.
 
-import { DMObject } from "../vm/objects.js";
-import { live } from "../vm/objects.js";
+import { DMObject, live, stressStart } from "../vm/index.js";
 import { ScriptPlayer } from "./scenario-script.js";
 import { makeTickAids } from "./tick-aids.js";
 import { makeRunStats } from "./run-stats.js";
@@ -63,7 +62,6 @@ import { Joins, ckeyOf } from "./joins.js";
 import { parseDmiBytes } from "../dmi/dmi-browser.js";
 import { decodePng, pngIdat } from "../dmi/png.js";
 import { type IconImage, iconFromSheet } from "../dmi/icon-ops.js";
-import { stressStart } from "../vm/stress-log.js";
 import { type Pace, paceStart, paceStep } from "./pace.js";
 import { inputOk } from "./input-check.js";
 import { waitUntil, type WaitMode } from "./tick-wait.js";

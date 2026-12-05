@@ -2,11 +2,7 @@
 // can't sleep, as a done iterator), callFromGen, callGen and InlineCall (a generator proc run inline), the g helpers
 // and gDel. Split out of runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, genFramePool, MOVE_HOOKS, GenRequest } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { asDMError, DMRuntimeError, NotImplementedError, type Value } from "../vm/value.js";
-import { DMProc } from "../vm/objtree.js";
-import { ProcAttr } from "../vm/json.js";
+import { EndProc, Frame, genFramePool, MOVE_HOOKS, GenRequest, DMList, DMObject, live, asDMError, DMRuntimeError, NotImplementedError, type Value, DMProc, ProcAttr } from "../vm/index.js";
 import { vm, plain, gens, nParams, natives, enterHook, type GenLike, type GenFn, type Gen } from "./runtime-state.js";
 import { checkSrc } from "./runtime-ops.js";
 import { Args, resolveArgs, padArgs, callPlain, type ArgKind } from "./runtime-calls.js";

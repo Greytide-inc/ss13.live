@@ -18,7 +18,7 @@ export type Value = null | number | string | DMType | DMProc | Resource | ListLi
 /** A DM runtime error: BYOND logs it, aborts the current proc (which returns its `.`), and the caller continues. */
 export class DMRuntimeError extends Error {
 	constructor(message?: string) {
-		// deep enough to reach the translated proc that raised it (src/translate/error-lines.ts reads the stack).
+		// deep enough to reach the translated proc that raised it (src/vm/error-lines.ts reads the stack).
 		// Runtime errors are rare, so the deeper capture costs nothing per tick.
 		const limit = Error.stackTraceLimit;
 		Error.stackTraceLimit = 200;

@@ -14,11 +14,7 @@
 // update_visuals, process_cell) and code/modules/atmospherics/gasmixtures/gas_mixture.dm (archive, heat_capacity,
 // share, compare, react).
 import * as rt from "./runtime.js";
-import { add, bitAnd, divide, lessThan, multiply, subtract, type VM } from "../vm/interpreter.js";
-import type { Frame } from "../vm/interpreter.js";
-import { DMList, DMObject, FieldIC, live } from "../vm/objects.js";
-import { isEqual, type Value } from "../vm/value.js";
-import type { DMProc, DMType } from "../vm/objtree.js";
+import { add, bitAnd, divide, lessThan, multiply, subtract, type VM, type Frame, DMList, DMObject, FieldIC, live, isEqual, type Value, type DMProc, type DMType } from "../vm/index.js";
 
 let vm: VM;
 const gt = (a: Value, b: Value): boolean => lessThan(b, a);

@@ -2,11 +2,7 @@
 // callDyn (call()()), input, del, spawn, and tails (the rest of a proc after a sleep in a plain proc: sleepThen,
 // spawnTail). Split out of runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, ListEnumerator, NONE } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { describe, NotImplementedError, type Value } from "../vm/value.js";
-import { DMProc } from "../vm/objtree.js";
-import { TAIL_MARK, Thread } from "../vm/scheduler.js";
+import { EndProc, Frame, ListEnumerator, NONE, DMList, DMObject, live, describe, NotImplementedError, type Value, DMProc, TAIL_MARK, Thread } from "../vm/index.js";
 import { vm, plain, gens, nParams, setNewPlainProc, type GenLike, type GenFn, type Gen } from "./runtime-state.js";
 import { Ref, checkSrc, gap, refGet, RefKind } from "./runtime-ops.js";
 import { Args, resolveArgs, callResolved, callGenFromPlain, callPlain, type ArgKind } from "./runtime-calls.js";

@@ -6,13 +6,8 @@
 // of it (a (2*view+1) square, clipped at the map edge) in station.json's tile format (tile-dump.ts).
 // Split out of client-view.ts, which keeps the per-tick view updates.
 
-import type { VM } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { refOf } from "../vm/refs.js";
-import { stringify } from "../vm/value.js";
-import { DMAtom } from "../vm/world.js";
+import { type VM, DMList, DMObject, live, refOf, stringify, DMAtom, type OutMsg } from "../vm/index.js";
 import { buildAppearance } from "../appearance/appearance.js";
-import type { OutMsg } from "../vm/clients.js";
 import { baseViewOf, viewAround } from "./view-sight.js";
 
 const FIRST_OF_EACH = 3;

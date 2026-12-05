@@ -1,7 +1,7 @@
 // shadow-paint.test - the cast shadows painter (src/render/sight-shadow-paint.ts) in headless Chromium: a repaint after the eye moved
 // matches a fresh painter's first paint of the same spot (the old one cleared its counting canvas at 1/16 strength after the first paint,
 // so soft edges came out too dark), and prints the ms a paint takes (software canvas: a browser drawing on the GPU may differ).
-// Usage: npm run build, then node tests/static/shadow-paint.test.mjs   (a few seconds)
+// Usage: part of npm test, or after npx tsc -p .: node tests/static/shadow-paint.test.mjs   (a few seconds)
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, rmSync } from "node:fs";

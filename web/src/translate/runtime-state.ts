@@ -3,9 +3,7 @@
 // runtime.ts: a file can't assign another file's variable, so the two that change (vm, plainFrames) are set only
 // through attach -> setVM.
 
-import type { Frame, GenRequest, ListEnumerator, NativeProc, VM } from "../vm/interpreter.js";
-import type { DMProc } from "../vm/objtree.js";
-import type { Value } from "../vm/value.js";
+import type { Frame, GenRequest, ListEnumerator, NativeProc, VM, DMProc, Value } from "../vm/index.js";
 
 export type PlainFn = (f: Frame, ...args: Value[]) => Value;
 export type GenFn = (f: Frame, ...args: Value[]) => Generator<GenRequest, Value, Value>;

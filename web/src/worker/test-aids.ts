@@ -1,10 +1,7 @@
 // test-aids - Player test aids shared by the page's boot worker and node benches (tools/view-bench.mjs):
 // a round-start join (Ready as one job) and an admin ghost. Plain VM calls, no DOM, no Node imports.
 
-import type { VM } from "../vm/interpreter.js";
-import { DMObject, live } from "../vm/objects.js";
-import { refOf } from "../vm/refs.js";
-import type { Value } from "../vm/value.js";
+import { type VM, DMObject, live, refOf, type Value } from "../vm/index.js";
 
 const JOB_PREFS = ["civilian", "medsci", "engsec"].flatMap((dep) => ["high", "med", "low"].map((lvl) => `job_${dep}_${lvl}`));
 

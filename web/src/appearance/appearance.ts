@@ -48,12 +48,8 @@
 //  - A non-DMObject item in an overlays/underlays list (shouldn't happen: BYOND only allows
 //    /image, /mutable_appearance or /atom references there) is silently skipped rather than erroring.
 
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { DMAppearance } from "../vm/appearances.js";
-import { Resource } from "../vm/objtree.js";
-import { SOUTH } from "../vm/world.js";
+import { DMList, DMObject, live, DMAppearance, Resource, SOUTH, type Value } from "../vm/index.js";
 import { inherit } from "./inherit.js";
-import type { Value } from "../vm/value.js";
 
 export const FLOAT_LAYER = -1;
 export const FLOAT_PLANE = -32767;
@@ -117,6 +113,19 @@ export interface BuiltAppearance extends Appearance {
 	 *  matches getFlatIcon's stable insertion sort). Does not include the atom's own layer. How a renderer
 	 *  places them against other atoms (owner's slot vs `explicitLayer`) is in client-scene.ts itemsOf. */
 	overlays: Appearance[];
+}
+
+// SEE_INVISIBLE_LIVING (code/__DEFINES/sight.dm) = 25: what a normal (non-ghost) player sees. An
+// atom with invisibility above that (INVISIBILITY_LIGHTING objects are 20, still included;
+// INVISIBILITY_ABSTRACT/landmarks etc. are 101, excluded) is left out, matching what BYOND would
+// actually show a living player standing there -- not hidden or added beyond that rule.
+export const SEE_INVISIBLE_LIVING = 25;
+
+/** One map tile as the appearances a player sees there (tools/tile-dump.ts builds them, worker/view-sight.ts too). */
+export interface Tile {
+	x: number;
+	y: number;
+	appearances: BuiltAppearance[];
 }
 
 function num(v: Value, dflt: number): number {

@@ -2,13 +2,32 @@
 // TEST_JOBS=1 npm test runs them one by one (TEST_JOBS=N: N at once). A test still running after TEST_TIMEOUT seconds (default 120;
 // the slowest takes ~15) is killed and fails: one froze for 20 min on Node 24 (2026-11-11) and held up the whole run. A test in ALONE runs by itself after the rest (it measures real time).
 // A new test goes in this list. Slow or browser-heavy ones stay separate npm scripts (test:sw, test:restart, test:ui1,
-// test:dmi-all, boot-check); tests/static/mem-budget.mjs and snap-time.mjs are browser measurements, not tests. Run from web/.
-import { spawn } from "node:child_process";
+// test:dmi-all, test:sw-popup (fails on purpose until the offline-popup bug in debug/README.md is fixed), boot-check);
+// tests/static/mem-budget.mjs and snap-time.mjs are browser measurements, not tests. Run from web/.
+// A fresh copy (a teammate's worktree) lacks the generated files some tests read: PREP makes the missing ones first.
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import os from "node:os";
+
+const PREP = [ // [files, script that makes them, what], in order (the appearance dump needs both bundles)
+	[["build/game-types.js", "build/translated-tg.js"], "tools/translate-tg.mjs", "the game bundle"],
+	[["build/vfs-bundle.json"], "build/dist/src/tools/bundle-vfs.js", "the file bundle"],
+	[["build/2c/appearances.json"], "build/dist/src/tools/appearance-dump.js", "the draw test's appearances"],
+];
+for (const [files, script, what] of PREP) {
+	if (files.every((f) => existsSync(f))) continue;
+	console.log(`making ${what} (missing): node ${script}`);
+	if (spawnSync(process.execPath, [script], { stdio: ["ignore", "ignore", "inherit"] }).status !== 0) {
+		console.log(`FAIL making ${what}`);
+		process.exit(1);
+	}
+}
 
 const WS = "--experimental-websocket";
 const tests = [
 	"build/dist/tests/run.js",
+	"build/dist/tests/vm-rules.test.js",
+	"build/dist/tests/game-rules.test.js",
 	"build/dist/tests/scenario-parse.test.js",
 	"build/dist/tests/input-kind.test.js",
 	"build/dist/tests/joins.test.js",
@@ -41,6 +60,7 @@ const tests = [
 	"tests/dt-props.test.mjs",
 	"tests/dt-calls.test.mjs",
 	"tests/dt-vars.test.mjs",
+	"tests/boundaries.test.mjs",
 	"tests/unreachable.test.mjs",
 	"tests/name-check.test.mjs",
 	"tests/game-decl.test.mjs",
@@ -64,6 +84,7 @@ const tests = [
 	"tests/public-export-guard.test.mjs",
 	"tests/bugstate-to.test.mjs",
 	"tests/static/pixi-no-eval.test.mjs",
+	"tests/static/shadow-paint.test.mjs",
 	// drawing, icons, appearances (were only in test:draw / test:dmi / test:appearance / test:screen-loc)
 	"build/dist/tests/draw/draw.test.js",
 	"build/dist/tests/draw/byond-transform.test.js",

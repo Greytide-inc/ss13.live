@@ -3,10 +3,7 @@
 // out in view-sight.ts, what the page may predict in view-predict.ts; the full test dump (client.json)
 // is client-view-dump.ts.
 
-import type { VM } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { stringify } from "../vm/value.js";
-import { DMAtom, Kind, LOOK_VARS_SIG, registerViewMarks, unregisterViewMarks } from "../vm/world.js";
+import { type VM, DMList, DMObject, live, stringify, DMAtom, Kind, LOOK_VARS_SIG, registerViewMarks, unregisterViewMarks } from "../vm/index.js";
 import { buildAppearance, type BuiltAppearance } from "../appearance/appearance.js";
 import { CLIENT_ANIM_ID } from "../render/anim.js";
 import { packLum, packOpacity, type Lum, type Opq } from "../render/sight-shadow.js";

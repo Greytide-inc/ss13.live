@@ -5,9 +5,7 @@
 //   BOMB_PROF=T:SPAN:NAME,...   a CPU profile (50 us) of SPAN ticks starting at script tick T, written to build/bomb1/NAME.cpuprofile
 import { Session } from "node:inspector";
 import { writeFileSync, appendFileSync } from "node:fs";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { stringify } from "../vm/value.js";
-import type { VM } from "../vm/interpreter.js";
+import { DMList, DMObject, live, stringify, type VM } from "../vm/index.js";
 
 export class BombProbe {
 	private win: number[] = [];

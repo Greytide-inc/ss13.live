@@ -75,6 +75,17 @@ function runTgSmoke(): void {
 			const r = vm.callAndWait("stoplag");
 			return [r, vm.sched.time - t0];
 		}, [1, 1]],
+		// tg's damage rule on a bare living mob (no New): brute damage adds up, caps at 2x maxHealth, godmode (status_flags 4096)
+		// blocks it unless forced. The 2026-12-05 audit's hand-made bugs here passed npm test.
+		["adjustBruteLoss: adds, caps at 2x maxHealth, godmode blocks", () => {
+			vm.setGlobal(tree.globalNames.indexOf("config"), vm.newBare(tree.getType("/datum/configuration")!, [], null));
+			const mob = vm.newBare(tree.getType("/mob/living")!, [], null);
+			const hit = (n: number, forced = 0) => [vm.call(tree.getType("/mob/living")!.procs.get("adjustBruteLoss")!, [n, 0, forced], mob), mob.getVar("bruteloss")];
+			const out = [mob.getVar("maxHealth"), hit(30), hit(1000)];
+			mob.setVar("bruteloss", 0);
+			mob.setVar("status_flags", 4096);
+			return [...out, hit(30), hit(30, 1)];
+		}, [100, [30, 30], [1000, 200], [0, 0], [30, 30]]],
 		// key -> tg's skin macro -> verb, as Clients.keyDown/command resolve them.
 		// Memory: a list keeps up to 16 associated values in a flat array, more in a Map. Both
 		// forms must answer alike: random sets/removes/cuts on lists of up to 40 keys, checked against a Map

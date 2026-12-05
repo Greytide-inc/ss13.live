@@ -694,7 +694,7 @@ function blankTypes(f, text) {
 }
 // the proc bundle keeps every game file's lines and columns (type annotations and imports blanked out, cut
 // declarations left as empty lines), so a JS stack position in translated-tg.js is game file:line:column after one
-// subtraction. build/translated-tg.lines.json (read only when a runtime error happens; src/translate/error-lines.ts) has
+// subtraction. build/translated-tg.lines.json (read only when a runtime error happens; src/vm/error-lines.ts) has
 // each file's first bundle line and its rt.def lines.
 let bundleLine = bundle.length + 1; // 1-based line of the next bundle line
 const lineFiles = [], lineStarts = [], lineDefs = [];

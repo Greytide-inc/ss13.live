@@ -20,13 +20,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
-import { VM } from "../vm/interpreter.js";
-import { ObjectTree } from "../vm/objtree.js";
-import { gameProgram } from "../vm/typedefs.js";
+import { VM, ObjectTree, gameProgram } from "../vm/index.js";
 import { Vfs } from "../vfs/vfs.js";
 import type { VfsBundle } from "../vfs/bundle-format.js";
 import { iconSizeReader } from "./dmi-size.js";
-import { buildTile, type Tile } from "./tile-dump.js";
+import { buildTile } from "./tile-dump.js";
+import type { Tile } from "../appearance/appearance.js";
 
 // build/dist/src/tools/station-dump.js -> up 4 to web/
 let webDir = dirname(fileURLToPath(import.meta.url));

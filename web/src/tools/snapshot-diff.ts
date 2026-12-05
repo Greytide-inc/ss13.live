@@ -4,7 +4,7 @@
 // --snapshot-exit): every difference is something the load didn't reproduce. Prints the first --max
 // (default 40) differing objects with the differing keys, and a count by class.
 import { readFileSync } from "node:fs";
-import { snapshotObjects } from "../vm/snapshot.js";
+import { snapshotObjects } from "../vm/index.js";
 
 const [fa, fb] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const mi = process.argv.indexOf("--max");

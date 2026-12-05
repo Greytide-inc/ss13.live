@@ -17,6 +17,7 @@
     "build:static": "tsc -p . && node tools/build-static.mjs",
     "test:ui1": "tsc -p . && node --experimental-websocket tools/ui1-test.mjs",
     "test:sw": "node --experimental-websocket tests/static/sw.test.mjs",
+    "test:sw-popup": "node --experimental-websocket tests/static/sw-popup.test.mjs",
     "test:restart": "node --experimental-websocket tests/static/restart.test.mjs",
     "check:static": "node tools/check-static.mjs",
     "skin": "tsc -p . && node build/dist/src/tools/skin-to-html.js",

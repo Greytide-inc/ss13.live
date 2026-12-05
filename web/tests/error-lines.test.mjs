@@ -34,7 +34,7 @@ check(`message "${want.message}"`, e.message === want.message);
 check(`proc ${want.proc}`, e.proc === want.proc);
 check(`source ${gameFile}:${wantLine}`, e.source === `${gameFile}:${wantLine}`);
 check("no DM line kept", e.game === undefined);
-const { procStart } = await imp("build/dist/src/translate/error-lines.js");
+const { procStart } = await imp("build/dist/src/vm/error-lines.js");
 const p = tree.getType("/turf/open").procs.get("Initalize_Atmos");
 const def = lines.findIndex((l) => l.includes('rt.def("/turf/open/proc/Initalize_Atmos"')) + 1;
 check(`proc start ${gameFile}:${def} (got ${procStart(p.id)})`, def > 0 && procStart(p.id) === `${gameFile}:${def}`);

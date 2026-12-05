@@ -1,8 +1,7 @@
 // tick-aids - the per-tick test aids of the boot worker (?ride=1, ?lie=1, ?tgui=..., ?setup=... and friends), moved out of run().
 // makeTickAids(ctx) builds them; step() runs them once per tick, after the player has joined. The tgui aid is in tick-aids-tgui.ts, the rest in tick-aids-scenes.ts.
 
-import type { VM } from "../vm/interpreter.js";
-import type { DMObject } from "../vm/objects.js";
+import type { VM, DMObject } from "../vm/index.js";
 import type { StartMsg } from "./messages.js";
 import { makeCrew, makeGoto, makeLie, makeRide, makeSetup, makeShake, makeShoot } from "./tick-aids-scenes.js";
 import { newTguiState, tguiFollow, tguiFresh, tguiOpen } from "./tick-aids-tgui.js";

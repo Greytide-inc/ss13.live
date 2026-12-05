@@ -46,11 +46,7 @@
 // A SEL that finds nothing logs "no target" and the script carries on.
 // Log: one `[script] ...` line per action, "tick T world.time W: ACTION -> what it found/did".
 
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { DMAtom, Kind } from "../vm/world.js";
-import { refOf } from "../vm/refs.js";
-import { stringify } from "../vm/value.js";
-import type { VM } from "../vm/interpreter.js";
+import { DMList, DMObject, live, DMAtom, Kind, refOf, stringify, type VM } from "../vm/index.js";
 import { ViewDiffer } from "./client-view.js";
 import { carriedLightOf, pickOf, predMover, predOf, predTurnOf, putOf, swapOf } from "./view-predict.js";
 import { clientSeen, popInSight, unionExtra, type UnionAt } from "./view-sight.js";

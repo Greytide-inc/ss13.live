@@ -2,14 +2,9 @@
 // wider union a predicting page gets (sight pop-in), plus which objects on a tile it sees (seenOn).
 // Split out of client-view.ts; the view updates (ViewDiffer) and the test dump use it.
 
-import type { VM } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { DMAtom, Kind, SEE_MOBS, SEE_OBJS, SEE_THRU, SEE_TURFS, SIGHT_BLIND } from "../vm/world.js";
-import { stress, stressNoteLos } from "../vm/stress-log.js";
-import { computeLos, subLosBox, viewSight, type LosBox } from "../vm/view-los.js";
-import { buildAppearance } from "../appearance/appearance.js";
+import { type VM, DMList, DMObject, live, DMAtom, Kind, SEE_MOBS, SEE_OBJS, SEE_THRU, SEE_TURFS, SIGHT_BLIND, stress, stressNoteLos, computeLos, subLosBox, viewSight, type LosBox } from "../vm/index.js";
+import { buildAppearance, SEE_INVISIBLE_LIVING, type Tile } from "../appearance/appearance.js";
 import { PRED_R, PRED_W, predMover, predOf } from "./view-predict.js";
-import { SEE_INVISIBLE_LIVING, type Tile } from "../tools/tile-dump.js";
 
 /** view as [half-width, half-height]: a number n is n both ways; "WxH" is a full size (per the BYOND
  *  docs client.view may be either; unverified in BYOND). */

@@ -2,10 +2,7 @@
 // mover may walk to (predOf), mob swaps, pulled things, carried light, vehicles and mechs, and predicted
 // pick-up and put-down. Split out of client-view.ts; ViewDiffer sends what these find with each update.
 
-import type { VM } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { DMType } from "../vm/objtree.js";
-import { DMAtom, Kind } from "../vm/world.js";
+import { type VM, DMList, DMObject, live, DMType, DMAtom, Kind } from "../vm/index.js";
 import { resolveIconPath } from "../appearance/appearance.js";
 
 // lag-smoothing step 4: where the page may move the player's own mob before the server says so. Only the plain case: a living mob standing

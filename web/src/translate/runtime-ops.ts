@@ -2,13 +2,7 @@
 // name, with FAST_OPS and OPS), istype, locate, in, the for-list and for-range loops. Split out of runtime.ts,
 // which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, assocList, ListEnumerator, NONE, num, rangeEnumerator } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { ArgsType } from "../vm/args-type.js";
-import { DMRuntimeError, NotImplementedError, toInt, type Value } from "../vm/value.js";
-import { output } from "../vm/natives-io.js";
-import { rgb } from "../vm/natives-misc.js";
-import { DMType } from "../vm/objtree.js";
+import { EndProc, Frame, assocList, ListEnumerator, NONE, num, rangeEnumerator, DMList, DMObject, live, ArgsType, DMRuntimeError, NotImplementedError, toInt, type Value, output, rgb, DMType } from "../vm/index.js";
 import { vm, enumPool, fullStack } from "./runtime-state.js";
 
 // ---- operations by name ---------------------------------------------------------------------------

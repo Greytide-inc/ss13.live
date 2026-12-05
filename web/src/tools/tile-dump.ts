@@ -2,22 +2,9 @@
 // per-tile format ({x, y, appearances}). Shared by station-dump.ts (the whole station) and
 // client-dump.ts (the tiles around a client's eye).
 
-import type { VM } from "../vm/interpreter.js";
-import type { DMAtom } from "../vm/world.js";
-import { DMObject, live } from "../vm/objects.js";
-import { buildAppearance, type BuiltAppearance } from "../appearance/appearance.js";
+import { type VM, type DMAtom, DMObject, live } from "../vm/index.js";
+import { buildAppearance, SEE_INVISIBLE_LIVING, type BuiltAppearance, type Tile } from "../appearance/appearance.js";
 
-// SEE_INVISIBLE_LIVING (code/__DEFINES/sight.dm) = 25: what a normal (non-ghost) player sees. An
-// atom with invisibility above that (INVISIBILITY_LIGHTING objects are 20, still included;
-// INVISIBILITY_ABSTRACT/landmarks etc. are 101, excluded) is left out, matching what BYOND would
-// actually show a living player standing there -- not hidden or added beyond that rule.
-export const SEE_INVISIBLE_LIVING = 25;
-
-export interface Tile {
-	x: number;
-	y: number;
-	appearances: BuiltAppearance[];
-}
 
 function invisibilityOf(a: DMAtom): number {
 	const v = a.getVar("invisibility");

@@ -1,10 +1,7 @@
 // run-stats - the tick statistics of the boot worker (the 10 s live lines, the totals) and the end-of-run summary, moved out of run().
 // makeRunStats(ctx) returns the objects the tick loop writes every tick (live_, lateWakes) plus liveLine() and summary().
 
-import type { VM, RuntimeErrorRecord } from "../vm/interpreter.js";
-import { DMList, DMObject, live } from "../vm/objects.js";
-import { stringify } from "../vm/value.js";
-import { stress, stressLosLine } from "../vm/stress-log.js";
+import { type VM, type RuntimeErrorRecord, DMList, DMObject, live, stringify, stress, stressLosLine } from "../vm/index.js";
 
 /** What run() shares with the stats. */
 export interface RunStatsCtx {
