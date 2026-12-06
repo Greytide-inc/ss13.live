@@ -38,8 +38,7 @@ export function makeSight(ctx: SightCtx) {
 	let lumNow: Lum | null = null, sightNow: PageSight | null = null, sightOpq: Opq | null = null, sightFrom: unknown[] = [];
 	const sightHides = (sg: PageSight | null, x: number, y: number): boolean => sg !== null && !pageSees(sg, x, y);
 	const updateSight = (u: ViewUpdate): void => {
-		let ax = 0, ay = 0;
-		if (mv.pred) for (const q of mv.pending) if (q.drawn) { ax += q.dx; ay += q.dy; }
+		const [ax, ay] = mv.pred ? mv.drawnAhead() : [0, 0];
 		const [hx, hy] = viewHalf(u.view), sid = Number((u.sight as { see_in_dark?: unknown } | null)?.see_in_dark ?? 0) || 0;
 		const from = [opqNow, lumNow, ax, ay, hx, hy, sid];
 		if (from.every((v, i) => v === sightFrom[i])) return;

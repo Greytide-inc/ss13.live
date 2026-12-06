@@ -83,7 +83,6 @@ export interface MilestoneCheck {
 /** Check an ordered milestone list against a (VM) log's text. */
 export function checkMilestones(milestones: readonly Milestone[], logText: string): MilestoneCheck[] {
 	const lines = logText.split("\n");
-	// Classify every line once, keyed by kind -> sorted list of {line, value}.
 	const byKind = new Map<string, { line: number; value?: string }[]>();
 	lines.forEach((raw, i) => {
 		const c = classifyLine(raw);
@@ -107,7 +106,6 @@ export function checkMilestones(milestones: readonly Milestone[], logText: strin
 			}
 			continue;
 		}
-		// earliest occurrence at or after the cursor is in-order; otherwise it exists but out of order
 		const inOrder = matching.find((c) => c.line >= cursor);
 		if (inOrder) {
 			results.push({ milestone: ms, status: "pass", foundLine: inOrder.line, foundValue: inOrder.value });

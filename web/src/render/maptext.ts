@@ -2,54 +2,32 @@
 // a box `maptext_width x maptext_height` px, anchored at the atom's bottom-left plus
 // `maptext_x`/`maptext_y` (y-up, like pixel_x/pixel_y). This file has three parts:
 //
-//  - parseMaptext(): a PURE parser (no DOM, no canvas) turning the HTML string into a plain
-//    { align, lines } structure (lines split only on explicit <br>). Testable in Node
-//    (tests/draw/maptext.test.ts) with hand-worked cases.
-//  - wrapMaptextDoc()/wrapMaptextLine(): a PURE word-wrap pass that further splits each <br>
-//    line into as many lines as needed to fit `maptext_width`, given a caller-supplied per-character
-//    measure function. Also pure/Node-testable with a fixed-width stub measurer.
-//  - drawMaptext(): the canvas-only half that wraps (using real ctx.measureText), lays the lines out
-//    bottom-anchored in the box (see below), and clips to it. Used by station-client.ts (the static
+//  - parseMaptext(): a PURE parser (no DOM, no canvas): HTML string -> { align, lines }
+//    (lines split only on explicit <br>). Node-tested in tests/draw/maptext.test.ts.
+//  - wrapMaptextDoc()/wrapMaptextLine(): a PURE word-wrap pass that splits each <br> line
+//    to fit `maptext_width`, given a caller-supplied per-character measure function.
+//  - drawMaptext(): the canvas half: wraps (real ctx.measureText), lays the lines out
+//    bottom-anchored in the box, and clips to it. Used by station-client.ts (the static
 //    station bake) and client-scene.ts (the live scene).
 //
 // --- findings ----------------------------------------------------------------------------------
 //
-// **Word wrap (moderate-high confidence).** No live BYOND 511 reference text exists under env/byond
-// (a long-standing gap -- `env/byond` is the installed BYOND *runtime* distribution,
-// not source, and has no maptext docs or samples). The best evidence found is OpenDream's client
-// renderer, `env/src/OpenDream/OpenDreamClient/Rendering/MapTextRenderer.cs`: its `ProcessWordWrap`
-// (a direct, heavily-commented reimplementation aimed at matching real BYOND clients) wraps at word
-// boundaries (space or `-`) and, if a single word is wider than the box on its own, force-splits it
-// mid-word at the character where it stops fitting (see `WordWrap.NextMetrics`: `if (_wordSizePixels
-// > _maxSizeX)` inserts a break inside the word). This matches the description of BYOND's
-// rule exactly ("wraps at word boundaries; a word longer than the box breaks where it overflows"),
-// so `wrapMaptextLine` below is a direct character-level port of that algorithm (same boundary rule,
-// same force-split-when-a-lone-word-cannot-fit-even-one-line rule, same "give up wrapping further if
-// not even one character fits" edge case). OpenDream is a reimplementation, not BYOND's own source,
-// so this is corroborating evidence, not proof -- moderate-high confidence, not certain.
+// **Word wrap (moderate-high confidence).** No BYOND 511 reference text exists under env/byond
+// (it is the installed runtime, no maptext docs). Best evidence: OpenDream's
+// `env/src/OpenDream/OpenDreamClient/Rendering/MapTextRenderer.cs`, `ProcessWordWrap`: wraps
+// at word boundaries (space or `-`); a single word wider than the box force-splits mid-word
+// at the character where it stops fitting (`WordWrap.NextMetrics`). `wrapMaptextLine` is a
+// character-level port (same boundary rule, same force-split, same "give up wrapping further
+// if not even one character fits" edge case). OpenDream is a reimplementation, not BYOND's
+// source: corroborating evidence, not proof.
 //
-// **Vertical anchor: BOTTOM of the box, not the top (moderate-high confidence, and a change from
-// the earlier undocumented top-anchor).** Traced through OpenDream's actual render path:
-// `DreamViewOverlay.DrawIcon` (`OpenDreamClient/Rendering/DreamViewOverlay.cs` ~line 518) rents a
-// render target of exactly `maptext_width x maptext_height` and calls
-// `MapTextRenderer.RenderToTarget(handle, renderTarget, maptext)`. Inside `RenderToTarget`
-// (`MapTextRenderer.cs`), the *content's own* wrapped height is computed first (`ProcessWordWrap`
-// returns `height`, the sum of the actual line heights used -- NOT the box's fixed height), then:
-// `var baseLine = new Vector2(0, height - lineHeight);` and each subsequent line does
-// `baseLine.Y -= lineHeight`, so the FIRST line is drawn highest and the LAST line ends up exactly at
-// local y=0. Drawing happens via `DrawingHandleWorld` (Robust's Y-up *world*-space handle, the same
-// convention BYOND's own pixel_x/pixel_y use -- "up" is a larger Y), and the surrounding
-// `SetTransform(CreateRenderTargetFlipMatrix(texture.Size, Vector2.Zero))` maps local y=0 to the
-// BOTTOM of the render target (`FlipMatrix` negates Y, then translates by `renderTargetSize.Y`, so
-// local y=0 lands at the target's bottom edge, and local y=height sits `height` px above that).
-// Net effect: text is anchored to the BOTTOM of the maptext box and grows UPWARD as more lines are
-// added -- a single short line sits flush with the box's bottom edge, with empty space above it, not
-// below. This is a real behavioural change from the earlier code (which drew from `box.y`, the box's TOP,
-// undocumented as a guess). `drawMaptext` below now starts its first line at
-// `box.y + box.h - totalTextHeight` instead of `box.y`, so overflow (when wrapped content is taller
-// than the box) clips off the TOP of the box, not the bottom -- matching a render target that is
-// exactly `maptext_height` tall and just doesn't have room to draw the earliest lines. This is
-// evidence from OpenDream's client, not a live BYOND capture -- moderate-high, not certain.
+// **Vertical anchor: BOTTOM of the box, not the top (moderate-high confidence).** In OpenDream,
+// `DreamViewOverlay.DrawIcon` renders to a target of exactly `maptext_width x maptext_height`;
+// `RenderToTarget` computes the content's own wrapped height, draws the first line highest
+// (`baseLine = (0, height - lineHeight)`, then `baseLine.Y -= lineHeight`) and the last at
+// local y=0, which the flip matrix maps to the target's bottom edge. So text sits flush with
+// the box's bottom edge and grows UPWARD; overflow clips off the TOP. `drawMaptext` starts its
+// first line at `box.y + box.h - totalTextHeight`. Evidence from OpenDream, not a live BYOND capture.
 //
 // BYOND 511 checked (screenshots, 2026-09): bottom anchor right; align/valign are whole-box,
 // from the first text character; <div valign> works in 511; position:relative is ignored.
@@ -62,7 +40,7 @@
 //  - <span style="color:...; font-size:...; font-family:...; text-align:...">...</span>
 //  - <b>...</b>
 //  - <div align=... valign=... style=...>...</div>
-//  - text-align / align / valign: whole box, taken from the first text character (see above)
+//  - text-align / align / valign: whole box, taken from the first text character
 //
 // Font: tg's skin sets the map to Arial 7pt; drawMaptext() uses Arial (Liberation Sans, same metrics).
 
@@ -90,9 +68,7 @@ const DEFAULT_FONT_PX = 7 * 96 / 72;
 const PT_TO_PX = 96 / 72;
 const fontOf = (run: MaptextRun) => `${run.bold ? "bold " : ""}${run.fontSize ?? DEFAULT_FONT_PX}px ${run.family ? `"${run.family}", ` : ""}Arial, "Liberation Sans", sans-serif`;
 
-/** Parses one `style="..."` attribute value into the handful of properties this subset understands.
- *  Unknown properties are ignored (fall through silently, the "anything else" rule --
- *  applied at the property level here, same as at the tag level in parseMaptext). */
+/** Parses one `style="..."` attribute value; unknown properties are ignored. */
 function parseStyle(style: string): { color: string | null; fontSize: number | null; align: MaptextAlign | null; family: string | null } {
 	let color: string | null = null, family: string | null = null;
 	let fontSize: number | null = null;
@@ -115,8 +91,7 @@ function parseStyle(style: string): { color: string | null; fontSize: number | n
 	return { color, fontSize, align, family };
 }
 
-/** Parses one tag's attribute string for a single `name="value"`/`name='value'`/`name=value`
- *  attribute. Case-insensitive on the attribute name. */
+/** Reads one `name="value"`/`name='value'`/`name=value` attribute from a tag; name is case-insensitive. */
 function attr(tagBody: string, name: string): string | null {
 	const re = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
 	const m = re.exec(tagBody);
@@ -147,8 +122,7 @@ interface StyleFrame {
 	family?: string;
 }
 
-/** Parses a BYOND maptext HTML-subset string into lines of styled runs, per this file's header.
- *  Pure function: no DOM APIs, so it's usable from a canvas renderer or a Node test alike. */
+/** Parses a BYOND maptext HTML-subset string into lines of styled runs, per this file's header. */
 export function parseMaptext(html: string): MaptextDoc {
 	// BYOND 511: one align/valign for the whole box, the one in effect at the first text char.
 	let align: MaptextAlign | null = null;
@@ -165,9 +139,7 @@ export function parseMaptext(html: string): MaptextDoc {
 		currentLine().push(top.family ? { text, color: top.color, fontSize: top.fontSize, bold: top.bold, family: top.family } : { text, color: top.color, fontSize: top.fontSize, bold: top.bold });
 	};
 
-	// Tokenize on tags; everything between them is plain text (including literal newlines, which
-	// BYOND's maptext does NOT turn into line breaks -- only <br> does -- so they're kept as spaces
-	// to match how a single-line HTML string with a stray \n in the DM source would actually render).
+	// Literal newlines are NOT line breaks in BYOND maptext (only <br> is): they are kept as spaces.
 	const tagRe = /<[^>]*>/g;
 	let last = 0;
 	let m: RegExpExecArray | null;
@@ -217,9 +189,7 @@ export function parseMaptext(html: string): MaptextDoc {
 			if (stack.length > 1) stack.pop();
 			continue;
 		}
-		// Any other tag (div, valign, position styling, etc.): drop the tag itself, keep going --
-		// its content still comes through as plain text at the CURRENT style, the
-		// "anything else is shown as its plain text" rule. Self-closing/void tags contribute nothing.
+		// Any other tag: dropped; its content still comes through as plain text at the current style.
 	}
 	if (last < html.length) pushText(html.slice(last).replace(/\n/g, " "));
 
@@ -238,9 +208,8 @@ function isWrapBoundaryChar(ch: string): boolean {
 	return ch === " " || ch === "-";
 }
 
-/** Flattens one already-<br>-split line of runs into one character per entry, each carrying its own
- *  measured width (via `measureChar`) and the styling of the run it came from. Iterates by Unicode
- *  code point (`for...of` on a string), not UTF-16 code unit, so surrogate pairs stay together. */
+/** Flattens one <br>-split line of runs into one character per entry (width via `measureChar`, plus its run's styling).
+ *  Iterates by code point, not UTF-16 unit, so surrogate pairs stay together. */
 function flattenLine(line: MaptextRun[], measureChar: (ch: string, run: MaptextRun) => number): FlatChar[] {
 	const flat: FlatChar[] = [];
 	for (const run of line) {
@@ -251,9 +220,7 @@ function flattenLine(line: MaptextRun[], measureChar: (ch: string, run: MaptextR
 	return flat;
 }
 
-/** Re-groups a slice of FlatChars back into MaptextRuns, merging consecutive chars that share the
- *  same style (color/fontSize/bold) back into one run -- cosmetic (fewer ctx.font switches when
- *  drawing) but not required for correctness. */
+/** Re-groups FlatChars into MaptextRuns, merging neighbours of the same style (fewer ctx.font switches; cosmetic). */
 function regroupRuns(chars: FlatChar[]): MaptextRun[] {
 	const out: MaptextRun[] = [];
 	for (const { ch, run } of chars) {
@@ -267,12 +234,9 @@ function regroupRuns(chars: FlatChar[]): MaptextRun[] {
 	return out;
 }
 
-/** Word-wraps a single already-<br>-split line to fit `maxWidth`, per this file's header: breaks at
- *  word boundaries (space or `-`); a single word wider than `maxWidth` on its own is force-split
- *  mid-word at the character where it stops fitting. A direct character-level port of OpenDream's
- *  `MapTextRenderer.WordWrap` (see header). `measureChar(ch, run)` returns that character's pixel
- *  width in its run's font -- pure, so tests can pass a fixed-width stub instead of a real canvas
- *  context. Returns one or more output lines (never zero, even for an empty input line). */
+/** Word-wraps one <br>-split line to fit `maxWidth`: a port of OpenDream's `MapTextRenderer.WordWrap` (see header).
+ *  `measureChar(ch, run)` returns the character's pixel width in its run's font; tests pass a fixed-width stub.
+ *  Returns one or more lines (never zero, even for an empty input line). */
 export function wrapMaptextLine(line: MaptextRun[], maxWidth: number, measureChar: (ch: string, run: MaptextRun) => number): MaptextRun[][] {
 	if (maxWidth <= 0 || line.length === 0) return [line];
 	const flat = flattenLine(line, measureChar);
@@ -340,8 +304,7 @@ export function wrapMaptextLine(line: MaptextRun[], maxWidth: number, measureCha
 	return out;
 }
 
-/** Word-wraps every line of a parsed maptext doc (see wrapMaptextLine); `align` passes through
- *  unchanged (wrapping doesn't affect box-wide alignment). */
+/** Word-wraps every line of a parsed maptext doc (see wrapMaptextLine); `align` passes through. */
 export function wrapMaptextDoc(doc: MaptextDoc, maxWidth: number, measureChar: (ch: string, run: MaptextRun) => number): MaptextDoc {
 	const lines: MaptextRun[][] = [];
 	for (const line of doc.lines) lines.push(...wrapMaptextLine(line, maxWidth, measureChar));
@@ -358,12 +321,9 @@ export interface MaptextBox {
 	maptextY: number;
 }
 
-/** Where the maptext box sits on the tile-local canvas: same anchoring convention as the icon
- *  itself (drawLayer in station-client.ts) -- bottom-left of the atom's own tile footprint, plus
- *  maptext_x/maptext_y (y-up, so maptext_y is SUBTRACTED to move the box up on screen). `tileSize`
- *  is the tile's own pixel height (32, TILE_PX) -- the box's bottom-left starts at the tile's
- *  bottom-left corner by default (maptext_x=0, maptext_y=0, matching the default 32x32 box sitting
- *  exactly over one tile cell, same footprint as a standard icon). */
+/** Where the maptext box sits on the tile-local canvas: same anchoring as the icon itself (drawLayer in
+ *  station-client.ts), bottom-left of the tile plus maptext_x/maptext_y (y-up, so maptext_y is SUBTRACTED
+ *  on screen). `tileSize` is the tile's pixel height (TILE_PX, 32). */
 export function maptextBoxRect(a: MaptextBox, originX: number, originY: number, tileSize: number): { x: number; y: number; w: number; h: number } {
 	const x = originX + a.maptextX;
 	const bottom = originY + tileSize - a.maptextY;
@@ -371,20 +331,15 @@ export function maptextBoxRect(a: MaptextBox, originX: number, originY: number, 
 	return { x, y, w: a.maptextWidth, h: a.maptextHeight };
 }
 
-/** Measures one character's pixel width in its run's font, via a real canvas context (switches
- *  `ctx.font` per call, so it's for use inside drawMaptext only -- tests use a cheap stub instead,
- *  since wrapMaptextLine itself is pure). */
+/** One character's pixel width in its run's font via a real canvas context (switches `ctx.font` per call: drawMaptext only). */
 function measureCharOnCanvas(ctx: CanvasRenderingContext2D, ch: string, run: MaptextRun): number {
 	ctx.font = fontOf(run);
 	return ctx.measureText(ch).width;
 }
 
-/** Draws one atom/overlay's maptext (if it has any set), word-wrapped and clipped to its box, and
- *  anchored to the box's BOTTOM (see this file's header "Vertical anchor" finding) -- a single short
- *  line sits flush with the box's bottom edge; if wrapped content is taller than the box, the
- *  earliest lines are what gets clipped off (at the top), not the latest. `originX`/`originY` are the
- *  tile's own top-left in the destination canvas (same convention as drawLayer); `tileSize` is
- *  normally TILE_PX (32) -- passed explicitly so this module has no station-client.ts import. */
+/** Draws one atom/overlay's maptext (if any), word-wrapped, clipped to its box, anchored to the box's BOTTOM
+ *  (header "Vertical anchor"): overflow clips the earliest lines at the top. `originX`/`originY` are the tile's
+ *  top-left in the destination canvas (as drawLayer); `tileSize` is passed in so this module has no station-client.ts import. */
 const OUTLINE_OFFSETS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
 
 /** a maptext with a text-shadow style (runechat, balloon alerts) gets a black edge so it reads on light and dark floors. */
@@ -418,7 +373,6 @@ export function drawMaptext(ctx: CanvasRenderingContext2D, a: MaptextBox, origin
 			y += lineHeight;
 			continue;
 		}
-		// Measure the whole line (each run in its own font) to place it per `doc.align`.
 		let totalWidth = 0;
 		const widths: number[] = [];
 		for (const run of line) {

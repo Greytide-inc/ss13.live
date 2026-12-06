@@ -1,4 +1,4 @@
-// tick-aids-scenes - the boot worker's one-shot scene aids (?ride, ?crew, ?shoot, ?shake, ?goto, ?setup, ?lie), moved out of tick-aids.ts makeTickAids.
+// tick-aids-scenes - the boot worker's one-shot scene aids (?ride, ?crew, ?shoot, ?shake, ?goto, ?setup, ?lie).
 // Each make...(ctx) holds its own state and returns the step run once per tick.
 
 import { DMList, DMObject, live, stringify } from "../vm/index.js";

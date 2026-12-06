@@ -72,7 +72,6 @@ export class Scheduler {
 		return Math.max(1, Math.floor(delay / this.tickLag + 1e-5));
 	}
 
-	/** Queues `thread` to resume after `delay` deciseconds. */
 	schedule(thread: Thread, delay: number): void {
 		const s: Sleeper = { thread, due: this.tick + this.ticksFor(delay), seq: this.seq++ };
 		// Insert after every sleeper due at or before s.due (seq only grows, so FIFO within a tick).

@@ -193,7 +193,6 @@ export class Appearances {
 		return this.imageType ?? t;
 	}
 
-	/** `x.appearance` */
 	read(o: DMObject): DMAppearance {
 		return this.snapshot(o, false);
 	}
@@ -218,7 +217,6 @@ export class Appearances {
 		return null; // unverified: numbers and the rest are skipped
 	}
 
-	/** `target.appearance = v` */
 	write(target: DMObject, v: Value): void {
 		let src: DMAppearance;
 		let copyDir = true;
@@ -266,7 +264,6 @@ export class Appearances {
 		this.dirSet.add(o);
 	}
 
-	/** A new overlays/underlays list for `x.overlays = v`. */
 	newOverlayList(owner: DMObject, v: Value): OverlayList {
 		const l = new OverlayList(owner);
 		l.add(v);

@@ -9,10 +9,9 @@
 // page can only load a translated snapshot (its sleeping procs wait as translated tails), and there is no bytecode any more.
 import { logRebuild } from "./rebuild-log.mjs";
 import { snapshotKey, snapNames } from "./snapshot-key.mjs";
-import { existsSync, cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, createReadStream, createWriteStream } from "node:fs";
+import { existsSync, cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { createGzip } from "node:zlib";
-import { pipeline } from "node:stream/promises";
+import { gzipFile } from "./gzip-file.mjs";
 import { writeSw } from "./write-sw.mjs";
 import { fixCsp } from "./csp.mjs";
 import { dirname, join, resolve } from "node:path";
@@ -119,7 +118,7 @@ for (const map of process.argv.includes("--no-snapshot") ? [] : snapMaps) {
 	if (runtimes) console.log(`WARNING: ${runtimes} runtime errors before the lobby in the ${label} snapshot boot (every load starts with them); see ${logFile}`);
 	if (runtimes) buildWarnings.push(`${runtimes} runtime errors in the ${label} load (${logFile.replace(/.*\/web\//, "web/")})`); // for REBUILDS.log
 	const t1 = Date.now(), gz = join(out, "web/build", nm.gz);
-	await pipeline(createReadStream(raw), createGzip({ level: 6 }), createWriteStream(gz));
+	gzipFile(raw, gz);
 	const rawBytes = statSync(raw).size, gzBytes = statSync(gz).size;
 	writeFileSync(join(out, "web/build", nm.meta), JSON.stringify({ raw: rawBytes, gz: gzBytes, made: new Date().toISOString() }) + "\n");
 	console.log(`snapshot ${label}: ${(rawBytes / 1048576).toFixed(1)} MB raw, ${(gzBytes / 1048576).toFixed(1)} MB gzip; boot+save ${bootS.toFixed(0)} s, gzip ${((Date.now() - t1) / 1000).toFixed(0)} s; ${log.match(/^\[vm-boot\] snapshot saved.*$/m)?.[0].replace(/.* at /, "saved at ").slice(0, 60)}`);

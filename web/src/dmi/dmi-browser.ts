@@ -1,15 +1,13 @@
 // dmi-browser - Browser loader for the full DMI parser (src/dmi/dmi.ts): given the raw bytes of a
-// .dmi file (e.g. from fetch().arrayBuffer()), inflates its zTXt Description with the standard
-// DecompressionStream API. That API is stream-based and async only (no browser equivalent of
-// node:zlib's inflateSync), so this loader -- unlike dmi-node.ts -- is async. Used by the sprite
-// gallery (gallery/gallery.ts).
+// .dmi file (e.g. from fetch().arrayBuffer()), inflates its zTXt Description with
+// DecompressionStream. That API is async only (no inflateSync equivalent), so this loader, unlike
+// dmi-node.ts, is async. Used by the sprite gallery (gallery/gallery.ts).
 
 import { type Dmi, parseDescription, readPngChunks } from "./dmi.js";
 
 async function inflate(bytes: Uint8Array): Promise<string> {
-	const ds = new DecompressionStream("deflate"); // zTXt's compression method 0 = zlib (RFC1950),
-	// which is what the "deflate" format string means in the Compression Streams API (distinct from
-	// "deflate-raw"). Matches node:zlib.inflateSync's default (also zlib-format) used in dmi-node.ts.
+	// zTXt's compression method 0 = zlib (RFC1950) = the "deflate" format here, not "deflate-raw".
+	const ds = new DecompressionStream("deflate");
 	const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(ds);
 	const buf = await new Response(stream).arrayBuffer();
 	return new TextDecoder("latin1").decode(buf);

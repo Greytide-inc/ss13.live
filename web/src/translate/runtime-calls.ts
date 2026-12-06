@@ -206,7 +206,6 @@ export function callSrc(f: Frame, name: string, vals: Value[], kind: ArgKind = A
 	const proc = vm.findMethod(live(f.src), name);
 	return callResolved(f, proc, f.src, resolveArgs(f, proc, vals, kind));
 }
-/** `obj.name(args)`. */
 export function callName(f: Frame, obj: Value, name: string, vals: Value[], kind: ArgKind = Args.Positional): Value {
 	obj = live(obj);
 	f.lastDeref = obj;

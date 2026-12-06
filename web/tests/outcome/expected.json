@@ -1,0 +1,50 @@
+{
+	"pull-walk": {
+		"frames": 37,
+		"sha": "593ac9a8f45ed257a709b6632c211416ea185e1f4a28c591fb76e9c6007d42d7"
+	},
+	"mob-swap": {
+		"frames": 11,
+		"sha": "62a57ba468f91784c170c31507b15576a04ab75bdd60f212c06245c4edbb6033"
+	},
+	"pick-up": {
+		"frames": 5,
+		"sha": "8dffab669a5230f79239bef6092e4c75f74fefb3132d9f7755c83e8571dbd653"
+	},
+	"put-down": {
+		"frames": 11,
+		"sha": "50961336fecb68862fb1d699dcc680d8c754f38b3084620db4a7efe720289a78"
+	},
+	"long-ping": {
+		"frames": 269,
+		"sha": "af8a0bad3571dce4c92a466153ee68976a1e2a1759860d9250dff875c74de175"
+	},
+	"ai-run": {
+		"frames": 58,
+		"sha": "e15d31dfa7cb941bcc0fc6cf710dc310c56a6779314203bc96a3a10bdd7b6126"
+	},
+	"mech-turn": {
+		"frames": 3,
+		"sha": "575d9eb325c79707fd2140686ffe6582fb2826399985121c6494ea167f5350e5"
+	},
+	"carried-walk": {
+		"frames": 11,
+		"sha": "9f59e72fa461086be8321736ad85a9c7315915771b6b384e43afe6f875a0ad30"
+	},
+	"rider-cam": {
+		"frames": 11,
+		"sha": "0e9a740c0f3a1ca9215346596e838321c0b721444789d40bd7c87e5d193863f5"
+	},
+	"light-fade": {
+		"frames": 15,
+		"sha": "8d4c211d65e87b657ef032eaa029bb1880945c622757acc8e6ea4b63cb395cb2"
+	},
+	"dirty-scene": {
+		"frames": 403,
+		"sha": "df686c124483554db7de7cfe1714b3ee91b653f9b38ce08d2ba81bfd77745f64"
+	},
+	"tour": {
+		"frames": 80,
+		"sha": "76a339c7c4db32d071799dc19c0657da87bb2441ec01a006c70f1df41022bc27"
+	}
+}

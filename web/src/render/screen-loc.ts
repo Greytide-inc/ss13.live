@@ -84,7 +84,6 @@ function resolveKeywordBase(keyword: string, viewSize: number): number {
 	return 1;
 }
 
-/** Parses one axis token (e.g. "CENTER-1", "16", "SOUTH") -> resolved tile index, or null. */
 function parseAxisToken(token: string, viewSize: number): number | null {
 	const m = TOKEN_RE.exec(token);
 	if (!m) return null;
@@ -133,7 +132,6 @@ function axisTagOf(field: string): AxisTag {
 	return kw === "EAST" || kw === "WEST" ? "x" : "y";
 }
 
-/** Resolves which of two raw fields is X and which is Y, honouring direction self-identification. */
 function resolveAxes(fieldA: string, fieldB: string): { xRaw: string; yRaw: string } {
 	const tagA = axisTagOf(fieldA);
 	const tagB = axisTagOf(fieldB);
@@ -159,9 +157,7 @@ export function parseScreenLoc(raw: string, viewW: number, viewH: number): Scree
 		return { ok: true, placements: [] };
 	}
 
-	// Strip all whitespace -- tg's own source has inconsistent spacing around ':'/','/'+'/'-'
-	// (e.g. "SOUTH: 6, CENTER+2:24", "CENTER-1  :16,SOUTH:5") and none of NORTH/SOUTH/EAST/WEST/
-	// CENTER/"to"/digits contain meaningful whitespace of their own.
+	// Strip all whitespace (tg's source spaces ':'/','/'+'/'-' inconsistently); no token has meaningful whitespace.
 	let s = raw.replace(/\s+/g, "");
 	if (s === "") return { ok: true, placements: [] };
 
@@ -178,7 +174,6 @@ export function parseScreenLoc(raw: string, viewW: number, viewH: number): Scree
 	}
 	if (s === "") return { ok: false, error: "empty after map-name prefix", input };
 
-	// "A to B" range form.
 	const toIdx = s.search(/to/i);
 	if (toIdx !== -1) {
 		const left = s.slice(0, toIdx);
@@ -226,7 +221,6 @@ export function parseScreenLoc(raw: string, viewW: number, viewH: number): Scree
 	return { ok: true, mapName, placements };
 }
 
-/** Parses one "X,Y" side of a range, with X sized against viewW and Y against viewH. */
 function parseXY(s: string, viewW: number, viewH: number): { x: Coord; y: Coord } | null {
 	const parts = s.split(",");
 	if (parts.length !== 2) return null;

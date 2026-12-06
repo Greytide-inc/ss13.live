@@ -41,6 +41,24 @@ export function makePointer(ctx: PointerCtx) {
 		const tile: [number, number] | null = g ? [g.minX + Math.floor((px + g.camX) / TILE_PX), g.minY + g.viewH - 1 - Math.floor((py - g.camY) / TILE_PX)] : null;
 		return { hit, px, py, canvasW: p.canvasW, canvasH: p.canvasH, tile, id: hit?.item.id ?? null };
 	}
+	/** The canvas pixel to click for the nth screen object whose type contains `text`: its centre, or, for an icon with a see-through
+	 *  middle (throw, swap hand) that isn't hit there, the nearest pixel of it that is. Only objects whose centre is on the canvas count
+	 *  (a screen_loc can put one outside the view). */
+	function hudSpot(p: Prepared, text: string, nth: number): { x: number; y: number } | null {
+		const centre = (id: number) => {
+			const i = p.hudItems.find((h) => h.id === id && (h.mo ?? 1) !== 0);
+			return i && { x: i.iconX0! * (i.hk?.k ?? 1) + (i.hk?.dx ?? 0) + 16 * (i.hk?.k ?? 1), y: i.iconY1! * (i.hk?.k ?? 1) + (i.hk?.dy ?? 0) - 16 * (i.hk?.k ?? 1) };
+		};
+		const onCanvas = (q: { x: number; y: number } | undefined | null) => !!q && q.x >= 0 && q.y >= 0 && q.x < p.canvasW && q.y < p.canvasH;
+		const e = ctx.screen.filter(([id, type]) => type.includes(text) && onCanvas(centre(id)))[nth - 1];
+		const q = e && centre(e[0]);
+		if (!q || !e) return null;
+		const t = (performance.now() - t0) / 100, hits = (x: number, y: number) => hitTest(p, icons, Math.round(x), Math.round(y), t)?.item.id === e[0];
+		if (hits(q.x, q.y)) return q;
+		let best: { x: number; y: number } | null = null;
+		for (let dy = -16; dy <= 16; dy += 2) for (let dx = -16; dx <= 16; dx += 2) if ((!best || Math.hypot(dx, dy) < Math.hypot(best.x - q.x, best.y - q.y)) && hits(q.x + dx, q.y + dy)) best = { x: q.x + dx, y: q.y + dy };
+		return best ?? q;
+	}
 	/** Client coordinates of a spot for the driver's clicks: "tile:X,Y", "rel:DX,DY" (from the eye tile) or "eye" (that tile's centre), "px:X,Y" (canvas pixel), "hud:TEXT[#N]" (a screen object whose type contains TEXT). */
 	function locate(spec: string): { x: number; y: number } | null {
 		const c = canvasBox(), p = ctx.shown, g = p?.geom;
@@ -55,22 +73,10 @@ export function makePointer(ctx: PointerCtx) {
 		}
 		if (kind === "hud") {
 			const [text, nth = "1"] = arg.split("#"); // hud:hand#2 = the second match
-			// Only objects whose centre is on the canvas (a screen_loc can put one outside the view).
-			const spot = (id: number) => { const i = p.hudItems.find((h) => h.id === id && (h.mo ?? 1) !== 0); return i && { x: i.iconX0! * (i.hk?.k ?? 1) + (i.hk?.dx ?? 0) + 16 * (i.hk?.k ?? 1), y: i.iconY1! * (i.hk?.k ?? 1) + (i.hk?.dy ?? 0) - 16 * (i.hk?.k ?? 1) }; };
-			const on = (q: { x: number; y: number } | undefined | null) => !!q && q.x >= 0 && q.y >= 0 && q.x < p.canvasW && q.y < p.canvasH;
-			const e = ctx.screen.filter(([id, type]) => type.includes(text) && on(spot(id)))[Number(nth) - 1];
-			let q = e && spot(e[0]);
-			if (q && e) { // an icon with a see-through middle (throw, swap hand) isn't hit there: the nearest pixel of it that is
-				const t = (performance.now() - t0) / 100, hits = (x: number, y: number) => hitTest(p, icons, Math.round(x), Math.round(y), t)?.item.id === e[0];
-				if (!hits(q.x, q.y)) {
-					let best: { x: number; y: number } | null = null;
-					for (let dy = -16; dy <= 16; dy += 2) for (let dx = -16; dx <= 16; dx += 2) if ((!best || Math.hypot(dx, dy) < Math.hypot(best.x - q.x, best.y - q.y)) && hits(q.x + dx, q.y + dy)) best = { x: q.x + dx, y: q.y + dy };
-					if (best) q = best;
-				}
-			}
+			const q = hudSpot(p, text, Number(nth));
 			return q ? at(q.x, q.y) : null;
 		}
-		if (kind === "px") { // a canvas pixel
+		if (kind === "px") {
 			const [x, y] = arg.split(",").map(Number);
 			return at(x, y);
 		}

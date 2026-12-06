@@ -97,6 +97,33 @@ function runSnapshotCheck(make: () => VM): void {
 	if (!ok) failures++;
 }
 
+// ---- 4c2. plain tile saves: space tiles written as a template + x, y, z come back the same as written in full ----
+function runPlainTilesCheck(make: () => VM): void {
+	const a = make();
+	a.runGlobalInit();
+	const space = a.tree.getType("/turf/open/space")!;
+	const turfs = a.map.resize(9, 7, 2);
+	for (const t of turfs) t.type = space;
+	turfs.forEach((t, i) => { if (i % 3) t.setVar("icon_state", String(i % 5)); }); // some never written (null vals), five templates more
+	const datum = a.newObject(a.tree.getType("/datum/snapnode")!, []);
+	turfs[4].setVar("name", datum); // one of a kind: written in full (a template starts at the second tile like it)
+	turfs[5].setVar("name", 1.5);
+	const held = new DMList();
+	held.push(turfs[6]); // a tile something else points at keeps its id
+	turfs[7].setVar("tag", held);
+	refOf(turfs[8]); // a side table entry on a plain tile
+	const full = saveSnapshot(a, null, { plainTiles: false }).bytes;
+	const { bytes, stats } = saveSnapshot(a, null);
+	const b = make();
+	b.stackOf = a.stackOf;
+	loadSnapshot(b, bytes);
+	const again = saveSnapshot(b, null, { plainTiles: false }).bytes;
+	const same = again.length === full.length && again.every((x, i) => x === full[i]);
+	const ok = same && stats.plainTiles >= turfs.length - 10 && stats.tileTemplates <= 6 && bytes.length < full.length;
+	lines.push(`${ok ? "ok  " : "FAIL"} plain tile saves: ${stats.plainTiles}/${turfs.length} tiles as ${stats.tileTemplates} templates, ${bytes.length} bytes (in full ${full.length}), loaded and saved in full: ${same ? "identical" : "DIFFERENT"}`);
+	if (!ok) failures++;
+}
+
 // ---- 4d. round end -> world.Reboot() -> the next world from the snapshot reads what the round saved ----
 function runRestartCheck(make: () => VM): void {
 	const fresh = () => {
@@ -410,6 +437,7 @@ export async function runEngineSections(make: () => VM): Promise<{ lines: string
 	if (on("Topic")) runTopicCheck(make);
 	if (on("SavefileOverlay")) runSavefileOverlayCheck(make);
 	if (on("Snapshot")) runSnapshotCheck(make);
+	if (on("PlainTiles")) runPlainTilesCheck(make);
 	if (on("Restart")) runRestartCheck(make);
 	if (on("Realtime")) await runRealtimeCheck(make);
 	return { lines: [...lines], failures };

@@ -4,7 +4,7 @@
 // A new test goes in this list. Slow or browser-heavy ones stay separate npm scripts (test:sw, test:restart, test:ui1,
 // test:dmi-all, test:sw-popup (fails on purpose until the offline-popup bug in debug/README.md is fixed), boot-check);
 // tests/static/mem-budget.mjs and snap-time.mjs are browser measurements, not tests. Run from web/.
-// A fresh copy (a teammate's worktree) lacks the generated files some tests read: PREP makes the missing ones first.
+// A fresh copy (a git worktree) lacks the generated files some tests read: PREP makes the missing ones first.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import os from "node:os";
@@ -103,6 +103,13 @@ const tests = [
 	"build/dist/tests/draw/mech-turn.test.js",
 	"build/dist/tests/draw/mob-swap.test.js",
 	"build/dist/tests/draw/rider-cam.test.js",
+	"build/dist/tests/draw/pull-walk.test.js",
+	"build/dist/tests/draw/pick-up.test.js",
+	"build/dist/tests/draw/long-ping.test.js",
+	"build/dist/tests/draw/ai-run.test.js",
+	"build/dist/tests/draw/tour.test.js",
+	"tests/gzip-file.test.mjs",
+	"tests/outcome/outcome.test.mjs", // the live view draws the same frames as recorded (expected.json)
 	"build/dist/tests/draw/chunk-index.test.js",
 	"build/dist/tests/draw/inc-place.test.js",
 	"build/dist/tests/draw/inc-chunk.test.js",

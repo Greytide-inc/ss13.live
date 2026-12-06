@@ -1,4 +1,4 @@
-// predict-hud - the page's own HUD predictions (netcode 2 and 3): toggles, intent, hand swap and thrown-item hiding, moved out of liveClientView.
+// predict-hud - the page's own HUD predictions: toggles, intent, hand swap and thrown-item hiding.
 // makePredictHud(ctx) returns what liveClientView calls; movement prediction is in live-move.ts.
 
 import type { BuiltAppearance } from "../appearance/appearance.js";
@@ -14,18 +14,28 @@ export interface PredictHudCtx {
 
 export const PREDICT_HIDE_MS = 1500;
 
+type Screen = readonly [number, string, unknown][];
+const isHand = (t: string) => t.startsWith("/obj/screen/inventory/hand");
+/** The throw button while throw mode is on (its icon state act_throw_on), else undefined. Shared with live-items: no pick-up or put-down in throw mode. */
+export const throwOn = (screen: Screen, apps: Map<number, BuiltAppearance>): { id: number; a: BuiltAppearance } | undefined => {
+	const th = screen.find((s) => s[1] === "/obj/screen/throw_catch"), a = th && apps.get(th[0]);
+	return th && a && a.iconState === "act_throw_on" ? { id: th[0], a } : undefined;
+};
+/** The active hand's slot on the screen list (the hand with the hand_active overlay). */
+export const activeHand = (screen: Screen, apps: Map<number, BuiltAppearance>) =>
+	screen.find((s) => isHand(s[1]) && apps.get(s[0])?.overlays.some((o) => o.iconState === "hand_active"));
+
 export function makePredictHud(ctx: PredictHudCtx) {
 	const { apps, viewStats, schedule } = ctx;
-	// netcode 2: your own HUD toggles at once. The page flips the look the game's Click procs would (throw mode, walk/run, intent, which hand is active);
+	// Your own HUD toggles at once. The page flips the look the game's Click procs would (throw mode, walk/run, intent, which hand is active);
 	// the server sends those objects again after the click (boot-worker HUD_TOGGLE), so a click it refused puts the old look back.
 	let hudHint: { ia: string[]; iq: number } = { ia: [], iq: 0 };
 	const FLIP: Record<string, Record<string, string>> = {
 		"/obj/screen/throw_catch": { act_throw_off: "act_throw_on", act_throw_on: "act_throw_off" },
 		"/obj/screen/mov_intent": { running: "walking", walking: "running" },
 	};
-	const hidden = new Map<number, number>(); // netcode 3: screen objects the page hides until the server answers (id -> when)
+	const hidden = new Map<number, number>(); // screen objects the page hides until the server answers (id -> when)
 	const put = (i: number, na: BuiltAppearance) => { apps.set(i, na); viewStats.predToggle++; schedule(); };
-	const isHand = (t: string) => t.startsWith("/obj/screen/inventory/hand");
 	const predictClick = (id: number, params: string): void => {
 		const type = ctx.screen.find((s) => s[0] === id)?.[1], a = apps.get(id);
 		if (!type || !a) return;
@@ -50,14 +60,14 @@ export function makePredictHud(ctx: PredictHudCtx) {
 		}
 		if (type === "/obj/screen/swap_hand" || isHand(type)) swapHands(isHand(type) ? id : null);
 	};
-	// netcode 3: a plain click on the map with throw mode on throws what the active hand holds (ClickOn: in_throw_mode -> throw_item, which first
+	// A plain click on the map with throw mode on throws what the active hand holds (ClickOn: in_throw_mode -> throw_item, which first
 	// switches throw mode off). The held item is hidden and the throw icon flips off; the server sends the item's look again after such a click
 	// (boot-worker), so a refused throw (next_move, incapacitated, nodrop) shows it back; a thrown one is gone from the screen list.
 	const predictThrow = (): void => {
-		const th = ctx.screen.find((s) => s[1] === "/obj/screen/throw_catch"), ta = th && apps.get(th[0]);
-		if (!th || !ta || ta.iconState !== "act_throw_on") return;
-		put(th[0], { ...ta, iconState: "act_throw_off" });
-		const hand = ctx.screen.find((s) => isHand(s[1]) && apps.get(s[0])?.overlays.some((o) => o.iconState === "hand_active"));
+		const th = throwOn(ctx.screen, apps);
+		if (!th) return;
+		put(th.id, { ...th.a, iconState: "act_throw_off" });
+		const hand = activeHand(ctx.screen, apps);
 		const item = hand && hand[2] != null && ctx.screen.find((s) => !s[1].startsWith("/obj/screen") && s[2] === hand[2] && apps.has(s[0]));
 		if (!item) return;
 		hidden.set(item[0], performance.now());

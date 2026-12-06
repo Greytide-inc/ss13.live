@@ -219,7 +219,6 @@ export class ViewDiffer {
 	private areas = new Set<DMObject>();
 	private screenObjs = new Set<DMObject>();
 	private sweepAt = 0;
-	// What last update saw, to tell what changed.
 	private pBox: [number, number, number, number] | null = null;
 	private pVis: ClientSight | null = null;
 	private pImgsAt = new Map<number, DMObject[]>();
@@ -339,7 +338,6 @@ export class ViewDiffer {
 	/** update's map tiles around the eye: what changed on them, what moved, what left (scan: every tile, else only marked ones); true on a new z. */
 	private mapTiles(u: UpdateRun): boolean {
 		const { vm, cv, scan, idOf, tiles, moved, cands } = u, { eyeTile } = cv;
-		// Map tiles around the eye.
 		const newZ = !!eyeTile && eyeTile.z !== this.tileZ;
 		if (newZ) { this.tiles.clear(); this.tileZ = eyeTile!.z; }
 		const keep = new Set<number>();
@@ -428,7 +426,6 @@ export class ViewDiffer {
 	/** update's client.screen, in list order. */
 	private screenPart(u: UpdateRun): { entries: [number, string, unknown][]; screenObjs: Set<DMObject>; screenChanged: boolean } {
 		const { c, scan, gen, apps, idOf, cands } = u;
-		// client.screen, in list order.
 		const screenList = live(c.getVar("screen"));
 		const now: unknown[] = [];
 		const screenObjs = new Set<DMObject>();

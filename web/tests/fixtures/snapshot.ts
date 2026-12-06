@@ -66,3 +66,7 @@ rt.def("/proc/snap_run", function* snap_run(f: Frame) {
 	rt.spawnTail(f, 1, "snap_worker", 2, 1);
 	return yield* rt.sleepThen(f, 2, "snap_main", [head, r, v, 1]);
 }, true);
+
+// plain tile saves (runPlainTilesCheck): space tiles
+rt.type("/turf/open", "/turf", {});
+rt.type("/turf/open/space", "/turf/open", {});

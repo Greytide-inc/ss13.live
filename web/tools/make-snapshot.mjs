@@ -6,10 +6,9 @@
 // (the round is running, so join= is tg's late join: you arrive like a latecomer).
 import { snapshotKey } from "./snapshot-key.mjs";
 import { logRebuild } from "./rebuild-log.mjs";
-import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { createGzip } from "node:zlib";
-import { pipeline } from "node:stream/promises";
+import { gzipFile } from "./gzip-file.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,7 +26,7 @@ const r = spawnSync(process.execPath, ["--max-old-space-size=4096", "build/dist/
 const log = readFileSync(logFile, "utf8");
 if (r.status !== 0 || !log.includes("[vm-boot] snapshot saved")) throw new Error(`boot failed (exit ${r.status}); see ${logFile}`);
 mkdirSync(cache, { recursive: true });
-await pipeline(createReadStream(raw), createGzip({ level: 6 }), createWriteStream(join(cache, gz)));
+gzipFile(raw, join(cache, gz));
 const rawBytes = statSync(raw).size, gzBytes = statSync(join(cache, gz)).size;
 rmSync(raw, { force: true });
 writeFileSync(join(cache, meta), JSON.stringify({ raw: rawBytes, gz: gzBytes, made: new Date().toISOString(), map, afterStart: Number(afterStart) }) + "\n");

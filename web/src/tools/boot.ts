@@ -301,7 +301,7 @@ try {
 			const tz = Date.now();
 			const gz = gzipSync(bytes, { level: 6 });
 			const tzEnd = Date.now();
-			log(`[vm-boot] snapshot saved to ${snapSave} at ${secs()} s wall: ${stats.objects} objects, ${(stats.bytes / 1048576).toFixed(1)} MB raw, ${(gz.length / 1048576).toFixed(1)} MB gzipped (gzip ${((tzEnd - tz) / 1000).toFixed(1)} s); save ${(stats.ms / 1000).toFixed(1)} s, write ${((tz - tw) / 1000).toFixed(1)} s; ${stats.strings} strings, ${stats.shapes} shapes; heap ${Math.round(heapBefore / 1048576)} MB before; world.time ${vm.sched.time}, tick ${vm.sched.tick}, ${vm.sched.sleeping} sleeping threads`);
+			log(`[vm-boot] snapshot saved to ${snapSave} at ${secs()} s wall: ${stats.objects} objects, ${(stats.bytes / 1048576).toFixed(1)} MB raw, ${(gz.length / 1048576).toFixed(1)} MB gzipped (gzip ${((tzEnd - tz) / 1000).toFixed(1)} s); save ${(stats.ms / 1000).toFixed(1)} s, write ${((tz - tw) / 1000).toFixed(1)} s; ${stats.strings} strings, ${stats.shapes} shapes, ${stats.plainTiles} plain tiles (${stats.tileTemplates} templates); heap ${Math.round(heapBefore / 1048576)} MB before; world.time ${vm.sched.time}, tick ${vm.sched.tick}, ${vm.sched.sleeping} sleeping threads`);
 			log(`[vm-boot] snapshot objects by class: ${stats.byClass.slice(0, 25).map(([k, c]) => `${k} ${c}`).join(", ")}; side tables ${JSON.stringify(stats.sideEntries)}`);
 			if (argv.includes("--snapshot-exit")) break;
 		}

@@ -172,11 +172,9 @@ export function istype(v: Value, t: DMType): boolean {
 	const vt = vm.typeOf(live(v));
 	return vt !== null && vt.isSubtypeOf(t);
 }
-/** locate(x, y, z) */
 export function locate(x: Value, y: Value, z: Value): Value {
 	return typeof x === "number" && typeof y === "number" && typeof z === "number" ? vm.map.turfAt(x, y, z) : null;
 }
-/** `v in L` */
 export function isIn(f: Frame, v: Value, l: Value): boolean {
 	return vm.isInList(v, l);
 }
@@ -200,7 +198,6 @@ export function getDir(f: Frame, a: Value, b: Value): Value {
 export function alist(f: Frame, kv: Value[]): Value {
 	return assocList(kv);
 }
-/** `throw v` */
 export function throw_(f: Frame, v: Value): never {
 	vm.throwValue(v);
 }

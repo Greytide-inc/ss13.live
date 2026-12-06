@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# timed.sh - Run a test detached and wait up to 4 min: prints its result if it finishes, else "STILL RUNNING" so the teammate hands off while it carries on.
+# timed.sh - Run a test detached and wait up to 4 min: prints its result if it finishes, else "STILL RUNNING" while it carries on.
 # Usage (from web/): tools/timed.sh NAME -- command args...     (give the Bash call a timeout of 300000 ms)
 # Output: build/long/NAME.log, exit code in build/long/NAME.done. Check later: tools/timed.sh --status NAME
 # Wait for a run that is still going: tools/timed.sh --wait NAME (as a background Bash call: it prints the same result when the run ends).
@@ -66,6 +66,5 @@ for ((s = 0; s < LIMIT; s += 2)); do
   sleep 2
 done
 echo "STILL RUNNING after ${LIMIT}s: $name (log build/long/$name.log, exit code will land in build/long/$name.done)."
-echo "Teammate: don't wait: write your handoff now and finish with a status reply starting \"WAITING: $name\"."
-echo "Main session: run 'tools/timed.sh --wait $name' as a background Bash call; it prints the result when the run ends."
+echo "Run 'tools/timed.sh --wait $name' as a background Bash call; it prints the result when the run ends."
 exit 99

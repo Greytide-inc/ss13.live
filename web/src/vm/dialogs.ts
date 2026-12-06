@@ -8,7 +8,6 @@ import type { Value } from "./value.js";
 export interface Closed<W> { waiting: W; value: Value }
 
 export interface Dialog<W> {
-	/** The player who was asked. */
 	ckey: string;
 	/** A list dialog: the answer is a row number into these. */
 	items?: Value[];
@@ -55,7 +54,6 @@ export class Dialogs<W> {
 		return this.idsOf(ckey).flatMap((id) => this.close(id, null));
 	}
 
-	/** How many dialogs are open for this player. */
 	openFor(ckey: string): number {
 		return this.idsOf(ckey).length;
 	}

@@ -9,7 +9,6 @@ import { Args, resolveArgs, callResolved, callGenFromPlain, callPlain, type ArgK
 import { EntryCall, hot, invoke, P, spawnGen } from "./runtime.js";
 import { callFromGen, g, imm, IMM } from "./runtime-gen.js";
 
-/** `new type(args)`. */
 export function new_(f: Frame, type: Value, vals: Value[], kind: ArgKind = Args.Positional): Value {
 	return newPlain(f, type, null, vals, kind);
 }

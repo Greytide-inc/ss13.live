@@ -1,27 +1,23 @@
 // dmi - Parses a .dmi sprite sheet's zTXt "Description" metadata into states, directions, frames
 // and delays, plus the sheet layout needed to slice each frame out of the PNG.
 //
-// Browser-safe core: no I/O, no decompression. It only walks PNG chunks to find the image size and
-// the raw (still-compressed) zTXt "Description" payload (readPngChunks), and turns an already
-// -inflated Description string into a Dmi (parseDescription). Two thin loaders wrap those: dmi
-// -node.ts (fs + zlib, for tests/tools) and dmi-browser.ts (fetch + DecompressionStream, for the
-// gallery page). Neither of those is imported here, so this file has zero Node-only APIs.
+// Browser-safe core: no I/O, no decompression. readPngChunks finds the image size and the raw
+// (still-compressed) zTXt "Description"; parseDescription turns the inflated string into a Dmi.
+// Loaders: dmi-node.ts (fs + zlib) and dmi-browser.ts (fetch + DecompressionStream).
 //
-// Format notes, checked against real files in icons/ (not just trusted from the spec text):
+// Format notes, checked against real files in icons/:
 //  - `width`/`height` on the Description default to 32 when absent. A plain PNG or a .dmi with no
-//    Description is one frame the size of the whole image (see dmi-size.ts, still used by the VM's
-//    icon Width()/Height() hook -- that stays a separate, smaller reader; this module is for the
-//    full state/frame/delay table).
+//    Description is one frame the size of the whole image (dmi-size.ts, the VM's icon
+//    Width()/Height() hook, is a separate smaller reader).
 //  - Every sheet cell in the whole PNG is filled left-to-right, top-to-bottom, in ONE sequence that
 //    runs across all states: for each state in file order, for each frame in order, for each
 //    direction in BYOND's stored order (South, North, East, West, Southeast, Southwest, Northeast,
 //    Northwest) -- even when the state has only 1 dir (only South's slot is used). States do not
 //    each start a new row; they just continue the sequence.
-//    Verified two ways: (1) icons/mob/animal.dmi's "carp" state (dirs=4, frames=3) sits exactly at
-//    the running cell count after "cow"+"cow_dead"+"cow_gib" (4+1+12=17 cells in), not at a row
-//    boundary. (2) decoded actual pixels there: consecutive-frame, same-direction cells differ far
-//    less (avg RGBA delta ~54k) than same-frame, consecutive-direction cells (~131k), confirming
-//    frame is the outer loop and direction the inner one, not the reverse.
+//    Verified: icons/mob/animal.dmi's "carp" state (dirs=4, frames=3) sits at the running cell
+//    count after "cow"+"cow_dead"+"cow_gib" (17 cells in), not at a row boundary; and decoded
+//    pixels show consecutive frames of one direction differ less than consecutive directions of
+//    one frame, so frame is the outer loop.
 //  - `delay` values are deciseconds and are not always whole numbers (e.g. "0.8,0.8,..." in
 //    icons/obj/machines/research.dmi's protolathe animations). Kept as floats.
 //  - `movement` and `loop` are real, present-only-when-nonzero keys (grepped across icons/):
@@ -31,9 +27,8 @@
 //    1-based. Kept but not used by the gallery.
 //  - A state name is not unique within a sheet: e.g. icons/mob/animal.dmi has two "stickman"
 //    entries, a plain one and a second with movement=1 (BYOND swaps to the movement-flagged state
-//    of the same name while the atom is moving). Dmi.states is kept as a plain array in file order
-//    for this reason -- callers that want "the state named X" should filter/find, and pick the
-//    movement-flagged one when relevant, rather than assuming names are keys.
+//    of the same name while the atom is moving). So Dmi.states is a plain array in file order:
+//    find by name, and pick the movement-flagged one when relevant; names are not keys.
 
 /** BYOND's stored direction order in a DMI: South, North, East, West, SE, SW, NE, NW. */
 export const DMI_DIR_ORDER = [2, 1, 4, 8, 6, 10, 5, 9] as const;
@@ -91,7 +86,7 @@ export interface PngInfo {
 
 const PNG_MAGIC = 0x89504e47;
 
-/** Walks a PNG's chunk list. Pure and sync: no decompression happens here. */
+/** Walks a PNG's chunk list. No decompression happens here. */
 export function readPngChunks(bytes: Uint8Array): PngInfo | null {
 	const buf = bytes;
 	if (buf.length < 24) return null;
@@ -129,10 +124,8 @@ function bytesEqualAscii(body: Uint8Array, start: number, end: number, s: string
 	return true;
 }
 
-/**
- * Turns an inflated Description string plus the PNG's own pixel size into a Dmi. Returns null for
- * a plain PNG (no "# BEGIN DMI" description): callers should treat that as one full-image state.
- */
+/** Inflated Description string + the PNG's pixel size -> Dmi. Null for a plain PNG (no "# BEGIN DMI"):
+ *  callers treat that as one full-image state. */
 export function parseDescription(desc: string | null, imageWidth: number, imageHeight: number): Dmi | null {
 	if (desc === null || !desc.startsWith("# BEGIN DMI")) return null;
 	const lines = desc.split("\n");

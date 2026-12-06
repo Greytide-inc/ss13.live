@@ -1,6 +1,5 @@
 // dmi-node - Node loader for the full DMI parser (src/dmi/dmi.ts): reads a .dmi file from disk and
-// inflates its zTXt Description with node:zlib, which has a synchronous inflate unlike the
-// browser's DecompressionStream (see dmi-browser.ts for that side).
+// inflates its zTXt Description with node:zlib (synchronous, unlike dmi-browser.ts).
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -64,7 +63,6 @@ export function encodeDmi(icon: IconImage): Buffer {
 	return Buffer.from(encodeDmiWith(icon, (d) => deflateSync(d)));
 }
 
-/** Loads a whole .dmi as a runtime icon, looking the path up under each base dir; cached per path. */
 /** A VM.iconStates hook: an icon file's states, read from its header only (no pixel decode), cached. */
 export function iconStatesReader(baseDirs: string[]): (path: string) => DmiState[] | null {
 	const cache = new Map<string, DmiState[] | null>();
@@ -83,6 +81,7 @@ export function iconStatesReader(baseDirs: string[]): (path: string) => DmiState
 	};
 }
 
+/** Loads a whole .dmi as a runtime icon, looking the path up under each base dir; cached per path. */
 export function iconLoader(baseDirs: string[]): (path: string) => IconImage | null {
 	const cache = new Map<string, IconImage | null>();
 	return (path) => {

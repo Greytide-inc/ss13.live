@@ -1,7 +1,6 @@
-// sprite-lookup - one shared helper, used by both draw-client.ts (atom gallery / 5x5 scene, PixiJS)
-// and station-client.ts (the whole-station view, plain canvas): finds the DmiState for an
-// appearance's icon_state. Split out so both files can share it without station-client.ts pulling
-// in draw-client.ts's own top-level `main().catch(...)` (which would eagerly fetch appearances.json).
+// sprite-lookup - finds the DmiState for an appearance's icon_state, shared by draw-client.ts and
+// station-client.ts. Split out so station-client.ts doesn't pull in draw-client.ts's top-level
+// `main().catch(...)` (which would eagerly fetch appearances.json).
 
 import type { Dmi } from "../dmi/dmi.js";
 

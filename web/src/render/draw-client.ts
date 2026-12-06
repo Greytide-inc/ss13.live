@@ -13,10 +13,8 @@
 // routes to client-scene.ts -- the connected player's own view (map window + HUD). See
 // the bottom of this file for the routing switch.
 //
-// No bundler: pixi.js is loaded via the page's <script type="importmap"> pointing at
-// node_modules/pixi.js/dist/pixi.mjs, and this file is compiled by the project's plain `tsc -p .`
-// (module: NodeNext) -- a bare `import ... from "pixi.js"` is left as-is in the emitted JS, which
-// only works because the browser resolves it through that import map, not through Node.
+// No bundler: a bare `import ... from "pixi.js"` is left as-is in the emitted JS and works only
+// because the page's <script type="importmap"> points it at node_modules/pixi.js/dist/pixi.mjs.
 
 import * as PIXI from "pixi.js";
 import { cellRect, dirIndex, type Dmi } from "../dmi/dmi.js";
@@ -99,19 +97,15 @@ function spriteFor(a: Appearance, icons: Map<string, LoadedIcon>): PIXI.Sprite |
 		frame: new PIXI.Rectangle(rect.x, rect.y, rect.w, rect.h),
 	});
 	const sprite = new PIXI.Sprite(texture);
-	// BYOND pixel_x/pixel_y are in BYOND's y-up world space; Pixi's y grows downward, so pixel_y
-	// flips sign. icon anchored at its bottom-left in BYOND (a 32x32 icon's origin is its own
-	// bottom-left corner on the tile); Pixi sprites anchor top-left by default, so shift up by the
-	// icon's own height once, then apply pixel offsets on top.
+	// BYOND pixel_y is y-up, Pixi's y grows downward, so it flips sign. BYOND anchors an icon at its
+	// bottom-left; Pixi anchors top-left, so shift up by the icon's height once, then add pixel offsets.
 	const topLeftX = a.pixelX;
 	const topLeftY = -a.pixelY - (rect.h - 32); // a >32px icon (e.g. the 96x96 tree) extends
 	// upward/leftward from its 32x32 tile footprint, matching BYOND's bottom-left anchoring.
 	if (a.transform) {
-		// Re-anchor to the icon's own centre and apply the BYOND matrix (converted to Pixi/canvas's
-		// y-down, x'=a*x+c*y+e convention -- see byond-transform.ts) as a full local transform: the
-		// icon's centre itself translates by the matrix's own e,f on top of the normal pixel-offset
-		// centre, matching BYOND's "transform applied around the icon's centre" rule (see
-		// byond-transform.ts's header for the derivation and worked examples).
+		// Re-anchor to the icon's centre and apply the BYOND matrix (y-down convention, see
+		// byond-transform.ts) as a full local transform: BYOND applies it around the icon's centre,
+		// and the centre also translates by the matrix's e,f.
 		sprite.anchor.set(0.5, 0.5);
 		const cx = topLeftX + rect.w / 2;
 		const cy = topLeftY + rect.h / 2;
@@ -129,9 +123,7 @@ function spriteFor(a: Appearance, icons: Map<string, LoadedIcon>): PIXI.Sprite |
 			/* not a valid CSS color (e.g. a BYOND color name Pixi doesn't know) -- leave untinted */
 		}
 	}
-	// a.color as a raw color-matrix (number[]) isn't representable as a simple Pixi tint; left
-	// unhandled here (a known gotcha) -- a real renderer would need a color-matrix
-	// filter.
+	// a.color as a raw color-matrix (number[]) is not a Pixi tint: left unhandled (would need a color-matrix filter).
 	return sprite;
 }
 
@@ -248,9 +240,8 @@ async function main(): Promise<void> {
 }
 
 // Routing: ?scene=station shows the whole-station view instead of the atom gallery / 5x5
-// scene. A separate entry (station-client.ts, dynamically imported) so the station view -- and its
-// whole-station JSON fetch -- never loads unless asked for, and vice versa: this file's own main()
-// below never runs in station mode, so it doesn't also fetch the small appearances.json.
+// scene. station-client.ts is dynamically imported so its whole-station JSON fetch never loads
+// unless asked for; this file's own main() never runs in station mode.
 const scene = new URLSearchParams(location.search).get("scene");
 if (scene === "station") {
 	document.body.classList.add("station-mode");

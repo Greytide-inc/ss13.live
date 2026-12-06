@@ -24,7 +24,6 @@ export class VarShape {
 		this.next = null;
 	}
 
-	/** The shape after also writing `name`. */
 	with(name: string): VarShape {
 		const next = (this.next ??= new Map());
 		let s = next.get(name);
@@ -92,7 +91,6 @@ export class DMObject extends GCNode {
 		return i === undefined ? undefined : this.vals![i];
 	}
 
-	/** The written vars as [name, value], in write order. */
 	*ownVars(): Generator<[string, Value]> {
 		const names = this.shape.names;
 		for (let i = 0; i < names.length; i++) yield [names[i], this.vals![i]];
@@ -408,7 +406,6 @@ export class DMList extends GCNode {
 		this.drop(old);
 	}
 
-	/** True when some item has an associated value. */
 	get hasAssoc(): boolean {
 		const a = this.assoc;
 		return a !== null && (Array.isArray(a) || a.size > 0);
@@ -461,7 +458,6 @@ export class DMList extends GCNode {
 		}
 	}
 
-	/** `L[index]` */
 	get(index: Value): Value {
 		if (typeof index === "number") {
 			const i = Math.trunc(index);
@@ -472,7 +468,6 @@ export class DMList extends GCNode {
 		return v === undefined ? null : live(v);
 	}
 
-	/** `L[index] = v` */
 	set(index: Value, v: Value): void {
 		if (typeof index === "number") {
 			const i = Math.trunc(index);

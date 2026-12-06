@@ -3,10 +3,8 @@
 // writes at runtime (data/logs, savefiles, etc). Overlay persistence to IndexedDB is the worker's job;
 // here it's plain JS Maps, gone when the process exits.
 //
-// This module implements path handling and the flist/fexists/file2text/text2file/fdel/fcopy
-// semantics measured against real BYOND 511 (quirk tests, 2026-09).
-// It does NOT wire itself into the VM's native procs -- that's the next chunk's
-// job, using the API below.
+// Path handling and the flist/fexists/file2text/text2file/fdel/fcopy semantics, measured against
+// real BYOND 511 (quirk tests, 2026-09).
 //
 // ---- BYOND 511 path & file semantics this module implements ----
 //  - Backslash and forward slash are both accepted as separators; "./" prefixes are stripped.
@@ -16,8 +14,7 @@
 //    Windows, where lookups ignore case, and its code relies on that (musician.dm asks for
 //    "sound/piano/Ab1.ogg", the file is ab1.ogg). So an exact match wins, and on a miss the
 //    base layer is searched case-insensitively (lazy lower-case index, see resolve()).
-//  - fexists(path): true for both files and directories; trailing slash on a directory doesn't
-//    matter ("d1" and "d1/" both exist if d1 is a directory).
+//  - fexists(path): true for files and directories; a trailing slash on a directory doesn't matter.
 //  - file2text(path): returns the file's content; returns "" (empty string, NOT null) if path
 //    is a directory; returns null if path does not exist at all.
 //  - flist(path): two distinct modes --

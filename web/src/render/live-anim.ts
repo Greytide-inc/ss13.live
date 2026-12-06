@@ -29,6 +29,10 @@ export interface LiveAnimCtx {
 	allDirty: () => void;
 }
 
+/** How long a flick() of an icon state plays, in ms: its frames' delays (ds) once through, rewind included. */
+const flickMs = (s: { frames: number; delay: number[]; rewind: boolean }): number =>
+	buildAnimationSteps(s.frames, s.delay, s.rewind).reduce((n, x) => n + x.delay, 0) * 100;
+
 export function makeLiveAnim(ctx: LiveAnimCtx) {
 	const { host, apps, idx, icons, failedIcons, loadOne, t0, glideSlow, viewStats, markId, schedule } = ctx;
 	const anims = new Map<number, ObjectAnims>();
@@ -80,7 +84,46 @@ export function makeLiveAnim(ctx: LiveAnimCtx) {
 		cv.style.transform = o[0] || o[1] ? `translate(${-o[0] * k}px, ${o[1] * k}px)` : "";
 		host.style.overflow = o[0] || o[1] ? "hidden" : "";
 	};
-	// Probe for pixel-diff runs: puts n animations of each kind on map objects (long ones, so a pdDiff sees them mid-way): flick() to a state with frames,
+	/** the update's client offset: a full one starts from none */
+	const serverOff = (u: ViewUpdate): void => {
+		if (u.full) { anims.clear(); flicks.clear(); clientOff = [0, 0]; }
+		if (u.off) clientOff = u.off;
+	};
+	/** the update's animate() and flick() calls: whether there were any */
+	const events = (u: ViewUpdate): boolean => {
+		let animEv = false;
+		if (!u.full || u.seq === 1) for (const ev of u.anims ?? []) {
+			const at = performance.now();
+			if (ev[0] === "f") {
+				const a = apps.get(ev[1]), fi = a?.icon ? sheetFor(a.icon, ev[2]) : "", st = fi ? icons.get(fi) && findState(icons.get(fi)!.dmi, ev[2]) : null;
+				viewStats.animEvents++; animEv = true;
+				if (a && !st && isSplit(fi) && !failedIcons.has(fi)) { // the flick's state is a cut sheet not loaded yet: it plays from the start once it is
+					const [, id, state] = ev;
+					void loadOne(fi).then(() => {
+						const s = icons.get(fi) && findState(icons.get(fi)!.dmi, state);
+						if (!s || !apps.has(id)) return;
+						flicks.set(id, { state, t0: performance.now(), ms: flickMs(s) });
+						markId(id); schedule();
+					});
+					continue;
+				}
+				if (viewStats.animLog.length < 200) viewStats.animLog.push(`${ev[1]} flick ${ev[2]} ${a ? (st ? "ok" : "nostate " + a.icon) : "noapp"}`);
+				if (a && st) flicks.set(ev[1], { state: ev[2], t0: at, ms: flickMs(st) });
+				continue;
+			}
+			const [, id, fresh, time, loop, easing, flags, vars] = ev;
+			if (id !== CLIENT_ANIM_ID && !apps.has(id)) continue;
+			let oa = anims.get(id);
+			if (!oa) anims.set(id, (oa = new ObjectAnims()));
+			oa.step(at, fresh === 1, time * glideSlow, loop, easing, flags, vars.filter((v) => v[0] in SMOOTH || v[0] in SWITCH) as StepVar[]);
+			viewStats.animEvents++;
+			if (viewStats.animLog.length < 200) viewStats.animLog.push(`${id} ${vars.map((v) => v[0]).join(",")} ${time}ds e${easing} l${loop}`);
+			animEv = true;
+		}
+		return animEv;
+	};
+	// Probes for pixel-diff runs (tools/firefox-perf.mjs calls them through viewStats; names kept).
+	// animInject: puts n animations of each kind on map objects (long ones, so a pdDiff sees them mid-way): flick() to a state with frames,
 	// animate() of alpha + pixel_x, and an icon_state swap (what a door opening does). Returns what it used.
 	(viewStats as Record<string, unknown>).animInject = (n: number): string[] => {
 		const out: string[] = [], at = performance.now();
@@ -99,7 +142,7 @@ export function makeLiveAnim(ctx: LiveAnimCtx) {
 		ctx.allDirty();
 		return out;
 	};
-	// Probe for pixel-diff runs: what applyOff does for offset (ox, oy), as the CSS transform and the canvas/view sizes it was worked out from; puts the real offset back.
+	// shakeProbe: what applyOff does for offset (ox, oy), as the CSS transform and the canvas/view sizes it was worked out from; puts the real offset back.
 	(viewStats as Record<string, unknown>).shakeProbe = (ox: number, oy: number): unknown => {
 		const cv = host.querySelector("canvas");
 		if (!cv) return null;
@@ -108,44 +151,6 @@ export function makeLiveAnim(ctx: LiveAnimCtx) {
 		const out = { transform: cv.style.transform, canvasW: cv.width, viewW: ctx.shown?.canvasW ?? null, clientW: cv.clientWidth, expectPx: ctx.shown ? -ox * cv.clientWidth / ctx.shown.canvasW : null };
 		appliedOff = ""; applyOff(back);
 		return out;
-	};
-	/** the update's client offset: a full one starts from none */
-	const serverOff = (u: ViewUpdate): void => {
-		if (u.full) { anims.clear(); flicks.clear(); clientOff = [0, 0]; }
-		if (u.off) clientOff = u.off;
-	};
-	/** the update's animate() and flick() calls: whether there were any */
-	const events = (u: ViewUpdate): boolean => {
-		let animEv = false;
-		if (!u.full || u.seq === 1) for (const ev of u.anims ?? []) { // animate()/flick()
-			const at = performance.now();
-			if (ev[0] === "f") {
-				const a = apps.get(ev[1]), fi = a?.icon ? sheetFor(a.icon, ev[2]) : "", st = fi ? icons.get(fi) && findState(icons.get(fi)!.dmi, ev[2]) : null;
-				viewStats.animEvents++; animEv = true;
-				if (a && !st && isSplit(fi) && !failedIcons.has(fi)) { // the flick's state is a cut sheet not loaded yet: it plays from the start once it is
-					const [, id, state] = ev;
-					void loadOne(fi).then(() => {
-						const s = icons.get(fi) && findState(icons.get(fi)!.dmi, state);
-						if (!s || !apps.has(id)) return;
-						flicks.set(id, { state, t0: performance.now(), ms: buildAnimationSteps(s.frames, s.delay, s.rewind).reduce((n, x) => n + x.delay, 0) * 100 });
-						markId(id); schedule();
-					});
-					continue;
-				}
-				if (viewStats.animLog.length < 200) viewStats.animLog.push(`${ev[1]} flick ${ev[2]} ${a ? (st ? "ok" : "nostate " + a.icon) : "noapp"}`);
-				if (a && st) flicks.set(ev[1], { state: ev[2], t0: at, ms: buildAnimationSteps(st.frames, st.delay, st.rewind).reduce((n, x) => n + x.delay, 0) * 100 });
-				continue;
-			}
-			const [, id, fresh, time, loop, easing, flags, vars] = ev;
-			if (id !== CLIENT_ANIM_ID && !apps.has(id)) continue;
-			let oa = anims.get(id);
-			if (!oa) anims.set(id, (oa = new ObjectAnims()));
-			oa.step(at, fresh === 1, time * glideSlow, loop, easing, flags, vars.filter((v) => v[0] in SMOOTH || v[0] in SWITCH) as StepVar[]);
-			viewStats.animEvents++;
-			if (viewStats.animLog.length < 200) viewStats.animLog.push(`${id} ${vars.map((v) => v[0]).join(",")} ${time}ds e${easing} l${loop}`);
-			animEv = true;
-		}
-		return animEv;
 	};
 	self.animNow = animNow;
 	return Object.assign(self, { clientOffNow, applyOff, serverOff, events, get clientOff() { return clientOff; } });

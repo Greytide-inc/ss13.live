@@ -112,7 +112,6 @@ export function plain(v: Value, depth = 0): unknown {
 	return String(v);
 }
 
-/** A mouse click from the page. */
 export interface ClickReq {
 	/** What was clicked (a map atom or a screen object), null if the page had no object for it. */
 	object: DMObject | null;
@@ -395,7 +394,6 @@ export class Clients {
 		this.onMessage?.(msg);
 	}
 
-	/** `client << v`. */
 	deliver(c: DMObject, v: Value): void {
 		v = live(v);
 		const ck = ckeyText(c);
@@ -665,7 +663,6 @@ export class Clients {
 		return `click ${o.type.path}`;
 	}
 
-	/** The page switched tab. */
 	setStatPanel(c: DMObject, name: string): void {
 		c.setVar("statpanel", name);
 		const st = this.statState.get(c);
@@ -735,7 +732,6 @@ export class Clients {
 		return st.clicks.length < n;
 	}
 
-	/** Runs one click now. */
 	private clickNow(c: DMObject, q: ClickReq): void {
 		try { this.clickRun(c, q); } finally { q.after?.(); }
 	}
@@ -1031,7 +1027,6 @@ export class Clients {
 		return null;
 	}
 
-	/** The page's answer to dialog `id` (see Dialogs.answer). */
 	answer(id: number, value: string | number | null, ckey?: string): void {
 		this.tellWaiting(this.dialogs.answer(id, value, ckey));
 	}

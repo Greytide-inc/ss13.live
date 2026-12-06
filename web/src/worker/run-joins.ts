@@ -1,4 +1,4 @@
-// run-joins - the players of boot-worker.ts's tick loop, moved out of run(): the first player's way in (lobby, ?join, ?roundstart),
+// run-joins - the players of boot-worker.ts's tick loop: the first player's way in (lobby, ?join, ?roundstart),
 // players who come and go while the round runs, late joins, the ?second test aid, and the log lines of where the first player is.
 // makeJoins(ctx) keeps the player records; step() runs once per tick, before the views are sent.
 

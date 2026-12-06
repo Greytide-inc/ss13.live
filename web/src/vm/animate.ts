@@ -66,7 +66,6 @@ export function animate(vm: VM, f: Frame, type: ArgsType, vals: Value[]): void {
 	if (log && log.length < ANIM_LOG_MAX) log.push({ o: target, fresh: positional.length > 0, vars: vars!, time, loop, easing, flags });
 }
 
-/** One client-side animation event, for the live view. */
 export interface AnimEvent {
 	o: DMObject;
 	/** flick: the icon_state to show once. */

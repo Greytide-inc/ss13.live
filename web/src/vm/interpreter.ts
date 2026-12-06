@@ -64,7 +64,6 @@ export type NativeProc = (vm: VM, args: Value[], src: Value, usr: Value) => Valu
 /** An input()/alert() waiting for the page. `thread` is the parked thread once run() has parked it. */
 export interface PromptReq { thread?: Thread }
 
-/** `for(x in a to b step c)` */
 export class RangeEnumerator {
 	current: number;
 	constructor(start: number, readonly end: number, readonly step: number) {
@@ -128,7 +127,6 @@ export class ListEnumerator {
 
 type Enumerator = RangeEnumerator | ListEnumerator;
 
-/** True when the frame's (current) src is an object that has been deleted. */
 function srcDeleted(f: Frame): boolean {
 	const s = f.src;
 	return s !== null && typeof s === "object" && s instanceof DMObject && s.deleted;
@@ -334,7 +332,6 @@ export class VM {
 	readonly datumType: DMType;
 	readonly listType: DMType;
 	readonly atomType: DMType | null;
-	/** The world clock and sleeping threads. */
 	readonly sched = new Scheduler();
 	/** The `world` object (null if the program has no /world type). */
 	readonly world: DMObject | null;
@@ -344,7 +341,6 @@ export class VM {
 	yieldDelay: number | null = null;
 	/** set with yieldDelay = Infinity by an input()/alert() that waits for the page: the thread parks instead of sleeping. */
 	yieldPrompt: PromptReq | null = null;
-	/** The turf grid, areas and every atom. */
 	readonly map: GameMap;
 	/** `appearance` snapshots and overlay entries (vm/appearances.ts). */
 	readonly appearances: Appearances;
@@ -838,7 +834,6 @@ export class VM {
 		return this.gc.delProcOf(t) !== null;
 	}
 
-	/** `initial(owner.key)` (Op.Initial). */
 	initialOf(ownerV: Value, key: Value): Value {
 		const owner = live(ownerV);
 		if (typeof key === "number") return this.getIndex(owner, key);
@@ -903,7 +898,6 @@ export class VM {
 		return null;
 	}
 
-	/** `throw v` (Op.Throw). */
 	throwValue(vv: Value): never {
 		const v = live(vv);
 		let msg = "";
@@ -1402,7 +1396,6 @@ export class VM {
 		return false;
 	}
 
-	/** Reads `indexing[index]`. */
 	getIndex(indexing: Value, index: Value): Value {
 		if (indexing instanceof DMList) return indexing.get(index);
 		if (indexing === null) throw new DMRuntimeError("cannot read from list");
@@ -1856,7 +1849,6 @@ export class VM {
 
 	/** Threads currently executing (a native can start a nested one: newObject, call). */
 	readonly running: Thread[] = [];
-	/** The garbage collector (collector.ts). */
 	readonly gc: Collector = new Collector(this);
 	/** Collector stats for the boot log. */
 	readonly gcStats = this.gc.stats;
@@ -1870,7 +1862,6 @@ export class VM {
 		this.gc.safePoint(extra);
 	}
 
-	/** Debug check of the reference counts (Collector.verify). */
 	gcVerify(): string[] {
 		return this.gc.verify();
 	}
@@ -1947,7 +1938,6 @@ export class VM {
 		return new ListEnumerator([...this.map.atomsOfKind(kind)], null, t, this, true);
 	}
 
-	/** `v in l` (Op.IsInList). */
 	isInList(v: Value, l: Value): boolean {
 		l = live(l);
 		if (l !== null && l === this.world) return v instanceof DMAtom && this.map.atoms.has(v);

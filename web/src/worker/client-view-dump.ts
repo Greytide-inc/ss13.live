@@ -4,7 +4,6 @@
 // count, and the messages sent to it (counts by type, plus the first few of each type in full).
 // Also eyeTile {x,y,z}: the turf client.eye is on, and viewTiles: every tile within `view`
 // of it (a (2*view+1) square, clipped at the map edge) in station.json's tile format (tile-dump.ts).
-// Split out of client-view.ts, which keeps the per-tick view updates.
 
 import { type VM, DMList, DMObject, live, refOf, stringify, DMAtom, type OutMsg } from "../vm/index.js";
 import { buildAppearance } from "../appearance/appearance.js";

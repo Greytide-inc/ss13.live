@@ -15,7 +15,6 @@ import { procStart } from "./error-lines.js";
 /** A 'file' literal such as 'icons/obj/foo.dmi'. Path is relative to the repo root.
  *  `compiled` marks a compile-time 'resource' literal (in BYOND, an .rsc cache entry), as opposed
  *  to a runtime file("path") value; file() accepts only the former (both measured). */
-/** Base64 to bytes: Node's Buffer when there is one (fast), atob in the browser worker. */
 export function fromBase64(s: string): Uint8Array {
 	if (typeof Buffer !== "undefined") return Buffer.from(s, "base64");
 	const bin = atob(s), out = new Uint8Array(bin.length);
@@ -73,7 +72,6 @@ export class DMType {
 			for (const k of m.keys()) if (i++ >= n) (this.fixAdded ??= []).push(k);
 		}
 	}
-	/** True once `vars` has been built. */
 	get varsBuilt(): boolean {
 		return this._vars !== null;
 	}

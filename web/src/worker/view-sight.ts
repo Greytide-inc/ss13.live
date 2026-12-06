@@ -1,6 +1,6 @@
 // view-sight - What a client can see: the eye's tile, the view box, line of sight (clientSight) and the
 // wider union a predicting page gets (sight pop-in), plus which objects on a tile it sees (seenOn).
-// Split out of client-view.ts; the view updates (ViewDiffer) and the test dump use it.
+// The view updates (ViewDiffer) and the test dump use it.
 
 import { type VM, DMList, DMObject, live, DMAtom, Kind, SEE_MOBS, SEE_OBJS, SEE_THRU, SEE_TURFS, SIGHT_BLIND, stress, stressNoteLos, computeLos, subLosBox, viewSight, type LosBox } from "../vm/index.js";
 import { buildAppearance, SEE_INVISIBLE_LIVING, type Tile } from "../appearance/appearance.js";

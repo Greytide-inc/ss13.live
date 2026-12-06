@@ -131,7 +131,7 @@ const atoms: AtomEntry[] = [];
 
 // ---- 96x96 sprite with a pixel offset (jungle tree, small) ----
 {
-	const floor = setTurf(1, 1, "/turf/open/floor"); // scratch tile, overwritten below by the scene anyway is fine (scene sets it again)
+	const floor = setTurf(1, 1, "/turf/open/floor"); // scratch tile: the scene below sets it again
 	const tree2 = vm.newObject(type("/obj/structure/flora/tree/jungle/small"), [floor]) as DMObject;
 	atoms.push({ id: "jungle-tree-small", label: "jungle tree, small (96x96, pixel offset)", appearance: buildAppearance(tree2) });
 }
@@ -165,12 +165,10 @@ function tileAt(x: number, y: number): Tile {
 	if (!t) throw new Error(`no scene tile ${x},${y}`);
 	return t;
 }
-// wall at (4,2)
 {
 	const wall = setTurf(4, 2, "/turf/closed/wall");
 	tileAt(4, 2).appearances = [buildAppearance(wall)];
 }
-// door at (2,4)
 {
 	const airlock = vm.newObject(type("/obj/machinery/door/airlock"), [turfAt(2, 4)]) as DMObject;
 	tileAt(2, 4).appearances.push(buildAppearance(airlock));

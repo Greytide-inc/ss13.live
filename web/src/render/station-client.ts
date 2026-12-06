@@ -3,13 +3,10 @@
 // appearance on Box Station's z2, one BuiltAppearance list per tile, see that tool's header) and
 // draws all 65,025 tiles, panned and zoomed with the mouse.
 //
-// Not PixiJS, unlike draw-client.ts: 65k tiles average ~1.5 drawable layers each (turf + any
-// objs/mobs on it, see station-dump.ts's own count in its log) -- tens of thousands of live Pixi
-// sprites stutters on this project's reference laptop (Intel UHD 620, 8 GB RAM). Instead this file
-// rasterises the whole map ONCE into a grid of plain <canvas> chunks (1024x1024 px each, 32x32
-// tiles) using ordinary 2D drawImage calls, then pans/zooms by applying a CSS transform to the
-// chunk grid's wrapper div -- the browser's compositor does that for free every frame, no redraw.
-// Baking is the only per-tile work; after that, panning/zooming is as cheap as scrolling an image.
+// Not PixiJS, unlike draw-client.ts: 65k tiles average ~1.5 drawable layers each, and tens of
+// thousands of live Pixi sprites stutter on this project's reference laptop (Intel UHD 620, 8 GB
+// RAM). Instead the whole map is rasterised ONCE into a grid of plain <canvas> chunks (1024x1024 px,
+// 32x32 tiles) with 2D drawImage, then panned/zoomed by a CSS transform on the grid's wrapper div.
 
 import { cellRect, dirIndex, type Dmi } from "../dmi/dmi.js";
 import { parseDmiUrl } from "../dmi/dmi-browser.js";
@@ -43,9 +40,7 @@ function setStatus(msg: string): void {
 }
 
 /** One loaded icon sheet, plain-canvas flavour (station-client + client-scene): parsed .dmi metadata
- *  plus the raw decoded <img>, drawn with ordinary drawImage calls (see this file's header for why
- *  not PixiJS). Exported so client-scene.ts shares the same loader/cache shape instead of
- *  duplicating it. */
+ *  plus the raw decoded <img>. Exported so client-scene.ts shares the loader/cache shape. */
 export interface LoadedIcon {
 	dmi: Dmi;
 	img: HTMLImageElement;
@@ -73,11 +68,9 @@ function collectIcons(dump: StationDump): Set<string> {
 	return icons;
 }
 
-/** Multiplies `img`'s cropped rect by a flat color (BYOND's simple string-color tint), masked back
- *  to the source's own alpha shape, into a small canvas (cached, see cachedTint) the caller then draws once. Only
- *  used for the ~3% of layers with a plain color; a color-matrix `color`
- *  (most of the rest -- mainly lighting overlays) is left untinted, same documented gap as
- *  draw-client.ts's Pixi renderer (would need a real color-matrix filter). */
+/** Multiplies `img`'s cropped rect by a flat color (BYOND's string-color tint), masked to the source's alpha,
+ *  into a small canvas (cached, see cachedTint). A color-matrix `color` (mainly lighting overlays) is left
+ *  untinted, same gap as draw-client.ts's Pixi renderer. */
 // Tinted sprites, made once per image + rect + color (the live view redraws the same tinted sprites,
 // e.g. every lit tile's lighting matrix, many times a second). ponytail: cleared whole when full.
 const tintCache = new Map<string, HTMLCanvasElement>();
@@ -111,12 +104,9 @@ function tintInto(scratch: HTMLCanvasElement, img: HTMLImageElement, rect: { x: 
 	ctx.globalCompositeOperation = "source-over";
 }
 
-/** Which sheet frame a state shows, given two clock readings (see src/dmi/animation.ts).
- *  `frameTime` is the shared/global clock (used for loop=0 states); `objectFrameTime` is deciseconds
- *  since THIS object appeared (used for loop>0 states, which start fresh at frame 0 per object rather
- *  than sharing the scene's clock -- BYOND 511 video). It defaults to `frameTime`, so every
- *  call site that doesn't know about per-object start times (the station view's one-shot bake, which
- *  never passes either) keeps drawing exactly frame 0 of everything, unchanged from before this chunk. */
+/** Which sheet frame a state shows (see src/dmi/animation.ts). `frameTime` is the shared clock (loop=0 states);
+ *  `objectFrameTime` is deciseconds since THIS object appeared (loop>0 states start at frame 0 per object --
+ *  BYOND 511 video). It defaults to `frameTime`, so the station bake (passes neither) draws frame 0. */
 export function frameForState(
 	state: { frames: number; delay: number[]; loop: number; rewind: boolean },
 	frameTime: number,
@@ -129,11 +119,9 @@ export function frameForState(
 	return frameAtTime(state.frames, state.delay, state.loop, state.rewind, t);
 }
 
-/** Draws one appearance layer (an atom's own appearance, or a flattened overlay) at tile-local pixel
- *  origin (originX, originY) -- the tile's own top-left in this chunk's canvas. Same anchoring as
- *  draw-client.ts's spriteFor: BYOND's pixel_y is y-up, canvas y-down, so it's negated; an icon
- *  taller than 32px (e.g. a tree) extends upward from its 32x32 tile footprint. `frameTime`
- *  is deciseconds since the animation's start; omit it (or pass 0) for a static frame-0 draw. */
+/** Draws one appearance layer at tile-local pixel origin (originX, originY), the tile's top-left in this chunk's
+ *  canvas. Same anchoring as draw-client.ts's spriteFor: pixel_y is y-up so it is negated; an icon taller
+ *  than 32px extends upward. `frameTime` is deciseconds since the animation's start; omit or 0 for frame 0. */
 export function drawLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime = 0, objectFrameTime: number = frameTime): void {
 	if (!a.icon) return;
 	const loaded = icons.get(a.icon);
@@ -164,9 +152,8 @@ export function drawLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: M
 	ctx.globalAlpha = 1;
 }
 
-/** Draws a layer's icon, then its maptext (if set) on top, clipped to its own box. maptext is
- *  positioned from the tile origin plus the layer's pixel_x/pixel_y (the maptext box moves with the atom, as in
- *  BYOND: a wall status display with pixel_x 32 shows its text on its own screen), then maptext_x/y on top. */
+/** Draws a layer's icon, then its maptext (if set) on top, clipped to its box. The maptext box moves with the
+ *  atom's pixel_x/pixel_y as in BYOND (a wall status display with pixel_x 32 shows its text on its own screen). */
 function drawLayerWithMaptext(ctx: CanvasRenderingContext2D, a: Appearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime: number, objectFrameTime: number): void {
 	drawLayer(ctx, a, icons, originX, originY, frameTime, objectFrameTime);
 	if (a.maptext) drawMaptext(ctx, a, originX + a.pixelX, originY - a.pixelY, TILE_PX);
@@ -183,33 +170,23 @@ export function drawAppearance(ctx: CanvasRenderingContext2D, a: BuiltAppearance
 // --- Lighting -------------------------------------------------------------------------------
 //
 // Every tile carries a lighting_object atom (code/modules/lighting/lighting_object.dm):
-// icon icons/effects/lighting_object.dmi, plane 15 (LIGHTING_PLANE), blend_mode 2. In-game that
-// plane's own content is composited onto everything below it with BLEND_MULTIPLY -- not because the
-// lighting_object itself is BLEND_MULTIPLY (its DM source sets BLEND_ADD=2, used to combine
-// multiple overlapping lighting objects into one plane image), but because the *plane master* for
-// LIGHTING_PLANE is (code/_onclick/hud/plane_master.dm: `/obj/screen/plane_master/lighting`,
-// `blend_mode = BLEND_MULTIPLY`) -- BYOND composites a whole plane onto the planes below it using
-// its plane master's blend_mode. station.json has exactly one lighting_object per tile (no
-// overlap), so we don't need to reproduce the ADD-combine step -- just draw each tile's one
-// lighting appearance multiplied onto that tile's already-drawn floor/objects.
+// icon icons/effects/lighting_object.dmi, plane 15 (LIGHTING_PLANE), blend_mode 2. The plane is
+// composited onto everything below it with BLEND_MULTIPLY, because the *plane master* for
+// LIGHTING_PLANE is BLEND_MULTIPLY (code/_onclick/hud/plane_master.dm), not the lighting_object
+// itself (its BLEND_ADD combines overlapping lighting objects). station.json has one
+// lighting_object per tile, so the ADD-combine is not reproduced: each tile's one lighting
+// appearance is multiplied onto that tile's already-drawn floor/objects.
 //
 // Three shapes turn up in the dump:
-//  - icon_state "dark", color null: the tile is unlit. The sprite's pixels are already flat opaque
-//    black -- multiplying black onto anything makes it black, which is correct (unlit maint really
-//    is black to a player standing in it).
-//  - icon_state "transparent", color null: the tile is fully lit. The sprite's pixels are already
-//    flat opaque white -- multiplying white changes nothing, which is correct (a fully-lit tile is
-//    unmodified by lighting).
-//  - icon_state "", color a 20-number matrix: partial/directional light. This sprite is a per-pixel
+//  - icon_state "dark", color null: unlit. The pixels are already flat opaque black.
+//  - icon_state "transparent", color null: fully lit. The pixels are already flat opaque white,
+//    so multiplying changes nothing.
+//  - icon_state "", color a 20-number matrix: partial/directional light. The sprite is a per-pixel
 //    R/G/B/A corner gradient (see color-matrix.ts's header) that the matrix remaps into the tile's
-//    real bilinear-blended light color; see applyColorMatrix. This is the case that showed up as a
-//    raw green/blue gradient before this chunk.
+//    bilinear-blended light color; see applyColorMatrix.
 //
-// Out of scope: a lighting_object's `color` can also be *animated* (the lighting subsystem
-// transitions tiles smoothly between two matrices as light sources move/flicker,
-// code/modules/lighting/lighting_object.dm's update() plus the engine's built-in `animate()` easing)
-// -- station.json is one static snapshot, so this always draws the settled end-state matrix, never
-// a mid-transition blend. Not attempted here.
+// Out of scope: a lighting_object's `color` can be *animated* (lighting_object.dm's update() plus
+// animate() easing). station.json is one static snapshot, so this draws the settled end-state matrix.
 
 export const LIGHTING_PLANE = 15;
 export const LIGHTING_BLEND_MODE = 2;
@@ -262,10 +239,9 @@ export function matrixTintedRect(img: HTMLImageElement, rect: { x: number; y: nu
 	});
 }
 
-/** Draws one lighting-plane layer, with normal (source-over) compositing, onto the *lighting*
- *  chunk canvas -- a separate transparent canvas stacked on top of the base map canvas with CSS
- *  `mix-blend-mode: multiply` (see main()/index.html), so the actual multiply-onto-the-map happens
- *  for free in the compositor and can be toggled on/off without re-baking anything. */
+/** Draws one lighting-plane layer, source-over, onto the *lighting* chunk canvas: a separate transparent canvas
+ *  stacked on the base canvas with CSS `mix-blend-mode: multiply` (see main()/index.html), so the multiply
+ *  happens in the compositor and can be toggled without re-baking. */
 function drawLightingLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime = 0, objectFrameTime: number = frameTime): void {
 	if (!a.icon) return;
 	const loaded = icons.get(a.icon);
@@ -286,8 +262,7 @@ function drawLightingLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: 
 		const tinted = matrixTintedRect(loaded.img, rect, a.color);
 		drawImageWithTransform(ctx, tinted, { x: 0, y: 0, w: rect.w, h: rect.h }, dx, dy, transform);
 	} else {
-		// "transparent"/"dark" (color null): the sprite's own pixels are already the correct flat
-		// multiply-ready color (opaque white / opaque black respectively) -- draw as-is.
+		// "transparent"/"dark" (color null): pixels are already the flat multiply-ready color -- draw as-is.
 		drawImageWithTransform(ctx, loaded.img, rect, dx, dy, transform);
 	}
 	ctx.globalAlpha = 1;
@@ -325,10 +300,8 @@ export async function main(): Promise<void> {
 
 	const numChunksX = Math.ceil(dump.width / CHUNK_TILES);
 	const numChunksY = Math.ceil(dump.height / CHUNK_TILES);
-	// Two canvases per chunk, indexed [cy][cx]: the base map (floors/walls/objs/mobs), and a
-	// separate transparent lighting canvas stacked exactly on top of it with CSS
-	// `mix-blend-mode: multiply` (index.html). Keeping lighting on its own canvas layer means the
-	// on/off toggle just hides/shows that layer -- no re-baking either grid.
+	// Two canvases per chunk, indexed [cy][cx]: the base map, and a transparent lighting canvas on top
+	// (CSS `mix-blend-mode: multiply`, index.html), so the on/off toggle just hides that layer.
 	const chunkCtx: CanvasRenderingContext2D[][] = [];
 	function makeChunk(cx: number, cy: number, extraClass: string): CanvasRenderingContext2D {
 		const canvas = document.createElement("canvas");
@@ -352,14 +325,11 @@ export async function main(): Promise<void> {
 	}
 	world.style.width = `${numChunksX * CHUNK_PX}px`;
 	world.style.height = `${numChunksY * CHUNK_PX}px`;
-	// Isolate mix-blend-mode to world's own children (base + lighting canvases), so lighting
-	// multiplies onto the map, not onto the page background behind the whole viewport.
+	// Isolate mix-blend-mode to world's children, so lighting multiplies onto the map, not the page background.
 	world.style.isolation = "isolate";
 
-	// The lighting canvases are appended AFTER every base canvas above, so in DOM/paint order they
-	// sit on top; `display: contents` on their wrapper means it contributes no box of its own (the
-	// canvases still position absolutely against `world`, same coordinate space as the base grid),
-	// so toggling the whole layer is just wrapper.style.display = "none"/"contents".
+	// Lighting canvases are appended AFTER every base canvas, so they paint on top; `display: contents`
+	// on the wrapper means it has no box, so the canvases still position against `world`.
 	const lightingLayer = document.createElement("div");
 	lightingLayer.id = "station-lighting-layer";
 	lightingLayer.style.display = "contents";
@@ -404,9 +374,8 @@ export async function main(): Promise<void> {
 	setStatus(`drew ${dump.tiles.length} tiles, z${dump.z}, ${dump.width}x${dump.height} (built ${dump.builtAt}). Drag to pan, wheel to zoom, L to toggle lighting.`);
 }
 
-/** Wires up the lighting on/off control: the `#lighting-toggle` checkbox (index.html) and the `L`
- *  key both just flip `lightingLayer`'s visibility -- the layer is already fully baked, so there is
- *  nothing to redraw. Default is on (checkbox starts checked, layer starts `display: contents`). */
+/** Wires up the lighting on/off control: the `#lighting-toggle` checkbox (index.html) and the `L` key flip
+ *  `lightingLayer`'s visibility. Default is on. */
 function setupLightingToggle(lightingLayer: HTMLElement): void {
 	const checkbox = document.getElementById("lighting-toggle") as HTMLInputElement | null;
 	const apply = (on: boolean) => {
@@ -425,10 +394,8 @@ function setupLightingToggle(lightingLayer: HTMLElement): void {
 	});
 }
 
-/** Pan (drag) + zoom (wheel, around the cursor) on `world` inside `viewport`, via a CSS transform --
- *  the compositor handles every frame, no re-bake or per-frame JS drawing work. Reads its starting
- *  pan/scale back off `world`'s already-applied initial transform (set by the caller, to center and
- *  fit the map on first load) instead of assuming pan=0,0 scale=1. */
+/** Pan (drag) + zoom (wheel, around the cursor) on `world` inside `viewport`, via a CSS transform. Reads its
+ *  starting pan/scale back off `world`'s already-applied initial transform instead of assuming pan=0,0 scale=1. */
 function setupPanZoom(viewport: HTMLElement, world: HTMLElement, initialScale: number): void {
 	const m = new DOMMatrix(getComputedStyle(world).transform);
 	let panX = m.e, panY = m.f, scale = initialScale;

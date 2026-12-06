@@ -1,6 +1,6 @@
 // view-predict - What the page may do before the server says so (lag smoothing): the tiles the player's
 // mover may walk to (predOf), mob swaps, pulled things, carried light, vehicles and mechs, and predicted
-// pick-up and put-down. Split out of client-view.ts; ViewDiffer sends what these find with each update.
+// pick-up and put-down. ViewDiffer sends what these find with each update.
 
 import { type VM, DMList, DMObject, live, DMType, DMAtom, Kind } from "../vm/index.js";
 import { resolveIconPath } from "../appearance/appearance.js";

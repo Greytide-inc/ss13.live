@@ -1,4 +1,4 @@
-// tick-aids - the per-tick test aids of the boot worker (?ride=1, ?lie=1, ?tgui=..., ?setup=... and friends), moved out of run().
+// tick-aids - the per-tick test aids of the boot worker (?ride=1, ?lie=1, ?tgui=..., ?setup=... and friends).
 // makeTickAids(ctx) builds them; step() runs them once per tick, after the player has joined. The tgui aid is in tick-aids-tgui.ts, the rest in tick-aids-scenes.ts.
 
 import type { VM, DMObject } from "../vm/index.js";
@@ -21,7 +21,7 @@ export interface TickAidsCtx {
 
 export function makeTickAids(ctx: TickAidsCtx) {
 	const T = newTguiState(), ride = makeRide(ctx), crew = makeCrew(ctx), shoot = makeShoot(ctx), shake = makeShake(ctx), go = makeGoto(ctx), setup = makeSetup(ctx), lie = makeLie(ctx);
-	return { step() { // the same order as before the split
+	return { step() {
 		ride();
 		tguiFollow(ctx, T);
 		if (ctx.freshAsk !== null) { const ask = ctx.freshAsk; ctx.freshAsk = null; tguiFresh(ctx, T, ask); }

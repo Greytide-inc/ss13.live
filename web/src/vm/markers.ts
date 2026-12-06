@@ -9,7 +9,6 @@ export const PROPER = "\xff\x15";
 export const IMPROPER = "\xff\x16";
 const MARKERS = /\xff[\x15\x16]/g;
 
-/** `s` without \proper / \improper markers. */
 export function stripMarkers(s: string): string {
 	return s.indexOf("\xff") < 0 ? s : s.replace(MARKERS, "");
 }

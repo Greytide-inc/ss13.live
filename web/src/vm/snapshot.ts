@@ -19,16 +19,23 @@
 // DMObject/DMList written, each table's entry for it is written too (ref texts, savefile handles,
 // /icon recipes, appearance dir flags, per-client engine state).
 //
-// Format (all little-endian): "SS13SNAP" + u32 version + u32 metaLength + meta JSON (strings, shapes,
-// host data) + u32 headLength + head bytes (one record per object: kind, shape or length, optional
-// path) + body bytes (the values). Values are tagged (see T_*), numbers and ids are LEB128 varints.
+// Plain tiles: most of a map is empty space, each tile its own atom and var list (~60 bytes). A space tile is
+// written as "tile like template T at x, y, z" (K_TILE) instead: the template holds every other value of the atom
+// and of its var list, so two tiles share one only when they are the same apart from x, y and z. The tile keeps its
+// id (whatever points at it still does); only its var list is rebuilt on load, so that list must not be reached
+// any other way (a blocker if it is).
+//
+// Format (all little-endian): "SS13SNAP" + u32 version + six parts, each u32 length + bytes: meta JSON
+// (strings, shapes, host data), head (one record per object: kind, shape or length, optional path), body
+// (the values), roots (module-level state), side tables, tile templates; then u32 side entry count. Values
+// are tagged (see T_*), numbers and ids are LEB128 varints.
 
 import { heap } from "./gc.js";
 import { ArgsList, DMList, EMPTY_ITEMS, DMObject, ScreenList, VarShape, VarsList, listSearch, taggedDatums } from "./objects.js";
 import { DMProc, DMType, ListLiteral, ObjectTree, Resource } from "./objtree.js";
 import { Frame, ListEnumerator, RangeEnumerator, VerbList, VM } from "./interpreter.js";
 import { Scheduler, TAIL_MARK, Thread, timeOfDay } from "./scheduler.js";
-import { AreaContentsList, ContentsList, DMAtom, GameMap, type Kind } from "./world.js";
+import { AreaContentsList, ContentsList, DMAtom, GameMap, Kind } from "./world.js";
 import { Appearances, DMAppearance, OverlayList } from "./appearances.js";
 import { Clients } from "./clients.js";
 import { Dialogs } from "./dialogs.js";
@@ -58,7 +65,7 @@ function programPrint(vm: VM): string {
 }
 /** Arrays up to this length are loaded at their exact size (see loadSnapshot). */
 const EXACT_ARRAY_MAX = 4096;
-const VERSION = 7; // 7 (vm-split): the collector's state is in a Collector object (vm.gc; was gcEpoch, userDel, extraThread on the VM); 6 (dialogs): Clients keeps open dialogs in a Dialogs object (was a prompts Map + promptId); 5 (view-dirty): an OverlayList's 5th field is its owner, not Appearances; 4: no bytecode (Frame without code/pc/stack, no T_CODE/T_NOCODE values); DMObject vars as VarShape + vals (was a Map per object); 3 (mem3): gcFlags has AssocShared and Indexed (the mark moved up 2 bits), a list's search index is a side table
+const VERSION = 8; // 8 (plain tiles): K_TILE records and a tile template part; 7 (vm-split): the collector's state is in a Collector object (vm.gc; was gcEpoch, userDel, extraThread on the VM); 6 (dialogs): Clients keeps open dialogs in a Dialogs object (was a prompts Map + promptId); 5 (view-dirty): an OverlayList's 5th field is its owner, not Appearances; 4: no bytecode (Frame without code/pc/stack, no T_CODE/T_NOCODE values); DMObject vars as VarShape + vals (was a Map per object); 3 (mem3): gcFlags has AssocShared and Indexed (the mark moved up 2 bits), a list's search index is a side table
 
 // Every class an object in the VM's state may have. Anything else is a blocker (the save names it).
 const CLASSES: Function[] = [
@@ -91,10 +98,13 @@ const FIXUPS = new Map<Function, Fixup>([
 	}],
 ]);
 
-// Value tags.
 const T_NULL = 0, T_UNDEF = 1, T_TRUE = 2, T_FALSE = 3, T_INT = 4, T_F64 = 5, T_STR = 6, T_OBJ = 7, T_TYPE = 8, T_PROC = 9, T_KEEP = 12, T_FN = 13; // 10 and 11 were the bytecode's, now gone
 // Object kinds (head records); +16 = has a path.
-const K_PLAIN = 0, K_ARRAY = 1, K_MAP = 2, K_SET = 3, K_TYPED = 4, K_EMPTY = 5, K_PATH = 16; // K_EMPTY (mem4c): the shared frozen EMPTY_ITEMS
+const K_PLAIN = 0, K_ARRAY = 1, K_MAP = 2, K_SET = 3, K_TYPED = 4, K_EMPTY = 5, K_TILE = 6, K_PATH = 16; // K_EMPTY (mem4c): the shared frozen EMPTY_ITEMS
+/** At most this many tile templates; tiles that would need more are written in full. */
+const TILE_TEMPLATES_MAX = 20000;
+/** The per-tile values of a K_TILE record (in the body, as plain varints); a template has everything else. */
+const TILE_OWN = new Set(["x", "y", "z"]);
 
 interface SideTable {
 	name: string;
@@ -212,6 +222,9 @@ export interface SnapshotStats {
 	strings: number;
 	shapes: number;
 	sideEntries: Record<string, number>;
+	/** Tiles written as K_TILE, and the templates they use. */
+	plainTiles: number;
+	tileTemplates: number;
 }
 
 /** Thrown by saveSnapshot when the state holds something it can't save; the message lists every one. */
@@ -237,7 +250,7 @@ interface Meta {
  * JSON the host wants back on load (e.g. its log so far). Throws SnapshotBlocked listing every
  * closure, unknown class or weak collection it met that it can't save.
  */
-export function saveSnapshot(vm: VM, host: unknown = null): { bytes: Uint8Array; stats: SnapshotStats } {
+export function saveSnapshot(vm: VM, host: unknown = null, opts: { plainTiles?: boolean } = {}): { bytes: Uint8Array; stats: SnapshotStats } {
 	// sleeping frames waiting to start a named tail lose their generator for the save (it's re-made from the frame's data
 	// afterwards, so the running VM goes on exactly as a loaded one would).
 	const tails: Frame[] = [];
@@ -253,7 +266,7 @@ export function saveSnapshot(vm: VM, host: unknown = null): { bytes: Uint8Array;
 		}
 	}
 	try {
-		return save(vm, host);
+		return save(vm, host, opts.plainTiles !== false);
 	} finally {
 		for (const f of tails) startTail(f);
 	}
@@ -269,7 +282,7 @@ function startTail(f: Frame): void {
 	tailStarter(f);
 }
 
-function save(vm: VM, host: unknown): { bytes: Uint8Array; stats: SnapshotStats } {
+function save(vm: VM, host: unknown, plainTiles: boolean): { bytes: Uint8Array; stats: SnapshotStats } {
 	const t0 = Date.now();
 	const tree = vm.tree;
 	const classIndex = new Map<object, number>(CLASSES.map((c, i) => [c.prototype as object, i]));
@@ -291,6 +304,11 @@ function save(vm: VM, host: unknown): { bytes: Uint8Array; stats: SnapshotStats 
 	const body = new Writer();
 	const side = new Writer();
 	let sideN = 0;
+	const tiles = new Writer();
+	const tileScratch = new Writer();
+	const templateIds = new Map<string, number>(); // signature -> template index, or -1: seen once, written in full
+	let plainCount = 0;
+	let tileTemplates = 0;
 
 	const pathOf = (id: number): string => {
 		const parts: string[] = [];
@@ -317,6 +335,7 @@ function save(vm: VM, host: unknown): { bytes: Uint8Array; stats: SnapshotStats 
 	};
 	const idOf = (o: object, from: number, key: string, path: string | null): number => {
 		let id = ids.get(o);
+		if (id !== undefined && id < 0) block(from, key, "a plain tile's var list, which loading rebuilds as a new list");
 		if (id === undefined) {
 			id = queue.length;
 			ids.set(o, id);
@@ -390,6 +409,77 @@ function save(vm: VM, host: unknown): { bytes: Uint8Array; stats: SnapshotStats 
 		}
 		w.u8(T_OBJ);
 		w.uv(idOf(v, from, key, ownerPath !== null && propName !== null ? `${ownerPath}.${propName}` : null));
+	};
+
+	const shapeFor = (ci: number, keys: string[]): number => {
+		let list = shapeCache.get(ci);
+		if (!list) shapeCache.set(ci, (list = []));
+		outer: for (const s of list) {
+			const sk = shapes[s][1];
+			if (sk.length !== keys.length) continue;
+			for (let i = 0; i < sk.length; i++) if (sk[i] !== keys[i]) continue outer;
+			return s;
+		}
+		shapes.push([ci, keys]);
+		list.push(shapes.length - 1);
+		return shapes.length - 1;
+	};
+	const sideEntries = (id: number, o: object): void => {
+		for (let t = 0; t < SIDE_TABLES.length; t++) {
+			const v = SIDE_TABLES[t].get(vm, o);
+			if (v === undefined) continue;
+			side.uv(t);
+			side.uv(id);
+			value(side, v, id, `{${SIDE_TABLES[t].name}}`, null, null);
+			sideN++;
+			sideCount[SIDE_TABLES[t].name] = (sideCount[SIDE_TABLES[t].name] ?? 0) + 1;
+		}
+	};
+	/** Writes a space tile as a K_TILE record if it can be one. Its template is its other values written exactly as the
+	 * full record would write them (so equal bytes mean equal tiles), with the var list's items in place of the list. */
+	const plainTile = (id: number, a: DMAtom, keys: string[], shape: number): boolean => {
+		// (only to keep templates few: any atom would come back the same)
+		if (a.kind !== Kind.Turf || a.contents !== EMPTY_ITEMS || !a.type.path.startsWith("/turf/open/space")) return false;
+		const vals = a.vals;
+		if (vals !== null && (!Array.isArray(vals) || Object.getPrototypeOf(vals) !== Array.prototype || (vals as unknown) === EMPTY_ITEMS || ids.has(vals))) return false;
+		const rec = a as unknown as Record<string, unknown>;
+		for (const k of TILE_OWN) {
+			const c = rec[k];
+			if (typeof c !== "number" || !Number.isInteger(c) || c < 0) return false;
+		}
+		const w = tileScratch;
+		w.n = 0;
+		w.uv(shape);
+		for (const k of keys) {
+			if (TILE_OWN.has(k)) continue;
+			if (k !== "vals") value(w, rec[k], id, `.${k}`, null, k);
+			else if (vals === null) w.u8(0);
+			else {
+				w.u8(1);
+				w.uv(vals.length);
+				for (let i = 0; i < vals.length; i++) value(w, vals[i], id, `.vals[${i}]`, null, null);
+			}
+		}
+		const sig = String.fromCharCode.apply(null, w.out as unknown as number[]);
+		let t = templateIds.get(sig);
+		if (t === undefined || t < 0) {
+			// a template only from the second tile on (most tiles that differ at all are one of a kind)
+			if (t === undefined || tileTemplates >= TILE_TEMPLATES_MAX) {
+				if (t === undefined && templateIds.size < TILE_TEMPLATES_MAX * 8) templateIds.set(sig, -1);
+				return false;
+			}
+			t = tileTemplates++;
+			templateIds.set(sig, t);
+			tiles.bytes(w.out);
+		}
+		if (vals !== null) ids.set(vals, -1);
+		head.u8(K_TILE);
+		head.uv(t);
+		body.uv(a.x);
+		body.uv(a.y);
+		body.uv(a.z);
+		plainCount++;
+		return true;
 	};
 
 	idOf(vm, 0, "", "");
@@ -479,21 +569,10 @@ function save(vm: VM, host: unknown): { bytes: Uint8Array; stats: SnapshotStats 
 		const cls = CLASSES[ci];
 		byClass.set(cls.name, (byClass.get(cls.name) ?? 0) + 1);
 		const keys = Object.keys(o);
-		// shape lookup
-		let list = shapeCache.get(ci);
-		if (!list) shapeCache.set(ci, (list = []));
-		let shape = -1;
-		outer: for (const s of list) {
-			const sk = shapes[s][1];
-			if (sk.length !== keys.length) continue;
-			for (let i = 0; i < sk.length; i++) if (sk[i] !== keys[i]) continue outer;
-			shape = s;
-			break;
-		}
-		if (shape < 0) {
-			shape = shapes.length;
-			shapes.push([ci, keys]);
-			list.push(shape);
+		const shape = shapeFor(ci, keys);
+		if (plainTiles && cls === DMAtom && path === null && plainTile(id, o as unknown as DMAtom, keys, shape)) {
+			sideEntries(id, o);
+			continue;
 		}
 		head.u8(K_PLAIN | pflag);
 		head.uv(shape);
@@ -512,24 +591,14 @@ function save(vm: VM, host: unknown): { bytes: Uint8Array; stats: SnapshotStats 
 			}
 			value(body, o[k], id, `.${k}`, path, k);
 		}
-		if (o instanceof DMObject || o instanceof DMList) {
-			for (let t = 0; t < SIDE_TABLES.length; t++) {
-				const v = SIDE_TABLES[t].get(vm, o);
-				if (v === undefined) continue;
-				side.uv(t);
-				side.uv(id);
-				value(side, v, id, `{${SIDE_TABLES[t].name}}`, null, null);
-				sideN++;
-				sideCount[SIDE_TABLES[t].name] = (sideCount[SIDE_TABLES[t].name] ?? 0) + 1;
-			}
-		}
+		if (o instanceof DMObject || o instanceof DMList) sideEntries(id, o);
 	}
 	for (const [pattern, g] of blockerGroups) blockers.push(`${g.n} x ${pattern}   (e.g. ${g.example})`);
 	if (blockers.length) throw new SnapshotBlocked(blockers);
 
 	const meta: Meta = { version: VERSION, program: programPrint(vm), strings, shapes, classes: CLASSES.map((c) => c.name), objects: queue.length, host };
 	const metaBytes = new TextEncoder().encode(JSON.stringify(meta));
-	const parts = [metaBytes, head.out, body.out, roots.out, side.out];
+	const parts = [metaBytes, head.out, body.out, roots.out, side.out, tiles.out];
 	const total = 8 + 4 + parts.length * 4 + parts.reduce((s, p) => s + p.length, 0) + 4;
 	const out = new Uint8Array(total);
 	const dv = new DataView(out.buffer);
@@ -554,6 +623,8 @@ function save(vm: VM, host: unknown): { bytes: Uint8Array; stats: SnapshotStats 
 			strings: strings.length,
 			shapes: shapes.length,
 			sideEntries: sideCount,
+			plainTiles: plainCount,
+			tileTemplates,
 		},
 	};
 }
@@ -572,7 +643,7 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 	let at = 8;
 	const version = dv.getUint32(at, true);
 	at += 4;
-	if (version !== VERSION) throw new Error(`snapshot version ${version}, this build reads ${VERSION}`);
+	if (version !== VERSION && version !== 7) throw new Error(`snapshot version ${version}, this build reads ${VERSION}`); // 7: the same without plain tiles
 	const part = (): Uint8Array => {
 		const len = dv.getUint32(at, true);
 		at += 4;
@@ -585,6 +656,7 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 	const body = new Reader(part());
 	const roots = new Reader(part());
 	const side = new Reader(part());
+	const tilesPart = new Reader(version === 7 ? new Uint8Array(0) : part());
 	const sideN = dv.getUint32(at, true);
 
 	const tree = vm.tree;
@@ -671,6 +743,9 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 			}
 			case K_EMPTY:
 				o = EMPTY_ITEMS;
+				break;
+			case K_TILE:
+				o = new DMAtom(dummyType, 0 as Kind);
 				break;
 			case K_ARRAY:
 				// Made at its exact size and filled by index in pass 2: push would leave growth slack, which on
@@ -784,6 +859,36 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 		const src = shapes[si][1].map((k) => `t[${JSON.stringify(k)}]=val();`).join("");
 		return (fillers[si] = new Function("val", `return function(t){${src}}`)(valB) as (t: object) => void);
 	};
+	// Tile templates: their values (A, by key position) and var list items (V, copied per tile; null: no var list), and a
+	// filler per key list setting them with constant-key stores, as for plain shapes.
+	type TileFill = (t: object, A: unknown[], V: unknown[] | null, x: number, y: number, z: number) => void;
+	const fillByShape = new Map<number, TileFill>();
+	const tileA: unknown[][] = [], tileV: (unknown[] | null)[] = [], tileFn: TileFill[] = [], tileKeys: string[][] = [];
+	const tileChecked: boolean[] = [];
+	while (tilesPart.n < tilesPart.buf.length) {
+		const si = tilesPart.uv();
+		const keys = shapes[si][1];
+		const A: unknown[] = [];
+		let V: unknown[] | null = null;
+		for (let i = 0; i < keys.length; i++) {
+			const k = keys[i];
+			if (TILE_OWN.has(k)) continue;
+			if (k !== "vals") A[i] = val(tilesPart);
+			else if (tilesPart.u8() === 1) {
+				V = [];
+				for (let j = tilesPart.uv(); j > 0; j--) V.push(val(tilesPart));
+			}
+		}
+		let fn = fillByShape.get(si);
+		if (!fn) {
+			const src = keys.map((k, i) => `t[${JSON.stringify(k)}]=${TILE_OWN.has(k) ? k : k === "vals" ? "V===null?null:V.slice()" : `A[${i}]`};`).join("");
+			fillByShape.set(si, (fn = new Function(`return function(t,A,V,x,y,z){${src}}`)() as TileFill));
+		}
+		tileA.push(A);
+		tileV.push(V);
+		tileFn.push(fn);
+		tileKeys.push(keys);
+	}
 	for (let id = 0; id < n; id++) {
 		const o = objs[id];
 		switch (kinds[id]) {
@@ -809,6 +914,16 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 				for (const k of Object.keys(t).filter((k) => !keys.includes(k))) {
 					delete t[k];
 					deletes++;
+				}
+				break;
+			}
+			case K_TILE: {
+				const ti = sizes[id];
+				tileFn[ti](o as object, tileA[ti], tileV[ti], uvB(), uvB(), uvB());
+				if (!tileChecked[ti]) {
+					tileChecked[ti] = true;
+					const extra = Object.keys(o as object).filter((k) => !tileKeys[ti].includes(k));
+					if (extra.length) throw new Error(`snapshot made by a different VM build: DMAtom now has ${extra.join(", ")}; rebuild the snapshot`);
 				}
 				break;
 			}
@@ -867,7 +982,8 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 /**
  * Test aid (tools/snapshot-diff): walks a snapshot's objects in id order, giving each one's class
  * (or Array/Map/Set/typed), its keys (plain objects), and its values as comparable text ("s:..",
- * "i:3", "o:#12", "type:7"...). Used to check that load-then-save reproduces the saved graph.
+ * "i:3", "o:#12", "type:7"...). Used to check that load-then-save reproduces the saved graph. A plain tile comes as
+ * its DMAtom, its var list's items inline ("plainvals:i:1 s:4 ...") since that list has no id.
  */
 export function* snapshotObjects(bytes: Uint8Array): Generator<{ id: number; cls: string; keys: string[] | null; path: string | null; vals: string[] }> {
 	const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -882,6 +998,9 @@ export function* snapshotObjects(bytes: Uint8Array): Generator<{ id: number; cls
 	const meta = JSON.parse(new TextDecoder().decode(part())) as Meta;
 	const head = new Reader(part());
 	const body = new Reader(part());
+	part();
+	part();
+	const tilesPart = new Reader(dv.getUint32(8, true) === 7 ? new Uint8Array(0) : part());
 	const val = (r: Reader): string => {
 		const t = r.u8();
 		switch (t) {
@@ -900,6 +1019,19 @@ export function* snapshotObjects(bytes: Uint8Array): Generator<{ id: number; cls
 			default: throw new Error(`bad tag ${t}`);
 		}
 	};
+	const templates: { keys: string[]; vals: string[] }[] = [];
+	while (tilesPart.n < tilesPart.buf.length) {
+		const keys = meta.shapes[tilesPart.uv()][1];
+		const vals = keys.map((k) => {
+			if (TILE_OWN.has(k)) return "";
+			if (k !== "vals") return val(tilesPart);
+			if (tilesPart.u8() === 0) return "null";
+			const items: string[] = [];
+			for (let j = tilesPart.uv(); j > 0; j--) items.push(val(tilesPart));
+			return "plainvals:" + items.join(" ");
+		});
+		templates.push({ keys, vals });
+	}
 	for (let id = 0; id < meta.objects; id++) {
 		const k = head.u8();
 		const kind = k & 15;
@@ -912,6 +1044,11 @@ export function* snapshotObjects(bytes: Uint8Array): Generator<{ id: number; cls
 		if (kind === K_TYPED) {
 			cls = TYPED[a].name;
 			vals.push(Array.from(head.bytes(b)).join(","));
+		} else if (kind === K_TILE) {
+			cls = "DMAtom";
+			keys = templates[a].keys;
+			for (let i = 0; i < keys.length; i++) vals.push(TILE_OWN.has(keys[i]) ? "" : templates[a].vals[i]);
+			for (const k of ["x", "y", "z"]) vals[keys.indexOf(k)] = `i:${body.uv()}`;
 		} else if (kind === K_PLAIN) {
 			cls = meta.classes[meta.shapes[a][0]];
 			keys = meta.shapes[a][1];

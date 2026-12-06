@@ -1,4 +1,4 @@
-// input - what the page's input messages do in the boot worker (key, step, click, menu, mouse, command, topic, ...), moved out of run().
+// input - what the page's input messages do in the boot worker (key, step, click, menu, mouse, command, topic, ...).
 // installInput(ctx) assigns the on* handlers below (self.onmessage in boot-worker.ts calls them) and vm.clients.onMessage.
 
 import { type VM, type AnimEvent, DMList, DMObject, live, refTable, heap, stringify } from "../vm/index.js";

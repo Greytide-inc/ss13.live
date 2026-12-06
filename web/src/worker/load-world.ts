@@ -1,4 +1,4 @@
-// load-world - what run() does before the world starts, moved out of it: the scenario header, the downloads (snapshot,
+// load-world - what run() does before the world starts: the scenario header, the downloads (snapshot,
 // translated code, type tree, bundle, icon sizes/pixels), the VM with its icon hooks, and the savefile store.
 // loadWorld(ctx) returns what run() and the tick loop use afterwards.
 

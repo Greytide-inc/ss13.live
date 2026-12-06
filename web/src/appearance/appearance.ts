@@ -1,21 +1,18 @@
-// Appearances: turns a live atom in the VM into a plain-data record of
-// everything a renderer needs to draw it -- icon, icon_state, dir, layer, plane, overlays/
-// underlays (flattened, recursively, with BYOND's floating-layer/plane and inherited icon/dir
-// rules), color, alpha, transform and pixel offsets, invisibility and blend_mode.
+// Appearances: turns a live atom in the VM into a plain-data record of everything a renderer
+// needs to draw it -- icon, icon_state, dir, layer, plane, overlays/underlays (flattened,
+// recursively, with BYOND's floating-layer/plane and inherited icon/dir rules), color, alpha,
+// transform and pixel offsets, invisibility and blend_mode.
 //
-// This module only reads vars through the ordinary DMObject/DMList API (objects.ts, value.ts) --
-// no Node APIs (fs, zlib, ...) -- so it can run in a browser worker exactly as it runs in Node
-// tests today. Its *output* (`Appearance`/`BuiltAppearance`) is plain JSON-serialisable data with
-// no VM object references, so it can cross the worker/page postMessage boundary untouched.
+// No Node APIs, so it runs in the browser worker as in Node tests. Its output (`Appearance`/
+// `BuiltAppearance`) is plain JSON-serialisable data with no VM object references, so it can
+// cross the worker/page postMessage boundary untouched.
 //
 // BYOND rules implemented here, and where they come from:
 //
 //  - FLOAT_LAYER (-1) / FLOAT_PLANE (-32767): the default `layer`/`plane` of /image (and its
-//    subtype /mutable_appearance), confirmed in the DM standard library
-//    (env/src/OpenDream/DMCompiler/DMStandard/{Defines,_Globals,Types/Image}.dm: `#define
-//    FLOAT_LAYER -1`, `#define FLOAT_PLANE -32767`, `/image var/layer = FLOAT_LAYER`, `var/plane =
-//    FLOAT_PLANE`) and by tg's own comment in code/datums/mutable_appearance.dm ("plane =
-//    FLOAT_PLANE ... BYOND ignores it if you set it as a normal var").
+//    subtype /mutable_appearance), per OpenDream's DM standard library
+//    (env/src/OpenDream/DMCompiler/DMStandard/{Defines,_Globals,Types/Image}.dm) and tg's
+//    code/datums/mutable_appearance.dm.
 //  - The floating-layer math (an overlay/underlay with a negative layer sits at a fixed offset
 //    from its owner's layer instead of an absolute layer) and the icon/icon_state/dir inheritance
 //    rule (an overlay with no icon/icon_state/dir of its own uses its owner's *resolved* one,
@@ -29,10 +26,9 @@
 //      - the recursive call `getFlatIcon(new/image(I), curdir, curicon, curstate, curblend)` shows
 //        icon/icon_state/dir/blend_mode are threaded down the same way: an unset value inherits the
 //        immediate parent's *already-resolved* value, not the top-level atom's raw one.
-//    getFlatIcon() is tg's chat-message icon flattener, not the game's live renderer, so one
-//    assumption doesn't come from it: this module does NOT replicate its `currentLayer <= -1000 =>
-//    return a blank icon` special case (a "hide everything" hack specific to that one helper). A
-//    layer that negative here is just resolved by the same formula as any other floating layer.
+//    getFlatIcon() is tg's chat-message icon flattener, not the live renderer: this module does NOT
+//    replicate its `currentLayer <= -1000 => return a blank icon` special case (specific to that
+//    helper). A layer that negative is resolved by the same formula as any other floating layer.
 //
 // Assumptions not confirmed against a running BYOND (no DM reference text was found in
 // env/byond):
@@ -87,12 +83,8 @@ export interface Appearance {
 	/** appearance_flags, overlays/underlays only and only when non-zero (RESET_* are read by inherit.ts). */
 	flags?: number;
 	/** The small HTML-subset text BYOND draws on top of this layer's icon, or null if unset.
-	 *  Own value only, never inherited from the owner (same as color/alpha/transform -- see header
-	 *  assumptions). Defaults confirmed against the DM standard library (env/src/OpenDream/
-	 *  DMCompiler/DMStandard/Types/{Image,Atoms/_Atom}.dm: `maptext = null`, `maptext_width = 32`,
-	 *  `maptext_height = 32`, `maptext_x = 0`, `maptext_y = 0`) -- high confidence: this matches
-	 *  documented BYOND behaviour (a maptext box defaults to the same 32x32 footprint as a standard
-	 *  icon cell) and OpenDream's reimplementation agrees exactly on all five values. */
+	 *  Own value only, never inherited from the owner (see header assumptions). Defaults (null, 32, 32,
+	 *  0, 0) per OpenDream's DM standard library (DMStandard/Types/{Image,Atoms/_Atom}.dm). */
 	maptext: string | null;
 	maptextWidth: number;
 	maptextHeight: number;
@@ -116,9 +108,8 @@ export interface BuiltAppearance extends Appearance {
 }
 
 // SEE_INVISIBLE_LIVING (code/__DEFINES/sight.dm) = 25: what a normal (non-ghost) player sees. An
-// atom with invisibility above that (INVISIBILITY_LIGHTING objects are 20, still included;
-// INVISIBILITY_ABSTRACT/landmarks etc. are 101, excluded) is left out, matching what BYOND would
-// actually show a living player standing there -- not hidden or added beyond that rule.
+// atom with invisibility above that is left out (INVISIBILITY_LIGHTING, 20, is still included;
+// INVISIBILITY_ABSTRACT/landmarks etc., 101, are excluded).
 export const SEE_INVISIBLE_LIVING = 25;
 
 /** One map tile as the appearances a player sees there (tools/tile-dump.ts builds them, worker/view-sight.ts too). */
@@ -332,8 +323,7 @@ export function buildAppearance(atom: DMObject): BuiltAppearance {
 	const overlays: Appearance[] = [];
 	if (atom.hasVar("underlays")) flattenList(getVar(atom, "underlays"), root, true, 0, overlays);
 	if (atom.hasVar("overlays")) flattenList(getVar(atom, "overlays"), root, false, 0, overlays);
-	// Stable sort (guaranteed since ES2019): ties keep insertion order, i.e. underlays before
-	// overlays and list order within each -- matching getFlatIcon's stable insertion sort.
+	// Stable sort: ties keep insertion order (underlays, then overlays), as getFlatIcon's does.
 	overlays.sort((a, b) => a.plane - b.plane || a.layer - b.layer);
 	const mo = getVar(atom, "mouse_opacity");
 	return typeof mo === "number" && mo !== 1 ? { ...root, overlays, mouseOpacity: mo } : { ...root, overlays };

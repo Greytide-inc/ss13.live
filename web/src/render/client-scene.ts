@@ -1,8 +1,14 @@
 // client-scene - Browser entry for the connected-player view (web/draw/index.html?scene=client).
 // Draws a client's map view plus its `client.screen` HUD, from web/build/2i/client.json (written by
 // `npm run boot -- --connect KEY`; `?dump=lobby` reads the lobby view from before `--join`) or live
-// from the worker's ViewUpdates (liveClientView; its parts are in live-move, live-items, live-light, live-sight, live-anim
-// and live-pointer.ts).
+// from the worker's ViewUpdates (liveClientView). liveClientView's core (the kept tiles, rebuild, check()) is here; its parts:
+//   live-move.ts     your steps drawn ahead, the pulled thing, mob swaps, facing, the AI eye's run (mv.drawnAhead)
+//   live-items.ts    predicted pick-up (and its fly) and put-down
+//   predict-hud.ts   HUD toggles, intent, hand swap, throw (throwOn, activeHand: shared with live-items)
+//   live-light.ts    the light your mob carries, and lighting objects fading to a new look
+//   live-sight.ts    sight shadows and pop-in
+//   live-anim.ts     animate(), flick(), client.pixel_x/y (and the animInject/shakeProbe probes)
+//   live-pointer.ts  what is under the pointer, the driver's click spots and HUD look-ups
 //
 // Every plane is composited onto the planes below it using its own /obj/screen/plane_master's
 // color/alpha/blend_mode, which is BYOND's plane model. The station view hardcodes one lighting
@@ -30,7 +36,7 @@ import { makePredictHud, PREDICT_HIDE_MS } from "./predict-hud.js";
 import { glideAt, type Glide } from "./glide.js";
 import { makeMovePredict } from "./live-move.js";
 import { makeItemPredict } from "./live-items.js";
-import { CARRIED_ID0, makeCarriedLight } from "./live-light.js";
+import { CARRIED_ID0, makeCarriedLight, makeLightFades } from "./live-light.js";
 import { makeSight } from "./live-sight.js";
 import { makeLiveAnim } from "./live-anim.js";
 import { makePointer } from "./live-pointer.js";
@@ -425,7 +431,6 @@ export function buildPrepared(client: ClientEntry, viewTiles: ViewTile[], cam?: 
 		minX = client.eyeTile.x - hx;
 		minY = client.eyeTile.y - hy;
 	} else {
-		// No eye tile: size the map from the tiles we have.
 		for (const t of viewTiles) {
 			if (t.x < minX) minX = t.x;
 			if (t.x > maxX) maxX = t.x;
@@ -710,11 +715,11 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 	locate: (spec: string) => { x: number; y: number } | null;
 	/** movement prediction: a key press or release (BYOND key name); the first call turns prediction on */
 	predictKey: (key: string, down: boolean) => void;
-	/** netcode 2: a plain left click on screen object `id`: the toggle it makes shows at once, the server's next view confirms or corrects it */
+	/** a plain left click on screen object `id`: the toggle it makes shows at once, the server's next view confirms or corrects it */
 	predictClick: (id: number, params: string) => void;
-	/** netcode 2: a plain middle click anywhere: tg swaps hands (MiddleClickOn) */
+	/** a plain middle click anywhere: tg swaps hands (MiddleClickOn) */
 	predictSwap: () => void;
-	/** netcode 3: a plain left click on a map tile with throw mode on: the held item leaves the hand at once */
+	/** a plain left click on a map tile with throw mode on: the held item leaves the hand at once */
 	predictThrow: () => void;
 	/** predicted pick-up: a plain left click on map object `id`: an item the server listed in pick, within reach, goes into the empty active hand at once */
 	predictPick: (id: number) => void;
@@ -746,7 +751,8 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		const loadBackend = mode === "pd" ? import("./pixi-diff.js").then((m) => m.createPdBackend()) : import("./pixi-view.js").then((m) => m.createPixiBackend({ screen: new URLSearchParams(location.search).get("pd") !== "0" }));
 		void loadBackend.then((b) => { showPixi = clientView(h1, b); if (early) showPixi(early); });
 	}
-	const show = (p: Prepared): void => { showPixi(p); showCanvas(p); };
+	// shownProbe: tests/outcome's recorder (every frame handed to the renderers, to check a code change draws the same)
+	const show = (p: Prepared): void => { (globalThis as { shownProbe?: (p: Prepared) => void }).shownProbe?.(p); showPixi(p); showCanvas(p); };
 	const apps = new Map<number, BuiltAppearance>();
 	const tiles = new Map<number, { x: number; y: number; ids: number[] }>(); // key x + y * 65536
 	let screen: [number, string, unknown][] = [];
@@ -756,12 +762,7 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 	// tx, ty (movement prediction): where the glide ends, if not on the tile itself; it stays there until the server's move comes.
 	const glides = new Map<number, Glide>();
 	const glideSlow = Number(new URLSearchParams(location.search).get("glideslow")) || 1; // ?glideslow=8: glides 8x slower, to catch them in screenshots
-	// Light fades: a lighting object whose look changed is drawn as a mix of its old look and the new one, moving from old to new over the time of the latest
-	// glide: a carried light then slides with its carrier instead of jumping a tile per step. Lighting objects are BLEND_ADD (they add up on their plane), so
-	// the looks are drawn with alphas that sum to 1: one at full alpha under another at part alpha would be too bright.
-	// Per id: the looks oldest first, each later one coming in from its t0; the last is apps.get(id). 2017 tg sets the new colours at once.
-	const lightFades = new Map<number, { a: BuiltAppearance; t0: number; ms: number }[]>();
-	const lightFadeOn = new URLSearchParams(location.search).get("lightfade") !== "0"; // ?lightfade=0: lights change at once, as before
+	const fades = makeLightFades(viewStats); // a lighting object's change fades in (live-light.ts)
 	const preloadOn = new URLSearchParams(location.search).get("preload") !== "0"; // ?preload=0: no background download of the station's icon sheets
 	let waitingFull = false, scheduled = false, loading = false, iconsLate = false, forceNext = false; // iconsLate: drawn without some icons; forceNext: redraw every plane and chunk once
 	let shown: Prepared | null = null; // the view last handed to the renderers: what the pointer is over
@@ -818,7 +819,6 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		if (a.icon && !icons.has(a.icon) && !failedIcons.has(a.icon)) pendingIcons.add(a.icon);
 		for (const o of a.overlays) if (o.icon && !icons.has(o.icon) && !failedIcons.has(o.icon)) pendingIcons.add(o.icon);
 	};
-	// The parts in their own files: each gets what it shares with the rest of the view.
 	const mv = makeMovePredict({ apps, glides, get last() { return last; }, viewStats, glideSlow, sendStep, markId, schedule: () => schedule() });
 	const camera = mv.cam;
 	const { predictClick, predictThrow, swapHands, hidden, setHudHint } = makePredictHud({ apps, get screen() { return screen; }, viewStats, schedule: () => schedule() });
@@ -831,50 +831,52 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		itemPred.expire(now);
 		mv.frame(now);
 	});
-	const lt = makeCarriedLight({ apps, tiles, idx, idxAdd, idxDel, dirty, glides, lightFades, lightFadeOn, mv, viewStats, markId });
+	const lt = makeCarriedLight({ apps, tiles, idx, idxAdd, idxDel, dirty, glides, fades, mv, viewStats, markId });
 	const sg = makeSight({ tiles, dirty, mv, viewStats, viewHalf, redraw: () => { forceNext = true; schedule(); } });
 	const an = makeLiveAnim({ host, apps, idx, get shown() { return shown; }, icons, failedIcons, loadOne, t0, glideSlow, viewStats, markId, schedule: () => schedule(), allDirty: () => { fullDirty = true; } });
 	const { anims, flicks, animNow } = an;
 	(viewStats as Record<string, unknown>).tileItems = (x: number, y: number): DrawItem[] => scene.get(x + y * 65536)?.items ?? []; // for the light-fade test: one kept tile's draw items
 
-	/** One tile's items at `now`. pure: for check(), leaves the animation bookkeeping alone. */
+	/** One look to draw on a tile: an id's look now, with its glide. */
+	type TileLook = { id: number; a: BuiltAppearance; g: Glide | undefined };
+	/** A look that changes from frame to frame: counted in an.animating, so rebuild schedules the next frame. */
+	const running = (dyn: boolean): boolean => { if (dyn) an.animating++; return dyn; };
+	/** What `id` on tile `key` draws as at `now`: its looks pushed on `list` (none while the page hides it). True when they change from frame to frame. */
+	function looksOf(id: number, key: number, now: number, anyAnim: boolean, list: TileLook[]): boolean {
+		if (id <= CARRIED_ID0) { // our carried light: per corner, at the light there now
+			const c = lt.carriedLooksAt(id, now);
+			for (const a of c.looks) list.push({ id, a, g: undefined });
+			return running(c.dyn);
+		}
+		const base = apps.get(id);
+		if (!base || (picked.size && picked.has(id)) || (itemPred.flies.length && itemPred.serverFly(key, id, base))) return false; // picked up or thrown: drawn by the page
+		const pl = placed.size ? placed.get(id) : undefined;
+		if (pl) return slide(id, base, pl, now, list); // the server's copy of a predicted put-down: the slide goes on
+		const g = glides.size ? glides.get(id) : undefined;
+		if (fades.pushLooks(id, base, now, g, list)) return true; // a lighting object fading to its new look
+		list.push({ id, a: anyAnim ? animNow(id, base, now) : base, g });
+		return !!g;
+	}
+	/** A predicted put-down's look as it slides onto its spot. */
+	function slide(id: number, a: BuiltAppearance, p: Parameters<typeof itemPred.slideLook>[1], now: number, list: TileLook[]): boolean {
+		const sl = itemPred.slideLook(a, p, now);
+		list.push({ id, a: sl.a, g: undefined });
+		return running(sl.dyn);
+	}
+	/** What the page draws on tile `key` with no server id there yet: a thrown item flying over it, a put-down still sliding to it. */
+	function predictedOn(key: number, now: number, list: TileLook[]): boolean {
+		let dyn = false;
+		if (itemPred.flies.length) for (const f of itemPred.flies) if (f.key === key) { const a = itemPred.flyLook(f, now); if (a) { list.push({ id: f.id, a, g: undefined }); dyn = running(true); } }
+		if (placed.size) for (const [id, p] of placed) if (!p.serverLanded && p.key === key) dyn = slide(id, p.a, p, now, list) || dyn;
+		return dyn;
+	}
+	/** One tile's items at `now`. pure: for check(), leaves the animation counts as they were. */
 	function buildKept(t: { x: number; y: number; ids: number[] }, now: number, anyAnim: boolean, pure = false): KeptTile {
 		const save = pure ? [an.animating, viewStats.flickFrames] : null;
+		const key = t.x + t.y * 65536, list: TileLook[] = [];
 		let dyn = false;
-		const list: { id: number; a: BuiltAppearance; g: Glide | undefined }[] = [];
-		for (const id of t.ids) {
-			if (anims.has(id) || flicks.has(id)) dyn = true;
-			if (id <= CARRIED_ID0) { // our carried light: per corner, at the light there now
-				const c = lt.carriedLooksAt(id, now);
-				if (c.dyn) { dyn = true; if (!pure) an.animating++; }
-				for (const a of c.looks) list.push({ id, a, g: undefined });
-				continue;
-			}
-			const base = apps.get(id);
-			if (!base || (picked.size && picked.has(id)) || (itemPred.flies.length && itemPred.serverFly(t.x + t.y * 65536, id, base))) continue;
-			const pl = placed.size ? placed.get(id) : undefined;
-			if (pl) { // the server's copy of a predicted put-down: the slide goes on
-				const sl = itemPred.slideLook(base, pl, now);
-				if (sl.dyn) { dyn = true; if (!pure) an.animating++; }
-				list.push({ id, a: sl.a, g: undefined });
-				continue;
-			}
-			const g = glides.size ? glides.get(id) : undefined;
-			if (g) dyn = true;
-			const lf = lightFades.size ? lightFades.get(id) : undefined;
-			if (lf) { // each look's share: how far it has come in, times what the later ones have left of it
-				dyn = true;
-				const w: number[] = new Array(lf.length);
-				let rest = 1;
-				for (let i = lf.length - 1; i > 0; i--) { const k = Math.max(0, Math.min(1, (now - lf[i].t0) / lf[i].ms)); w[i] = k * rest; rest *= 1 - k; }
-				w[0] = rest;
-				for (let i = 0; i < lf.length; i++) { const la = i === lf.length - 1 ? base : lf[i].a; list.push({ id, a: w[i] === 1 ? la : { ...la, alpha: la.alpha * w[i] }, g }); }
-				continue;
-			}
-			list.push({ id, a: anyAnim ? animNow(id, base, now) : base, g });
-		}
-		if (itemPred.flies.length) for (const f of itemPred.flies) if (f.key === t.x + t.y * 65536) { const a = itemPred.flyLook(f, now); if (a) { list.push({ id: f.id, a, g: undefined }); dyn = true; if (!pure) an.animating++; } }
-		if (placed.size) for (const [id, p] of placed) if (!p.landed && p.key === t.x + t.y * 65536) { const sl = itemPred.slideLook(p.a, p, now); if (sl.dyn) { dyn = true; if (!pure) an.animating++; } list.push({ id, a: sl.a, g: undefined }); }
+		for (const id of t.ids) if (looksOf(id, key, now, anyAnim, list) || anims.has(id) || flicks.has(id)) dyn = true;
+		if (predictedOn(key, now, list)) dyn = true;
 		list.sort((p, q) => p.a.plane - q.a.plane || p.a.layer - q.a.layer); // as tile-dump.ts buildTile
 		const items: DrawItem[] = [];
 		let gliding = 0, anim = false;
@@ -888,7 +890,7 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 			}
 		}
 		if (save) { an.animating = save[0]; viewStats.flickFrames = save[1]; }
-		return { key: t.x + t.y * 65536, x: t.x, y: t.y, items, anim, dyn, gliding };
+		return { key, x: t.x, y: t.y, items, anim, dyn, gliding };
 	}
 	function keep(kt: KeptTile | null, key: number): void {
 		const old = scene.get(key);
@@ -922,6 +924,148 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		return out;
 	}
 
+	/** Once per frame at most (the frame hook): brings the kept scene up to date and hands the renderers the new frame. */
+	function rebuild(): void {
+		if (!scheduled) return; // already done by the frame hook
+		scheduled = false;
+		const u = last;
+		if (!u || !tiles.size) return;
+		const t = performance.now(), now = t;
+		if (!iconsReady(t)) return;
+		const anyAnim = anims.size > 0 || flicks.size > 0;
+		an.animating = 0;
+		an.applyOff(an.clientOffNow(now));
+		markWhy = "light fades";
+		an.animating += fades.expire(now, markId);
+		markWhy = "other";
+		sg.updateSight(u);
+		const rebuilt = rebuildTiles(now, anyAnim);
+		lastNow = now;
+		let glidingAtoms = 0;
+		for (const k of dynTiles) glidingAtoms += scene.get(k)!.gliding;
+		const cam = camera.glide ? glideAt(camera.glide, now) ?? undefined : undefined;
+		const t1 = performance.now();
+		viewStats.rbCur += t1 - t; viewStats.rbTiles += rebuilt;
+		const [frame, hudN] = frameOf(u, now, anyAnim, cam, glidingAtoms);
+		viewStats.rbBuild += performance.now() - t1; viewStats.tiles = scene.size; viewStats.items = itemCount + hudN;
+		shown = frame;
+		show(forceNext ? { ...frame, forceDraw: true } : frame);
+		forceNext = false;
+		measure(u, now, cam, glidingAtoms);
+		if (an.animating) schedule(); // an animate() or flick() is running: the next frame differs
+		if (glidingAtoms || cam) schedule(); // next frame: the offsets have moved on (a finished glide gives none, and the loop ends)
+		else if (glides.size || camera.glide) { glides.clear(); camera.glide = null; }
+		viewStats.applied++;
+		viewStats.applyMs += performance.now() - t;
+		setStatus(`live: ${u.key}'s view, world.time ${u.worldTime}, eye at ${u.eyeTile ? `${u.eyeTile.x},${u.eyeTile.y},${u.eyeTile.z}` : "?"}`);
+	}
+	// The draw loop's frame hook is the only caller of rebuild: a rebuild that schedules the next one must not also queue its own
+	// requestAnimationFrame, or each glide/animation frame adds one more rebuild per frame (an early version made 25k rebuilds in 10 s of walking).
+	frameHooks.push(() => { if (scheduled) rebuild(); });
+	const schedule = () => { scheduled = true; };
+
+	/** The icon hold: appearances that arrived with a sheet that isn't loaded hold the update (the last view stays) until it is,
+	 *  for at most ICON_HOLD_MS (over a phone a new area's sheets took 0.25-3 s and froze the picture): then the view is
+	 *  drawn without them, and drawn again in full once they land. False while the view waits. */
+	function iconsReady(t: number): boolean {
+		if (!pendingIcons.size) return true;
+		const missing = [...pendingIcons].filter((p) => !icons.has(p) && !failedIcons.has(p));
+		if (missing.length) {
+			if (!loading) { loading = true; void loadIcons(missing).finally(() => { loading = false; schedule(); }); }
+			if (!iconsLate) {
+				if (!viewStats.iconHoldAt) { viewStats.iconHoldAt = t; setTimeout(schedule, ICON_HOLD_MS); }
+				if (t - viewStats.iconHoldAt < ICON_HOLD_MS) return false;
+				iconsLate = true;
+			}
+		} else {
+			pendingIcons.clear();
+			if (iconsLate) { iconsLate = false; fullDirty = true; forceNext = true; }
+		}
+		if (viewStats.iconHoldAt) { viewStats.iconHolds.push(Math.round(t - viewStats.iconHoldAt)); viewStats.iconHoldAt = 0; } // F9 perf line: how long the picture waited for icons
+		return true;
+	}
+	/** The dirty tiles rebuilt (all of them after a full update, a z change or a new view): those dirtied since, those holding an animate() or flick(),
+	 *  and those still gliding or animating (dynTiles). Returns how many were rebuilt. */
+	function rebuildTiles(now: number, anyAnim: boolean): number {
+		if (fullDirty || !scene.size && tiles.size) {
+			scene.clear(); chunks.clear(); dynTiles.clear(); orderKeys = flatCache = null; animTiles = 0; itemCount = 0; dirty.clear();
+			for (const [key, tile] of tiles) if (!sg.hides(tile.x, tile.y)) keep(buildKept(tile, now, anyAnim), key);
+			fullDirty = false;
+			return tiles.size;
+		}
+		markWhy = "animate/flick";
+		for (const id of anims.keys()) markId(id);
+		for (const id of flicks.keys()) markId(id);
+		markWhy = "other";
+		for (const k of dynTiles) dirty.add(k);
+		dirtied("gliding/animating tiles", dynTiles.size);
+		let rebuilt = 0;
+		for (const key of dirty) {
+			const tile = tiles.get(key);
+			keep(tile && !sg.hides(tile.x, tile.y) ? buildKept(tile, now, anyAnim) : null, key);
+			rebuilt++;
+		}
+		dirty.clear();
+		return rebuilt;
+	}
+	/** The frame handed to the renderers: the HUD, and the kept scene seen through the camera (glide offset `cam`), centred on the eye tile.
+	 *  Also returns the HUD's item count (F9). */
+	function frameOf(u: ViewUpdate, now: number, anyAnim: boolean, cam: [number, number] | undefined, glidingAtoms: number): [Prepared, number] {
+		const e = u.eyeTile;
+		const client = { key: String(u.key), view: u.view as number | string, baseView: (u.baseView ?? undefined) as number | string | undefined, eyeTile: e ?? undefined, sight: u.sight as ClientEntry["sight"], screen: screenOf((id) => { const a = apps.get(id); return a && anyAnim ? animNow(id, a, now) : a; }) };
+		const [hx, hy] = viewHalf(client.view), viewW = 2 * hx + 1, viewH = 2 * hy + 1;
+		const { hudItems, masters } = hudOf(client, viewW, viewH);
+		if (!e) { // no eye tile (not seen live): the whole view from the tile lists, as the canvas path always did
+			const c = current0(u, now);
+			return [buildPrepared(c.client, c.viewTiles, cam), hudItems.length];
+		}
+		const hudAnimated = hudItems.some((it) => isAnimated(it.appearance) || it.appearance.overlays.some(isAnimated));
+		const [camX, camY] = cam ?? [0, 0];
+		const gliding = glidingAtoms > 0 || camX !== 0 || camY !== 0;
+		// The view is centred on the eye tile; the camera glide moves it (view px = map px - (cx, cy)).
+		const minX = e.x - hx, minY = e.y - hy, canvasW = viewW * TILE_PX, canvasH = viewH * TILE_PX;
+		const cx = minX * TILE_PX + camX, cy = -((viewH - 1 + minY) * TILE_PX + camY);
+		let mi: DrawItem[] | null = null;
+		const [bhx, bhy] = viewHalf(client.baseView ?? client.view);
+		const { shadow, shadowA } = sg.shadowAt(client.sight, e.x + 0.5 + camX / TILE_PX, e.y + 0.5 + camY / TILE_PX); // smoothed tg: the page's own sight
+		return [{
+			shadow, shadowAlpha: shadowA,
+			get mapItems() { return (mi ??= viewItems(cx, cy, canvasW, canvasH)); },
+			hudItems, masters, canvasW, canvasH, boxW: boxWidth(2 * bhx + 1, 2 * bhy + 1, viewW, viewH), animated: animTiles > 0 || hudAnimated, gliding,
+			geom: { minX, minY, viewW, viewH, camX, camY },
+			scene: { items: flat, cx, cy, chunks },
+			mapNear: (px, py) => {
+				const mx = px + cx, my = py + cy;
+				return chunks.chunkItems(chunkCol(mx), chunkRow(my)).map((it) => ({ ...it, originX: it.originX - cx, originY: it.originY - cy, iconX0: it.iconX0! - cx, iconY1: it.iconY1! - cy }));
+			},
+		}, hudItems.length];
+	}
+	/** Measuring for F9 and the tests (no effect on the picture): map tiles missing at the camera's edge, keydown to the first moving frame, the glide log. */
+	function measure(u: ViewUpdate, now: number, cam: [number, number] | undefined, glidingAtoms: number): void {
+		const e = u.eyeTile;
+		if (cam && e) { // every map tile that shows on the canvas at this camera offset must be held (else a black edge)
+			const [hx, hy] = viewHalf(u.view), viewW = 2 * hx + 1, viewH = 2 * hy + 1;
+			const sw = viewW * TILE_PX, sh = viewH * TILE_PX, ex = e.x, ey = e.y;
+			for (let x = ex - hx - 1; x <= ex + hx + 1; x++) for (let y = ey - hy - 1; y <= ey + hy + 1; y++) {
+				const px = (x - (ex - hx)) * TILE_PX - cam[0], py = sh - (y - (ey - hy) + 1) * TILE_PX + cam[1];
+				if (px > -TILE_PX && px < sw && py > -TILE_PX && py < sh && x >= 1 && y >= 1 && x <= 255 && y <= 255 && !tiles.has(x + y * 65536)) {
+					viewStats.missingVis++;
+					if (viewStats.missingLog.length < 50) viewStats.missingLog.push(`${x},${y} cam ${cam} eye ${ex},${ey}`);
+				}
+			}
+		}
+		if (cam && camera.fresh && viewStats.keyAt) { camera.fresh = false; viewStats.keyLat.push(Math.round(performance.now() - viewStats.keyAt)); paintKeyAt = viewStats.keyAt; viewStats.keyAt = 0; } // keydown to the first moving frame
+		if (glidingAtoms || cam) { // the farthest glide offset this frame
+			let bx = 0, by = 0;
+			for (const k of dynTiles) {
+				const kt = scene.get(k)!;
+				if (!kt.gliding) continue;
+				for (const id of tiles.get(k)!.ids) { const g = glides.get(id); const gv = g && glideAt(g, now); if (gv && Math.abs(gv[0]) + Math.abs(gv[1]) > Math.abs(bx) + Math.abs(by)) [bx, by] = gv; }
+			}
+			if (viewStats.glideLog.length < 5000) viewStats.glideLog.push([Math.round(now), cam?.[0] ?? 0, cam?.[1] ?? 0, glidingAtoms, bx, by]);
+		}
+	}
+
 	// The full tile lists (appearances in a tile's order), for the fallback without an eye tile and for check().
 	function current0(u: ViewUpdate, now = 0, asServer = false): { client: ClientEntry; viewTiles: ViewTile[]; cam?: [number, number]; glidingAtoms: number; off: [number, number] } {
 		const viewTiles: ViewTile[] = [];
@@ -948,136 +1092,12 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		};
 		return { client, viewTiles, cam, glidingAtoms, off };
 	}
-	const screenOf = (appOf: (id: number) => BuiltAppearance | undefined): ScreenEntry[] => {
+	function screenOf(appOf: (id: number) => BuiltAppearance | undefined): ScreenEntry[] {
 		const out = screen.filter(([id]) => apps.has(id) && !hidden.has(id) && !(placed.size && placed.has(id))).map(([id, type, loc]) => ({ id, type, screen_loc: loc as string | null, appearance: appOf(id)! }));
 		for (const [id, p] of picked) { const a = appOf(id); if (a) out.push({ id, type: "/obj/item", screen_loc: p.loc as string | null, appearance: itemPred.heldLook(a) }); }
 		return out;
-	};
-
-	function rebuild(): void {
-		if (!scheduled) return; // already done by the frame hook
-		scheduled = false;
-		const u = last;
-		if (!u || !tiles.size) return;
-		const t = performance.now();
-		const now = t;
-		// Icons: appearances that arrived with a sheet that isn't loaded hold the update (the last view stays) until it is,
-		// for at most ICON_HOLD_MS (over a phone a new area's sheets took 0.25-3 s and froze the picture): then the view is
-		// drawn without them, and drawn again in full once they land.
-		if (pendingIcons.size) {
-			const missing = [...pendingIcons].filter((p) => !icons.has(p) && !failedIcons.has(p));
-			if (missing.length) {
-				if (!loading) { loading = true; void loadIcons(missing).finally(() => { loading = false; schedule(); }); }
-				if (!iconsLate) {
-					if (!viewStats.iconHoldAt) { viewStats.iconHoldAt = t; setTimeout(schedule, ICON_HOLD_MS); }
-					if (t - viewStats.iconHoldAt < ICON_HOLD_MS) return;
-					iconsLate = true;
-				}
-			} else {
-				pendingIcons.clear();
-				if (iconsLate) { iconsLate = false; fullDirty = true; forceNext = true; }
-			}
-			if (viewStats.iconHoldAt) { viewStats.iconHolds.push(Math.round(t - viewStats.iconHoldAt)); viewStats.iconHoldAt = 0; } // F9 perf line: how long the picture waited for icons
-		}
-		const anyAnim = anims.size > 0 || flicks.size > 0;
-		an.animating = 0;
-		const off = an.clientOffNow(now);
-		an.applyOff(off);
-		for (const [id, lf] of lightFades) { // a finished fade goes (its tile is still in dynTiles, so this frame draws the new look alone)
-			const top = lf[lf.length - 1];
-			if (now >= top.t0 + top.ms) lightFades.delete(id); else { an.animating++; markWhy = "light fades"; markId(id); }
-		}
-		markWhy = "other";
-		sg.updateSight(u);
-		let rebuilt = 0;
-		if (fullDirty || !scene.size && tiles.size) {
-			scene.clear(); chunks.clear(); dynTiles.clear(); orderKeys = flatCache = null; animTiles = 0; itemCount = 0; dirty.clear();
-			for (const [key, tile] of tiles) if (!sg.hides(tile.x, tile.y)) keep(buildKept(tile, now, anyAnim), key);
-			rebuilt = tiles.size;
-			fullDirty = false;
-		} else {
-			markWhy = "animate/flick";
-			for (const id of anims.keys()) markId(id);
-			for (const id of flicks.keys()) markId(id);
-			markWhy = "other";
-			for (const k of dynTiles) dirty.add(k);
-			dirtied("gliding/animating tiles", dynTiles.size);
-			for (const key of dirty) {
-				const tile = tiles.get(key);
-				keep(tile && !sg.hides(tile.x, tile.y) ? buildKept(tile, now, anyAnim) : null, key);
-				rebuilt++;
-			}
-			dirty.clear();
-		}
-		lastNow = now;
-		let glidingAtoms = 0;
-		for (const k of dynTiles) glidingAtoms += scene.get(k)!.gliding;
-		const cam = camera.glide ? glideAt(camera.glide, now) ?? undefined : undefined;
-		const e = u.eyeTile;
-		const t1 = performance.now();
-		viewStats.rbCur += t1 - t; viewStats.rbTiles += rebuilt;
-		const client = { key: String(u.key), view: u.view as number | string, baseView: (u.baseView ?? undefined) as number | string | undefined, eyeTile: e ?? undefined, sight: u.sight as ClientEntry["sight"], screen: screenOf((id) => { const a = apps.get(id); return a && anyAnim ? animNow(id, a, now) : a; }) };
-		const [hx, hy] = viewHalf(client.view), viewW = 2 * hx + 1, viewH = 2 * hy + 1;
-		const { hudItems, masters } = hudOf(client, viewW, viewH);
-		const hudAnimated = hudItems.some((it) => isAnimated(it.appearance) || it.appearance.overlays.some(isAnimated));
-		const [camX, camY] = cam ?? [0, 0];
-		const gliding = glidingAtoms > 0 || camX !== 0 || camY !== 0;
-		if (e) {
-			// The view is centred on the eye tile; the camera glide moves it (view px = map px - (cx, cy)).
-			const minX = e.x - hx, minY = e.y - hy, canvasW = viewW * TILE_PX, canvasH = viewH * TILE_PX;
-			const cx = minX * TILE_PX + camX, cy = -((viewH - 1 + minY) * TILE_PX + camY);
-			let mi: DrawItem[] | null = null;
-			const [bhx, bhy] = viewHalf(client.baseView ?? client.view);
-			const { shadow, shadowA } = sg.shadowAt(client.sight, e.x + 0.5 + camX / TILE_PX, e.y + 0.5 + camY / TILE_PX); // smoothed tg: the page's own sight
-			shown = {
-				shadow, shadowAlpha: shadowA,
-				get mapItems() { return (mi ??= viewItems(cx, cy, canvasW, canvasH)); },
-				hudItems, masters, canvasW, canvasH, boxW: boxWidth(2 * bhx + 1, 2 * bhy + 1, viewW, viewH), animated: animTiles > 0 || hudAnimated, gliding,
-				geom: { minX, minY, viewW, viewH, camX, camY },
-				scene: { items: flat, cx, cy, chunks },
-				mapNear: (px, py) => {
-					const mx = px + cx, my = py + cy;
-					return chunks.chunkItems(chunkCol(mx), chunkRow(my)).map((it) => ({ ...it, originX: it.originX - cx, originY: it.originY - cy, iconX0: it.iconX0! - cx, iconY1: it.iconY1! - cy }));
-				},
-			};
-		} else { // no eye tile (not seen live): the whole view from the tile lists, as the canvas path always did
-			const c = current0(u, now);
-			shown = buildPrepared(c.client, c.viewTiles, cam);
-		}
-		const t2 = performance.now();
-		viewStats.rbBuild += t2 - t1; viewStats.tiles = scene.size; viewStats.items = itemCount + hudItems.length;
-		show(forceNext ? { ...shown, forceDraw: true } : shown);
-		forceNext = false;
-		if (cam && e) { // every map tile that shows on the canvas at this camera offset must be held (else a black edge)
-			const sw = viewW * TILE_PX, sh = viewH * TILE_PX, ex = e.x, ey = e.y;
-			for (let x = ex - hx - 1; x <= ex + hx + 1; x++) for (let y = ey - hy - 1; y <= ey + hy + 1; y++) {
-				const px = (x - (ex - hx)) * TILE_PX - cam[0], py = sh - (y - (ey - hy) + 1) * TILE_PX + cam[1];
-				if (px > -TILE_PX && px < sw && py > -TILE_PX && py < sh && x >= 1 && y >= 1 && x <= 255 && y <= 255 && !tiles.has(x + y * 65536)) {
-					viewStats.missingVis++;
-					if (viewStats.missingLog.length < 50) viewStats.missingLog.push(`${x},${y} cam ${cam} eye ${ex},${ey}`);
-				}
-			}
-		}
-		if (cam && camera.fresh && viewStats.keyAt) { camera.fresh = false; viewStats.keyLat.push(Math.round(performance.now() - viewStats.keyAt)); paintKeyAt = viewStats.keyAt; viewStats.keyAt = 0; } // keydown to the first moving frame
-		if (an.animating) schedule(); // an animate() or flick() is running: the next frame differs
-		if (glidingAtoms || cam) {
-			let bx = 0, by = 0;
-			for (const k of dynTiles) {
-				const kt = scene.get(k)!;
-				if (!kt.gliding) continue;
-				for (const id of tiles.get(k)!.ids) { const g = glides.get(id); const gv = g && glideAt(g, now); if (gv && Math.abs(gv[0]) + Math.abs(gv[1]) > Math.abs(bx) + Math.abs(by)) [bx, by] = gv; }
-			}
-			if (viewStats.glideLog.length < 5000) viewStats.glideLog.push([Math.round(now), cam?.[0] ?? 0, cam?.[1] ?? 0, glidingAtoms, bx, by]);
-			schedule(); // next frame: the offsets have moved on (a finished glide gives none, and the loop ends)
-		} else if (glides.size || camera.glide) { glides.clear(); camera.glide = null; }
-		viewStats.applied++;
-		viewStats.applyMs += performance.now() - t;
-		setStatus(`live: ${client.key}'s view, world.time ${u.worldTime}, eye at ${u.eyeTile ? `${u.eyeTile.x},${u.eyeTile.y},${u.eyeTile.z}` : "?"}`);
 	}
-	// The draw loop's frame hook is the only caller of rebuild: a rebuild that schedules the next one must not also queue its own
-	// requestAnimationFrame, or each glide/animation frame adds one more rebuild per frame (an early version made 25k rebuilds in 10 s of walking).
-	frameHooks.push(() => { if (scheduled) rebuild(); });
-	const schedule = () => { scheduled = true; };
+
 
 	/** Differences between the view as rebuilt from the updates and a full snapshot of the same tick
 	 *  (the driver's check, `?check=1`): empty when the updates add up to the snapshot. */
@@ -1149,26 +1169,17 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		waitingFull = false;
 		const prev = last;
 		last = u;
-		const freshFades: { ms: number }[] = []; // light fades started by this update: their length is set once its moves are known
-		if (u.full || prev?.eyeTile?.z !== u.eyeTile?.z) { clearTiles(); glides.clear(); camera.glide = null; lightFades.clear(); }
+		if (u.full || prev?.eyeTile?.z !== u.eyeTile?.z) { clearTiles(); glides.clear(); camera.glide = null; fades.fades.clear(); }
 		if (u.full) { apps.clear(); screen = []; }
 		mv.forget(u);
 		markWhy = "gone";
-		for (const id of u.gone) { markId(id); apps.delete(id); glides.delete(id); anims.delete(id); flicks.delete(id); lightFades.delete(id); }
+		for (const id of u.gone) { markId(id); apps.delete(id); glides.delete(id); anims.delete(id); flicks.delete(id); fades.fades.delete(id); }
 		an.serverOff(u);
 		{
 			const at = (performance.now() - t0) / 100;
 			for (const [id, got] of u.apps) {
 				const a = splitLook(got); // a look on a cut sheet: its state's own small sheet (split-sheets.ts)
-				const old = lightFadeOn && !u.full ? apps.get(id) : undefined;
-				if (old && isLighting(old) && isLighting(a)) {
-					let lf = lightFades.get(id);
-					if (!lf) lightFades.set(id, (lf = [{ a: old, t0: 0, ms: 0 }]));
-					lf.push({ a, t0: arrived, ms: 100 });
-					freshFades.push(lf[lf.length - 1]);
-					viewStats.lightFades++;
-					if (lf.length > 4) lf.shift(); // many changes inside one fade: the oldest look goes
-				}
+				fades.change(id, u.full ? undefined : apps.get(id), a, arrived);
 				a.appearedT0 = at; apps.set(id, a); markWhy = "look changes"; markId(id); markWhy = "other"; missingOf(a);
 				mv.newLook(id, a);
 			}
@@ -1177,7 +1188,7 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		for (const [x, y, ids] of u.tiles) setTile(x, y, ids);
 		if (u.screen) screen = u.screen;
 		itemPred.answer(u);
-		if (hidden.size) { // netcode 3: the server answered (the item's look came again, or it left the screen list): show what is there
+		if (hidden.size) { // the server answered (the item's look came again, or it left the screen list): show what is there
 			for (const [id] of u.apps) hidden.delete(id);
 			for (const id of u.gone) hidden.delete(id);
 			if (u.screen) for (const id of [...hidden.keys()]) if (!u.screen.some((s) => s[0] === id)) hidden.delete(id);
@@ -1192,7 +1203,7 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 		if (u.hud) setHudHint(u.hud);
 		if (u.icons && preloadOn) preloadIcons(u.icons);
 		if (mv.applyMoves(u, prev, now)) changed = true;
-		if (now - mv.lastGlide.at < 500) for (const lf of freshFades) lf.ms = Math.max(50, Math.min(400, mv.lastGlide.ms)); // as long as the latest glide (the light's update can come a tick or two after the step)
+		fades.settle(mv.lastGlide, now);
 		if (e && pe && (e.x !== pe.x || e.y !== pe.y) && !(u.moved ?? []).some((m) => m[3] === e.x && m[4] === e.y && m[1] === pe.x && m[2] === pe.y && m[6] !== 0 && !u.full)) camera.glide = null; // eye jumped: the camera snaps
 		if (e && (!pe || e.x !== pe.x || e.y !== pe.y || viewChanged)) {
 			changed = true;

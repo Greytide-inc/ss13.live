@@ -1,10 +1,6 @@
-// maptext-demo - web/draw/index.html?scene=maptext-demo. A small standalone page with a
-// handful of hand-made maptext examples, drawn with the exact production call (drawMaptext, wired
-// into station-client.ts's drawLayer/drawAppearance and used live by client-scene.ts), the same
-// "make a page that's guaranteed to show something" pattern anim-demo used for
-// animation. No JSON dump involved -- every example here is a plain string, several lifted straight
-// from real tg source (see each label) to compare this page's rendering against the real
-// DM string that produces it.
+// maptext-demo - web/draw/index.html?scene=maptext-demo. A standalone page with a handful of
+// hand-made maptext examples drawn with the production call (drawMaptext). No JSON dump: every
+// example is a plain string, several lifted from real tg source (see each label).
 
 import { drawMaptext, maptextBoxRect } from "./maptext.js";
 
@@ -102,8 +98,7 @@ const TILE_PX = 32;
 const SCALE = 4;
 
 export async function main(): Promise<void> {
-	// Reuses anim-demo's host div/CSS (grid of labelled cells) -- see draw-client.ts's routing,
-	// which adds the "anim-demo-mode" body class for this scene too.
+	// Reuses anim-demo's host div/CSS; draw-client.ts's routing adds the "anim-demo-mode" body class for this scene too.
 	const host = document.getElementById("anim-demo-host")!;
 	host.innerHTML = "";
 
@@ -134,8 +129,7 @@ export async function main(): Promise<void> {
 
 		const ctx = canvas.getContext("2d")!;
 		ctx.imageSmoothingEnabled = false;
-		// A checkerboard tile background, and a marker outline for the atom's 32x32 tile footprint
-		// and the maptext box itself, so the box's anchoring (bottom-left + maptext_x/y) is visible.
+		// Checkerboard background plus outlines of the 32x32 tile and the maptext box, to show the box's anchoring.
 		ctx.scale(SCALE, SCALE);
 		for (let by = 0; by < TILE_PX; by += 8) {
 			for (let bx = 0; bx < TILE_PX; bx += 8) {

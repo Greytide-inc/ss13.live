@@ -1,4 +1,4 @@
-// world-start - the start and the end of run() in boot-worker.ts, moved out of it: startWorld loads the saved world (the snapshot)
+// world-start - the start and the end of run() in boot-worker.ts: startWorld loads the saved world (the snapshot)
 // or boots a fresh one; stopWorld sends the summary and tg's data/ files, and saves the savefile store when tg rebooted the world.
 
 import { type VM, type ObjectTree, loadSnapshot, resumeWorld, snapshotMapOk } from "../vm/index.js";

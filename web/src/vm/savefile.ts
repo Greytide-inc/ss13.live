@@ -75,9 +75,7 @@ export interface ObjectHooks {
 	set(o: DMObject, name: string, v: Value): boolean;
 	index(o: DMObject, i: Value): Value;
 	setIndex(o: DMObject, i: Value, v: Value): void;
-	/** `o << v` */
 	output(o: DMObject, v: Value): void;
-	/** `o >> v` */
 	input(o: DMObject): Value;
 	/** The object was freed by the GC or `del`eted. */
 	free?(o: DMObject): void;

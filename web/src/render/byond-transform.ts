@@ -10,8 +10,6 @@
 // matrix(1,0,0,0,1,480) for NORTH (f = +480 px up) and matrix(1,0,480,0,1,0) for EAST, and
 // fullscreen.dm's matrix(200,0,0,0,200,0) is a plain 200x scale. matrix.Turn(t) is clockwise:
 // a=cos t, b=sin t, d=-sin t, e=cos t.
-// (Fix: the first version used canvas's own a..f order, which misread every one of
-// those tg matrices.)
 //
 // Canvas's 2D matrix [A,B,C,D,E,F] means x' = A*x + C*y + E, y' = B*x + D*y + F with y DOWN.
 // Flipping y on the way in and out (y_byond = -y_canvas):
@@ -31,12 +29,9 @@ export function byondMatrixToCanvas(m: ByondMatrix): CanvasMatrix {
 }
 
 /** Draws one icon rect, optionally applying a BYOND transform around the rect's own centre.
- *  `dx,dy` is the rect's normal (untransformed) top-left destination -- i.e. what the caller would
- *  pass to a plain ctx.drawImage. When `transform` is null this is exactly that plain drawImage
- *  (fast path, no save/restore); when present, the image is drawn centred at (dx+w/2, dy+h/2) and
- *  the BYOND matrix (converted to canvas space) is applied around that centre, so pixel_x/pixel_y
- *  positioning (baked into dx,dy by the caller) and `transform` compose the way BYOND's own e/f
- *  translate would layer on top of an already-placed icon. */
+ *  `dx,dy` is the normal (untransformed) top-left destination, what a plain ctx.drawImage would take. When
+ *  `transform` is null this is exactly that drawImage (no save/restore); otherwise the matrix is applied
+ *  around (dx+w/2, dy+h/2), so pixel_x/pixel_y (baked into dx,dy) and the matrix's translate compose as in BYOND. */
 export function drawImageWithTransform(
 	ctx: CanvasRenderingContext2D,
 	img: CanvasImageSource,

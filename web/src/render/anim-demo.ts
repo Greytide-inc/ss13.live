@@ -3,16 +3,10 @@
 // station-client.ts's drawLayer/drawAppearance and used live by client-scene.ts) against real .dmi
 // files, independent of whatever happens to be in the current station/client JSON dumps.
 //
-// Why this page exists: as of this chunk, web/build/2g/station.json (idle round-start snapshot) and
-// web/build/2i/client.json (a lobby ghost) both happen to contain ZERO multi-frame icon_states --
-// checked directly (every icon referenced by either dump was loaded and scanned for any state with
-// frames>1: none). Animated icon_states in tg mostly show up only once something is actively running
-// (a processing protolathe, a walking mob, fire, gibbing) which neither snapshot captures. So the
-// real client scene (?scene=client) has the animation code path wired in and correct (proven by the
-// pure frameAtTime tests in tests/dmi/animation.test.ts) but nothing on it will actually be seen to
-// move until a future dump captures something mid-animation. This page instead animates a couple of
-// real, checked-in .dmi files directly, using the exact same production draw calls
-// (loadIcon/drawLayer from station-client.ts), so there's something to look at by eye right now.
+// Why this page exists: the station.json (idle round-start) and client.json (lobby ghost) dumps contain
+// ZERO multi-frame icon_states (checked), so nothing in ?scene=client moves. This page animates a couple
+// of real, checked-in .dmi files directly, using the production draw calls (loadIcon/drawLayer from
+// station-client.ts).
 import type { Appearance } from "../appearance/appearance.js";
 import { loadIcon, drawLayer, TILE_PX, type LoadedIcon } from "./station-client.js";
 import { findState } from "./sprite-lookup.js";
@@ -28,20 +22,16 @@ interface Demo {
 	iconState: string;
 	dir: number;
 	note: string;
-	/** Demo-only override of the state's parsed `loop` (none of the checked-in files happen to have
-	 *  loop>0, since nothing in the current dumps sets it).
-	 * Lets this page still show the loop>0 "starts fresh per object" behaviour. */
+	/** Demo-only override of the state's parsed `loop` (none of the checked-in files has loop>0): shows the
+	 *  loop>0 "starts fresh per object" behaviour. */
 	loopOverride?: number;
 	/** If set, this cell stays blank until this many deciseconds after page load, then starts its own
-	 *  clock at frame 0 -- standing in for "when the object appears" (client-scene.ts/a live
-	 *  renderer would set this from an atom's own first-shown moment instead of a fixed delay). */
+	 *  clock at frame 0 (stands in for "when the object appears"). */
 	appearAfterDs?: number;
 }
 
-// Both are real, checked-in files (icons/mob/animal.dmi is the same file the dmi tests use
-// for its "carp" example -- dirs=4, frames=3, delay=[3,4,3], rewind=true; icons/obj/machines/
-// research.dmi's "protolathe_glass" is a real multi-frame overlay state, frames>1, no rewind/loop
-// (i.e. loops forever), used here as the plain-loop counterpart to carp's rewind).
+// icons/mob/animal.dmi "carp": dirs=4, frames=3, delay=[3,4,3], rewind=true (as in the dmi tests);
+// icons/obj/machines/research.dmi "protolathe_glass": multi-frame, no rewind/loop (loops forever).
 const DEMOS: Demo[] = [
 	{
 		label: "carp (icons/mob/animal.dmi)",

@@ -15,7 +15,7 @@
 //    is built on read: each turf followed by that turf's contents (measured order).
 //  - GameMap.atoms: every atom not deleted, in creation order (world enumeration, locate(T) in world).
 //    BYOND's refcounting GC drops unreferenced atoms (e.g. a movable moved to null with no vars
-//    pointing at it); we have no GC yet, so such atoms stay listed.
+//    pointing at it); gc.ts does the same here and drops them from this list.
 
 import { decRef, incRef } from "./gc.js";
 import { DMList, DMObject, EMPTY_ITEMS, live, releaseRefs } from "./objects.js";
@@ -94,7 +94,6 @@ export class DMAtom extends DMObject {
 	x = 0;
 	y = 0;
 	z = 0;
-	/** Areas only: their turfs in map order. */
 	/** Areas only: the area's turfs. Unordered; `sortedAreaTurfs()` gives map order. */
 	areaTurfSet: Set<DMAtom> | null = null;
 	private sortedTurfs: DMAtom[] | null = null;
@@ -140,7 +139,6 @@ export function isTurf(v: Value): v is DMAtom {
 }
 
 
-/** rangeList's working array (see there). */
 /** a view size (client.view, world.view, a view()/range() Dist) as half-sizes [x, y]: a number n is n both
  *  ways, "WxH" text is (W-1)/2 by (H-1)/2 (19x15 -> 9, 7). null if it is neither. */
 export function viewHalfSize(v: unknown): [number, number] | null {

@@ -1,5 +1,5 @@
 // tick-aids-tgui - the boot worker's tgui test aid (?tgui=TYPE, --tgui-set, --tgui-watch, hot2's fresh): opens one window, then logs what changes.
-// Moved out of tick-aids.ts makeTickAids; its state lives in one TguiState object (T), shared by the four steps below.
+// Its state lives in one TguiState object (T), shared by the four steps below.
 
 import { DMList, DMObject, live, refOf, isTruthy, stringify } from "../vm/index.js";
 import { holdLobby } from "./test-aids.js";
@@ -202,7 +202,7 @@ export function tguiOpen(ctx: TickAidsCtx, T: TguiState) {
 	const { opts, vm, log, firstC, players, post } = ctx;
 	const { joinAt, ticks } = ctx;
 	if (opts.tgui === "@mob") { opts.tgui = undefined; T.mobWatch = true; holdLobby(vm); log(`[vm-boot] tgui: watching the player's own mob (lobby countdown held)`); }
-	if (opts.tgui && ticks > joinAt + 100) { // ui2 test aid: ?tgui=/obj/machinery/disposal/bin stands the player next to the first such atom and opens its tgui window (ui_interact)
+	if (opts.tgui && ticks > joinAt + 100) {
 		const mob = live(firstC()?.getVar("mob")), tguiArg = opts.tgui.split(":"), want = tguiArg[0], wantAmount = Number(tguiArg[1] ?? 50), alive = mob instanceof DMObject && !mob.type.path.startsWith("/mob/dead");
 		if (alive && want.startsWith("/obj/item/")) { opts.tgui = undefined; // an item (e.g. /obj/item/device/pda): the player's own (or a subtype's), else the first on the map, and its attack_self
 			let it: DMObject | null = null;
