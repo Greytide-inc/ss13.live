@@ -3,7 +3,7 @@
 <h1>Welcome to SS13.LIVE: Creative</h1>
 <p>Tips:</p>
 <ul>
-<li>Press <b>F8</b> for build mode: left click builds (floor into wall, wall into reinforced wall), right click removes. Ctrl+left click puts a window, Alt+left click an airlock. The buttons at the top left change the mode and the direction things face, and the ? button explains the current mode. Press F8 again to leave.</li>
+<li>Press <b>Tab</b> for the spawn menu (mobs and items) and <b>F8</b> for the build menu (walls, floors, windows, doors, machines, furniture), or use the buttons at the top right. Pick a sprite, then click tiles to place it; right click stops placing. The red button under them pauses the whole world; the arrows button under that is the move tool: click a thing to pick it, drag it to move it, drag across the floor to pick many, and use its little buttons to turn or delete.</li>
 <li>You start as a ghost. The buttons along the bottom: <b>Spawn</b> (any item or mob), <b>Spawn Rings</b> (a field of rings), <b>Drop DynEx Bomb</b>, <b>Become human</b> (get a body to walk around in), then Jump to mob, Orbit, Teleport and the zoom buttons.</li>
 <li>Nothing can hurt you as a human here, and the floor can't be destroyed.</li>
 </ul>

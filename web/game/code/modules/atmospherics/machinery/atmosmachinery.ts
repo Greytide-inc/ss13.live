@@ -354,6 +354,13 @@ rt.def("/obj/machinery/atmospherics/proc/afterShuttleMove", function* afterShutt
 	let I: Value = null, node: Value = null, connected: Value = null, D: Value = null, A: Value = null;
 	let $e: any;
 	yield* parent_proc();
+	// A shuttle docked at world start (Cere's escape shuttle at CentCom) moves before SSair has joined any pipe: each machine
+	// here would build its network from half-joined neighbours, two networks claiming the same pipes. SSair.Initialize joins
+	// every pipe and builds every network a moment later, so leave them to it.
+	if (!GLOB.Master.current_runlevel) {
+		yield* this.update_icon();
+		return f.dot;
+	}
 	let missing_nodes: Value = 0;
 	rt.forRange(f, 0, 1, this.device_type, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {

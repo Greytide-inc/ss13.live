@@ -141,6 +141,7 @@ rt.def("/datum/hud/ghost/proc/New", function* New(f: Frame) {
 	(using = (yield* new_(T("/obj/screen/language_menu")))).icon = f.args[1];
 	using.screen_loc = "EAST:-4,SOUTH:4"; // tg_js: bottom-right corner, out of the zoom buttons' way
 	this.static_inventory += using;
+	if (is_creative()) yield* this.add_creative_side_buttons(); // tg_js: the column on the right (modules/creative/creative.ts)
 	return f.dot;
 }, true, { args: ["owner", "ui_style"] });
 

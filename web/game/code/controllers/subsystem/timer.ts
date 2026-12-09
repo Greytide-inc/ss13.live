@@ -138,55 +138,43 @@ rt.def("/datum/controller/subsystem/timer/proc/fire", function* fire(f: Frame, r
 		yield* this.shift_buckets();
 		resumed = 0;
 	}
-	if (!resumed) {
-		GLOB.timer = null;
-		GLOB.head = null;
-	}
-	let bucket_list: Value = this.bucket_list;
-	while (true) {
-		$0 = ((this.practical_offset <= rt.world().fps * 1 * 60 ? 1 : 0) && (this.head_offset + this.practical_offset * rt.world().tick_lag <= rt.worldTime(f) ? 1 : 0));
-		if ($0) {
-			if (rt.tickUsage(f) > GLOB.current_ticklimit || this.state != 2) {
-				$0 = this.pause();
-			} else {
-				$0 = 0;
-			}
-			$0 = (!$0 ? 1 : 0);
-		}
-		if (!$0) break;
-		if (!GLOB.timer || !GLOB.head || GLOB.timer == GLOB.head) {
-			GLOB.head = rt.index(bucket_list, this.practical_offset);
-			if (!GLOB.head) {
-				this.practical_offset++;
-				if (rt.tickUsage(f) > GLOB.current_ticklimit || this.state != 2 ? this.pause() : 0) {
-					break;
-				}
-				continue;
-			}
-			GLOB.timer = GLOB.head;
-		}
-		while (true) {
-			if (!(callBack = GLOB.timer.callBack)) {
-				yield* qdel(GLOB.timer);
-				this.bucket_resolution = null;
-				CRASH(`Invalid timer: timer.timeToRun=${GLOB.timer.timeToRun}||QDELETED(timer)=${((!GLOB.timer ? 1 : 0) || GLOB.timer.gc_destroyed)}||world.time=${rt.worldTime(f)}||head_offset=${this.head_offset}||practical_offset=${this.practical_offset}||timer.spent=${GLOB.timer.spent}`);
-			}
-			if (!GLOB.timer.spent) {
-				GLOB.spent += GLOB.timer;
-				GLOB.timer.spent = 1;
-				yield* callBack.InvokeAsync();
-				this.last_invoke_tick = rt.worldTime(f);
-			}
-			GLOB.timer = rt.fv(f, "next", GLOB.timer);
-			if (rt.tickUsage(f) > GLOB.current_ticklimit || this.state != 2 ? this.pause() : 0) {
-				return f.dot;
-			}
-			if (!(GLOB.timer && GLOB.timer != GLOB.head)) break;
-		}
-		GLOB.timer = null;
-		rt.setAt(bucket_list, this.practical_offset++, null);
+	// Changed from tg: each timer leaves its bucket's ring before it runs, so the bucket itself is the only place fire()
+	// keeps between pauses. tg walked the ring from globals (timer, head) that a timer deleted meanwhile left dangling:
+	// "Invalid timer" runtimes, or a walk round a ring that no longer held its head, for ever (timers stalled, then
+	// shift_buckets walked it and the world stopped; tests/timer-ring.test.mjs).
+	let bucket_list: Value = this.bucket_list, timer: Value = null, next: Value = null, prev: Value = null;
+	while (this.practical_offset <= rt.world().fps * 1 * 60 && this.head_offset + this.practical_offset * rt.world().tick_lag <= rt.worldTime(f)) {
 		if (rt.tickUsage(f) > GLOB.current_ticklimit || this.state != 2 ? this.pause() : 0) {
 			return f.dot;
+		}
+		timer = rt.index(bucket_list, this.practical_offset);
+		if (!timer) {
+			this.practical_offset++;
+			continue;
+		}
+		next = rt.fv(f, "next", timer);
+		if (next) {
+			prev = timer.prev;
+			if (next == prev) {
+				next.prev = null;
+				rt.setFv(f, "next", next, null);
+			} else {
+				rt.setFv(f, "next", prev, next);
+				next.prev = prev;
+			}
+		}
+		rt.setAt(bucket_list, this.practical_offset, next);
+		rt.setFv(f, "next", timer, null);
+		timer.prev = null;
+		if (!(callBack = timer.callBack)) {
+			yield* qdel(timer);
+			CRASH(`Invalid timer: timer.timeToRun=${timer.timeToRun}||world.time=${rt.worldTime(f)}||head_offset=${this.head_offset}||practical_offset=${this.practical_offset}||timer.spent=${timer.spent}`);
+		}
+		if (!timer.spent) {
+			GLOB.spent += timer;
+			timer.spent = 1;
+			yield* callBack.InvokeAsync();
+			this.last_invoke_tick = rt.worldTime(f);
 		}
 	}
 	this.bucket_count -= rt.length(GLOB.spent);

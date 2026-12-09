@@ -14,7 +14,7 @@ const FLOOR = [
 	["rt.bitOr(", /\brt\.bitOr\(/g, 101],
 	// step 5, types
 	["rt.istype(", /\brt\.istype\(/g, 5953],
-	['T("/...")', /\bT\("\//g, 24088],
+	['T("/...")', /\bT\("\//g, 24085],
 	// step 6, lists
 	["rt.index(", /\brt\.index\(/g, 4050],
 	["rt.setAt(", /\brt\.setAt\(/g, 2532],

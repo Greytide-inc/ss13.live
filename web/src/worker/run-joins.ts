@@ -4,7 +4,7 @@
 
 import { type VM, DMList, DMObject, live, refOf, isTruthy, stringify, type Value } from "../vm/index.js";
 import { ViewDiffer } from "./client-view.js";
-import { mouseSeen, type Player } from "./input.js";
+import { mouseSeen, dropPlayer, type Player } from "./input.js";
 import { holdLobby, releaseLobby, readyAtRoundStart, restoreJobPrefs } from "./test-aids.js";
 import type { Joins } from "./joins.js";
 import type { Pace } from "./pace.js";
@@ -122,7 +122,7 @@ export function makeJoins(ctx: JoinsCtx) {
 			const P = players.find((x) => x.ckey === ck);
 			if (!P) continue;
 			const wasFirst = P === players[0] && ctx.joins().mode === "setup"; // left in the join wait
-			players.splice(players.indexOf(P), 1); vm.clients.drop(P.client); log(`[vm-boot] client ${P.key} disconnected (mob stays), ${players.length} players left`);
+			dropPlayer(players, P); vm.clients.drop(P.client); log(`[vm-boot] client ${P.key} disconnected (mob stays), ${players.length} players left`);
 			if (wasFirst) firstGone("left before joining");
 		}
 		for (const { key, job, near, address, ckey: ck } of ctx.joins().takeArrivals()) {

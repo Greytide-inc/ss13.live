@@ -17,6 +17,7 @@ rt.def("/mob/dead/observer/proc/DblClickOn", function* DblClickOn(f: Frame, A: V
 			return f.dot;
 		}
 	}
+	if (is_creative()) return f.dot; // tg_js: on Creative only the keys move the view (creative-mode-2.md step 5), so no double-click follow or jump
 	if (rt.istype(A, T("/atom/movable"))) {
 		yield* this.ManualFollow(A);
 	} else {

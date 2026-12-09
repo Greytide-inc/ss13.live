@@ -315,6 +315,10 @@ export function procTable(file: string, paths: string[]): DMProc[] {
 export { isTruthy, live };
 // True when the world runs on a server (tools/server-prelude.mjs sets the flag), false in a single-player tab.
 // Game code uses it to keep single-player-only features (zoom out) off a server.
+/** Creative's pause: holds (or frees) every walk()/walk_to() walker. */
+export function pauseWalkers(on: boolean): void {
+	vm.walkersPaused = on;
+}
 export function onServer(): boolean {
 	return (globalThis as { tgjsServer?: boolean }).tgjsServer === true;
 }

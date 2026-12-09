@@ -19,6 +19,17 @@ export interface Seq { t0: number; steps: Step[]; loop: number; total: number }
 /** the id animate(client, ...) steps carry in ViewUpdate.anims (objects have ids from 1). */
 export const CLIENT_ANIM_ID = -1;
 
+/** client.pixel_x/y at `now`: the server's offset `base` moved by any animate(client) steps (tg's shake_camera), and whether those still run.
+ *  `shake` false (the ⚙ panel's Screen shake: off) drops them, so the view stays put; a set client.pixel_x (a scope's zoom) still counts. */
+export function clientOffAt(anims: Map<number, ObjectAnims>, base: [number, number], now: number, shake: boolean): [[number, number], boolean] {
+	const oa = anims.get(CLIENT_ANIM_ID);
+	if (!oa) return [base, false];
+	if (!shake) { anims.delete(CLIENT_ANIM_ID); return [base, false]; }
+	const vals = oa.values(now), running = oa.seqs.length > 0;
+	if (!running) anims.delete(CLIENT_ANIM_ID);
+	return [[(vals.get("pixel_x") as number | undefined) ?? base[0], (vals.get("pixel_y") as number | undefined) ?? base[1]], running];
+}
+
 export const ANIMATION_END_NOW = 1, ANIMATION_LINEAR_TRANSFORM = 2, ANIMATION_PARALLEL = 4;
 const EASE_IN = 64, EASE_OUT = 128;
 

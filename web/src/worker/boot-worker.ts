@@ -260,7 +260,7 @@ async function run(opts: StartMsg): Promise<void> {
 	const log = (line: string) => post({ type: "log", line });
 	const world = await loadWorld({ opts, log, secs, post, buildUrl, fetchJson, fetchPixels, fetchSnapshot, normPath, PIXEL_FILES, setOnHot: (f) => { onHot = f; }, setFreshAsk: (a) => { freshAsk = a; } });
 	opts = world.opts;
-	const { vm, tree, bundle, pixels, scenarioText, scenarioName, stage, snapNote, saveStore, startStore, fixIcons, fixAppIcons } = world;
+	const { vm, tree, bundle, pixels, scenarioText, scenarioName, stage, snapNote, saveStore, startStore, fixIcons, fixAppIcons, runtimeIconsReady } = world;
 	let scenarioPlayer = null as ScriptPlayer | null, scenarioStart = -1; // set at the spawn (run-joins.ts, startScenario)
 	const joinJob = opts.join ?? "";
 	const playerKey = opts.playerKey ?? "LocalPlayer"; // multiplayer: the first player's key (tools/server.mjs passes the first connection's name)
@@ -342,7 +342,7 @@ async function run(opts: StartMsg): Promise<void> {
 			startScenario: (mobPath) => { scenarioPlayer = new ScriptPlayer(vm, scenarioText!, log, scenarioName); scenarioStart = ticks + 1; log(`[scenario] ${scenarioName}: spawned as ${mobPath}, world.time ${vm.sched.time}, tick ${ticks}; script tick 0 = tick ${scenarioStart}`); } });
 		const { players, early, playerOf, by, firstC, isJoined } = js;
 		const aids = makeTickAids({ opts, vm, log, post, firstC, players, get joinAt() { return js.joinAt; }, get ticks() { return ticks; }, get freshAsk() { return freshAsk; }, set freshAsk(v) { freshAsk = v; } });
-		const vctx: ViewsCtx = { opts, vm, log, post, players, resyncRequested, fixIcons, fixAppIcons, live_, lastCheck: 0 };
+		const vctx: ViewsCtx = { opts, vm, log, post, players, resyncRequested, fixIcons, fixAppIcons, runtimeIconsReady, live_, lastCheck: 0 };
 		let idle = false; // netcode 1: between ticks (the VM is not running anything), so a click can run at once
 		installInput({ opts, vm, log, post, inLog, cutAt, get logLevel() { return logLevel; }, players, early, playerOf, by, pixels, fetchPixels, normPath, fixAppIcons, resyncRequested, lateWakes, get joined() { return isJoined(); }, get idle() { return idle; } });
 		while (ticks < maxTicks && Date.now() < deadline() && !stopRequested) {

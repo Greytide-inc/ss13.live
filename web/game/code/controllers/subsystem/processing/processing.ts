@@ -63,6 +63,12 @@ rt.def("/datum/controller/subsystem/processing/proc/fire", function fire(f: Fram
 	return f.dot;
 });
 
+// tg_js (smooth-ticks): run every SSobj fire for things in SSobj.quick_processing.
+rt.def("/datum/proc/quick_process", function* quick_process(f: Frame) {
+	GLOB.SSobj.quick_processing -= this;
+	return 0;
+}, true, { waitfor: false });
+
 // processing.dm:33
 rt.def("/datum/proc/process", function process(f: Frame) {
 	this.isprocessing = 0;

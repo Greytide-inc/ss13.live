@@ -8,13 +8,13 @@ const ctx = new Proxy({}, { get: () => () => {}, set: () => true });
 (globalThis as Record<string, unknown>).location = { search: "?renderer=canvas" };
 let clock = 1000;
 Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true });
-let frame: ((t: number) => void) | null = null;
+let frame: ((t: number) => void) | null = null, raf = 0;
 (globalThis as Record<string, unknown>).requestAnimationFrame = (f: (t: number) => void) => { frame = f; return 1; };
 (globalThis as Record<string, unknown>).setTimeout = () => 0; // steps go out from frames here
 const { liveClientView, viewStats } = await import("../../src/render/client-scene.js");
 
 const app = (o: Record<string, unknown> = {}) => ({ icon: null, iconState: "", dir: 2, alpha: 255, color: null, transform: null, pixelX: 0, pixelY: 0, layer: 2, plane: 0, overlays: [], mouseOpacity: 1, invisibility: 0, ...o }) as never as any;
-const step = () => { const f = frame; frame = null; if (f) f(clock); };
+const step = () => { const f = frame; frame = null; if (f) f(++raf); }; // a frame number: the draw loop runs its hooks once per new frame time
 const frames = (ms: number) => { for (let t = 0; t < ms; t += 16) { clock += 16; step(); } };
 const host = { innerHTML: "", appendChild() {}, style: { setProperty() {} }, dispatchEvent() {}, querySelector: () => null } as never as HTMLElement;
 const sent: number[] = [];
@@ -46,7 +46,7 @@ v.predictKey("EAST", false);
 const u1 = base(false, { ...eye, x: eye.x + 1 }); u1.steps = 1; u1.swap = [IAN, -1, 0];
 u1.moved.push([IAN, eye.x + 1, eye.y, eye.x, eye.y, 8, 1], [ME, eye.x, eye.y, eye.x + 1, eye.y, 8, 1]);
 u1.tiles.push([eye.x, eye.y, [FLOOR, IAN]], [eye.x + 1, eye.y, [FLOOR, ME]]);
-v.update(u1 as never); step();
+v.update(u1 as never); clock += 16; step(); // a frame later: the draw rebuilds only when its clock moves
 const xAfter = ianX();
 assert.ok(Math.abs(xAfter - xMid) <= 8, `no jump when the server's swap lands (${xMid} -> ${xAfter})`);
 frames(300);

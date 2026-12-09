@@ -115,6 +115,7 @@ rt.def("/client/proc/MouseDrag", function MouseDrag(f: Frame, src_object: Value,
 
 // Client.dm:153
 rt.def("/client/proc/MouseDrop", function* MouseDrop(f: Frame, src_object: Value, over_object: Value, src_location: Value, over_location: Value, src_control: Value, over_control: Value, params: Value) {
+	if (this.click_intercept && hascall(this.click_intercept, "InterceptMouseDrop") && (yield* this.click_intercept.InterceptMouseDrop(src_object, over_object, over_location))) return f.dot; // tg_js: Creative's move tool (modules/creative/mover.ts)
 	yield* src_object.MouseDrop(over_object, src_location, over_location, src_control, over_control, params);
 	return f.dot;
 }, true);

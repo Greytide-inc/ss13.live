@@ -4,7 +4,7 @@
 import type { BuiltAppearance } from "../appearance/appearance.js";
 import type { ViewUpdate } from "../worker/client-view.js";
 import type { Prepared, viewStats as ViewStats } from "./client-scene.js";
-import { CLIENT_ANIM_ID, foldPixels, ObjectAnims, SMOOTH, SWITCH, type AnimValue, type StepVar } from "./anim.js";
+import { CLIENT_ANIM_ID, clientOffAt, foldPixels, ObjectAnims, SMOOTH, SWITCH, type AnimValue, type StepVar } from "./anim.js";
 import { buildAnimationSteps } from "../dmi/animation.js";
 import { findState } from "./sprite-lookup.js";
 import { isSplit, sheetFor } from "./split-sheets.js";
@@ -65,12 +65,14 @@ export function makeLiveAnim(ctx: LiveAnimCtx) {
 	// client.pixel_x/pixel_y (+ animate(client) steps, id CLIENT_ANIM_ID in anims): shifts the whole map pane, screen objects too
 	// (BYOND's map control scrolls as one; the skin background shows at the edge). The view moves by +pixel_x, so the picture moves by -pixel_x; y is up.
 	let clientOff: [number, number] = [0, 0], appliedOff = "0,0";
+	// the ⚙ panel's Screen shake pick (localStorage "ss13-shake", event "ss13-shake" when it changes), on by default
+	const pickedShake = (): boolean => { try { return localStorage.getItem("ss13-shake") !== "off"; } catch { return true; } };
+	let shake = pickedShake();
+	globalThis.addEventListener?.("ss13-shake", () => { shake = pickedShake(); });
 	const clientOffNow = (now: number): [number, number] => {
-		const oa = anims.get(CLIENT_ANIM_ID);
-		if (!oa) return clientOff;
-		const vals = oa.values(now);
-		if (!oa.seqs.length) anims.delete(CLIENT_ANIM_ID); else self.animating++;
-		return [(vals.get("pixel_x") as number | undefined) ?? clientOff[0], (vals.get("pixel_y") as number | undefined) ?? clientOff[1]];
+		const [off, running] = clientOffAt(anims, clientOff, now, shake);
+		if (running) self.animating++;
+		return off;
 	};
 	const applyOff = (o: [number, number]): void => {
 		const key = `${o[0]},${o[1]}`;

@@ -118,6 +118,7 @@ rt.def("/client/proc/<init>", function _init_(f: Frame) {
 // autoclick.dm:10
 rt.def("/client/proc/MouseDown", function* MouseDown(f: Frame, object: Value, location: Value, control: Value, params: Value) {
 	let delay: Value = null;
+	if (this.click_intercept && hascall(this.click_intercept, "InterceptMouseDown")) this.click_intercept.InterceptMouseDown(object); // tg_js: Creative's move tool (modules/creative/mover.ts)
 	if (delay = this.mob.CanMobAutoclick(object, location, params)) {
 		rt.setAt(this.selected_target, 1, object);
 		rt.setAt(this.selected_target, 2, params);
@@ -142,7 +143,8 @@ rt.def("/client/proc/MouseUp", function* MouseUp(f: Frame, object: Value, locati
 }, true);
 
 // autoclick.dm:28
-rt.def("/client/proc/MouseDrag", function MouseDrag(f: Frame, src_object: Value, over_object: Value, src_location: Value, over_location: Value, src_control: Value, over_control: Value, params: Value) {
+rt.def("/client/proc/MouseDrag", function* MouseDrag(f: Frame, src_object: Value, over_object: Value, src_location: Value, over_location: Value, src_control: Value, over_control: Value, params: Value) {
+	if (this.click_intercept && hascall(this.click_intercept, "InterceptMouseDrag") && (yield* this.click_intercept.InterceptMouseDrag(src_object, over_object, over_location))) return f.dot; // tg_js: Creative's move tool (modules/creative/mover.ts)
 	this.mouseParams = params;
 	this.mouseLocation = over_location;
 	this.mouseObject = over_object;
@@ -154,7 +156,7 @@ rt.def("/client/proc/MouseDrag", function MouseDrag(f: Frame, src_object: Value,
 	if (!this.active_mousedown_item) return f.dot;
 	this.active_mousedown_item.onMouseDrag(src_object, over_object, src_location, over_location, params, this.mob);
 	return f.dot;
-});
+}, true);
 
 // autoclick.dm:41
 rt.def("/mob/living/carbon/proc/CanMobAutoclick", function CanMobAutoclick(f: Frame, object: Value, location: Value, params: Value) {

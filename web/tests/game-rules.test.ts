@@ -6,6 +6,7 @@
 import { loadGame } from "../src/tools/game-tree.js";
 import { VM } from "../src/vm/interpreter.js";
 import { DMList, DMObject } from "../src/vm/objects.js";
+import type { DMAtom } from "../src/vm/world.js";
 import type { Value } from "../src/vm/value.js";
 import { override, P } from "../src/translate/runtime.js";
 
@@ -151,6 +152,22 @@ rule("PDA: label from owner and job", () => {
 	call(p, "update_label");
 	return p.getVar("name");
 }, "PDA-Ann Smith (Botanist)");
+
+// ---- Creative's pause (game/code/modules/creative/creative.ts): a walk()ing mob held by the pause must not make the
+// worker's tick loop see a tick due in the past (it then ran the world fast, then froze it ~30 s: F9 2026-12-07T12-30-08).
+rule("Creative pause: a held walker is never due in the past, paused or just after play", () => {
+	const m = bare("/mob/living/simple_animal/hostile/carp") as DMAtom;
+	vm.startWalker(m, 1, () => {});
+	for (let i = 0; i < 3; i++) vm.runTick();
+	vm.walkersPaused = true;
+	for (let i = 0; i < 20; i++) vm.runTick();
+	const paused = vm.nextDue();
+	vm.walkersPaused = false;
+	const played = vm.nextDue();
+	vm.stopWalker(m);
+	const t = vm.sched.tick;
+	return [paused === null || paused > t, played !== null && played > t];
+}, [true, true]);
 
 console.log(failures ? `game rules: ${failures} FAILED` : "game rules ok");
 process.exitCode = failures ? 1 : 0;

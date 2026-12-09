@@ -41,6 +41,32 @@ export function makePointer(ctx: PointerCtx) {
 		const tile: [number, number] | null = g ? [g.minX + Math.floor((px + g.camX) / TILE_PX), g.minY + g.viewH - 1 - Math.floor((py - g.camY) / TILE_PX)] : null;
 		return { hit, px, py, canvasW: p.canvasW, canvasH: p.canvasH, tile, id: hit?.item.id ?? null };
 	}
+	/** Where on the page the map tile under the pointer is drawn (client pixels: left, top, side), or null off the canvas. No hit test, so cheap
+	 *  enough for every frame (Creative's mouse box, worker/index.html). The same tile sums as pointAt. */
+	function tileRect(clientX: number, clientY: number): { left: number; top: number; size: number } | null {
+		const c = canvasBox(), p = ctx.shown, g = p?.geom;
+		if (!c || !p || !g) return null;
+		const r = c.getBoundingClientRect(), k = r.width / p.canvasW;
+		const px = (clientX - r.left) / k, py = (clientY - r.top) / k;
+		if (px < 0 || py < 0 || px >= p.canvasW || py >= p.canvasH) return null;
+		const col = Math.floor((px + g.camX) / TILE_PX), row = Math.floor((py - g.camY) / TILE_PX);
+		return { left: r.left + (col * TILE_PX - g.camX) * k, top: r.top + (row * TILE_PX + g.camY) * k, size: TILE_PX * k };
+	}
+	/** Where on the page the clickable screen objects of one tile or less (the HUD's buttons and slots) are drawn, as client-pixel squares.
+	 *  The page keeps its own drawings over the map (Creative's mouse box and placing picture, worker/index.html) off these, so buttons stay on top. */
+	function hudRects(): { left: number; top: number; size: number }[] {
+		const c = canvasBox(), p = ctx.shown;
+		if (!c || !p) return [];
+		const r = c.getBoundingClientRect(), kc = r.width / p.canvasW, out: { left: number; top: number; size: number }[] = [];
+		for (const h of p.hudItems) {
+			if (h.mo === 0 || h.iconX0 === undefined || h.iconY1 === undefined || !h.appearance.icon || h.appearance.alpha <= 0) continue;
+			const d = icons.get(h.appearance.icon)?.dmi;
+			if (!d || d.width > TILE_PX || d.height > TILE_PX) continue;
+			const k = h.hk?.k ?? 1, x = h.iconX0 * k + (h.hk?.dx ?? 0), y = h.iconY1 * k + (h.hk?.dy ?? 0), side = TILE_PX * k;
+			out.push({ left: r.left + x * kc, top: r.top + (y - side) * kc, size: side * kc });
+		}
+		return out;
+	}
 	/** The canvas pixel to click for the nth screen object whose type contains `text`: its centre, or, for an icon with a see-through
 	 *  middle (throw, swap hand) that isn't hit there, the nearest pixel of it that is. Only objects whose centre is on the canvas count
 	 *  (a screen_loc can put one outside the view). */
@@ -59,8 +85,9 @@ export function makePointer(ctx: PointerCtx) {
 		for (let dy = -16; dy <= 16; dy += 2) for (let dx = -16; dx <= 16; dx += 2) if ((!best || Math.hypot(dx, dy) < Math.hypot(best.x - q.x, best.y - q.y)) && hits(q.x + dx, q.y + dy)) best = { x: q.x + dx, y: q.y + dy };
 		return best ?? q;
 	}
-	/** Client coordinates of a spot for the driver's clicks: "tile:X,Y", "rel:DX,DY" (from the eye tile) or "eye" (that tile's centre), "px:X,Y" (canvas pixel), "hud:TEXT[#N]" (a screen object whose type contains TEXT). */
+	/** Client coordinates of a spot for the driver's clicks: "tile:X,Y", "rel:DX,DY" (from the eye tile) or "eye" (that tile's centre), "px:X,Y" (canvas pixel), "hud:TEXT[#N]" (a screen object whose type contains TEXT), "page:X,Y" (client coordinates as given). */
 	function locate(spec: string): { x: number; y: number } | null {
+		if (spec.startsWith("page:")) { const [x, y] = spec.slice(5).split(",").map(Number); return { x, y }; } // a page spot as is (a popup window's button, from popups.probe)
 		const c = canvasBox(), p = ctx.shown, g = p?.geom;
 		if (!c || !p || !g) return null;
 		const r = c.getBoundingClientRect(), k = r.width / p.canvasW;
@@ -88,5 +115,5 @@ export function makePointer(ctx: PointerCtx) {
 		const [text, nth = "1"] = spec.split("#"), e = ctx.screen.filter(([, type]) => type.includes(text))[Number(nth) - 1], a = e && apps.get(e[0]);
 		return a ? `${e[1]} ${a.iconState}${a.overlays.length ? " +" + a.overlays.map((o) => o.iconState).join(",") : ""}${hidden.has(e[0]) ? " (hidden)" : ""}` : "none";
 	};
-	return { pointAt, locate, hudState };
+	return { pointAt, tileRect, hudRects, locate, hudState };
 }

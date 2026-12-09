@@ -297,7 +297,7 @@ rt.def("/mob/living/carbon/proc/handle_stomach", function* handle_stomach(f: Fra
 				yield* qdel(M);
 				continue;
 			}
-			if (GLOB.SSmobs.times_fired % 3 == 1) {
+			if (GLOB.SSmobs.beat_rounds % 3 == 1) { // tg_js: beat_rounds, not times_fired (smooth-ticks: SSmobs fires every tick)
 				if (!rt.bitAnd(M.status_flags, 4096)) {
 					yield* M.adjustBruteLoss(5);
 				}

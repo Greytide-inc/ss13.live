@@ -15,6 +15,7 @@ rt.type(566, "/datum/map_config", "/datum", {
 	config_max_users: 0,
 	config_min_users: 0,
 	voteweight: 1,
+	creative: 0, // tg_js: Creative on this station map (src/vm/creative-map.ts setUpCreativeStation)
 });
 
 // map_config.dm:14
@@ -64,6 +65,7 @@ rt.def("/datum/map_config/proc/LoadConfig", function LoadConfig(f: Frame, filena
 	this.map_path = rt.at(json, "map_path");
 	this.map_file = rt.at(json, "map_file");
 	this.minetype = rt.at(json, "minetype");
+	this.creative = rt.at(json, "creative") ? 1 : 0; // tg_js
 	if ((jtcl = rt.at(json, "transition_config")) != "default") {
 		this.transition_config.Cut();
 		for (I of each(jtcl)) {

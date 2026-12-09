@@ -1,5 +1,5 @@
 // compare-logs - Check a VM boot log: every milestone (world loaded, each subsystem up, round started)
-// in order, and no runtime at all.
+// in order, and no runtime at all (nor a warning on the BAD_WARNINGS list).
 // Usage (from web/, after `npm run build`, or via `web/tools/compare-logs.sh`):
 //   node build/dist/src/tools/compare-logs.js <vm-log>
 // The log is one stream: world.log then the round's game.log (boot-check joins them).
@@ -147,9 +147,24 @@ export function findRuntimes(logText: string): RuntimeHit[] {
 
 export type RuntimeReport = RuntimeHit;
 
-// Every runtime in the VM log counts: there is no list of known ones.
+// Warnings that are bugs as surely as a runtime: two pipe networks claiming the same pipe (stacked map pipes, or networks
+// built in the wrong order) leave one network with a null gas mixture or a dead copy of the gas.
+const BAD_WARNINGS = [/^## WARNING: build_pipeline\(\): (\S+) added to a pipenet while still having one\..*Nearby: \((.*)\)/];
+
+export function findBadWarnings(logText: string): RuntimeHit[] {
+	const out: RuntimeHit[] = [];
+	logText.split("\n").forEach((raw, i) => {
+		for (const re of BAD_WARNINGS) {
+			const m = raw.replace(/\r$/, "").match(re);
+			if (m) out.push({ signature: "/datum/pipeline/build_pipeline", where: `warning at ${m[2]}`, message: `${m[1]} in two pipe networks`, line: i + 1, detail: [] });
+		}
+	});
+	return out;
+}
+
+// Every runtime in the VM log counts: there is no list of known ones. So does each warning in BAD_WARNINGS.
 export function compareRuntimes(vmLogText: string): RuntimeReport[] {
-	return findRuntimes(vmLogText);
+	return [...findRuntimes(vmLogText), ...findBadWarnings(vmLogText)].sort((a, b) => a.line - b.line);
 }
 
 // -------------------------------------------------------------------------------------------

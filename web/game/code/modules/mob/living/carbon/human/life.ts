@@ -78,7 +78,7 @@ rt.def("/mob/living/carbon/human/proc/check_breath", function* check_breath(f: F
 		if (this.health >= 0) {
 			yield* this.adjustOxyLoss(4);
 		} else if (!rt.isIn(f, NOCRITDAMAGE, this.dna.species.species_traits)) {
-			yield* this.adjustOxyLoss(GLOB.SSmobs.wait / 30);
+			yield* this.adjustOxyLoss(GLOB.SSmobs.beat / 30); // tg_js: beat, not wait (smooth-ticks)
 		}
 		this.failed_last_breath = 1;
 		if (this.dna && this.dna.species) {

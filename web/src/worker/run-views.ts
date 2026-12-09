@@ -19,12 +19,15 @@ export interface ViewsCtx {
 	resyncRequested: Set<string>;
 	fixIcons: World["fixIcons"];
 	fixAppIcons: World["fixAppIcons"];
+	/** a runtime icon's files arrived (runtime-icons.ts): resend every view, which builds it */
+	runtimeIconsReady: World["runtimeIconsReady"];
 	live_: ReturnType<typeof makeRunStats>["live_"];
 	lastCheck: number;
 }
 
 export function sendViews(ctx: ViewsCtx): void {
-	const { opts, vm, log, post, players, resyncRequested, fixIcons, fixAppIcons, live_ } = ctx;
+	const { opts, vm, log, post, players, resyncRequested, fixIcons, fixAppIcons, runtimeIconsReady, live_ } = ctx;
+	const iconsReady = runtimeIconsReady();
 	const evs = vm.animLog ? vm.animLog.slice() : null; // each player's differ drains the animation log: give each the same events
 	for (const P of players) {
 		if (!P.joined) continue;
@@ -32,7 +35,7 @@ export function sendViews(ctx: ViewsCtx): void {
 		if (evs) { vm.animLog!.length = 0; for (const e of evs) if (!P.animSeen?.has(e)) vm.animLog!.push(e); }
 		P.animSeen = undefined;
 		const differ = P.differ, isFirst = P === players[0];
-		const rs = resyncRequested.has(P.ckey) || (isFirst && resyncRequested.has(""));
+		const rs = iconsReady || resyncRequested.has(P.ckey) || (isFirst && resyncRequested.has(""));
 		const update = differ.update(vm, rs, P.client);
 		if (update.full && update.seq > 1) log(`[vm-boot] full view resent (page resync) at world.time ${vm.sched.time}`);
 		resyncRequested.delete(P.ckey); if (isFirst) resyncRequested.delete("");

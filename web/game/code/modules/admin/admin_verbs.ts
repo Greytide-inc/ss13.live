@@ -133,7 +133,7 @@ rt.def("/datum/controller/global_vars/proc/InitGlobaladmin_verbs_debug", functio
 
 // admin_verbs.dm:123
 rt.def("/world/proc/AVerbsDebug", function AVerbsDebug(f: Frame) {
-	return list(P("/client/proc/zoom_out"), P("/client/proc/zoom_in"), P("/client/proc/zoom_reset"), P("/client/proc/restart_controller"), P("/client/proc/cmd_admin_list_open_jobs"), P("/client/proc/Debug2"), P("/client/proc/cmd_debug_make_powernets"), P("/client/proc/cmd_debug_mob_lists"), P("/client/proc/cmd_admin_delete"), P("/client/proc/cmd_debug_del_all"), P("/client/proc/restart_controller"), P("/client/proc/enable_debug_verbs"), P("/client/proc/callproc"), P("/client/proc/callproc_datum"), P("/client/proc/SDQL2_query"), P("/client/proc/test_movable_UI"), P("/client/proc/test_snap_UI"), P("/client/proc/debugNatureMapGenerator"), P("/client/proc/check_bomb_impacts"), P("/proc/machine_upgrade"), P("/client/proc/populate_world"), P("/client/proc/get_dynex_power"), P("/client/proc/get_dynex_range"), P("/client/proc/set_dynex_scale"), P("/client/proc/cmd_display_del_log"), P("/client/proc/create_outfits"), P("/client/proc/modify_goals"), P("/client/proc/debug_huds"), P("/client/proc/map_template_load"), P("/client/proc/map_template_upload"), P("/client/proc/jump_to_ruin"), P("/client/proc/clear_dynamic_transit"), P("/client/proc/view_runtimes"), P("/client/proc/pump_random_event"), P("/client/proc/cmd_display_init_log"));
+	return list(P("/client/proc/zoom_out"), P("/client/proc/zoom_in"), P("/client/proc/zoom_reset"), P("/client/proc/restart_controller"), P("/client/proc/cmd_admin_list_open_jobs"), P("/client/proc/Debug2"), P("/client/proc/cmd_debug_make_powernets"), P("/client/proc/cmd_debug_mob_lists"), P("/client/proc/cmd_admin_delete"), P("/client/proc/cmd_debug_del_all"), P("/client/proc/restart_controller"), P("/client/proc/enable_debug_verbs"), P("/client/proc/callproc"), P("/client/proc/callproc_datum"), P("/client/proc/SDQL2_query"), P("/client/proc/test_movable_UI"), P("/client/proc/test_snap_UI"), P("/client/proc/debugNatureMapGenerator"), P("/client/proc/check_bomb_impacts"), P("/proc/machine_upgrade"), P("/client/proc/populate_world"), P("/client/proc/get_dynex_power"), P("/client/proc/get_dynex_range"), P("/client/proc/set_dynex_scale"), P("/client/proc/cmd_display_del_log"), P("/client/proc/create_outfits"), P("/client/proc/modify_goals"), P("/client/proc/debug_huds"), P("/client/proc/map_template_load"), P("/client/proc/map_template_upload"), P("/client/proc/jump_to_ruin"), P("/client/proc/clear_dynamic_transit"), P("/client/proc/view_runtimes"), P("/client/proc/pump_random_event"), P("/client/proc/cmd_display_init_log"), P("/client/proc/smooth_ticks"));
 });
 
 // admin_verbs.dm:158
@@ -527,6 +527,7 @@ rt.def("/client/proc/object_say", function* object_say(f: Frame, O: Value) {
 
 // admin_verbs.dm:610
 rt.def("/client/proc/togglebuildmodeself", function* togglebuildmodeself(f: Frame) {
+	if (is_creative()) return yield* creative_toggle_menu(this); // tg_js: in Creative, F8 shows or hides Creative's menu (modules/creative/menus.ts)
 	if (this.mob) {
 		yield* togglebuildmode(this.mob);
 	}

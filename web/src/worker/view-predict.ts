@@ -200,6 +200,41 @@ export function swapOf(vm: VM, m: unknown, free: number): [DMAtom, number, numbe
 	}
 	return out;
 }
+/** Mob push: the mobs next to your mob (straight, not diagonal: MobBump refuses mid-diagonal) that a step into would push one tile on
+ *  (/mob/living/Bump -> MobBump finds no swap -> PushAM -> step). As swapOf's list; the page checks the tile past from its free tiles. Not
+ *  guessed: you or the mob restrained, pulling or pulled (MobBump's restrained checks, grab swaps), either on help with the other on help
+ *  (a swap), the mob buckled, carrying riders, anchored, without CANPUSH, holding something that may block (prob(block_chance * 2)), or with
+ *  a dense border thing on its tile; mobs with their own Bump (a human's, unless it wears a flightpack), MobBump, PushAM or restrained; your
+ *  mob on a turf with a dense border thing. */
+const CANPUSH = 8, RESTRAINED_BY: (string | undefined)[] = ["/mob/living", "/mob/living/carbon", "/mob/living/carbon/human", "/mob/living/carbon/alien/humanoid"];
+export function pushOf(vm: VM, m: unknown, free: number): [DMAtom, number, number][] {
+	if (!free || !(m instanceof DMAtom) || m.kind !== Kind.Mob || !m.type.path.startsWith("/mob/living/") || !m.loc || m.loc.kind !== Kind.Turf) return [];
+	const loose = (o: DMAtom): boolean => {
+		if (!RESTRAINED_BY.includes(procFrom(o, "restrained"))) return false;
+		if (truthyVar(o, "handcuffed")) return false;
+		const suit = o.hasVar("wear_suit") ? live(o.getVar("wear_suit")) : null;
+		if (suit instanceof DMObject && truthyVar(suit, "breakouttime")) return false;
+		return ["buckled", "pulling", "pulledby", "now_pushing"].every((k) => !o.hasVar(k) || !truthyVar(o, k));
+	};
+	if (!loose(m) || (m.hasVar("incorporeal_move") && truthyVar(m, "incorporeal_move"))) return [];
+	if (["MobBump", "PushAM"].some((k) => procFrom(m, k) !== "/mob/living")) return [];
+	const bump = procFrom(m, "Bump"), back = m.hasVar("back") ? live(m.getVar("back")) : null; // a human's Bump: living's, then a flightpack's crash
+	if (bump !== "/mob/living" && !(bump === "/mob/living/carbon/human" && procFrom(m, "get_flightpack") === "/mob/living/carbon" && !(back instanceof DMObject && back.type.path.startsWith("/obj/item/device/flightpack")))) return [];
+	const t = m.loc, help = live(m.getVar("a_intent")) === "help", out: [DMAtom, number, number][] = [];
+	if (borderDense(t, m)) return [];
+	for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+		const n = vm.map.turfAt(t.x + dx, t.y + dy, t.z);
+		if (!n || truthyVar(n, "density") || n.type.path.startsWith("/turf/open/space")) continue;
+		const bl = n.contents.filter((o) => blocks(o, m));
+		if (bl.length !== 1 || bl[0].kind !== Kind.Mob || !bl[0].type.path.startsWith("/mob/living/")) continue;
+		const o = bl[0], riders = o.hasVar("buckled_mobs") ? live(o.getVar("buckled_mobs")) : null, held = o.hasVar("held_items") ? live(o.getVar("held_items")) : null;
+		if (!loose(o) || (help && live(o.getVar("a_intent")) === "help") || truthyVar(o, "anchored") || !(Number(live(o.getVar("status_flags"))) & CANPUSH)) continue;
+		if ((riders instanceof DMList && riders.items.length) || borderDense(n, o)) continue;
+		if (held instanceof DMList && held.items.some((x) => { const h = live(x); return h instanceof DMObject && Number(live(h.getVar("block_chance"))) > 0; })) continue;
+		out.push([o, dx, dy]);
+	}
+	return out;
+}
 /** A vehicle the client's mob rides (/obj/vehicle relaymove -> /datum/riding handle_ride): the rider not incapacitated (no stun, knockdown,
  *  sleep or restraints), its key in hand (keycheck), gravity where the vehicle is (Process_Spacemove), then step(): the walking square, the
  *  riders not in the way. Vehicles or riding datums with their own relaymove/handle_ride/keycheck (the lava boat) aren't guessed. */

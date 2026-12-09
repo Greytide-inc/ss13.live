@@ -13,7 +13,11 @@ rt.type(31, "/datum/controller/subsystem/npcpool", "/datum/controller/subsystem"
 	stage: null,
 	z_has_client: null,
 	name: "NPC Pool",
-	flags: 69,
+	flags: 85, // tg_js: + SS_TICKER, wait 1, beat 20 (smooth-ticks, subsystem.ts beat_take); tg: 69, wait 20
+	wait: 1,
+	beat: 20,
+	quick_beat: 5, // tg_js (smooth-ticks): idle hostile mobs look for a target this often (quick_think); 0 = off
+	quickrun: null,
 	priority: 20,
 	runlevels: 12,
 });
@@ -82,7 +86,8 @@ rt.def("/datum/controller/subsystem/npcpool/proc/fire", function fire(f: Frame, 
 	let $0: any, $e: any;
 	resumed ??= 0;
 	if (!resumed) {
-		this.currentrun = GLOB.simple_animals.Copy();
+		this.currentrun = this.beat_take(GLOB.simple_animals);
+		this.quickrun = this.quick_beat ? this.beat_take_also(GLOB.simple_animals, this.quick_beat) : list();
 		this.stage = 0;
 		this.z_has_client.len = 0;
 		for (C of each(GLOB.clients, T("/client"))) {
@@ -98,6 +103,10 @@ rt.def("/datum/controller/subsystem/npcpool/proc/fire", function fire(f: Frame, 
 	}
 	let currentrun: Value = this.currentrun;
 	if (this.stage == 0) {
+		for (SA of each(this.quickrun)) { // a few a tick, each a target search: no pause needed
+			if (SA && !SA.ckey && SA.stat != 2) SA.quick_think();
+		}
+		this.quickrun.len = 0;
 		while (rt.len(f, currentrun)) {
 			SA = rt.index(currentrun, rt.len(f, currentrun));
 			--currentrun.len;
@@ -120,6 +129,8 @@ rt.def("/datum/controller/subsystem/npcpool/proc/fire", function fire(f: Frame, 
 				return f.dot;
 			}
 		}
+		// tg_js (smooth-ticks): the interactive humans' stages keep tg's one run per beat, in slot 0
+		if (!this.beat_turned) return f.dot;
 		this.stage = 1;
 		currentrun = this.processing.Copy();
 		this.currentrun = currentrun;

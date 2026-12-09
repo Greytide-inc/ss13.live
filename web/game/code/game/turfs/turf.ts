@@ -300,6 +300,7 @@ rt.def("/turf/proc/TerraformTurf", function* TerraformTurf(f: Frame, path: Value
 }, true);
 
 // turf.dm:214
+const SPACE_BASIC = "/turf/open/space/basic", SPACE = "/turf/open/space";
 rt.def("/turf/proc/ChangeTurf", function* ChangeTurf(f: Frame, path: Value, defer_change: Value, ignore_air: Value) {
 	let W: Value = null;
 	defer_change ??= 0;
@@ -307,6 +308,8 @@ rt.def("/turf/proc/ChangeTurf", function* ChangeTurf(f: Frame, path: Value, defe
 	if (!path) {
 		return f.dot;
 	}
+	// tg_js (later tg's fix): basic space skips its setup (its New is empty, for the map loader), so a tile changed to it had no air.
+	if (path == T(SPACE_BASIC)) path = T(SPACE);
 	if (!GLOB.use_preloader && path == this.type) {
 		return this;
 	}

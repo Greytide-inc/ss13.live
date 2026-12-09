@@ -8,7 +8,9 @@ import { dirname, resolve } from "node:path";
 import { VM } from "../../src/vm/interpreter.js";
 import { loadGame } from "../../src/tools/game-tree.js";
 import { DMList, DMObject } from "../../src/vm/objects.js";
-import { DMAtom, registerViewMarks, unregisterViewMarks } from "../../src/vm/world.js";
+import { DMAtom, registerViewMarks, unregisterViewMarks, viewMarkSetCount } from "../../src/vm/world.js";
+import { ViewDiffer } from "../../src/worker/client-view.js";
+import { dropPlayer, type Player } from "../../src/worker/input.js";
 import type { Value } from "../../src/vm/value.js";
 
 let webDir = dirname(fileURLToPath(import.meta.url));
@@ -66,6 +68,19 @@ if (!existsSync(resolve(webDir, "build/game-types.js"))) {
 		const ok3 = names(b) === "1,3,4";
 		if (ok && ok2 && ok3) console.log("ok   two sets: independent clear, unregister stops marks");
 		else { failures++; console.log(`FAIL two sets: a=[${names(a)}] b=[${names(b)}] ${ok} ${ok2} ${ok3}`); }
+	}
+	{ // a player leaving (run-joins' takeLeaving) stops their ViewDiffer collecting marks: else every change grows a set nobody reads
+		const before = viewMarkSetCount(), differ = new ViewDiffer({ dirty: true });
+		differ.logView = null;
+		try { differ.update(vm, true); } catch { /* no client in this bare world: update stops after turning its marks on, all this needs */ }
+		const on = viewMarkSetCount() - before;
+		const P = { ckey: "gone", key: "Gone", client: o1 as DMObject, differ, outLines: [], joined: true, views: 0, outCount: 0 } as Player;
+		const players = [P];
+		dropPlayer(players, P);
+		const after = viewMarkSetCount() - before;
+		if (on === 1 && after === 0 && players.length === 0) console.log("ok   a player leaving unregisters their view's marks");
+		else { failures++; console.log(`FAIL player leaving: ${on} set(s) while watching, ${after} after leaving (want 1 then 0)`); }
+		differ.dispose();
 	}
 	marked("look var on an object", "1", () => o1.setVar("icon_state", "a"));
 	marked("look var on a turf", "3", () => T[2].setVar("icon_state", "a"));

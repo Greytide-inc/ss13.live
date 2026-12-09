@@ -168,6 +168,10 @@ export function makeSetup(ctx: TickAidsCtx) {
 						const o = vm.newObject(ty, [vm.getField(mob, "loc")], mob);
 						const ok = vm.call(mob.type.procs.get("put_in_hands")!, [o], mob, mob);
 						log(`[vm-boot] setup: ${ty.path} put in hands (${String(ok)})`);
+					} else if (op === "call") { // call:PROC: the player's mob.PROC() with no arguments (e.g. call:control_headlamp, once per lamp level)
+						const p = mob.type.procs.get(arg);
+						if (!p) { log(`[vm-boot] setup: call ${arg}: no such proc`); continue; }
+						log(`[vm-boot] setup: ${arg}() -> ${String(vm.call(p, [], mob, mob))}`);
 					} else if (op === "tp") { // tp:X,Y,Z or tp:space (nearest turf with open space all round, 2 tiles deep) or tp:+DX,DY (relative)
 						unbuckle();
 						let dest: DMObject | null = null;

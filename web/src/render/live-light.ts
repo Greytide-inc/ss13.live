@@ -168,8 +168,17 @@ export function makeCarriedLight(ctx: CarriedLightCtx) {
 		}
 		viewStats.carriedTiles = carriedN; viewStats.lessenedTiles = lessened.size;
 	};
+	/** Whether an update with no new light (its looks already applied) can change what applyCarried put down: a tile list (it drops our ids), a
+	 *  lighting look (one we took the light out of, or one now on a tile the light reaches), the carrier gone, the old shape's fade over. Else redoing
+	 *  it would put the same items back and redraw every tile the light reaches (a level 5 cyborg headlamp: ~220 tiles at every update). */
+	const touchedBy = (u: { tiles: unknown[]; apps: [number, unknown][]; gone: number[] }, now: number): boolean => {
+		if (u.tiles.length || (maskOld && now >= maskFade.t0 + maskFade.ms)) return true;
+		for (const id of u.gone) if (lessened.has(id) || id === carried?.mob) return true;
+		for (const [id] of u.apps) { const a = apps.get(id); if (lessened.has(id) || (a && isLighting(a))) return true; }
+		return false;
+	};
 	return {
-		lessened, carriedLooksAt, applyCarried,
+		lessened, carriedLooksAt, applyCarried, touchedBy,
 		get carried() { return carried; },
 		get carriedN() { return carriedN; },
 	};

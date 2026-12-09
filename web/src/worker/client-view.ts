@@ -8,7 +8,7 @@ import { buildAppearance, type BuiltAppearance } from "../appearance/appearance.
 import { CLIENT_ANIM_ID } from "../render/anim.js";
 import { packLum, packOpacity, type Lum, type Opq } from "../render/sight-shadow.js";
 import { inLobby, baseViewOf, type ClientSeen, type UnionCache, clientSeen, seenOn, type ClientSight, popInSight } from "./view-sight.js";
-import { MOVER_ID, pullOf, carriedLightOf, predMover, predRunOf, predOf, swapOf, predTurnOf, pickOf, putOf, TILE_GLIDE, truthyVar, procFrom } from "./view-predict.js";
+import { MOVER_ID, pullOf, carriedLightOf, predMover, predRunOf, predOf, swapOf, predTurnOf, pickOf, pushOf, putOf, TILE_GLIDE, truthyVar, procFrom } from "./view-predict.js";
 
 // --- Per-tick view updates -------------------------------------------------------------------
 // The live page gets the first client's view as changes since the last update, once per tick, instead
@@ -56,6 +56,8 @@ export interface ViewUpdate {
 	pull?: [number, number, number, number];
 	/** Mob swap, with pred (swapOf): per mob a straight step into would swap places with, [its id, its tile minus the mob's (east+, north+)], flat. Absent: none. */
 	swap?: number[];
+	/** Mob push, with pred (pushOf): per mob a straight step into would push one tile on, as swap. Absent: none. */
+	push?: number[];
 	/** With pred, for the AI eye: [sprint, acceleration] (predRunOf), so the page knows how many tiles each step moves it. */
 	predRun?: [number, number];
 	/** With pred: a key in a direction the mover doesn't face only turns it (a mech, not strafing: predTurnOf). */
@@ -311,7 +313,7 @@ export class ViewDiffer {
 			this.myMarks.clear();
 			this.sweepAt = 0;
 		}
-		const { mover, free, run, mobId, predImgs, stepsDone, pl, plId, swap, pick, put, hud, hudChanged, light, lightChanged } = this.predictPart(u);
+		const { mover, free, run, mobId, predImgs, stepsDone, pl, plId, swap, push, pick, put, hud, hudChanged, light, lightChanged } = this.predictPart(u);
 		const { opqChanged, opq, lumChanged, lum } = this.sightPacking(u);
 		return {
 			seq: ++this.seq, full, worldTime: vm.sched.time, key: c.getVar("key"), view, baseView: baseViewOf(vm, c), eyeTile, sight,
@@ -323,6 +325,7 @@ export class ViewDiffer {
 			...(pick.length ? { pick } : {}),
 			...(put ? { put } : {}),
 			...(swap.length ? { swap } : {}),
+			...(push.length ? { push } : {}),
 			...(pl && plId !== undefined ? { pull: [plId, pl.ox, pl.oy, pl.dense] as [number, number, number, number] } : {}),
 			...(anims ? { anims } : {}),
 			...(stepsDone ? { steps: stepsDone } : {}),
@@ -503,6 +506,8 @@ export class ViewDiffer {
 		if (riders instanceof DMList) for (const r of riders.items) { const id = this.sent.get(live(r) as DMObject)?.id; if (id !== undefined) predImgs.push(id); }
 		const swap: number[] = [];
 		if (mobId !== undefined && mobId !== MOVER_ID && mover === cv.mob) for (const [o, dx, dy] of swapOf(vm, mover, free)) { const id = this.sent.get(o)?.id; if (id !== undefined) swap.push(id, dx, dy); }
+		const push: number[] = [];
+		if (mobId !== undefined && mobId !== MOVER_ID && mover === cv.mob && !pl) for (const [o, dx, dy] of pushOf(vm, mover, free)) { const id = this.sent.get(o)?.id; if (id !== undefined) push.push(id, dx, dy); }
 		const picks = mobId !== undefined && mobId !== MOVER_ID && mover === cv.mob ? pickOf(vm, mover) : [], pick: [number, number, number, string, string][] = [];
 		this.picks.clear();
 		for (const [o, dx, dy, f, st] of picks) { const id = this.sent.get(o)?.id; if (id !== undefined) { pick.push([id, dx, dy, f, st]); this.picks.add(o); } }
@@ -525,7 +530,7 @@ export class ViewDiffer {
 		const light = ownId !== undefined ? carriedLightOf(cv.mob, ownId) : [], lightKey = light.join();
 		const lightChanged = full ? light.length > 0 : lightKey !== this.pLight;
 		this.pLight = lightKey;
-		return { mover, free, run, mobId, predImgs, stepsDone, pl, plId, swap, pick, put, hud, hudChanged, light, lightChanged };
+		return { mover, free, run, mobId, predImgs, stepsDone, pl, plId, swap, push, pick, put, hud, hudChanged, light, lightChanged };
 	}
 
 	/** update's opq and lum, packed only when they changed (packing and joining them every update was most of a walking view's garbage: solo freezes). */

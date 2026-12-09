@@ -9,7 +9,10 @@ rt.type(57, "/datum/controller/subsystem/obj", "/datum/controller/subsystem", {
 	currentrun: null,
 	name: "Objects",
 	priority: 40,
-	flags: 1,
+	flags: 17, // tg_js: + SS_TICKER, wait 1, beat 20 (smooth-ticks, subsystem.ts beat_take); tg: 1, wait 20
+	wait: 1,
+	beat: 20,
+	quick_processing: null, // tg_js (smooth-ticks): things whose quick_process() runs every fire (the singularity's pull)
 });
 
 // obj.dm:1
@@ -31,6 +34,8 @@ rt.def("/datum/controller/subsystem/obj/proc/<init>", function _init_(f: Frame) 
 	this.processing = list();
 
 	this.currentrun = list();
+
+	this.quick_processing = list();
 	return f.dot;
 });
 
@@ -45,14 +50,17 @@ rt.def("/datum/controller/subsystem/obj/proc/fire", function fire(f: Frame, resu
 	let thing: Value = null;
 	resumed ??= 0;
 	if (!resumed) {
-		this.currentrun = this.processing.Copy();
+		this.currentrun = this.beat_take(this.processing);
+		for (thing of each(this.quick_processing)) {
+			if (thing) thing.quick_process();
+		}
 	}
 	let currentrun: Value = this.currentrun;
 	while (rt.len(f, currentrun)) {
 		thing = rt.index(currentrun, rt.len(f, currentrun));
 		currentrun.len--;
 		if (thing) {
-			thing.process(this.wait);
+			thing.process(this.beat);
 		} else {
 			GLOB.SSobj.processing -= thing;
 		}

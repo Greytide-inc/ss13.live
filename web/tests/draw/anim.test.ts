@@ -1,7 +1,7 @@
 // anim.ts: easing, chaining, loops, interruption.
 import assert from "node:assert";
 import { byondMatrixToCanvas } from "../../src/render/byond-transform.js";
-import { ease, ObjectAnims, lerpValue, CLIENT_ANIM_ID, foldPixels } from "../../src/render/anim.js";
+import { ease, ObjectAnims, lerpValue, CLIENT_ANIM_ID, foldPixels, clientOffAt } from "../../src/render/anim.js";
 
 const near = (a: number, b: number, m = "") => assert.ok(Math.abs(a - b) < 1e-6, `${m} ${a} != ${b}`);
 for (const e of [0, 1, 2, 3, 4, 5, 6, 7, 64, 128, 192, 65, 129]) { near(ease(e, 0), 0, `ease ${e} at 0`); near(ease(e, 1), 1, `ease ${e} at 1`); }
@@ -80,6 +80,14 @@ a.step(0, false, 1, 1, 0, 0, [["pixel_x", 32, 0]]);
 a.step(150, true, 1, 1, 0, 0, [["pixel_x", 0, -32]]);
 near(a.values(150).get("pixel_x") as number, 16, "restarts from 16, where the first shake was");
 assert.ok(Math.abs((a.values(249).get("pixel_x") as number) + 32) < 1, "ends at -32");
+// the ⚙ panel's "Screen shake" switch: on, the shake moves the view; off, the view stays at the server's offset (a scope's zoom still counts)
+const shakeAnims = (): Map<number, ObjectAnims> => { const m = new Map<number, ObjectAnims>(), o = new ObjectAnims(); o.step(0, true, 1, 1, 0, 0, [["pixel_x", 0, 32]]); o.step(0, false, 1, 1, 0, 0, [["pixel_x", 32, 0]]); m.set(CLIENT_ANIM_ID, o); return m; };
+let sm = shakeAnims();
+near(clientOffAt(sm, [0, 0], 50, true)[0][0], 16, "shake on: half way to the jolt");
+assert.equal(clientOffAt(sm, [0, 0], 50, true)[1], true, "still running");
+sm = shakeAnims();
+assert.deepEqual(clientOffAt(sm, [64, 0], 50, false), [[64, 0], false], "shake off: the server's offset, nothing running");
+assert.equal(sm.has(CLIENT_ANIM_ID), false, "shake off: the shake is dropped");
 // pixel_z (tg's box alert image: pixel_z 0 -> 32, ELASTIC) and pixel_y together; the appearance holds the sum
 a = new ObjectAnims();
 a.step(0, true, 5, 1, 5, 0, [["pixel_z", 0, 32], ["alpha", 0, 255]]);

@@ -1071,11 +1071,17 @@ rt.globals([
 	["plating_burnt_states", null],
 	["plasteel_burnt_states", null],
 	["creative_fight_mode", null], // tg_js: Creative's mob fight mode, 1-3 (modules/creative/creative.ts); null counts as 2
+	["creative_paused", null], // tg_js: Creative's whole-world pause is on (modules/creative/creative.ts)
+	["creative_paused_label", null], // tg_js: the PAUSED label on every player's screen while it is on
+	["creative_menus", null], // tg_js: Creative spawn and build menus (modules/creative/menus.ts)
+	["creative_movers", null], // tg_js: Creative move tools (modules/creative/mover.ts)
 ]);
 
 rt.globalInit(function (f: Frame) {
 	const { T, P, subtract, fmt } = rt;
 	rt.setGl("last_irc_status", 0); // code/world.dm:135
+	rt.setGl("creative_menus", rt.list()); // tg_js: modules/creative/menus.ts
+	rt.setGl("creative_movers", rt.list()); // tg_js: modules/creative/mover.ts
 	rt.setGl("PRcounts", rt.list()); // code/world.dm:229
 	rt.setGl("error_last_seen", rt.list()); // code/modules/error_handler/error_handler.dm:10
 	rt.setGl("error_cooldown", rt.list()); // code/modules/error_handler/error_handler.dm:11

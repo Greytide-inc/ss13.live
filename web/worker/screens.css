@@ -37,3 +37,13 @@
 .tgw .steps li.done{color:#8ba5c4}.tgw .steps li.now{color:#fff;font-weight:700}.tgw .steps li .t{font-weight:400;color:#888}
 @media (max-width:560px){.tgw .body{grid-template-columns:1fr}.ovl{padding:0;align-items:stretch}.tgw{border:0;min-height:100%;width:100%}}
 .ovl[hidden]{display:none}
+/* Creative's mouse box (index.html): [ ] corners on the tile under the pointer, white, 2px, a little over a third of the tile per arm (the mockup's 12 of 32) */
+#mouse-box{position:fixed;display:none;pointer-events:none;z-index:5}
+#mouse-box i{position:absolute;width:37%;height:37%;border:2px solid #fff;box-sizing:border-box}
+#mouse-box i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+#mouse-box i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#mouse-box i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+#mouse-box i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#move-box{position:fixed;display:none;pointer-events:none;z-index:5;border:2px dashed #ffd34e;background:rgb(255 211 78 / 12%);box-sizing:border-box}
+.move-gizmo{position:fixed;display:none;pointer-events:none;z-index:5}.move-gizmo svg{display:block;width:100%;height:100%}
+#place-copy{position:fixed;display:none;pointer-events:none;z-index:5;opacity:.55;image-rendering:pixelated;filter:drop-shadow(1px 0 0 #3f3) drop-shadow(-1px 0 0 #3f3) drop-shadow(0 1px 0 #3f3) drop-shadow(0 -1px 0 #3f3)}

@@ -435,6 +435,7 @@ rt.def("/datum/controller/master/proc/CheckQueue", function CheckQueue(f: Frame,
 		if (SS.can_fire <= 0) {
 			continue;
 		}
+		if (GLOB.creative_paused && creative_frozen(SS)) continue; // tg_js: Creative's pause (modules/creative/creative.ts)
 		if (SS.next_fire > rt.worldTime(f)) {
 			continue;
 		}

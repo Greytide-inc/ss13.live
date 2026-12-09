@@ -26,7 +26,61 @@ rt.type(11, "/datum/controller/subsystem", "/datum/controller", {
 	queue_prev: null,
 	runlevels: 14,
 	name: "fire coderbus",
+	beat: 0,
+	beat_spread: 1,
+	beat_rounds: 0,
+	beat_turned: 0,
+	beat_last: null,
+	beat_prev: null,
 }, { global: { failure_strikes: 617 } });
+
+// tg_js (smooth-ticks): a subsystem with a beat (deciseconds) fires every tick (SS_TICKER, wait 1) but runs each
+// thing once per beat, at that thing's own moment in the beat, so mobs and objects no longer all act in the same tick.
+// Moments are spread by the golden ratio, so any number of things stays even. beat_rounds counts whole beats (what
+// times_fired meant before); beat_turned is 1 on the fire that starts a new beat. beat_spread 0 puts every moment at
+// the beat's start: tg's shared beat.
+const beatPhases = new WeakMap();
+let beatNext = 0;
+function beatPhase(thing: any) {
+	if (!thing || typeof thing !== "object") return 0;
+	let p = beatPhases.get(thing);
+	if (p === undefined) { p = (beatNext++ * 0.6180339887) % 1; beatPhases.set(thing, p); }
+	return p;
+}
+// Whether a moment (0..1 of the beat) falls in the game-time window (from, to], in beats.
+function beatDue(phase: number, from: number, to: number) {
+	if (to - from >= 1) return true;
+	const k = Math.floor(to - phase);
+	return k + phase > from;
+}
+
+// The things of L due this fire (call once per fresh, not resumed, fire); sets beat_rounds and beat_turned.
+rt.def("/datum/controller/subsystem/proc/beat_take", function beat_take(f: Frame, L: Value) {
+	let thing: Value = null;
+	let now: Value = rt.worldTime(f);
+	this.beat_prev = this.beat_last === null ? now - 0.001 : this.beat_last;
+	this.beat_last = now;
+	let from: Value = this.beat_prev / this.beat, to: Value = now / this.beat;
+	this.beat_rounds = Math.floor(to);
+	this.beat_turned = Math.floor(to) > Math.floor(from) ? 1 : 0;
+	if (!this.beat_spread) return this.beat_turned ? L.Copy() : list();
+	let out: Value = list();
+	for (thing of each(L)) {
+		if (beatDue(beatPhase(thing), from, to)) out += thing;
+	}
+	return out;
+});
+
+// The things of L due at another beat (deciseconds) over the same stretch of game time as this fire's beat_take.
+rt.def("/datum/controller/subsystem/proc/beat_take_also", function beat_take_also(f: Frame, L: Value, beat: Value) {
+	let thing: Value = null;
+	let from: Value = this.beat_prev / beat, to: Value = this.beat_last / beat;
+	let out: Value = list();
+	for (thing of each(L)) {
+		if (beatDue(beatPhase(thing), from, to)) out += thing;
+	}
+	return out;
+});
 
 // subsystem.dm:50
 rt.def("/datum/controller/subsystem/proc/ignite", function* ignite(f: Frame, resumed: Value) {

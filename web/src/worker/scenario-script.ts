@@ -11,8 +11,9 @@
 // Script format (one action per line; `#` starts a comment; ticks are counted from the tick the script starts,
 // which boot.ts sets to the tick the --join click was made (or, for --scenario, the tick the player spawned); lines may be in any order):
 //   TICK: key down|up|press KEY          BYOND key name ("W", "NORTH", "TAB", "CTRL+W"); press = down then up at once
-//   TICK: click SEL [shift|ctrl|alt|right ...] [icon-x=N;icon-y=N]   a left click on the atom SEL names (modifiers go into the params; icon-x/y default 16)
+//   TICK: click SEL [shift|ctrl|alt|right|dbl ...] [icon-x=N;icon-y=N]   a left click on the atom SEL names (modifiers go into the params, dbl = a double-click; icon-x/y default 16)
 //   TICK: drag SEL OVER                  drags SEL onto OVER (MouseDrop: SEL.MouseDrop(OVER), e.g. `drag self near:/obj/vehicle/secway` buckles onto it)
+//   TICK: drag SEL OVER hold             the button still held over OVER (MouseDrag, as the page sends while dragging); no drop
 //   TICK: topic SEL k=v;k=v              Clients.topic with `src=<ref of SEL>;` in front; any `@SEL` in the text becomes that atom's ref
 //   TICK: spawn /type [SEL]              creates one at SEL's tile (default: the tile east of the mob); for a target the map doesn't put nearby
 //   TICK: spawn /type xN rR [SEL]        N copies on random free tiles (not space, not blocked) within R tiles (default 5) of SEL (default self), picked with the
@@ -26,7 +27,7 @@
 //   TICK: pick                           logs the items the page may show picked up at a click (pickOf), as type@dx,dy(in-hand icon:state), or "none"
 //   TICK: put                            logs what the page may guess the held item does (putOf): the item, "floor L/P" (its layer/plane put down), and each table/rack a click puts it on as type@dx,dy (c = centred on the click), or "none"
 //   TICK: moved                          logs the movers a player's view update has since the last moved line (ViewDiffer's moved list), as type from->to
-//   TICK: pred                           logs how many tiles around the mob (the AI: its eye, "(eye)") the page may predict a step onto (0 = none), and the mobs a step would swap places with (swapOf)
+//   TICK: pred                           logs how many tiles around the mob (the AI: its eye, "(eye)") the page may predict a step onto (0 = none), and the mobs a step would swap places with (swapOf) or push (pushOf, listed only when some)
 //   TICK: look [R] [REGEX]               logs every atom within R tiles (default 3) whose type matches, as type@dx,dy (for writing scripts)
 //   TICK: map [R]                        logs a character map of the R tiles around the mob (default 8), rows joined with "/"
 //   TICK: goto SEL [MAXTICKS]            walks the mob to within 1 tile of SEL (an arrow key press per tick, a plain breadth-first path over
@@ -48,7 +49,7 @@
 
 import { DMList, DMObject, live, DMAtom, Kind, refOf, stringify, type VM } from "../vm/index.js";
 import { ViewDiffer } from "./client-view.js";
-import { carriedLightOf, pickOf, predMover, predOf, predTurnOf, putOf, swapOf } from "./view-predict.js";
+import { carriedLightOf, pickOf, predMover, predOf, predTurnOf, pushOf, putOf, swapOf } from "./view-predict.js";
 import { clientSeen, popInSight, unionExtra, type UnionAt } from "./view-sight.js";
 import { lessLight, parseLight } from "../render/carried-light.js";
 import { shadowStrength, type Opq } from "../render/sight-shadow.js";
@@ -219,7 +220,8 @@ export class ScriptPlayer {
 				let n = 0;
 				for (let b = free; b >= 1; b = Math.floor(b / 2)) n += b % 2; // 49 bits: no >> or &
 				const sw = mover === mob ? swapOf(this.vm, mover, free).map(([o, dx, dy]) => `${o.type.path}@${dx},${dy}`) : [];
-				return `pred free tiles ${n}${mover && mover !== mob ? " (eye)" : ""}${mover && t instanceof DMAtom ? ` ${mover.type.path}@${t.x},${t.y}` : ""}${mover && predTurnOf(mover) ? ` turn first, facing ${String(live(mover.getVar("dir")))}` : ""}${mover === mob ? ` swap ${sw.join(" ") || "none"}` : ""}`; // what moves, its tile; the mobs a step swaps with
+				const pu = mover === mob ? pushOf(this.vm, mover, free).map(([o, dx, dy]) => `${o.type.path}@${dx},${dy}`) : [];
+				return `pred free tiles ${n}${mover && mover !== mob ? " (eye)" : ""}${mover && t instanceof DMAtom ? ` ${mover.type.path}@${t.x},${t.y}` : ""}${mover && predTurnOf(mover) ? ` turn first, facing ${String(live(mover.getVar("dir")))}` : ""}${mover === mob ? ` swap ${sw.join(" ") || "none"}` : ""}${pu.length ? ` push ${pu.join(" ")}` : ""}`; // what moves, its tile; the mobs a step swaps with
 			}
 			case "union": { // union: what a predicting page is sent beyond what the eye sees, and what working it out costs
 				const cv = clientSeen(this.vm, c, { key: "", vis: new Uint8Array(0) }), cs = cv.cs;
@@ -454,20 +456,20 @@ export class ScriptPlayer {
 				if (!o) return `no target for ${sel}`;
 				const set = new Map(mods.filter((m) => m.includes("=")).flatMap((m) => m.split(";")).map((kv) => kv.split("=") as [string, string]));
 				const p = ["icon-x", "icon-y"].map((k) => `${k}=${set.get(k) ?? 16}`).concat("screen-loc=8:16,8:16");
-				for (const m of mods) if (!m.includes("=")) p.push(m === "right" ? "right=1" : `${m}=1`);
+				for (const m of mods) if (!m.includes("=") && m !== "dbl") p.push(m === "right" ? "right=1" : `${m}=1`);
 				if (!mods.includes("right")) p.push("left=1");
 				const t = this.vm.map.outerTurf(o);
-				cl.click(c, { object: o, x: t?.x ?? null, y: t?.y ?? null, dbl: false, control: "mapwindow.map", params: p.join(";") });
+				cl.click(c, { object: o, x: t?.x ?? null, y: t?.y ?? null, dbl: mods.includes("dbl"), control: "mapwindow.map", params: p.join(";") });
 				return `clicked ${this.desc(o)}${mods.length ? " " + mods.join("+") : ""}`;
 			}
 			case "drag": {
-				const [s1, s2] = a.args.split(/\s+/);
+				const [s1, s2, hold] = a.args.split(/\s+/);
 				if (!(mob instanceof DMAtom)) return "no mob";
 				const o = this.resolve(c, mob, s1), ov = this.resolve(c, mob, s2);
 				if (!o || !ov) return `no target for ${o ? s2 : s1}`;
 				const t = this.vm.map.outerTurf(o), t2 = this.vm.map.outerTurf(ov);
-				cl.click(c, { object: o, over: ov, x: t?.x ?? null, y: t?.y ?? null, ox: t2?.x ?? null, oy: t2?.y ?? null, dbl: false, control: "mapwindow.map", params: "icon-x=16;icon-y=16;screen-loc=8:16,8:16", proc: "MouseDrop" });
-				return `dragged ${this.desc(o)} onto ${this.desc(ov)}`;
+				cl.click(c, { object: o, over: ov, x: t?.x ?? null, y: t?.y ?? null, ox: t2?.x ?? null, oy: t2?.y ?? null, dbl: false, control: "mapwindow.map", params: "icon-x=16;icon-y=16;screen-loc=8:16,8:16", proc: hold === "hold" ? "MouseDrag" : "MouseDrop" });
+				return `${hold === "hold" ? "dragging" : "dragged"} ${this.desc(o)} ${hold === "hold" ? "over" : "onto"} ${this.desc(ov)}`;
 			}
 			case "topic": {
 				const sp = a.args.search(/\s/);

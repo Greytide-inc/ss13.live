@@ -157,6 +157,11 @@ rt.def("/mob/living/simple_animal/proc/handle_automated_movement", function* han
 }, true, { waitfor: false });
 
 // simple_animal.dm:146
+// tg_js (smooth-ticks): run by SSnpcpool between AI turns (quick_beat); hostile mobs override it.
+rt.def("/mob/living/simple_animal/proc/quick_think", function* quick_think(f: Frame) {
+	return 0;
+}, true, { waitfor: false });
+
 rt.def("/mob/living/simple_animal/proc/handle_automated_speech", function* handle_automated_speech(f: Frame, override: Value) {
 	let length: Value = null, randomValue: Value = null, pick: Value = null;
 	if (!this.speak_chance) return f.dot;

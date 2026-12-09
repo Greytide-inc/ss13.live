@@ -8,7 +8,9 @@ rt.type(30, "/datum/controller/subsystem/mobs", "/datum/controller/subsystem", {
 	currentrun: null,
 	name: "Mobs",
 	priority: 100,
-	flags: 33,
+	flags: 49, // tg_js: + SS_TICKER, wait 1, beat 20 (smooth-ticks, subsystem.ts beat_take); tg: 33, wait 20
+	wait: 1,
+	beat: 20,
 	runlevels: 12,
 });
 
@@ -42,12 +44,12 @@ rt.def("/datum/controller/subsystem/mobs/proc/stat_entry", function* stat_entry(
 rt.def("/datum/controller/subsystem/mobs/proc/fire", function fire(f: Frame, resumed: Value) {
 	let M: Value = null;
 	resumed ??= 0;
-	let seconds: Value = this.wait * 0.1;
+	let seconds: Value = this.beat * 0.1;
 	if (!resumed) {
-		this.currentrun = GLOB.mob_list.Copy();
+		this.currentrun = this.beat_take(GLOB.mob_list);
 	}
 	let currentrun: Value = this.currentrun;
-	let times_fired: Value = this.times_fired;
+	let times_fired: Value = this.beat_rounds;
 	while (rt.len(f, currentrun)) {
 		M = rt.index(currentrun, rt.len(f, currentrun));
 		currentrun.len--;

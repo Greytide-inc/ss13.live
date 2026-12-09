@@ -43,6 +43,7 @@ rt.type(4854, "/mob/living/simple_animal/hostile", "/mob/living/simple_animal", 
 	stop_automated_movement_when_pulled: 0,
 	obj_damage: 40,
 	environment_smash: 1,
+	smart_ai: 0, // tg_js: Creative's smarter mobs (creative.ts creative_pick_target)
 });
 
 // hostile.dm:13
@@ -196,7 +197,7 @@ rt.def("/mob/living/simple_animal/hostile/proc/PickTarget", function PickTarget(
 	if (!rt.len(f, Targets)) {
 		return f.dot;
 	}
-	return (chosen_target = pick(Targets));
+	return (chosen_target = this.smart_ai ? creative_pick_target(this, Targets) : pick(Targets));
 });
 
 // hostile.dm:165
@@ -276,6 +277,21 @@ rt.def("/mob/living/simple_animal/hostile/proc/GiveTarget", function* GiveTarget
 	return 1;
 }, true);
 
+// tg_js (smooth-ticks): between AI turns, an idle hostile mob looks for a target and starts chasing at once, instead
+// of up to 2 s later. No attack or smashing here: those stay on its AI turn, so it hits as often as before.
+rt.def("/mob/living/simple_animal/hostile/proc/quick_think", function* quick_think(f: Frame) {
+	let possible_targets: Value = null;
+	if (this.AIStatus == AI_OFF || this.target || this.client) return 0;
+	possible_targets = this.ListTargets();
+	if (!(yield* this.FindTarget(possible_targets, 1))) return 0;
+	this.AIStatus = AI_ON;
+	if (this.retreat_distance === null && !this.smart_ai) {
+		this.stop_automated_movement = 1;
+		this.Goto(this.target, this.move_to_delay, this.minimum_distance);
+	}
+	return 1;
+}, true, { waitfor: false });
+
 // hostile.dm:225
 rt.def("/mob/living/simple_animal/hostile/proc/MoveToTarget", function* MoveToTarget(f: Frame, possible_targets: Value) {
 	let target_distance: Value = null;
@@ -299,7 +315,7 @@ rt.def("/mob/living/simple_animal/hostile/proc/MoveToTarget", function* MoveToTa
 			walk(this, 0);
 			return 1;
 		}
-		if (this.retreat_distance !== null) {
+		if (this.smart_ai && creative_flees(this)) { walk_away(this, this.target, 7, this.move_to_delay); } else if (this.retreat_distance !== null) {
 			if (target_distance <= this.retreat_distance) {
 				walk_away(this, this.target, this.retreat_distance, this.move_to_delay);
 			} else {

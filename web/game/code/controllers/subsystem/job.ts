@@ -469,13 +469,16 @@ rt.def("/datum/controller/subsystem/job/proc/EquipRank", function* EquipRank(f: 
 			}
 		}
 	}
-	to_chat(M, `<b>You are the ${rank}.</b>`);
-	to_chat(M, `<b>As the ${rank} you answer directly to ${job.supervisors}. Special circumstances may change this.</b>`);
-	to_chat(M, "<b>To speak on your departments radio, use the :h button. To see others, look closely at your headset.</b>");
-	if (job.req_admin_notify) {
+	const quiet = is_creative(); // tg_js: Creative's Become human prints no job text (creative-mode-2.md step 1)
+	if (!quiet) {
+		to_chat(M, `<b>You are the ${rank}.</b>`);
+		to_chat(M, `<b>As the ${rank} you answer directly to ${job.supervisors}. Special circumstances may change this.</b>`);
+		to_chat(M, "<b>To speak on your departments radio, use the :h button. To see others, look closely at your headset.</b>");
+	}
+	if (job.req_admin_notify && !quiet) {
 		to_chat(M, "<b>You are playing a job that is important for Game Progression. If you have to disconnect, please notify the admins via adminhelp.</b>");
 	}
-	if (GLOB.config.minimal_access_threshold) {
+	if (GLOB.config.minimal_access_threshold && !quiet) {
 		$0 = M;
 		if (GLOB.config.jobs_have_minimal_access) {
 			$1 = "full crew, only your job's necessities";

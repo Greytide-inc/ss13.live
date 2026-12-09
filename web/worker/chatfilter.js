@@ -1,4 +1,4 @@
-// chat filters and highlights for the output pane, and the Game settings (sight shadows, theme). Pure functions (classify, parseWords, matchWords) plus createChatFilter(pane).
+// chat filters and highlights for the output pane, and the Game settings (sight shadows, theme, screen shake). Pure functions (classify, parseWords, matchWords) plus createChatFilter(pane).
 // Categories come from the span classes tg 2017 puts in its chat lines; a line that matches nothing is never hidden.
 export const CATEGORIES = [
 	{ id: "combat", label: "Combat", classes: ["userdanger", "danger", "attack", "disarm", "passive", "boldwarning"] },
@@ -64,7 +64,8 @@ export function createChatFilter(pane, storage = globalThis.localStorage) {
 	panel.id = "cf-panel"; panel.hidden = true;
 	panel.innerHTML = "<b>Show</b>" + CATEGORIES.map((c) => `<label><input type="checkbox" data-cat="${c.id}"> ${c.label}</label>`).join("") + '<b>Highlight words (comma separated)</b><input type="text" id="cf-words" autocomplete="off" spellcheck="false">'
 		+ '<b>Game</b><label>Sight shadows <select id="cf-shadows"><option value="tg">tg (black squares)</option><option value="smooth">smoothed tg</option><option value="full">cast shadows</option></select></label>'
-		+ '<label>Theme <select id="cf-theme"><option value="dark">dark</option><option value="light">light (tg)</option></select></label>';
+		+ '<label>Theme <select id="cf-theme"><option value="dark">dark</option><option value="light">light (tg)</option></select></label>'
+		+ '<label><input type="checkbox" id="cf-shake"> Screen shake</label>';
 	for (const cb of panel.querySelectorAll("input[data-cat]")) {
 		cb.checked = !state.hidden.includes(cb.dataset.cat);
 		cb.addEventListener("change", () => {
@@ -88,6 +89,10 @@ export function createChatFilter(pane, storage = globalThis.localStorage) {
 	const applyTheme = () => document.documentElement.classList.toggle("dark", th.value === "dark");
 	applyTheme();
 	th.addEventListener("change", () => { try { storage.setItem("ss13-theme", th.value); } catch {} applyTheme(); th.blur(); });
+	// screen shake (tg's shake_camera: explosions, guns, big monsters), read by the map drawing (render/anim.ts clientOffAt) at once
+	const sk = panel.querySelector("#cf-shake");
+	try { sk.checked = storage.getItem("ss13-shake") !== "off"; } catch { sk.checked = true; }
+	sk.addEventListener("change", () => { try { storage.setItem("ss13-shake", sk.checked ? "on" : "off"); } catch {} dispatchEvent(new Event("ss13-shake")); sk.blur(); });
 	btn.addEventListener("click", () => { panel.hidden = !panel.hidden; btn.classList.toggle("on", !panel.hidden); btn.blur(); }); // blur: a focused button takes Enter/Space
 	document.addEventListener("pointerdown", (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) { panel.hidden = true; btn.classList.remove("on"); if (panel.contains(document.activeElement)) document.activeElement.blur(); } });
 	// in the menu bar across the top (its right end; order:99 keeps it after the menus menubar.js adds later), else over the chat pane

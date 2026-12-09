@@ -5,6 +5,7 @@ const { T, P, truthy, add, subtract } = rt;
 
 
 rt.type(13034, "/obj/singularity", "/obj", {
+	pull_queue: null, // tg_js (smooth-ticks): things eat() found to pull, pulled one by one by quick_process
 	current_size: 1,
 	allowed_size: 1,
 	contained: 1,
@@ -47,6 +48,7 @@ rt.def("/obj/singularity/proc/Initialize", function Initialize(f: Frame) {
 		this.isprocessing = 1;
 		GLOB.SSobj.processing += this;
 	}
+	GLOB.SSobj.quick_processing += this; // tg_js (smooth-ticks): quick_process pulls the queued things
 	(rt.modGl("poi_list", this, rt.bitOr));
 	(rt.modGl("singularities", this, rt.bitOr));
 	for (singubeacon of each(GLOB.machines, T("/obj/machinery/power/singularity_beacon"))) {
@@ -62,6 +64,8 @@ rt.def("/obj/singularity/proc/Initialize", function Initialize(f: Frame) {
 rt.def("/obj/singularity/proc/Destroy", function* Destroy(f: Frame) {
 	this.isprocessing = 0;
 	GLOB.SSobj.processing -= this;
+	GLOB.SSobj.quick_processing -= this;
+	this.pull_queue = null;
 	yield* GLOB.poi_list.Remove(this);
 	yield* GLOB.singularities.Remove(this);
 	return (yield* parent_proc());
@@ -318,6 +322,9 @@ rt.def("/obj/singularity/proc/eat", function* eat(f: Frame) {
 	// flushes first (SSair.fire, an atmos machine's Destroy and update_parents, a pipe's return_air/returnPipenets), so the wait is at
 	// most until the air subsystem next fires. TG_PIPE_BATCH=0 turns it off.
 	if (GLOB.pipe_rebuild_defer === null && rt.call(f, P("/proc/pipe_batch_on"), null, [])) GLOB.pipe_rebuild_defer = list();
+	// tg_js (smooth-ticks): with SSobj's beat spread on, things to pull go in pull_queue and quick_process pulls each one
+	// step at its own moment in the next 2 s, instead of all jumping in this tick. Turfs and eating stay here.
+	this.pull_queue = GLOB.SSobj.beat_spread ? list() : null;
 	for (tile of each((yield* spiral_range_turfs(this.grav_pull, this)))) {
 		if (!(_T = tile) || !isturf(this.loc)) {
 			continue;
@@ -334,7 +341,8 @@ rt.def("/obj/singularity/proc/eat", function* eat(f: Frame) {
 			if (isturf(this.loc) && thing != this) {
 				if (get_dist((X = thing), this) > this.consume_range) {
 					if (counting) rt.call(f, P("/proc/stress_count"), null, [who + "_pulled", 1]);
-					yield* X.singularity_pull(this, this.current_size);
+					if (this.pull_queue) this.pull_queue += X;
+					else yield* X.singularity_pull(this, this.current_size);
 				} else {
 					if (counting) rt.call(f, P("/proc/stress_count"), null, [who + "_consumed", 1]);
 					yield* this.consume(X);
@@ -351,6 +359,20 @@ rt.def("/obj/singularity/proc/eat", function* eat(f: Frame) {
 	return f.dot;
 }, true);
 
+
+// tg_js (smooth-ticks): each fire of SSobj, pull the queued things whose moment in the beat has come (eat queues them).
+rt.def("/obj/singularity/proc/quick_process", function* quick_process(f: Frame) {
+	let X: Value = null, due: Value = null;
+	if (!this.pull_queue || !rt.len(f, this.pull_queue)) return 0;
+	due = GLOB.SSobj.beat_take_also(this.pull_queue, GLOB.SSobj.beat);
+	for (X of each(due)) {
+		this.pull_queue -= X;
+		if (X && isturf(this.loc) && isturf(X.loc) && get_dist(X, this) > this.consume_range && get_dist(X, this) <= this.grav_pull) {
+			yield* X.singularity_pull(this, this.current_size);
+		}
+	}
+	return 1;
+}, true, { waitfor: false });
 // singularity.dm:276
 rt.def("/obj/singularity/proc/consume", function* consume(f: Frame, A: Value) {
 	let gain: Value = (yield* A.singularity_act(this.current_size, this));

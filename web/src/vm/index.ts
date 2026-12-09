@@ -6,7 +6,7 @@ export { DMAppearance } from "./appearances.js";
 export { ArgsType } from "./args-type.js";
 export { type OutMsg } from "./clients.js";
 export { clockHook, diffHook } from "./clockhook.js";
-export { setUpCreative, SIZE } from "./creative-map.js";
+export { setUpCreative, setUpCreativeStation, creativeStation, SIZE } from "./creative-map.js";
 export { errorSource, noteBundle } from "./error-lines.js";
 export { GCFlag, GCNode, heap } from "./gc.js";
 export { add, assocList, bitAnd, bitOr, bitXor, cmpGe, cmpGt, cmpLe, cmpLt, divide, EndProc, formatString, Frame, genFramePool, GenRequest, lessThan, ListEnumerator, modulus, MOVE_HOOKS, multiply, type NativeProc, NONE, num, power, rangeEnumerator, type RuntimeErrorRecord, shiftLeft, shiftRight, subtract, VM } from "./interpreter.js";

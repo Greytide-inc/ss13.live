@@ -49,7 +49,7 @@ import { pathToFileURL } from "node:url";
 import { dirname } from "node:path";
 import { resolve } from "node:path";
 import { repoRoot } from "./repo-root.js";
-import { VM, type RuntimeErrorRecord, DMList, DMObject, live, refOf, isTruthy, Kind, ObjectTree, gameProgram, loadSnapshot, resumeWorld, saveSnapshot, TAIL_MARK, stress, stressStart, stressTakeGc, gcFrom, diffHook, setUpCreative } from "../vm/index.js";
+import { VM, type RuntimeErrorRecord, DMList, DMObject, live, refOf, isTruthy, Kind, ObjectTree, gameProgram, loadSnapshot, resumeWorld, saveSnapshot, TAIL_MARK, stress, stressStart, stressTakeGc, gcFrom, diffHook, setUpCreative, setUpCreativeStation, creativeStation } from "../vm/index.js";
 import { Vfs } from "../vfs/vfs.js";
 import { iconLoader, iconStatesReader } from "../dmi/dmi-node.js";
 import { iconSizeReader } from "./dmi-size.js";
@@ -147,6 +147,7 @@ const vm = new VM(tree);
 vm.vfs = new Vfs(bundle);
 const mapOpt = opt("--map", scen && !isBoxStation(scen.map) ? scen.map! : ""); // --map runtime boots Runtime Station (data/next_map.json from _maps/runtimestation.json)
 if (mapOpt === "creative") setUpCreative(vm); // --map creative: creative-map.ts
+else if (creativeStation(mapOpt)) { const st = creativeStation(mapOpt), mj = bundle.files[`_maps/${st}station.json`] ?? bundle.files[`_maps/${st}.json`]; if (!mj) throw new Error(`no _maps json for --map ${mapOpt}`); setUpCreativeStation(vm, String(mj)); } // --map creative-box: Creative on a station map
 else if (mapOpt) { const mj = bundle.files[`_maps/${mapOpt}station.json`] ?? bundle.files[`_maps/${mapOpt}.json`]; if (!mj) throw new Error(`no _maps json for --map ${mapOpt}`); vm.vfs.writeText("data/next_map.json", mj); }
 // --diff (or DIFF=1): fake clock, collector at tick boundaries, one diary line per tick (src/tools/diff/diary.ts).
 // --diff-out PREFIX (default: the --log path without .log) names PREFIX.diary, PREFIX.diary.log and PREFIX.state/; --diff-after-start N stops N ticks after round start.

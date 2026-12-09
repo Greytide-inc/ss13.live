@@ -554,7 +554,7 @@ export const viewStats = { received: 0, changed: 0, applied: 0, applyMs: 0, rend
 	/** Movement prediction: predicted steps, ones the server then took, took differently, or never took in time; frames with the mob gliding and
 	 *  images on it (a speech bubble), and the most px one was drawn off the mob. */
 	predImgFrames: 0, predImgGap: 0, ownMoves: 0, ownMoveGaps: [] as number[], // ownMove*: your mob's steps as views brought them, ms apart (under 1 s; for walk-pace checks)
-	predSteps: 0, predPull: 0, predSwap: 0, predPullFrames: 0, predPullGap: 0, predPullFar: 0, predToggle: 0, predThrow: 0, predPick: 0, predPickOk: 0, predPickBack: 0, predPut: 0, predPutOk: 0, predPutBack: 0, predFace: 0, predTurns: 0, predFaceOk: 0, predFaceWrong: 0, predOk: 0, predWrong: 0, predLate: 0, predJumps: [] as string[], predSkip: { last: "" } as Record<string, number | string>,
+	predSteps: 0, predPull: 0, predSwap: 0, predPush: 0, predPullFrames: 0, predPullGap: 0, predPullFar: 0, predToggle: 0, predThrow: 0, predPick: 0, predPickOk: 0, predPickBack: 0, predPut: 0, predPutOk: 0, predPutBack: 0, predFace: 0, predTurns: 0, predFaceOk: 0, predFaceWrong: 0, predOk: 0, predWrong: 0, predLate: 0, predJumps: [] as string[], predSkip: { last: "" } as Record<string, number | string>,
 	/** rebuild split (ms totals: current0 / missingIcons / buildPrepared), last view's tile and item counts; the Pixi backend adds its render split
 	 *  (rSort / rPlace / rTex = plane render textures / rComp = final composite; GPU time only with ?sync=1), planes drawn (changed / animated / shifted / skipped), sprites placed. */
 	cFallInfo: "", cRender: 0, cPlace: 0, cFrame: 0, cComp: 0, cFall: 0, cVisible: 0, rbCur: 0, rbMiss: 0, rbBuild: 0, rbTiles: 0, tiles: 0, items: 0, rSort: 0, rPlace: 0, rTex: 0, rComp: 0, sFull: 0, sPatch: 0, sSame: 0, iRep: 0, iMov: 0, iKeep: 0, plDrawn: 0, plAnim: 0, plShift: 0, plSame: 0, sprites: 0,
@@ -712,6 +712,8 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 	update: (u: ViewUpdate) => void;
 	check: (dump: ClientDump) => string[];
 	pointAt: (clientX: number, clientY: number) => PointerInfo | null;
+	tileRect: (clientX: number, clientY: number) => { left: number; top: number; size: number } | null;
+	hudRects: () => { left: number; top: number; size: number }[];
 	locate: (spec: string) => { x: number; y: number } | null;
 	/** movement prediction: a key press or release (BYOND key name); the first call turns prediction on */
 	predictKey: (key: string, down: boolean) => void;
@@ -1213,12 +1215,12 @@ export function liveClientView(host: HTMLElement, resync: () => void, sendStep: 
 			for (const [k, t] of tiles) if (Math.abs(t.x - e.x) > rx + ring || Math.abs(t.y - e.y) > ry + ring) dropTile(k);
 		}
 		if (sg.takeBoxes(u)) changed = true;
-		if (u.light !== undefined || u.full || lt.carried) { lt.applyCarried(u.light ?? (u.full ? [] : undefined)); changed ||= lt.carriedN > 0 || u.light !== undefined; }
+		if (u.light !== undefined || u.full || (lt.carried && lt.touchedBy(u, now))) { lt.applyCarried(u.light ?? (u.full ? [] : undefined)); changed ||= lt.carriedN > 0 || u.light !== undefined; }
 		if (changed) { viewStats.changed++; schedule(); }
 	};
 
-	const { pointAt, locate, hudState } = makePointer({ host, get shown() { return shown; }, get last() { return last; }, get screen() { return screen; }, apps, hidden, items: itemPred, icons, t0, viewStats });
-	return { update, check, pointAt, locate, predictKey: mv.predictKey, predictClick, predictSwap: () => swapHands(null), predictThrow, predictPick: itemPred.predictPick, predictPut: itemPred.predictPut, hudState };
+	const { pointAt, tileRect, hudRects, locate, hudState } = makePointer({ host, get shown() { return shown; }, get last() { return last; }, get screen() { return screen; }, apps, hidden, items: itemPred, icons, t0, viewStats });
+	return { update, check, pointAt, tileRect, hudRects, locate, predictKey: mv.predictKey, predictClick, predictSwap: () => swapHands(null), predictThrow, predictPick: itemPred.predictPick, predictPut: itemPred.predictPut, hudState };
 }
 
 export async function main(): Promise<void> {

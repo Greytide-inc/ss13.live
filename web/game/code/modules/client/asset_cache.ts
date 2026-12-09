@@ -24,12 +24,12 @@ rt.def("/proc/send_asset", function* send_asset(f: Frame, client: Value, asset_n
 	}
 	rt.op(f, "BrowseResource", [], [client, rt.index(GLOB.SSassets.cache, asset_name), asset_name], false);
 	if (!verify || !(yield* winexists(client, "asset_cache_browser"))) {
-		if (client) {
+		if (rt.live(client)) {
 			client.cache += asset_name;
 		}
 		return 1;
 	}
-	if (!client) {
+	if (!rt.live(client)) { // the player left during winexists: in DM the deleted client reads null
 		return 0;
 	}
 	(rt.modField(f, client, "sending", asset_name, rt.bitOr));
@@ -37,11 +37,11 @@ rt.def("/proc/send_asset", function* send_asset(f: Frame, client: Value, asset_n
 	rt.op(f, "Browse", [], [client, `\n\t<script>\n\t\twindow.location.href="?asset_cache_confirm_arrival=${job}"\n\t</script>\n\t`, "window=asset_cache_browser"], false);
 	let t: Value = 0;
 	let timeout_time: Value = 7 * rt.len(f, client.sending) + 7;
-	while (client && !client.completed_asset_jobs.Find(job) && t < timeout_time) {
+	while (rt.live(client) && !client.completed_asset_jobs.Find(job) && t < timeout_time) {
 		yield* sleep(1);
 		t++;
 	}
-	if (client) {
+	if (rt.live(client)) {
 		client.sending -= asset_name;
 		(rt.modField(f, client, "cache", asset_name, rt.bitOr));
 		client.completed_asset_jobs -= job;
@@ -76,12 +76,12 @@ rt.def("/proc/send_asset_list", function* send_asset_list(f: Frame, client: Valu
 		}
 	}
 	if (!verify || !(yield* winexists(client, "asset_cache_browser"))) {
-		if (client) {
+		if (rt.live(client)) {
 			client.cache += unreceived;
 		}
 		return 1;
 	}
-	if (!client) {
+	if (!rt.live(client)) { // the player left during winexists: in DM the deleted client reads null
 		return 0;
 	}
 	(rt.modField(f, client, "sending", unreceived, rt.bitOr));
@@ -89,11 +89,11 @@ rt.def("/proc/send_asset_list", function* send_asset_list(f: Frame, client: Valu
 	rt.op(f, "Browse", [], [client, `\n\t<script>\n\t\twindow.location.href="?asset_cache_confirm_arrival=${job}"\n\t</script>\n\t`, "window=asset_cache_browser"], false);
 	let t: Value = 0;
 	let timeout_time: Value = 7 * rt.len(f, client.sending);
-	while (client && !client.completed_asset_jobs.Find(job) && t < timeout_time) {
+	while (rt.live(client) && !client.completed_asset_jobs.Find(job) && t < timeout_time) {
 		yield* sleep(1);
 		t++;
 	}
-	if (client) {
+	if (rt.live(client)) {
 		client.sending -= unreceived;
 		(rt.modField(f, client, "cache", unreceived, rt.bitOr));
 		client.completed_asset_jobs -= job;

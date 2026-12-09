@@ -2,13 +2,13 @@
 // translated code, type tree, bundle, icon sizes/pixels), the VM with its icon hooks, and the savefile store.
 // loadWorld(ctx) returns what run() and the tick loop use afterwards.
 
-import { VM, ObjectTree, gameProgram, restoreSaves, setUpCreative, SIZE as CREATIVE_SIZE } from "../vm/index.js";
+import { VM, ObjectTree, gameProgram, restoreSaves, setUpCreative, setUpCreativeStation, creativeStation, SIZE as CREATIVE_SIZE } from "../vm/index.js";
 import { Vfs } from "../vfs/vfs.js";
 import { openStore, isSavedPath, type FileStore } from "../vfs/persist.js";
 import type { VfsBundle } from "../vfs/bundle-format.js";
 import { parseHeader, parseScript } from "./scenario-script.js";
-import { encodeDmi } from "../dmi/png.js";
-import { type IconImage, evalRecipe } from "../dmi/icon-ops.js";
+import { type IconImage } from "../dmi/icon-ops.js";
+import { makeRuntimeIcons } from "./runtime-icons.js";
 import type { Appearance, BuiltAppearance } from "../appearance/appearance.js";
 import type { DmiState } from "../dmi/dmi.js";
 import type { StartMsg, HotMsg, SnapFetch } from "./messages.js";
@@ -57,6 +57,7 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 	const snapNote = (why: string) => { const t = `[vm-boot] snapshot not used, normal boot: ${why}`; log(t); console.warn(t); };
 	let snapP: Promise<SnapFetch> | null = null;
 	if (opts.snapshot === false) snapNote("?nosnap=1");
+	else if (creativeStation(opts.map) && !opts.snap) snapNote(`${opts.map}: Creative on a station map has no saved world`);
 	else { snapP = fetchSnapshot(stage, opts.map, opts.snap); stage("Loading the station..."); }
 	// tg's procs run as the translated JavaScript (web/build/translated-tg.js, made by tools/translate-tg.mjs; one ~32 MB module).
 	// Downloaded and compiled alongside the game data; installed once the VM exists.
@@ -113,6 +114,10 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 	}
 	vm.vfs = new Vfs(bundle);
 	if (opts.map === "creative") { setUpCreative(vm); log(`[vm-boot] map option 'creative': ${CREATIVE_SIZE} tiles across, made at start, no Lavaland or space ruins`); } // creative-map.ts
+	else if (creativeStation(opts.map)) { // ?map=creative-box: Creative on a station map (creative-map.ts)
+		const st = creativeStation(opts.map), mj = bundle.files[`_maps/${st}station.json`] ?? bundle.files[`_maps/${st}.json`];
+		if (mj) { setUpCreativeStation(vm, String(mj)); log(`[vm-boot] map option '${opts.map}': Creative on ${st}`); } else log(`[vm-boot] map option '${opts.map}': no _maps json for ${st}, using the default`);
+	}
 	else if (opts.map) { // ?map=runtime boots tg's map the way the game does: data/next_map.json holds that map's _maps/<name>.json
 		const mj = bundle.files[`_maps/${opts.map}station.json`] ?? bundle.files[`_maps/${opts.map}.json`];
 		if (mj) { vm.vfs.writeText("data/next_map.json", mj); log(`[vm-boot] map option '${opts.map}': data/next_map.json written`); } else log(`[vm-boot] map option '${opts.map}': no _maps json found, using the default`);
@@ -164,24 +169,7 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 		}
 		return pixels.get(p) ?? null;
 	};
-	// Runtime icons (fcopy_rsc'd /icons) -> blob: URLs of real .dmi files, made once each, by the page: the worker sends the
-	// bytes under a made-up blob: name (rtIcon) and the page makes the real URL. URL.createObjectURL in a Firefox worker waits
-	// on the main thread with the worker's queue empty, which starts its 5 s idle GC: a ~1 s freeze 5 s after a spawn that
-	// drew one. The name ends in ")" so no name is the start of another (the page's server
-	// path swaps them by text), and carries this world's start time so a later world's icon isn't the page's cached one.
-	const runtimeUrls = new Map<string, string>(), rtTag = Date.now().toString(36);
-	const runtimeUrl = (path: string): string | null => {
-		const recipe = vm.runtimeIcons.get(path);
-		if (!recipe) return null;
-		let url = runtimeUrls.get(path);
-		if (!url) {
-			const dmi = encodeDmi(evalRecipe(recipe, (p) => vm.loadIcon!(p)));
-			runtimeUrls.set(path, (url = `blob:rticon(${rtTag}:${path})`));
-			post({ type: "rtIcon", url, path, dmi }); // before the view that uses the URL
-			log(`[vm-boot] runtime icon ${path} sent to the page as a ${dmi.length}-byte .dmi (${url})`);
-		}
-		return url;
-	};
+	const { runtimeUrl, takeReady: runtimeIconsReady } = makeRuntimeIcons({ runtimeIcons: vm.runtimeIcons, pixels, fetchPixels, normPath, loadIcon: (p) => vm.loadIcon!(p), post, log, tag: Date.now().toString(36) });
 	const fixIcons = (o: Record<string, unknown>): void => {
 		for (const k in o) {
 			const v = o[k];
@@ -198,7 +186,7 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 	};
 
 	return {
-		opts, vm, tree, bundle, pixels, scenarioText, scenarioName, stage, snapNote, saveStore, startStore, fixIcons, fixAppIcons,
+		opts, vm, tree, bundle, pixels, scenarioText, scenarioName, stage, snapNote, saveStore, startStore, fixIcons, fixAppIcons, runtimeIconsReady,
 		get snapP() { return snapP; }, set snapP(v) { snapP = v; },
 		get storeFiles() { return storeFiles; },
 	};

@@ -53,7 +53,7 @@ rt.def("/obj/item/organ/lungs/proc/check_breath", function* check_breath(f: Fram
 		if (H.health >= 0) {
 			yield* H.adjustOxyLoss(HUMAN_MAX_OXYLOSS);
 		} else if (!rt.isIn(f, NOCRITDAMAGE, species_traits)) {
-			yield* H.adjustOxyLoss(GLOB.SSmobs.wait / 30);
+			yield* H.adjustOxyLoss(GLOB.SSmobs.beat / 30); // tg_js: beat, not wait (smooth-ticks)
 		}
 		H.failed_last_breath = 1;
 		if (this.safe_oxygen_min) {

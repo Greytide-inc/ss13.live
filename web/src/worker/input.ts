@@ -26,6 +26,12 @@ export let onAnswer: ((id: number, value: string | number | null, player?: strin
 export let onBugState: ((player?: string) => void) | null = null; // F9 on the page asks for a snapshot of the player's state
 
 /** One record per connected player. Input names its player by ckey (none = the first); output is routed by the ckey the engine tags it with. */
+/** A player leaves: out of the list (their mob stays in the world), and their view stops collecting changed turfs. */
+export function dropPlayer(players: Player[], P: Player): void {
+	const i = players.indexOf(P);
+	if (i >= 0) players.splice(i, 1);
+	P.differ.dispose();
+}
 export interface Player { ckey: string; key: string; client: DMObject; differ: ViewDiffer; outLines: string[]; joined: boolean; views: number; outCount: number; animSeen?: Set<AnimEvent> } // animSeen: animLog events an at-once view (netcode 1) already gave it
 
 /** What run() shares with the handlers. The getters read run()'s live variables. */

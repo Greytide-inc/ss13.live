@@ -660,7 +660,18 @@ export class VM {
 		this.walkers.delete(ref);
 	}
 
+	/** Creative's pause (game/code/modules/creative/creative.ts): walkers hold their steps while true. */
+	get walkersPaused(): boolean {
+		return this.walkersHeld;
+	}
+	set walkersPaused(on: boolean) {
+		this.walkersHeld = on;
+		if (!on) for (const w of this.walkers.values()) w.next = Math.max(w.next, this.sched.tick + 1); // steps missed while paused are dropped
+	}
+	private walkersHeld = false;
+
 	private runWalkers(): void {
+		if (this.walkersPaused) return;
 		const tick = this.sched.tick;
 		for (const [ref, w] of [...this.walkers]) {
 			if (this.walkers.get(ref) !== w) continue;
@@ -677,6 +688,7 @@ export class VM {
 	/** The next tick anything (a sleeping thread or a walker) is due in, or null. */
 	nextDue(): number | null {
 		let due = this.sched.nextDue();
+		if (this.walkersPaused) return due; // held walkers would read as due in the past: the tick loop then ran the world fast, then froze it
 		for (const w of this.walkers.values()) if (due === null || w.next < due) due = w.next;
 		return due;
 	}

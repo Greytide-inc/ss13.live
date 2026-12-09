@@ -61,6 +61,14 @@ const status = (r: ReturnType<typeof compareLogs>, kind: string) => r.milestoneC
 	ok(r.passed === r.total, `turret runtime: milestones unaffected (${r.passed}/${r.total})`);
 }
 
+// ---- 6. a pipe in two pipe networks fails like a runtime ------------------------------------------------
+{
+	const warn = "## WARNING: build_pipeline(): /obj/machinery/atmospherics/pipe/manifold/general/visible added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) Nearby: (221, 72, 1)";
+	const r = compareLogs(`${clean}\n${warn}`);
+	ok(!r.ok && r.newRuntimes === 1, `pipenet warning: counts (got ${r.newRuntimes})`);
+	ok(r.runtimes[0]?.where === "warning at 221, 72, 1", `pipenet warning: says where (${r.runtimes[0]?.where})`);
+}
+
 if (failures) {
 	console.log(`\n${failures} failure(s)`);
 	process.exitCode = 1;

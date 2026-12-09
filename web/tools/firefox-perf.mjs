@@ -141,9 +141,10 @@ try {
 				else if (kind === "click") await sendClicks(arg); // netcode 5: e.g. click:ctrl+rel:-1,0 (pull the thing west of you), then keys:...
 				else if (kind === "resync") await evaluate("window.resyncView(), 1");
 				else if (kind === "wait") await sleep(Number(arg) * 1000);
+				else if (kind === "shot") await capture(arg); // shot:FILE.png, a screenshot at this point of the steps
 				else if (kind === "stat") console.log(`viewStats.${arg}: ` + await evaluate(`JSON.stringify(window.bootResult.viewStats.${arg})`));
 				else if (kind === "pd") console.log("live pixel diff: " + await evaluate(`(async () => { try { const r = await window.pdDiff(true, false, true); return typeof r === "string" ? r : JSON.stringify({ differing: r.differing, over2: r.over2, first: r.first.slice(0, 3) }); } catch (e) { return "pdDiff failed: " + e; } })()`)); // needs query renderer=pd
-				else if (kind === "js") console.log("js: " + await evaluate(`String(${arg})`)); // js:EXPR (no ";"): evaluated in the page, result printed
+				else if (kind === "js") console.log("js: " + await evaluate(`(async () => String(await (${arg})))()`)); // js:EXPR (no ";"): evaluated in the page (a promise is awaited), result printed
 				else if (kind === "fails") console.log("view checks so far: " + await evaluate("JSON.stringify([window.bootResult.viewStats.checks, window.bootResult.viewStats.checkFails])"));
 				console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s: step ${st}`);
 			}

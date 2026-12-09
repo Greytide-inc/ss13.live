@@ -19,8 +19,9 @@ export interface MovePredictCtx {
 	schedule: () => void;
 }
 
-/** A sent step not yet answered. tiles 0: a turn in place. rest: sent from standing still. n: its number among the steps sent. */
-interface Step { id: number; dx: number; dy: number; tiles: number; dir: number; at: number; rest: boolean; drawn: boolean; n: number }
+/** A sent step not yet answered. tiles 0: a turn in place. rest: sent from standing still. n: its number among the steps sent.
+ *  push: drawn as a push (tiles and dx, dy set to 0: your mob stays), the direction the pushed mob goes (pdx, pdy). */
+interface Step { id: number; dx: number; dy: number; tiles: number; dir: number; at: number; rest: boolean; drawn: boolean; n: number; push?: [number, number] }
 /** One of the update's moves: tiles from (x0, y0) to (x1, y1), at size px a tick; anim 0: NO_STEPS. */
 interface Move { id: number; x0: number; y0: number; x1: number; y1: number; dx: number; dy: number; size: number; anim: number }
 /** What applyMoves' cases share for one update. camSz: the glide size the camera started with in it. imgsOk: the mob's images, when its
@@ -45,10 +46,10 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 	let pending: Step[] = []; // steps sent and not yet answered, oldest first; the first ones (up to PRED_MAX) drawn ahead
 	// The server's lists for prediction (serverState): pred = [your mob's id, free tiles, its images' ids...]; run = the AI eye's
 	// [sprint, acceleration]; turnFirst = a mech (a key in a direction it doesn't face only turns it); pull = [id, x, y, blocks];
-	// swap = [id, x, y, ...] (tiles counted from your mob's server tile)
+	// swap, push = [id, x, y, ...] (tiles counted from your mob's server tile)
 	const server = {
 		pred: null as number[] | null, run: null as [number, number] | null, turnFirst: false,
-		pull: null as number[] | null, swap: null as number[] | null,
+		pull: null as number[] | null, swap: null as number[] | null, push: null as number[] | null,
 	};
 	// Steps sent: how many, how many the server has finished (u.steps), when the last went out. runFrom: the AI eye's first step after a pause
 	const sent = { n: 0, done: 0, lastAt: -1e9, runFrom: -1 };
@@ -58,8 +59,8 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 	// Walking pace: the last step sent and the last server step of your mob; stepMs = a step's time (from glide_size, 0 till known);
 	// confirmMs = keypress (from standing still) to the server's step, recent
 	const pace = { lastStepAt: -1e9, lastConfirmAt: -1e9, stepMs: 0, confirmMs: [] as number[] };
-	// Ids whose glide has a target prediction set: the pulled thing (-1: none) and swapped mobs
-	const targetSet = { pull: -1, swaps: new Set<number>() };
+	// Ids whose glide has a target prediction set: the pulled thing (-1: none), swapped and pushed mobs
+	const targetSet = { pull: -1, swaps: new Set<number>(), pushes: new Set<number>() };
 	// The camera glides with the eye. fresh: a camera glide started that no frame has drawn yet (latency)
 	const cam: { glide: Glide | null; fresh: boolean } = { glide: null, fresh: false };
 	let lastGlide = { ms: 0, at: -1e9 }; // the latest server glide's length and start: light fades take as long
@@ -165,28 +166,50 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 	// Mob swap (u.swap: [id, its tile minus the mob's server tile, ...]): a straight step into a mob listed there swaps the two (/mob/living/MobBump),
 	// so the page draws the step and slides that mob into the tile yours left. Where each listed mob is drawn is worked out afresh from the
 	// server's offsets and the drawn steps, as for the pulled thing. Diagonal steps never swap (tg refuses them), so a listed mob blocks those.
-	const swapsAt = (): number[][] => { // [id, x, y, server x, server y]
-		const l: number[][] = [], swap = server.swap;
-		for (let i = 0; swap && i + 2 < swap.length; i += 3) l.push([swap[i], swap[i + 1], swap[i + 2], swap[i + 1], swap[i + 2]]);
+	const listAt = (list: number[] | null): number[][] => { // [id, x, y, server x, server y]
+		const l: number[][] = [];
+		for (let i = 0; list && i + 2 < list.length; i += 3) l.push([list[i], list[i + 1], list[i + 2], list[i + 1], list[i + 2]]);
 		return l;
 	};
+	const swapsAt = (): number[][] => listAt(server.swap);
 	const swapIn = (sp: number[][], x: number, y: number): number[] | undefined => sp.find((e) => e[1] === x && e[2] === y);
 	const swapAfter = (sp: number[][], ax: number, ay: number, dx: number, dy: number): void => {
 		const e = swapIn(sp, ax + dx, ay + dy);
 		if (e && !(dx && dy)) { e[1] = ax; e[2] = ay; }
 	};
-	const predSwap = (now: number, ms = pace.stepMs || 150): void => {
-		const sp = swapsAt(), want = new Map<number, [number, number]>();
-		eachDrawn((ax, ay, q) => swapAfter(sp, ax, ay, q.dx, q.dy));
+	/** glides the listed mobs (sp, after the drawn steps) to where they are drawn; ones in set no longer moved glide back to their server tile */
+	const glideTo = (sp: number[][], set: Set<number>, now: number, ms: number, count: () => void): void => {
+		const want = new Map<number, [number, number]>();
 		for (const [id, x, y, x0, y0] of sp) if (x !== x0 || y !== y0) want.set(id, [(x - x0) * TILE_PX, (y - y0) * TILE_PX]);
-		for (const id of new Set([...targetSet.swaps, ...want.keys()])) {
+		for (const id of new Set([...set, ...want.keys()])) {
 			const [tx, ty] = want.get(id) ?? [0, 0], g = glides.get(id);
-			if (sameTarget(g, tx, ty)) { if (!tx && !ty) targetSet.swaps.delete(id); continue; }
+			if (sameTarget(g, tx, ty)) { if (!tx && !ty) set.delete(id); continue; }
 			glides.set(id, predGlide(g, tx, ty, want.has(id) ? ms : 150, now));
-			if (want.has(id)) { targetSet.swaps.add(id); viewStats.predSwap++; } else targetSet.swaps.delete(id);
+			if (want.has(id)) { set.add(id); count(); } else set.delete(id);
 			markId(id);
 			schedule();
 		}
+	};
+	const predSwap = (now: number, ms = pace.stepMs || 150): void => {
+		const sp = swapsAt();
+		eachDrawn((ax, ay, q) => swapAfter(sp, ax, ay, q.dx, q.dy));
+		glideTo(sp, targetSet.swaps, now, ms, () => viewStats.predSwap++);
+	};
+
+	// ---- Pushed mobs ----
+	// Mob push (u.push: as u.swap): a straight step into a mob listed there doesn't move yours (Move fails, then /mob/living/Bump -> PushAM
+	// steps that mob one tile on), so the page draws the step as a turn and slides that mob on, if the tile past it is free: one the server
+	// called free or one a listed mob was pushed off (held keys push again, the other mob is still in front).
+	const pushesAt = (): number[][] => listAt(server.push);
+	const pushedOff = (x: number, y: number): boolean => pushesAt().some((e) => e[1] === x && e[2] === y);
+	const pushAfter = (pu: number[][], ax: number, ay: number, q: Step): void => {
+		const e = q.push && swapIn(pu, ax + q.push[0], ay + q.push[1]);
+		if (e) { e[1] += q.push![0]; e[2] += q.push![1]; }
+	};
+	const predPush = (now: number, ms = pace.stepMs || 150): void => {
+		const pu = pushesAt();
+		eachDrawn((ax, ay, q) => pushAfter(pu, ax, ay, q));
+		glideTo(pu, targetSet.pushes, now, ms, () => viewStats.predPush++);
 	};
 
 	// ---- Gliding back ----
@@ -200,6 +223,7 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 		if (cam.glide) cam.glide = predGlide(cam.glide, 0, 0, 150, now);
 		predPull(now, 150);
 		predSwap(now, 150);
+		predPush(now, 150);
 		schedule();
 	};
 	/** how long a step may go unanswered before it glides back */
@@ -289,11 +313,12 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 		if (!pred) return;
 		let ax = 0, ay = 0, nd = 0; // where the mob is drawn heading, from the server's tile
 		const pp: [number, number] | null = pull ? [pull[1], pull[2]] : null; // and the pulled thing
-		const sp = swapsAt(); // and the mobs a step swaps with
+		const sp = swapsAt(), pu = pushesAt(); // and the mobs a step swaps with or pushes
 		for (const [i, q] of pending.entries()) {
 			if (q.drawn) {
 				if (pp) pullAfter(pp, ax, ay, q.dx, q.dy);
 				swapAfter(sp, ax, ay, q.dx, q.dy);
+				pushAfter(pu, ax, ay, q);
 				ax += q.dx; ay += q.dy; nd++;
 				continue;
 			}
@@ -310,7 +335,15 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 			if (pp && pull![3] && pulledBlocks(pp, ax, ay, dx, dy)) return skip("pulled");
 			let past = true; // an eye's step of several tiles: each tile on the way (a xenobio eye stops at its area's edge)
 			for (let k = 1; k < q.tiles; k++) past &&= predFree(ax + Math.sign(dx) * k, ay + Math.sign(dy) * k);
-			const walk1 = (x: number, y: number): boolean => predFree(x, y) && !swapIn(sp, x, y);
+			const walk1 = (x: number, y: number): boolean => (predFree(x, y) || pushedOff(x, y)) && !swapIn(sp, x, y) && !swapIn(pu, x, y);
+			if (!(dx && dy) && q.tiles === 1 && !pull && swapIn(pu, ax + dx, ay + dy) && walk1(ax + 2 * dx, ay + 2 * dy)) { // straight into a listed mob, room past it: a push
+				viewStats.predSkip.last = "";
+				q.push = [dx, dy]; q.dx = q.dy = q.tiles = 0; q.drawn = true; nd++;
+				pushAfter(pu, ax, ay, q);
+				face(id, dx, dy, q.n);
+				predPush(now, walk);
+				continue;
+			}
 			const swaps = !(dx && dy) && q.tiles === 1 && !pull && !!swapIn(sp, ax + dx, ay + dy); // straight into a listed mob: the two swap
 			if (!swaps && (!past || !walk1(ax + dx, ay + dy) || (dx && dy && !(walk1(ax + dx, ay) && walk1(ax, ay + dy))))) {
 				if (i === nd) face(id, dx, dy, q.n); // the next step the server tries: it bumps, and Move turns the mob all the same
@@ -352,6 +385,7 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 		server.turnFirst = !!u.predTurn;
 		server.pull = u.pull ?? null;
 		server.swap = u.swap ?? null;
+		server.push = u.push ?? null;
 		if (u.full || prev?.eyeTile?.z !== u.eyeTile?.z) pending = [];
 		if (u.full) sent.n = u.steps ?? 0; // a new connection counts from 0
 		sent.done = u.steps ?? 0;
@@ -368,7 +402,7 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 		markId(m.id);
 		return true;
 	};
-	/** a mob swapped as drawn: as the pulled thing; predSwap sets the new target */
+	/** a mob swapped or pushed as drawn: as the pulled thing; predSwap and predPush set the new target */
 	const swappedMoved = (m: Move): boolean => {
 		const g = glides.get(m.id);
 		if (!g) return false;
@@ -439,7 +473,7 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 			const m: Move = { id, x0, y0, x1, y1, dx: x1 - x0, dy: y1 - y0, size, anim };
 			const near = !u.full && anim !== 0 && Math.abs(m.dx) <= 1 && Math.abs(m.dy) <= 1;
 			if (near && server.pull && id === server.pull[0] && pulledMoved(m)) { changed = true; continue; }
-			if (near && targetSet.swaps.has(id) && swappedMoved(m)) { changed = true; continue; }
+			if (near && (targetSet.swaps.has(id) || targetSet.pushes.has(id)) && swappedMoved(m)) { changed = true; continue; }
 			if (pred && id === pred[0]) ownMoved(size, now);
 			if (pending.length && id === pending[0].id && predictedTaken(m, up)) { changed = true; continue; }
 			if (!near) { glides.delete(id); markId(id); continue; } // a jump, or NO_STEPS: snap
@@ -451,6 +485,7 @@ export function makeMovePredict(ctx: MovePredictCtx) {
 		drawNext(now); // the server's answers freed room to draw more of the sent steps
 		predPull(now); // the pulled thing's server step or offset changed: its target from the drawn steps again
 		predSwap(now); // and the swapped mobs'
+		predPush(now); // and the pushed ones'
 		// a bubble that appeared mid-step, or whose own server step came before the mob's: it goes where the mob is drawn
 		if (pending.length) predImgs(pending[0].id);
 		return changed;

@@ -6,7 +6,8 @@
 // A bridge script injected into every popup posts links/forms/`__go=` navigations up, and receives output(msg,"win.browser:fn") calls.
 // byond:// navigation from script (tgui's `window.location.href = "byond://..."`) can't be trapped in a frame, so the text
 // `window.location.href =` in popup .js files and html is rewritten to `window.__go =`, a setter the bridge defines.
-// Not modelled: focus/border/can_minimize/... options, `file=` option, icons passed to browse_rsc (only files).
+// focus=true: the frame takes the keyboard when its page is written and when the window is shown again (winset is-visible).
+// Not modelled: border/can_minimize/... options, `file=` option, icons passed to browse_rsc (only files).
 // css url(name) and script strings like loadCSS("font-awesome.min.css") resolve to the browse_rsc'd data URLs (done by the browse that uses them, once every file sent before it has arrived).
 const MIME = { css: "text/css", js: "text/javascript", png: "image/png", gif: "image/gif", jpg: "image/jpeg", jpeg: "image/jpeg", html: "text/html", svg: "image/svg+xml", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", eot: "application/vnd.ms-fontobject", ogg: "audio/ogg" };
 const opts = (t) => Object.fromEntries((t ?? "").split(";").map((p) => p.trim()).filter(Boolean).map((p) => { const i = p.indexOf("="); return i < 0 ? [p, "1"] : [p.slice(0, i).trim(), p.slice(i + 1).trim()]; }));
@@ -17,10 +18,17 @@ const off = (v) => v === "0" || v === "false";
 // (G, told by the page; a winset pos from this frame updates it at once, so a fast drag never works from a stale position) and the page's size.
 // tgui draws <img src='batt_100.gif'> at run time, after browse() has rewritten the html, so the bridge maps a bare browse_rsc'd image name
 // to its data URL itself (IM, the images known at this browse) in img.src and setAttribute("src"); no request is made for the bare name.
+// A bare image name not in IM (a late picture: Creative's menu sets one as its cell scrolls into view) gets a see-through stand-in and is
+// asked of the page (needImg); the page answers {im:{name:url}} at once or when the picture arrives, and the bridge fills the waiting imgs.
+// The frame is sandboxed without allow-forms, so the browser never submits a form (no submit event): a click on a submit button and Enter
+// in a form's text box send it here (sub), which posts it up like a link.
 const BRIDGE = (g, im) => `<script>(()=>{const P=(m)=>parent.postMessage(m,"*");
-const IM=${JSON.stringify(im)};const fx=(v)=>{v=String(v);return Object.prototype.hasOwnProperty.call(IM,v)?IM[v]:v};
-{const sd=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{get(){return sd.get.call(this)},set(v){sd.set.call(this,fx(v))},configurable:true});
-const sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(k==="src"&&this instanceof HTMLImageElement)v=fx(v);return sa.call(this,k,v)}}
+const IM=${JSON.stringify(im)};const WT=new Map(),BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const fx=(v,el)=>{v=String(v);el.__want=null;if(Object.prototype.hasOwnProperty.call(IM,v))return IM[v];if(!/^[\\w.-]+\\.(png|gif|jpe?g)$/i.test(v))return v;
+el.__want=v;if(!WT.has(v)){WT.set(v,new Set());P({needImg:v})}WT.get(v).add(el);return BLANK};
+const sd=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{get(){return sd.get.call(this)},set(v){sd.set.call(this,fx(v,this))},configurable:true});
+{const sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(k==="src"&&this instanceof HTMLImageElement)v=fx(v,this);return sa.call(this,k,v)}}
+const late=(im)=>{for(const k in im){IM[k]=im[k];for(const el of WT.get(k)||[])if(el.__want===k){el.__want=null;sd.set.call(el,im[k])}WT.delete(k)}};
 let G=${JSON.stringify(g)};
 const def=(o,k,f)=>{try{Object.defineProperty(o,k,{get:f,configurable:true})}catch(e){}};
 for(const k of ["screenLeft","screenX"])def(window,k,()=>G.x);for(const k of ["screenTop","screenY"])def(window,k,()=>G.y);
@@ -35,11 +43,13 @@ Object.defineProperty(window,"__go",{set(v){v=String(v);const m=/^byond:\\/\\/wi
 addEventListener("click",(e)=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const h=a.getAttribute("href");e.preventDefault();if(h[0]==="#"){const t=h.length>1&&document.getElementById(h.slice(1));if(t)t.scrollIntoView();return}P({href:h})},true);
 const sub=(f)=>{const b=f.getAttribute("action")||"?";const q=[...new FormData(f)].map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join(";");P({href:b.split("?")[0]+"?"+q,kb:1})};
 addEventListener("submit",(e)=>{e.preventDefault();sub(e.target)},true);
+addEventListener("click",(e)=>{const b=e.target.closest&&e.target.closest("button,input");if(b&&b.form&&(b.type==="submit"||b.type==="image")){e.preventDefault();sub(b.form)}},true);
+addEventListener("keydown",(e)=>{const t=e.target;if(e.key==="Enter"&&!e.defaultPrevented&&t.form&&t.tagName==="INPUT"&&!/^(button|submit|image|reset|checkbox|radio|file)$/.test(t.type)){e.preventDefault();sub(t.form)}});
 HTMLFormElement.prototype.submit=function(){sub(this)};
 addEventListener("error",(e)=>P({err:(e.message||"load failed "+(e.target.src||e.target.href))+" @"+e.lineno+":"+e.colno}),true);
 const info=()=>P({info:{tg:(()=>{try{return window.tgui?JSON.stringify({config:window.tgui.get("config"),data:window.tgui.get("data")}):null}catch(e){return null}})(),imgs:[...document.images].map((i)=>i.src.slice(0,22)+" "+i.naturalWidth),vw:document.documentElement.clientWidth,boxes:[...document.querySelectorAll(".display,section .content")].map((e)=>Math.round(e.getBoundingClientRect().width)),text:document.body?document.body.innerText:"",links:[...document.querySelectorAll("a,button,[data-tgui-command],.button")].map((a)=>{const r=a.getBoundingClientRect();return{t:a.textContent.trim(),c:String(a.className),x:r.x+r.width/2,y:r.y+r.height/2}})}});
 let lt=null;const tt=()=>{if(document.title!==lt)P({title:lt=document.title})};setInterval(tt,300);
-addEventListener("message",(e)=>{const d=e.data;if(!d||e.source!==parent)return;if(d.geo){G=d.geo}else if(d.fn){const f=window[d.fn];if(typeof f==="function")f(...(d.args||[d.arg]))}else if(d.q)info()});
+addEventListener("message",(e)=>{const d=e.data;if(!d||e.source!==parent)return;if(d.geo){G=d.geo}else if(d.im)late(d.im);else if(d.fn){const f=window[d.fn];if(typeof f==="function")f(...(d.args||[d.arg]))}else if(d.q)info()});
 })()<\/script>`;
 // A runtime icon a browse waits for is waiting, then arrived, failed (rsc_png with png null: the worker couldn't render it) or
 // given up after this long (its rsc_png was lost): the browse opens without it. Before, one icon that never came held every later popup until a reload.
@@ -71,12 +81,12 @@ export function createPopups({ host, send }) {
 	const geo = (w) => ({ x: w.el.offsetLeft, y: w.el.offsetTop, w: host.clientWidth || innerWidth, h: host.clientHeight || innerHeight });
 	const tell = (w) => w.frame.contentWindow?.postMessage({ geo: geo(w) }, "*");
 	addEventListener("resize", () => wins.forEach(tell));
-	// A winset from a popup that only moves/resizes popups (tgui's title-bar drag and corner resize) is applied here at once, not sent
+	// A winset from a popup that only moves/resizes/shows/hides popups (tgui's title-bar drag and corner resize) is applied here at once, not sent
 	// to the game: the round trip through the VM's tick is what made tgui windows lag and shake. Returns true when handled.
 	const localWinset = (href) => {
 		const m = /^byond:\/\/winset\?(.*)$/i.exec(href); if (!m) return false;
 		const q = [...new URLSearchParams(m[1])];
-		if (!q.length || !q.every(([k]) => /^[^.]+\.(pos|size)$/.test(k) && wins.has(k.split(".")[0]))) return false;
+		if (!q.length || !q.every(([k]) => /^[^.]+\.(pos|size|is-visible)$/.test(k) && wins.has(k.split(".")[0]))) return false;
 		for (const [k, v] of q) winset(null, k + "=" + v, true);
 		return true;
 	};
@@ -86,7 +96,14 @@ export function createPopups({ host, send }) {
 		else if (/^(byond:\/\/|\?)/i.test(href)) send({ type: "topic", href });
 	};
 	const pngWait = new Map();
-	const rscPng = async (m) => { if (m.png) rscUrl.set(m.name, await dataUrl(m.png, "png")); (pngWait.get(m.name) ?? []).splice(0).forEach((ok) => ok()); };
+	// late pictures a popup asked for (needImg): name -> the names of the windows waiting. Answered when the picture arrives (or at once).
+	const imgWait = new Map();
+	const giveImg = (name) => {
+		const u = rscUrl.get(name), ws = imgWait.get(name); if (!u || !ws) return;
+		imgWait.delete(name);
+		for (const wn of ws) wins.get(wn)?.frame.contentWindow?.postMessage({ im: { [name]: u } }, "*");
+	};
+	const rscPng = async (m) => { if (m.png) { rscUrl.set(m.name, await dataUrl(m.png, "png")); giveImg(m.name); } (pngWait.get(m.name) ?? []).splice(0).forEach((ok) => ok()); };
 	const rsc = (m) => {
 		if (typeof m.file !== "string") return; // not a file or icon: not modelled
 		const name = m.name ?? m.file.split(/[\\/]/).pop();
@@ -101,6 +118,7 @@ export function createPopups({ host, send }) {
 		const p = fetchFile(m.file).then(async (r) => { // data: URLs, not blob: (a null-origin frame can't load the page's blob: URLs)
 			if (ext === "css" || ext === "js") { raw.set(name, await r.text()); return; } // built into a data URL by bake()
 			rscUrl.set(name, await dataUrl(await r.arrayBuffer(), ext));
+			giveImg(name);
 		}).catch((e) => { rscUrl.delete(name); console.warn("browse_rsc", e.message); }).finally(() => pending.delete(p));
 		pending.add(p);
 	};
@@ -131,8 +149,13 @@ export function createPopups({ host, send }) {
 	const swap = (w) => {
 		const nf = w.next; if (!nf) return;
 		clearTimeout(w.swapTimer); w.next = null;
+		const had = document.activeElement === w.frame;
 		nf.style.cssText = ""; w.frame.remove(); w.frame = nf; tell(w);
+		if (had || w.focus) takeKeys(w);
 	};
+	// focus=true: the keyboard goes into the frame (its window gets a focus event) while the window shows.
+	const takeKeys = (w) => { if (w.el.style.display === "none") return; w.frame.focus(); w.frame.contentWindow?.focus(); };
+	const giveKeys = (w) => { if (document.activeElement === w.frame) { w.frame.blur(); window.focus(); } };
 	const make = (name, o) => {
 		const [W, H] = (o.size ?? "400x300").split("x").map(Number);
 		const el = document.createElement("div"); el.className = "bwin"; el.dataset.window = name;
@@ -169,6 +192,7 @@ export function createPopups({ host, send }) {
 		html = noNav(rewrite(html));
 		html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (h) => h + "\0BRIDGE\0") : "\0BRIDGE\0" + html;
 		const w = wins.get(m.window) ?? make(m.window, o);
+		w.focus = o.focus !== undefined && !off(o.focus);
 		// tsh-chat: the frame loads popup.html (next to the page), which asks for this html once it's up; a srcdoc frame would get the page's CSP
 		const doc = html.replace("\0BRIDGE\0", () => BRIDGE(geo(w), images()));
 		const url = new URL("popup.html", document.baseURI).href;
@@ -184,16 +208,17 @@ export function createPopups({ host, send }) {
 		if (!w || !d) return;
 		const loading = w.next?.contentWindow === e.source ? w.next : null; // the hidden frame of a refresh
 		if (d.popupReady) e.source.postMessage({ popupHtml: (loading ?? w).doc ?? "" }, "*");
-		else if (d.popupWritten) { w.shown = true; if (loading) { loading.onload = () => swap(w); clearTimeout(w.swapTimer); w.swapTimer = setTimeout(() => swap(w), 300); } } // (the html is in; its images and scripts are still coming: swap on load)
+		else if (d.popupWritten) { w.shown = true; if (!loading && w.focus) takeKeys(w); if (loading) { loading.onload = () => swap(w); clearTimeout(w.swapTimer); w.swapTimer = setTimeout(() => swap(w), 300); } } // (the html is in; its images and scripts are still coming: swap on load)
 		else if (typeof d.href === "string") {
 			// a click on a link/button leaves keyboard focus inside the popup's iframe, whose keydowns never reach the page's key handler
 			// (WASD dead until a click elsewhere). Hand focus back to the page; a form submit (kb) is typing, so it keeps focus.
-			if (!d.kb && document.activeElement === w.frame) { w.frame.blur(); window.focus(); }
+			if (!d.kb) giveKeys(w);
 			if (!localWinset(d.href)) link(d.href);
 		}
 		else if (typeof d.title === "string") { // the page's <title> is the window title (html_interface sets it that way, use-title=true), unless browse() gave title=
 			const t = w.el.querySelector(".bbar span"); if (t && !w.fixedTitle && d.title) t.textContent = d.title;
 		}
+		else if (typeof d.needImg === "string") { (imgWait.get(d.needImg) ?? imgWait.set(d.needImg, new Set()).get(d.needImg)).add(w.name); giveImg(d.needImg); }
 		else if (d.err) (window.popupErrors ??= []).push(w.name + ": " + d.err);
 		else if (d.info) { w.info = d.info; waiters.splice(0).forEach((f) => f()); }
 	});
@@ -213,7 +238,10 @@ export function createPopups({ host, send }) {
 			if (name === null || name === "") { const j = k.indexOf("."); if (j < 0) continue; name = k.slice(0, j); k = k.slice(j + 1); }
 			const w = wins.get(name); if (!w) continue;
 			if (k === "parent" && v === "none") close(name, false); // a cloned window let go (html_interface hide)
-			else if (k === "is-visible") w.el.style.display = off(v) ? "none" : "";
+			else if (k === "is-visible") { // hidden: the page takes the keyboard back; shown: on top, and focus=true takes it
+				if (off(v)) { giveKeys(w); w.el.style.display = "none"; }
+				else { w.el.style.display = ""; w.el.style.zIndex = z++; if (w.focus) takeKeys(w); }
+			}
 			else if (k === "size") { const [W, H] = v.split(/[x,]/).map(Number); if (W && H) { w.el.style.width = W + "px"; w.el.style.height = H + barH(w) + "px"; clamp(w); if (!fromFrame) tell(w); } }
 			else if (k === "pos") { const [x, y] = v.split(",").map(Number); if (!isNaN(x) && !isNaN(y)) { w.el.style.left = x + "px"; w.el.style.top = y + "px"; clamp(w); if (!fromFrame) tell(w); } }
 			else if (k === "titlebar") { const b = w.el.querySelector(".bbar"); if (b && (b.style.display === "none") === !off(v)) { const h = w.el.offsetHeight - 4 + (off(v) ? -20 : 20); b.style.display = off(v) ? "none" : ""; w.el.style.height = h + "px"; } } // the page area keeps its size (the bar is the 20 px extra)
@@ -231,5 +259,6 @@ export function createPopups({ host, send }) {
 	};
 	// the world rebooted; BYOND closes a client's browse() windows when it reconnects. The worker is gone, so no winclose.
 	const closeAll = () => { for (const name of [...wins.keys()]) close(name, false); };
-	return { browse, rsc, rscPng, link, output, winset, probe, closeAll, windows: wins };
+	const url = (name) => rscUrl.get(name) ?? null; // a browse_rsc'd picture as a data URL (Creative's placing copy, worker/index.html)
+	return { browse, rsc, rscPng, link, output, winset, probe, closeAll, url, windows: wins };
 }

@@ -39,6 +39,20 @@ export function creativeMap(size: number): { json: string; dmm: string } {
 	return { json, dmm };
 }
 
+/** The station a Creative map option names ("creative-box" -> "box", creative-mode-2.md step 11), else null. */
+export function creativeStation(map: string | undefined): string | null {
+	const m = /^creative-([a-z]+)$/i.exec(map ?? "");
+	return m ? m[1].toLowerCase() : null;
+}
+
+/** Creative on a station map (?map=creative-box, --map creative-meta): the station's own _maps json with "creative": true added
+ * (map_config.ts reads it, is_creative() in game/code/modules/creative/creative.ts), and no random events. Lavaland and ruins stay.
+ * mapJson: the text of _maps/<name>station.json. No saved world: these boot normally (~40 s). */
+export function setUpCreativeStation(vm: { vfs: { writeText(path: string, text: string): void; readText(path: string): string | null } }, mapJson: string): void {
+	vm.vfs.writeText("data/next_map.json", JSON.stringify({ ...JSON.parse(mapJson), creative: true }));
+	vm.vfs.writeText("config/game_options.txt", (vm.vfs.readText("config/game_options.txt") ?? "").replace(/^ALLOW_RANDOM_EVENTS/im, "#ALLOW_RANDOM_EVENTS"));
+}
+
 /** Sets a VM up for creative mode (see the top of this file): the map in its VFS, no Lavaland, no space ruins, no random events
  * (the rest of creative mode is game code: game/code/modules/creative/creative.ts). */
 export function setUpCreative(vm: { vfs: { writeText(path: string, text: string): void; readText(path: string): string | null }; compiledMapSwaps: Record<string, string> | null }): void {

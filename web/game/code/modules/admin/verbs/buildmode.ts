@@ -308,7 +308,7 @@ rt.def("/datum/buildmode/proc/InterceptClickOn", function* InterceptClickOn(f: F
 		} else if (right_click) {
 			log_admin(`Build Mode: ${key_name(user)} deleted ${object} at (${object.x},${object.y},${object.z})`);
 			if (rt.istype(object, T("/turf/closed/wall"))) {
-				yield* (_T = object).ChangeTurf(is_creative() ? T("/turf/open/indestructible/creative") : T("/turf/open/floor/plasteel")); // tg_js: Creative keeps its unbreakable floor
+				yield* (_T = object).ChangeTurf(is_creative_floor() ? T("/turf/open/indestructible/creative") : T("/turf/open/floor/plasteel")); // tg_js: Creative keeps its unbreakable floor
 			} else if (rt.istype(object, T("/turf/open/floor"))) {
 				yield* (_T = object).ChangeTurf(T("/turf/open/space"));
 			} else if (rt.istype(object, T("/turf/closed/wall/r_wall"))) {

@@ -69,6 +69,10 @@ export function unregisterViewMarks(s: Set<DMAtom>): void {
 	if (i >= 0) markSets.splice(i, 1);
 	if (markSets.length === 0) marks = null;
 }
+/** How many sets are registered (tests: a ViewDiffer whose player left must not stay registered). */
+export function viewMarkSetCount(): number {
+	return markSets.length;
+}
 export function viewMarksOn(): boolean {
 	return marks !== null;
 }

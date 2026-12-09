@@ -21,7 +21,7 @@
 <!-- tsh-chat: only this page's own scripts run here (the inline ones by hash: after editing one, `node tools/csp.mjs` from web/).
      No 'unsafe-eval': PixiJS builds shader code with new Function unless ./pixi-no-eval.js (its own add-on, made by
      tools/pixi-no-eval.mjs) is imported first; blob: workers are PixiJS's image loaders. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-w7FiRm3A6tvyprAne8G8M8dv/0vxuAgFXzs3peZutUk=' 'sha256-Ad3Z0q0oJIukpVoFDmVV3lZDWdAwsRN0YJ2W3tL8hT4=' 'sha256-lTxu9zC4uShGdcuJrAXIeXJWl4Hunla9A+ucH/rf2Jc=' 'sha256-LB/FZjROXf2633uUbFIETHp9uP1ohZihFylpFyYadcc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-w7FiRm3A6tvyprAne8G8M8dv/0vxuAgFXzs3peZutUk=' 'sha256-Ad3Z0q0oJIukpVoFDmVV3lZDWdAwsRN0YJ2W3tL8hT4=' 'sha256-lTxu9zC4uShGdcuJrAXIeXJWl4Hunla9A+ucH/rf2Jc=' 'sha256-6yBaR4W5NfqQdELkdLoGJiZfOdoIcQHTNUXU4QAwvDg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ss13.live: Space Station 13 in your browser</title>
 <!-- Hosting: tab title, link preview card (Reddit, Discord), tg's own SS13 icon. -->
 <meta name="description" content="Space Station 13 (2017 /tg/station) in your browser: no BYOND, nothing to install. Join a round on ss13.live.">
@@ -427,7 +427,7 @@ const onWorkerMessage = (e) => {
 	else if (m.type === "browse") { if (m.window === "playersetup" && !m.embedded) { if (m.html === null) lobbyMenu.hide(); else if (typeof m.html === "string") lobbyMenu.show(m.html); else popups.browse(m); } else popups.browse(m); }
 	else if (m.type === "browse_rsc") popups.rsc(m);
 	else if (m.type === "rsc_png") popups.rscPng(m);
-	else if (m.type === "popout") popups.output(m.control, m.text);
+	else if (m.type === "popout") { if (m.control === "creative:place") placing = m.text || null; else if (m.control === "creative:box") moveBox = m.text ? m.text.split(",").map(Number) : null; else if (m.control === "creative:gizmos") gizmoAt = m.text ? m.text.split(",").map(Number) : null; else popups.output(m.control, m.text); } // creative:place = the picture Creative's spawn menu places (below, placeCopy); creative:box and creative:gizmos = the move tool's (below, moveOverlay)
 	else if (m.type === "popwinset") { sayWinset(m.params); popups.winset(m.id, m.params); (window.menubar ? window.menubar.winset(m.id, m.params) : menuEarly.push([m.id, m.params])); }
 	else if (m.type === "viewcheck") { const d = liveView.check(m.view); viewStats.checks++; if (d.length) { viewStats.checkFails++; lines.push(`[page] view check FAILED at world.time ${m.view.worldTime}: ${d.slice(0, 10).join("; ")} (${d.length})`); } }
 	else if (m.type === "loadnote") { loadNote.className = "notice"; loadNote.textContent = m.text; lines.push("[page] loading note: " + m.text); } // e.g. no saved station this browser can use (boot-worker.ts fetchSnapshot)
@@ -515,9 +515,10 @@ const sayWinset = (params) => {
 	if (/(?:^|[\s;])input\.focus=true/.test(params)) inputBox.focus();
 	else if (/(?:^|[\s;])mapwindow\.map\.focus=true/.test(params) && document.activeElement === inputBox) inputBox.blur();
 };
-addEventListener("keydown", (e) => { // T / M open the box; Tab outside the box does nothing (before the key reaches the worker's macros)
+addEventListener("keydown", (e) => { // T / M open the box; Tab outside the box does nothing (before the key reaches the worker's macros),
+	// except in Creative's view mode, where it shows and hides Creative's menu (creative/menus.ts): an open window toggles here at once, else the verb opens it
 	if (e.target === inputBox || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return;
-	if (e.key === "Tab") { e.preventDefault(); e.stopImmediatePropagation(); return; }
+	if (e.key === "Tab") { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && !e.ctrlKey && !e.altKey && liveView.hudState("creative_spawn") !== "none") { if (popups.windows.has("creative_menu")) popups.output("creative_menu:cm_toggle", ""); else sendCommand("creative-menu"); } return; }
 	if (e.repeat) return;
 	const open = hotkeyOpens(e.key.length === 1 ? e.key.toUpperCase() : e.key, e.ctrlKey || e.altKey || e.metaKey || e.shiftKey);
 	if (!open) return;
@@ -662,6 +663,59 @@ host.addEventListener("wheel", (e) => { // BYOND: positive delta = up/right; 120
 	const p = liveView.pointAt(e.clientX, e.clientY);
 	if (p && p.id !== null) sendMouse("MouseWheel", p, e, { dx: Math.sign(e.deltaX) * 120, dy: -Math.sign(e.deltaY) * 120 });
 }, { passive: false });
+// Creative's mouse box (creative-mode-2.md step 5): in view mode (the ghost HUD's Spawn shortcut is on screen) a [ ] corners box sits on the
+// map tile under the pointer. Placed each frame, so it stays on its tile while WASD glides the view under a still pointer.
+const mouseBox = document.createElement("div");
+mouseBox.id = "mouse-box";
+for (let i = 0; i < 4; i++) mouseBox.append(document.createElement("i"));
+document.body.append(mouseBox);
+let boxAt = null;
+host.addEventListener("mousemove", (e) => { boxAt = [e.clientX, e.clientY]; });
+host.addEventListener("mouseleave", () => { boxAt = null; });
+// Placing from the spawn menu (step 7): a see-through copy of the picked sprite, green-edged, takes the box's place on the tile under the pointer.
+// `placing` is the picture's name (the game's output to "creative:place"; the window was sent the picture itself); null = not placing.
+let placing = null;
+const placeCopy = document.createElement("img");
+placeCopy.id = "place-copy";
+document.body.append(placeCopy);
+// The HUD's buttons stay on top: the parts of the tile's square under a screen button are cut out (a clip-path), so the box and picture go behind it.
+function underHud(r) {
+	const cut = liveView.hudRects().filter((h) => h.left < r.left + r.size && h.left + h.size > r.left && h.top < r.top + r.size && h.top + h.size > r.top);
+	if (!cut.length) return "";
+	const sq = (x, y, s) => `M${x} ${y}h${s}v${s}h${-s}z`;
+	return `;clip-path:path(evenodd,"${sq(0, 0, r.size)}${cut.map((h) => sq(h.left - r.left, h.top - r.top, h.size)).join("")}")`;
+}
+(function placeBox() {
+	requestAnimationFrame(placeBox);
+	const r = boxAt && liveView.hudState("creative_spawn") !== "none" ? liveView.tileRect(boxAt[0], boxAt[1]) : null;
+	const pic = r && placing ? popups.url(placing) : null;
+	const at = r ? `display:block;left:${r.left}px;top:${r.top}px;width:${r.size}px;height:${r.size}px${underHud(r)}` : "";
+	mouseBox.style.cssText = r && !pic ? at : "";
+	if (pic && placeCopy.getAttribute("src") !== pic) placeCopy.src = pic;
+	placeCopy.style.cssText = pic ? at : "";
+})();
+// Creative's move tool (game/code/modules/creative/mover.ts): the box of a floor drag while the button is held (`moveBox`: x1,y1,x2,y2 tiles),
+// and sharp drawings of the three little buttons over their sprites (`gizmoAt`: their tile). A sprite stretched to the window by a
+// fraction gets uneven pixels, which made the 12 px buttons look squashed and blurry. The sprites stay underneath for clicks
+// (pointer-events none here). Placed each frame from the tiles, so they stay put while the view glides.
+let moveBox = null, gizmoAt = null;
+const boxDiv = Object.assign(document.createElement("div"), { id: "move-box" });
+const GIZMO_SVG = [ // move, turn, delete: 12x12, as the sprites (pixel_x -13, 0, 13; pixel_y 20)
+	'<path d="M6 2.2v7.6M2.2 6h7.6" stroke="#f0f0f0" stroke-width="1.1"/><path d="M6 1.6l-1.7 1.9h3.4zM6 10.4l-1.7-1.9h3.4zM1.6 6l1.9-1.7v3.4zM10.4 6l-1.9-1.7v3.4z" fill="#f0f0f0"/>',
+	'<path d="M8.9 4.1A3.3 3.3 0 1 0 9.3 6.6" fill="none" stroke="#f0f0f0" stroke-width="1.2"/><path d="M10.1 2.1v3.4H6.7z" fill="#f0f0f0"/>',
+	'<path d="M3.3 3.3l5.4 5.4M8.7 3.3l-5.4 5.4" stroke="#ff5a5a" stroke-width="1.5" stroke-linecap="round"/>',
+].map((g) => Object.assign(document.createElement("div"), { className: "move-gizmo", innerHTML: `<svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11" fill="rgb(30 30 36 / 94%)" stroke="#ffd34e"/>${g}</svg>` }));
+document.body.append(boxDiv, ...GIZMO_SVG);
+(function moveOverlay() {
+	requestAnimationFrame(moveOverlay);
+	const at = (x, y, dx = 0, dy = 0) => liveView.locate(`tile:${x},${y},${dx},${dy}`);
+	const a = moveBox && at(moveBox[0], moveBox[3]), b = moveBox && at(moveBox[2], moveBox[1]), c = moveBox && at(moveBox[0] + 1, moveBox[3]);
+	const t = a && b && c ? c.x - a.x : 0; // a tile's side on the page
+	boxDiv.style.cssText = t ? `display:block;left:${a.x - t / 2}px;top:${a.y - t / 2}px;width:${b.x - a.x + t}px;height:${b.y - a.y + t}px` : "";
+	const g = gizmoAt && at(gizmoAt[0], gizmoAt[1]), g1 = gizmoAt && at(gizmoAt[0] + 1, gizmoAt[1]);
+	const k = g && g1 ? (g1.x - g.x) / 32 : 0; // page pixels per sprite pixel
+	GIZMO_SVG.forEach((d, i) => { d.style.cssText = k ? `display:block;left:${g.x + ((i - 1) * 13 - 6.5) * k}px;top:${g.y - (20 + 6.5) * k}px;width:${12 * k}px;height:${12 * k}px` : ""; });
+})();
 window.locateClick = (spec) => liveView.locate(spec);
 window.hudState = (spec) => liveView.hudState(spec);
 window.clickId = (id) => { if (predictOn) liveView.predictPick(id); w.postMessage({ type: "click", id, x: null, y: null, dbl: false, control: "mapwindow.map", params: "icon-x=16;icon-y=16;left=1" }); }; // the driver: a plain left click on map object id, as a real one (firefox-perf js: steps, when headless draws no frames to point at)
