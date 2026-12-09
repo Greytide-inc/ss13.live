@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- ss13.live's front page (a tgui console window). tools/site-pages.mjs puts it at the site's root, the game page
+<!-- ss13.live's front page (a tgui console window). Creative's map icons: worker/img/maps/, made by tools/map-icons.py. tools/site-pages.mjs puts it at the site's root, the game page
      at /play (play.html). Multiplayer opens the host's own page (https://play.ss13.live/; ?play=URL for a test against another host),
      whose /status fills the Server status box every 30 s. Script: site/landing.js. -->
 <meta charset="utf-8">
@@ -24,14 +24,29 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 summary h3::before{content:"\25B6  ";font-size:10px}details[open] summary h3::before{content:"\25BC  "}
 details:not([open]) summary h3{margin:0;padding:0;border:0}
 @media (pointer:coarse) and (max-width:900px){.phone-only{display:block}.pc-only{display:none!important}}
+.pick{margin:4px 0}.tgw .pick summary.btn{margin:0}.pick[open] summary.btn{background:#4c75a5}
+.pick>div{background:#161616;border:1px solid #333;border-top:0}.pick .fine{padding:0 6px 5px}
+.pick .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px}
+.tgw .tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 3px 3px;min-width:0;background:#252b33;border:1px solid #3a4656;color:#fff;text-decoration:none;font-size:12px}
+.tgw .tile:hover{background:#40628a;border-color:#6d93c0}
+.tile img,.tile .flat{width:100%;max-width:72px;aspect-ratio:1;display:block}.tile b{white-space:nowrap;font-size:11px}
+.tile .flat{box-sizing:border-box;background-color:#8a8a90;background-image:linear-gradient(#0003 1px,transparent 1px),linear-gradient(90deg,#0003 1px,transparent 1px);background-size:9px 9px;border:1px solid #555}
 </style>
 <div class="ovl"><div class="tgw">
 	<div class="tb"><img class="px" src="web/worker/img/console_comm.png" alt="">ss13.live: Space Station 13 in your browser</div>
 	<div class="body">
 		<div class="sec"><h3>Play</h3>
 			<a class="btn pc-only" href="play"><img class="px" src="web/worker/img/crowbar.png" alt=""><span>Singleplayer<small>your own station, on your computer</small></span></a>
-			<a class="btn pc-only" href="play?map=creative&amp;join=Assistant"><img class="px" src="web/worker/img/wrench.png" alt=""><span>Creative<small>an endless flat floor, can't be hurt, build what you like</small></span></a>
-			<div class="pc-only fine" style="margin:-2px 0 6px 8px">Creative on a station (slower start, ~1 min): <a href="play?map=creative-box&amp;join=Assistant">Box</a> &middot; <a href="play?map=creative-meta&amp;join=Assistant">Meta</a> &middot; <a href="play?map=creative-delta&amp;join=Assistant">Delta</a> &middot; <a href="play?map=creative-pubby&amp;join=Assistant">Pubby</a> &middot; <a href="play?map=creative-omega&amp;join=Assistant">Omega</a> &middot; <a href="play?map=creative-cere&amp;join=Assistant">Cere</a></div>
+			<details class="pc-only pick"><summary class="btn"><img class="px" src="web/worker/img/wrench.png" alt=""><span>Creative &#9662;<small>build anything, can't be hurt</small></span></summary>
+				<div class="grid"><a class="tile" href="play?map=creative&amp;join=Assistant"><span class="flat"></span><b>Flat floor</b></a>
+					<a class="tile" href="play?map=creative-box&amp;join=Assistant"><img src="web/worker/img/maps/box.png" alt=""><b>Box</b></a>
+					<a class="tile" href="play?map=creative-meta&amp;join=Assistant"><img src="web/worker/img/maps/meta.png" alt=""><b>Meta</b></a>
+					<a class="tile" href="play?map=creative-delta&amp;join=Assistant"><img src="web/worker/img/maps/delta.png" alt=""><b>Delta</b></a>
+					<a class="tile" href="play?map=creative-pubby&amp;join=Assistant"><img src="web/worker/img/maps/pubby.png" alt=""><b>Pubby</b></a>
+					<a class="tile" href="play?map=creative-omega&amp;join=Assistant"><img src="web/worker/img/maps/omega.png" alt=""><b>Omega</b></a>
+					<a class="tile" href="play?map=creative-cere&amp;join=Assistant"><img src="web/worker/img/maps/cere.png" alt=""><b>Cere</b></a></div>
+				<div class="fine">Flat floor starts at once. Stations take about a minute.</div>
+			</details>
 			<div class="phone-only fine" style="margin:4px 0 6px">Singleplayer needs a computer: the whole station runs in your browser (a few GB of memory).</div>
 			<a class="btn off" id="mp" href="https://play.ss13.live/"><img class="px" src="web/worker/img/console_crew.png" alt=""><span>Multiplayer<small id="mp-sub">asking the server...</small></span></a>
 			<a class="btn off"><img class="px" src="web/worker/img/paper.png" alt=""><span>How to play<small>a short tutorial for the controls: coming soon</small></span></a>
