@@ -169,7 +169,9 @@ rt.def("/mob/living/proc/add_stun_absorption", function add_stun_absorption(f: F
 
 // status_procs.dm:117
 rt.def("/mob/living/proc/absorb_stun", function absorb_stun(f: Frame, amount: Value, ignoring_flag_presence: Value) {
-	let priority_absorb_key: Value = null, highest_priority: Value = null, i: Value = null;
+	let priority_absorb_key: Value = null;
+	let highest_priority: Value = null;
+	let i: Value = null;
 	if (!amount || amount <= 0 || this.stat || ignoring_flag_presence || !rt.istype(this.stun_absorption, T("/list"))) {
 		return 0;
 	}

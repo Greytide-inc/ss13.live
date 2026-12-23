@@ -6,8 +6,8 @@ const { T, fmt } = rt;
 
 // computer_damage.dm:2
 rt.def("/obj/item/device/modular_computer/proc/take_damage", function* take_damage(f: Frame) {
-	let I: Value = null, H: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let H: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = "brute";
 	}
@@ -44,7 +44,9 @@ rt.def("/obj/item/device/modular_computer/proc/deconstruct", function* deconstru
 
 // computer_damage.dm:20
 rt.def("/obj/item/device/modular_computer/proc/break_apart", function* break_apart(f: Frame) {
-	let newloc: Value = null, C: Value = null, H: Value = null;
+	let newloc: Value = null;
+	let C: Value = null;
+	let H: Value = null;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		this.physical.visible_message(fmt("＄！ breaks apart!", [this]));
 		yield* new_(T("/obj/item/stack/sheet/metal"), (newloc = rt.getStep(f, this, 0)), round(this.steel_sheet_cost / 2));

@@ -11,7 +11,13 @@ rt.type(282, "/datum/round_event/ghost_role/operative", "/datum/round_event/ghos
 
 // operative.dm:12
 rt.def("/datum/round_event/ghost_role/operative/proc/spawn_role", function* spawn_role(f: Frame) {
-	let candidates: Value = null, L: Value = null, A: Value = null, Mind: Value = null, nuke: Value = null, nuke_code: Value = null, O: Value = null;
+	let candidates: Value = null;
+	let L: Value = null;
+	let A: Value = null;
+	let Mind: Value = null;
+	let nuke: Value = null;
+	let nuke_code: Value = null;
+	let O: Value = null;
 	if (!rt.len(f, (candidates = (yield* this.get_candidates("operative", null, "operative"))))) {
 		return NOT_ENOUGH_PLAYERS;
 	}

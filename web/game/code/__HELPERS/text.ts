@@ -6,7 +6,8 @@ const { g, fmt } = rt;
 
 // text.dm:31
 rt.def("/proc/strip_html_simple", function strip_html_simple(f: Frame, t: Value, limit: Value) {
-	let char: Value = null, index: Value = null;
+	let char: Value = null;
+	let index: Value = null;
 	limit ??= 1024;
 	let strip_chars: Value = list("<", ">");
 	t = copytext(t, 1, limit);
@@ -21,7 +22,8 @@ rt.def("/proc/strip_html_simple", function strip_html_simple(f: Frame, t: Value,
 
 // text.dm:41
 rt.def("/proc/sanitize_simple", function sanitize_simple(f: Frame, t: Value, repl_chars: Value) {
-	let char: Value = null, index: Value = null;
+	let char: Value = null;
+	let index: Value = null;
 	repl_chars ??= rt.alist(f, ["\n", "#", "\t", "#"]);
 	for (char of each(repl_chars)) {
 		index = findtext(t, char);
@@ -58,14 +60,14 @@ rt.def("/proc/reject_bad_text", function reject_bad_text(f: Frame, text: Value, 
 	let non_whitespace: Value = 0;
 	let i: Value = 1;
 	while (i <= rt.length(text)) {
-		const text2ascii_2 = text2ascii(text, i);
-		if (text2ascii_2 === 62 || text2ascii_2 === 60 || text2ascii_2 === 92 || text2ascii_2 === 47) {
+		const text2ascii_result = text2ascii(text, i);
+		if (text2ascii_result === 62 || text2ascii_result === 60 || text2ascii_result === 92 || text2ascii_result === 47) {
 			return f.dot;
-		} else if (rt.inRange(text2ascii_2, 127, 255)) {
+		} else if (rt.inRange(text2ascii_result, 127, 255)) {
 			return f.dot;
-		} else if (rt.inRange(text2ascii_2, 0, 31)) {
+		} else if (rt.inRange(text2ascii_result, 0, 31)) {
 			return f.dot;
-		} else if (text2ascii_2 === 32) {
+		} else if (text2ascii_result === 32) {
 		} else {
 			non_whitespace = 1;
 		}
@@ -105,8 +107,8 @@ rt.def("/proc/stripped_multiline_input", function* stripped_multiline_input(f: F
 
 // text.dm:102
 rt.def("/proc/reject_bad_name", function reject_bad_name(f: Frame, t_in: Value, allow_numbers: Value, max_length: Value) {
-	let ascii_char: Value = null, bad_name: Value = null;
-	let $e: any;
+	let ascii_char: Value = null;
+	let bad_name: Value = null;
 	allow_numbers ??= 0;
 	max_length ??= 42;
 	if (!t_in || rt.length(t_in) > max_length) {
@@ -393,7 +395,8 @@ rt.def("/proc/parsepencode", function parsepencode(f: Frame, t: Value, user: Val
 
 // text.dm:448
 rt.def("/proc/rot13", function rot13(f: Frame, text: Value) {
-	let c: Value = null, ca: Value = null;
+	let c: Value = null;
+	let ca: Value = null;
 	text ??= "";
 	let textlist: Value = splittext(text, regex("(.)")) - splittext(text, "");
 	let result: Value = list();
@@ -414,7 +417,8 @@ rt.def("/proc/rot13", function rot13(f: Frame, text: Value) {
 
 // text.dm:560
 rt.def("/proc/apply_text_macros", function apply_text_macros(f: Frame, string: Value) {
-	let next_backslash: Value = null, next_space: Value = null;
+	let next_backslash: Value = null;
+	let next_space: Value = null;
 	if (!(next_backslash = findtext(string, "\\"))) {
 		return string;
 	}

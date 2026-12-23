@@ -67,7 +67,8 @@ rt.def("/obj/item/ammo_box/magazine/internal/cylinder/proc/spin", function spin(
 
 // internal_mag.dm:47
 rt.def("/obj/item/ammo_box/magazine/internal/cylinder/proc/give_round", function give_round(f: Frame, R: Value, replace_spent: Value) {
-	let i: Value = null, bullet: Value = null;
+	let i: Value = null;
+	let bullet: Value = null;
 	let $e: any;
 	replace_spent ??= 0;
 	if (!R || this.caliber && R.caliber != this.caliber || !this.caliber && R.type != this.ammo_type) {
@@ -99,7 +100,8 @@ rt.type(9942, "/obj/item/ammo_box/magazine/internal/shot", "/obj/item/ammo_box/m
 
 // internal_mag.dm:89
 rt.def("/obj/item/ammo_box/magazine/internal/shot/proc/ammo_count", function ammo_count(f: Frame) {
-	let boolets: Value = null, bullet: Value = null;
+	let boolets: Value = null;
+	let bullet: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 1;
 	}

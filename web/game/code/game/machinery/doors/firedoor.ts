@@ -58,7 +58,8 @@ rt.def("/obj/machinery/door/firedoor/proc/examine", function examine(f: Frame, u
 
 // firedoor.dm:47
 rt.def("/obj/machinery/door/firedoor/proc/CalculateAffectingAreas", function CalculateAffectingAreas(f: Frame) {
-	let I: Value = null, A: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	this.remove_from_areas();
 	this.affecting_areas = rt.bitOr(get_adjacent_open_areas(this), get_area(this));
 	for (I of each(this.affecting_areas)) {
@@ -72,7 +73,8 @@ rt.def("/obj/machinery/door/firedoor/proc/CalculateAffectingAreas", function Cal
 
 // firedoor.dm:62
 rt.def("/obj/machinery/door/firedoor/proc/remove_from_areas", function remove_from_areas(f: Frame) {
-	let I: Value = null, A: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	if (!this.affecting_areas) return f.dot;
 	for (I of each(this.affecting_areas)) {
 		if ((A = I).firedoors) {
@@ -127,7 +129,7 @@ rt.def("/obj/machinery/door/firedoor/proc/attack_hand", function attack_hand(f: 
 
 // firedoor.dm:96
 rt.def("/obj/machinery/door/firedoor/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value) {
-	let $0: any, $1: any, $2: any;
+	let $1: any;
 	yield* this.add_fingerprint(user);
 	if (this.operating) {
 		return f.dot;
@@ -149,21 +151,9 @@ rt.def("/obj/machinery/door/firedoor/proc/attackby", function* attackby(f: Frame
 			return f.dot;
 		}
 		if (rt.istype(C, T("/obj/item/weapon/screwdriver"))) {
-			$0 = user;
 			$1 = user;
-			if (this.boltslocked) {
-
-				$2 = "unlocks";
-			} else {
-				$2 = "locks";
-			}
-			$1 = `<span class='notice'>${$1} ${$2} ${this}'s bolts.</span>`;
-			if (this.boltslocked) {
-				$2 = "unlock";
-			} else {
-				$2 = "lock";
-			}
-			$0.visible_message($1, `<span class='notice'>You ${$2} ${this}'s floor bolts.</span>`);
+			$1 = `<span class='notice'>${$1} ${this.boltslocked ? "unlocks" : "locks"} ${this}'s bolts.</span>`;
+			user.visible_message($1, `<span class='notice'>You ${this.boltslocked ? "unlock" : "lock"} ${this}'s floor bolts.</span>`);
 			playsound(rt.getStep(f, this, 0), C.usesound, 50, 1);
 			this.boltslocked = (!this.boltslocked ? 1 : 0);
 			return f.dot;
@@ -174,31 +164,16 @@ rt.def("/obj/machinery/door/firedoor/proc/attackby", function* attackby(f: Frame
 
 // firedoor.dm:128
 rt.def("/obj/machinery/door/firedoor/proc/try_to_weld", function* try_to_weld(f: Frame, W: Value, user: Value) {
-	let $2: any;
 	if (!(yield* W.remove_fuel(0, user))) return f.dot;
 	playsound(rt.getStep(f, this, 0), W.usesound, 50, 1);
-	let $0: any = user;
-	let $1: any = user;
-	if (this.welded) {
-
-		$2 = "unwelding";
-	} else {
-		$2 = "welding";
-	}
-	$0.visible_message(`<span class='notice'>${$1} starts ${$2} ${this}.</span>`, `<span class='notice'>You start welding ${this}.</span>`);
+	let message: any = user;
+	user.visible_message(`<span class='notice'>${message} starts ${this.welded ? "unwelding" : "welding"} ${this}.</span>`, `<span class='notice'>You start welding ${this}.</span>`);
 	if (!(yield* do_after(user, 40 * W.toolspeed, 1, { target: this }))) return f.dot;
 	playsound(rt.getStep(f, this, 0), W.usesound, 50, 1);
 	this.welded = (!this.welded ? 1 : 0);
-	$0 = user;
-	$1 = user;
-	if (this.welded) {
-
-		$2 = "welds";
-	} else {
-		$2 = "unwelds";
-	}
-	$1 = `<span class='danger'>${$1} ${$2} ${this}.</span>`;
-	to_chat($0, $1, `<span class='notice'>You ${this.welded ? "weld" : "unweld"} ${this}.</span>`);
+	message = user;
+	message = `<span class='danger'>${message} ${this.welded ? "welds" : "unwelds"} ${this}.</span>`;
+	to_chat(user, message, `<span class='notice'>You ${this.welded ? "weld" : "unweld"} ${this}.</span>`);
 	yield* this.update_icon();
 	return f.dot;
 }, true);
@@ -389,7 +364,10 @@ rt.def("/obj/structure/firelock_frame/proc/update_icon", function update_icon(f:
 
 // firedoor.dm:282
 rt.def("/obj/structure/firelock_frame/proc/attackby", function* attackby(f: Frame, C: Value, user: Value) {
-	let _P: Value = null, B: Value = null, W: Value = null, _T: Value = null;
+	let _P: Value = null;
+	let B: Value = null;
+	let W: Value = null;
+	let _T: Value = null;
 	if (this.constructionStep === CONSTRUCTION_PANEL_OPEN) {
 		if (rt.istype(C, T("/obj/item/weapon/crowbar"))) {
 			playsound(rt.getStep(f, this, 0), C.usesound, 50, 1);

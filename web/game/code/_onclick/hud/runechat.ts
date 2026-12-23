@@ -20,7 +20,11 @@ rt.type(79, "/datum/chatmessage", "/datum", {
 
 // runechat.dm:23
 rt.def("/datum/chatmessage/proc/New", function* New(f: Frame, C: Value, S: Value, text: Value, spans: Value) {
-	let lines: Value = null, i: Value = null, mine: Value = null, old: Value = null, oldest: Value = null;
+	let lines: Value = null;
+	let i: Value = null;
+	let mine: Value = null;
+	let old: Value = null;
+	let oldest: Value = null;
 	let $e: any;
 	if (!C || !S || !text) {
 		yield* qdel(this);
@@ -125,8 +129,8 @@ rt.def("/mob/living/proc/show_runechat", function* show_runechat(f: Frame, speak
 
 // runechat.dm:104
 rt.def("/client/verb/toggle_runechat", function* toggle_runechat(f: Frame) {
-	let S: Value = null, M: Value = null;
-	let $e: any;
+	let S: Value = null;
+	let M: Value = null;
 	this.prefs.runechat_pref = (!this.prefs.runechat_pref ? 1 : 0);
 	if (!this.prefs.runechat_pref && this.runechat_lines) {
 		for (S of each(this.runechat_lines)) {
@@ -136,9 +140,7 @@ rt.def("/client/verb/toggle_runechat", function* toggle_runechat(f: Frame) {
 			}
 		}
 	}
-	let $0: any = this;
-	let $1: any = "runechat";
-	winset($0, $1, `is-checked=${this.prefs.runechat_pref ? "true" : "false"}`);
+	winset(this, "runechat", `is-checked=${this.prefs.runechat_pref ? "true" : "false"}`);
 	to_chat(this, `Runechat is now ${this.prefs.runechat_pref ? "on" : "off"}.`);
 	this.prefs.save_preferences();
 	return f.dot;

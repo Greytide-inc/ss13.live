@@ -68,8 +68,15 @@ rt.def("/obj/item/seeds/replicapod/proc/get_analyzer_text", function get_analyze
 
 // replicapod.dm:55
 rt.def("/obj/item/seeds/replicapod/proc/harvest", function* harvest(f: Frame, user: Value) {
-	let ckey_holder: Value = null, M: Value = null, O: Value = null, L: Value = null, podman: Value = null, seed_count: Value = null, output_loc: Value = null, i: Value = null, harvestseeds: Value = null;
-	let $e: any;
+	let ckey_holder: Value = null;
+	let M: Value = null;
+	let O: Value = null;
+	let L: Value = null;
+	let podman: Value = null;
+	let seed_count: Value = null;
+	let output_loc: Value = null;
+	let i: Value = null;
+	let harvestseeds: Value = null;
 	user ??= f.usr;
 	let parent: Value = this.loc;
 	let make_podman: Value = 0;

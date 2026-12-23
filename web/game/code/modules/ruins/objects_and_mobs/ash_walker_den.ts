@@ -54,7 +54,8 @@ rt.def("/mob/living/simple_animal/hostile/spawner/ash_walker/proc/Life", functio
 
 // ash_walker_den.dm:32
 rt.def("/mob/living/simple_animal/hostile/spawner/ash_walker/proc/consume", function* consume(f: Frame) {
-	let H: Value = null, W: Value = null;
+	let H: Value = null;
+	let W: Value = null;
 	for (H of each(view(this, 1), T("/mob/living"))) {
 		if (H.stat) {
 			this.visible_message(`<span class='warning'>Serrated tendrils eagerly pull ${H} to ${this}, tearing the body apart as its blood seeps over the eggs.</span>`);

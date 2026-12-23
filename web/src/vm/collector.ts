@@ -9,7 +9,8 @@ import { DMAppearance } from "./appearances.js";
 import type { DMProc, DMType } from "./objtree.js";
 import type { Thread } from "./scheduler.js";
 import type { Value } from "./value.js";
-import { ListEnumerator, type Frame, type VM } from "./interpreter.js";
+import { ListEnumerator, type Frame } from "./frame.js";
+import { type VM } from "./interpreter.js";
 
 export class Collector {
 	constructor(private readonly vm: VM) {}
@@ -177,7 +178,11 @@ export class Collector {
 		const frames = (th: Thread) => {
 			for (const f of th.frames) {
 				for (const v of [f.src, f.usr, f.dot, f.lastDeref, ...f.args, ...f.locals, f.resume ?? null, ...(f.vars?.() ?? [])]) visit(v);
-				for (const en of f.enumerators) if (en instanceof ListEnumerator) { visit(en.list); if (!en.world) for (const v of en.items) visit(v); }
+				for (const en of f.enumerators)
+					if (en instanceof ListEnumerator) {
+						visit(en.list);
+						if (!en.world) for (const v of en.items) visit(v);
+					}
 			}
 		};
 		for (const th of this.vm.running) frames(th);

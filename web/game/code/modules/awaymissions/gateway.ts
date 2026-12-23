@@ -63,7 +63,8 @@ rt.def("/obj/machinery/gateway/proc/toggleoff", function toggleoff(f: Frame) {
 
 // gateway.dm:35
 rt.def("/obj/machinery/gateway/proc/detect", function detect(f: Frame) {
-	let i: Value = null, G: Value = null;
+	let i: Value = null;
+	let G: Value = null;
 	if (!this.can_link) {
 		return 0;
 	}
@@ -194,7 +195,8 @@ rt.def("/obj/machinery/gateway/centerstation/proc/toggleon", function toggleon(f
 
 // gateway.dm:140
 rt.def("/obj/machinery/gateway/centerstation/proc/Bumped", function* Bumped(f: Frame, AM: Value) {
-	let M: Value = null, dest: Value = null;
+	let M: Value = null;
+	let dest: Value = null;
 	if (!this.active) {
 		return f.dot;
 	}
@@ -293,7 +295,8 @@ rt.def("/obj/machinery/gateway/centeraway/proc/check_exile_implant", function ch
 
 // gateway.dm:216
 rt.def("/obj/machinery/gateway/centeraway/proc/Bumped", function* Bumped(f: Frame, AM: Value) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	if (!this.detect()) {
 		return f.dot;
 	}

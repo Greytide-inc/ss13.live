@@ -27,7 +27,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/drinks/drinkingglass/proc/<init
 
 // drinkingglass.dm:17
 rt.def("/obj/item/weapon/reagent_containers/food/drinks/drinkingglass/proc/on_reagent_change", function on_reagent_change(f: Frame) {
-	let R: Value = null, reagent_overlay: Value = null;
+	let R: Value = null;
+	let reagent_overlay: Value = null;
 	this.cut_overlays();
 	if (rt.len(f, this.reagents.reagent_list)) {
 		this.name = (R = this.reagents.get_master_reagent()).glass_name;
@@ -67,7 +68,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/drinks/drinkingglass/shotglass/
 
 // drinkingglass.dm:51
 rt.def("/obj/item/weapon/reagent_containers/food/drinks/drinkingglass/shotglass/proc/on_reagent_change", function on_reagent_change(f: Frame) {
-	let largest_reagent: Value = null, shot_overlay: Value = null;
+	let largest_reagent: Value = null;
+	let shot_overlay: Value = null;
 	this.cut_overlays();
 	if (this.gulp_size < 15) {
 		this.gulp_size = 15;

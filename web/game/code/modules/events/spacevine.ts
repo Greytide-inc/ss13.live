@@ -8,7 +8,9 @@ rt.type(321, "/datum/round_event/spacevine", "/datum/round_event", {});
 
 // spacevine.dm:9
 rt.def("/datum/round_event/spacevine/proc/start", function* start(f: Frame) {
-	let A: Value = null, F: Value = null, _T: Value = null;
+	let A: Value = null;
+	let F: Value = null;
+	let _T: Value = null;
 	let turfs: Value = list();
 	let SV: Value = (yield* new_(T("/obj/structure/spacevine")));
 	for (A of each(rt.world(), T("/area/hallway"))) {
@@ -230,7 +232,8 @@ rt.type(2307, "/datum/spacevine_mutation/oxy_eater", "/datum/spacevine_mutation"
 
 // spacevine.dm:205
 rt.def("/datum/spacevine_mutation/oxy_eater/proc/process_mutation", function process_mutation(f: Frame, holder: Value) {
-	let _T: Value = null, GM: Value = null;
+	let _T: Value = null;
+	let GM: Value = null;
 	if (!rt.istype((_T = holder.loc), T("/turf/open/floor"))) return f.dot;
 	if (!rt.index((GM = _T.air).gases, "o2")) {
 		return f.dot;
@@ -249,7 +252,8 @@ rt.type(2308, "/datum/spacevine_mutation/nitro_eater", "/datum/spacevine_mutatio
 
 // spacevine.dm:220
 rt.def("/datum/spacevine_mutation/nitro_eater/proc/process_mutation", function process_mutation(f: Frame, holder: Value) {
-	let _T: Value = null, GM: Value = null;
+	let _T: Value = null;
+	let GM: Value = null;
 	if (!rt.istype((_T = holder.loc), T("/turf/open/floor"))) return f.dot;
 	if (!rt.index((GM = _T.air).gases, "n2")) {
 		return f.dot;
@@ -268,7 +272,8 @@ rt.type(2309, "/datum/spacevine_mutation/carbondioxide_eater", "/datum/spacevine
 
 // spacevine.dm:235
 rt.def("/datum/spacevine_mutation/carbondioxide_eater/proc/process_mutation", function process_mutation(f: Frame, holder: Value) {
-	let _T: Value = null, GM: Value = null;
+	let _T: Value = null;
+	let GM: Value = null;
 	if (!rt.istype((_T = holder.loc), T("/turf/open/floor"))) return f.dot;
 	if (!rt.index((GM = _T.air).gases, "co2")) {
 		return f.dot;
@@ -287,7 +292,8 @@ rt.type(2310, "/datum/spacevine_mutation/plasma_eater", "/datum/spacevine_mutati
 
 // spacevine.dm:250
 rt.def("/datum/spacevine_mutation/plasma_eater/proc/process_mutation", function process_mutation(f: Frame, holder: Value) {
-	let _T: Value = null, GM: Value = null;
+	let _T: Value = null;
+	let GM: Value = null;
 	if (!rt.istype((_T = holder.loc), T("/turf/open/floor"))) return f.dot;
 	if (!rt.index((GM = _T.air).gases, "plasma")) {
 		return f.dot;
@@ -404,7 +410,8 @@ rt.def("/obj/structure/spacevine/proc/Initialize", function Initialize(f: Frame)
 
 // spacevine.dm:330
 rt.def("/obj/structure/spacevine/proc/examine", function examine(f: Frame, user: Value) {
-	let A: Value = null, SM: Value = null;
+	let A: Value = null;
+	let SM: Value = null;
 	parent_proc();
 	let text: Value = "This one is a";
 	if (rt.len(f, this.mutations)) {
@@ -613,7 +620,11 @@ rt.def("/datum/spacevine_controller/proc/Destroy", function* Destroy(f: Frame) {
 
 // spacevine.dm:461
 rt.def("/datum/spacevine_controller/proc/spawn_spacevine_piece", function* spawn_spacevine_piece(f: Frame, location: Value, parent: Value, muts: Value) {
-	let SV: Value = null, M: Value = null, parentcolor: Value = null, randmut: Value = null, SM: Value = null;
+	let SV: Value = null;
+	let M: Value = null;
+	let parentcolor: Value = null;
+	let randmut: Value = null;
+	let SM: Value = null;
 	this.growth_queue += (SV = (yield* new_(T("/obj/structure/spacevine"), location)));
 	this.vines += SV;
 	SV.master = this;
@@ -654,7 +665,8 @@ rt.def("/datum/spacevine_controller/proc/VineDestroyed", function* VineDestroyed
 
 // spacevine.dm:493
 rt.def("/datum/spacevine_controller/proc/process", function* process(f: Frame) {
-	let SV: Value = null, SM: Value = null;
+	let SV: Value = null;
+	let SM: Value = null;
 	if (!rt.length(this.vines)) {
 		yield* qdel(this);
 		return f.dot;
@@ -756,7 +768,8 @@ rt.def("/obj/structure/spacevine/proc/spread", function* spread(f: Frame) {
 
 // spacevine.dm:568
 rt.def("/obj/structure/spacevine/proc/ex_act", function* ex_act(f: Frame, severity: Value, target: Value) {
-	let i: Value = null, SM: Value = null;
+	let i: Value = null;
+	let SM: Value = null;
 	if (rt.op(f, "IsType", [], [target, this.type])) {
 		return f.dot;
 	}

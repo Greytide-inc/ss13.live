@@ -54,7 +54,8 @@ rt.type(8796, "/obj/item/projectile/bullet/reusable/foam_dart", "/obj/item/proje
 
 // reusable.dm:45
 rt.def("/obj/item/projectile/bullet/reusable/foam_dart/proc/handle_drop", function* handle_drop(f: Frame) {
-	let newcasing: Value = null, newdart: Value = null;
+	let newcasing: Value = null;
+	let newdart: Value = null;
 	if (this.dropped) {
 		return f.dot;
 	}

@@ -34,7 +34,8 @@ rt.def("/obj/machinery/mineral/mint/proc/Destroy", function* Destroy(f: Frame) {
 
 // mint.dm:31
 rt.def("/obj/machinery/mineral/mint/proc/process", function* process(f: Frame) {
-	let _T: Value = null, O: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	if (!(_T = rt.getStep(f, this, this.input_dir))) {
 		return f.dot;
 	}
@@ -46,7 +47,8 @@ rt.def("/obj/machinery/mineral/mint/proc/process", function* process(f: Frame) {
 
 // mint.dm:39
 rt.def("/obj/machinery/mineral/mint/proc/attack_hand", function attack_hand(f: Frame, user: Value) {
-	let mat_id: Value = null, M: Value = null;
+	let mat_id: Value = null;
+	let M: Value = null;
 	let dat: Value = "<b>Coin Press</b><br>";
 	for (mat_id of each(this.materials.materials)) {
 		if (!(M = rt.index(this.materials.materials, mat_id)).amount && this.chosen != mat_id) {
@@ -75,7 +77,9 @@ rt.def("/obj/machinery/mineral/mint/proc/attack_hand", function attack_hand(f: F
 
 // mint.dm:66
 rt.def("/obj/machinery/mineral/mint/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let temp_coins: Value = null, coin_mat: Value = null, M: Value = null;
+	let temp_coins: Value = null;
+	let coin_mat: Value = null;
+	let M: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -119,7 +123,8 @@ rt.def("/obj/machinery/mineral/mint/proc/Topic", function* Topic(f: Frame, href:
 
 // mint.dm:102
 rt.def("/obj/machinery/mineral/mint/proc/create_coins", function* create_coins(f: Frame, _P: Value) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	if (!(_T = rt.getStep(f, this, this.output_dir))) return f.dot;
 	let O: Value = (yield* new_(_P, this));
 	if (!(M = rt.locateIn(f, T("/obj/item/weapon/storage/bag/money"), _T))) {

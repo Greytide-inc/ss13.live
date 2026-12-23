@@ -101,19 +101,12 @@ rt.def("/obj/machinery/disposal/proc/LateInitialize", function* LateInitialize(f
 // disposal-unit.dm:79
 rt.def("/obj/machinery/disposal/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
 	let W: Value = null;
-	let $0: any, $1: any;
 	yield* this.add_fingerprint(user);
 	if (!this.pressure_charging && !this.full_pressure && !this.flush) {
 		if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 			this.panel_open = (!this.panel_open ? 1 : 0);
 			playsound(rt.getStep(f, this, 0), I.usesound, 50, 1);
-			$0 = user;
-			if (this.panel_open) {
-				$1 = "remove";
-			} else {
-				$1 = "attach";
-			}
-			to_chat($0, `<span class='notice'>You ${$1} the screws around the power connection.</span>`);
+			to_chat(user, `<span class='notice'>You ${this.panel_open ? "remove" : "attach"} the screws around the power connection.</span>`);
 			return f.dot;
 		} else if (rt.istype(I, T("/obj/item/weapon/weldingtool")) && this.panel_open) {
 			if (yield* (W = I).remove_fuel(0, user)) {
@@ -307,7 +300,8 @@ rt.def("/obj/machinery/disposal/proc/power_change", function power_change(f: Fra
 
 // disposal-unit.dm:224
 rt.def("/obj/machinery/disposal/proc/expel", function* expel(f: Frame, H: Value) {
-	let target: Value = null, AM: Value = null;
+	let target: Value = null;
+	let AM: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	playsound(this, rt.rsc("sound/machines/hiss.ogg"), 50, 0, 0);
 	if (!H) return f.dot;
@@ -367,7 +361,8 @@ rt.type(10985, "/obj/machinery/disposal/bin", "/obj/machinery/disposal", {
 
 // disposal-unit.dm:274
 rt.def("/obj/machinery/disposal/bin/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let _T: Value = null, O: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/storage/bag/trash"))) {
 		_T = I;
 		to_chat(user, "<span class='warning'>You empty the bag.</span>");
@@ -504,7 +499,11 @@ rt.def("/obj/machinery/disposal/bin/proc/update_icon", function update_icon(f: F
 
 // disposal-unit.dm:385
 rt.def("/obj/machinery/disposal/bin/proc/process", function* process(f: Frame) {
-	let L: Value = null, env: Value = null, pressure_delta: Value = null, transfer_moles: Value = null, removed: Value = null;
+	let L: Value = null;
+	let env: Value = null;
+	let pressure_delta: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
 	if (rt.bitAnd(this.stat, 1)) {
 		return f.dot;
 	}
@@ -594,7 +593,8 @@ rt.def("/obj/machinery/disposal/deliveryChute/proc/place_item_in_disposal", func
 
 // disposal-unit.dm:461
 rt.def("/obj/machinery/disposal/deliveryChute/proc/Bumped", function* Bumped(f: Frame, AM: Value) {
-	let O: Value = null, M: Value = null;
+	let O: Value = null;
+	let M: Value = null;
 	if (!AM.disposalEnterTry()) {
 		return f.dot;
 	}

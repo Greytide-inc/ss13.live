@@ -28,7 +28,13 @@ rt.def("/datum/action/innate/cult/create_rune/proc/IsAvailable", function IsAvai
 
 // rune_spawn_action.dm:22
 rt.def("/datum/action/innate/cult/create_rune/proc/Activate", function* Activate(f: Frame) {
-	let chosen_keyword: Value = null, R2: Value = null, R3: Value = null, R4: Value = null, health: Value = null, L: Value = null, new_rune: Value = null;
+	let chosen_keyword: Value = null;
+	let R2: Value = null;
+	let R3: Value = null;
+	let R4: Value = null;
+	let health: Value = null;
+	let L: Value = null;
+	let new_rune: Value = null;
 	if (!isturf(this.owner.loc)) {
 		to_chat(this.owner, "<span class='warning>You need more space to scribe a rune!</span>");
 		return f.dot;

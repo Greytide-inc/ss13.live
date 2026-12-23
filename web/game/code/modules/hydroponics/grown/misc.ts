@@ -33,7 +33,9 @@ rt.def("/obj/item/seeds/starthistle/proc/<init>", function _init_(f: Frame) {
 
 // misc.dm:20
 rt.def("/obj/item/seeds/starthistle/proc/harvest", function* harvest(f: Frame, user: Value) {
-	let output_loc: Value = null, i: Value = null, harvestseeds: Value = null;
+	let output_loc: Value = null;
+	let i: Value = null;
+	let harvestseeds: Value = null;
 	let $e: any;
 	let parent: Value = this.loc;
 	let seed_count: Value = this.yield;
@@ -166,17 +168,10 @@ rt.type(6314, "/obj/item/weapon/reagent_containers/food/snacks/grown/cherry_bomb
 
 // misc.dm:137
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/cherry_bomb/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let $2: any;
 	let A: Value = get_area(user);
 	user.visible_message(`<span class='warning'>${user} plucks the stem from ${this}!</span>`, `<span class='userdanger'>You pluck the stem from ${this}, which begins to hiss loudly!</span>`);
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	let $1: any = A;
-	if (user) {
-		$2 = `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`${$0} primed a cherry bomb for detonation at ${$1} ${`${$2}`}`);
+	message_admins(`${$0} primed a cherry bomb for detonation at ${A} ${`${user ? `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 	log_game(`${key_name(user)} primed a cherry bomb for detonation at ${A} ${`(${user.x},${user.y},${user.z})`}.`);
 	yield* this.prime();
 	return f.dot;

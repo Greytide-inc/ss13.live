@@ -29,7 +29,13 @@ rt.def("/obj/item/weapon/ore/proc/attackby", function* attackby(f: Frame, I: Val
 
 // ores_coins.dm:27
 rt.def("/obj/item/weapon/ore/proc/Crossed", function* Crossed(f: Frame, AM: Value) {
-	let OB: Value = null, F: Value = null, H: Value = null, thing: Value = null, R: Value = null, L: Value = null, box: Value = null;
+	let OB: Value = null;
+	let F: Value = null;
+	let H: Value = null;
+	let thing: Value = null;
+	let R: Value = null;
+	let L: Value = null;
+	let box: Value = null;
 	if (rt.istype(this.loc, T("/turf/open/floor/plating/asteroid"))) {
 		F = this.loc;
 		if (rt.istype(AM, T("/mob/living/carbon/human"))) {
@@ -118,7 +124,9 @@ rt.def("/obj/item/weapon/ore/glass/proc/<init>", function _init_(f: Frame) {
 
 // ores_coins.dm:81
 rt.def("/obj/item/weapon/ore/glass/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let G: Value = null, SS: Value = null, SA: Value = null;
+	let G: Value = null;
+	let SS: Value = null;
+	let SA: Value = null;
 	to_chat(user, "<span class='notice'>You use the sand to make sandstone.</span>");
 	let sandAmt: Value = 1;
 	for (G of each(user.loc, T("/obj/item/weapon/ore/glass"))) {
@@ -362,7 +370,7 @@ rt.def("/obj/item/weapon/twohanded/required/gibtonite/proc/ex_act", function* ex
 
 // ores_coins.dm:247
 rt.def("/obj/item/weapon/twohanded/required/gibtonite/proc/GibtoniteReaction", function* GibtoniteReaction(f: Frame, user: Value, triggered_by: Value) {
-	let $0: any, $1: any, $2: any;
+	let $0: any;
 	triggered_by ??= 0;
 	if (this.primed) return f.dot;
 	this.primed = 1;
@@ -376,30 +384,13 @@ rt.def("/obj/item/weapon/twohanded/required/gibtonite/proc/GibtoniteReaction", f
 	}
 	if (notify_admins) {
 		if (triggered_by == 1) {
-			$0 = this.name;
-			if (bombturf) {
-				$1 = `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}`;
-			} else {
-				$1 = "nonexistent location";
-			}
-			message_admins(`An explosion has triggered a ${$0} to detonate at ${`${$1}`}.`);
+			message_admins(`An explosion has triggered a ${this.name} to detonate at ${`${bombturf ? `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 		} else if (triggered_by == 2) {
 			$0 = this.name;
-			if (bombturf) {
-				$1 = `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}`;
-			} else {
-				$1 = "nonexistent location";
-			}
-			message_admins(`A signal has triggered a ${$0} to detonate at ${`${$1}`}. Igniter attacher: ${`${key_name_admin(this.attacher)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [this.attacher])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.attacher])}`}`);
+			message_admins(`A signal has triggered a ${$0} to detonate at ${`${bombturf ? `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}` : "nonexistent location"}`}. Igniter attacher: ${`${key_name_admin(this.attacher)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [this.attacher])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.attacher])}`}`);
 		} else {
 			$0 = `${key_name_admin(this.attacher)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [this.attacher])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.attacher])}`;
-			$1 = this.name;
-			if (bombturf) {
-				$2 = `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}`;
-			} else {
-				$2 = "nonexistent location";
-			}
-			message_admins(`${$0} has triggered a ${$1} to detonate at ${`${$2}`}.`);
+			message_admins(`${$0} has triggered a ${this.name} to detonate at ${`${bombturf ? `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 		}
 	}
 	if (triggered_by == 1) {

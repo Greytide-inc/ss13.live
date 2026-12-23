@@ -26,20 +26,29 @@ export interface RuntimeIconsCtx {
 // then takeReady() says once that the views are to be resent, which builds it.
 export function makeRuntimeIcons(ctx: RuntimeIconsCtx) {
 	const { runtimeIcons, pixels, fetchPixels, normPath, loadIcon, post, log, tag } = ctx;
-	const urls = new Map<string, string>(), loading = new Set<string>();
+	const urls = new Map<string, string>(),
+		loading = new Set<string>();
 	let ready = false;
 	const runtimeUrl = (path: string): string | null => {
 		const recipe = runtimeIcons.get(path);
 		if (!recipe) return null;
 		let url = urls.get(path);
 		if (!url) {
-			const need = recipePaths(recipe).map(normPath).filter((p) => !pixels.has(p));
+			const need = recipePaths(recipe)
+				.map(normPath)
+				.filter((p) => !pixels.has(p));
 			if (need.length) {
 				for (const p of need) {
 					if (loading.has(p)) continue;
 					loading.add(p);
 					log(`[vm-boot] runtime icon ${path} waits for ${p}`);
-					void fetchPixels(p).catch(() => null).then((i) => { pixels.set(p, i); loading.delete(p); ready = true; });
+					void fetchPixels(p)
+						.catch(() => null)
+						.then((i) => {
+							pixels.set(p, i);
+							loading.delete(p);
+							ready = true;
+						});
 				}
 				return null;
 			}
@@ -50,6 +59,10 @@ export function makeRuntimeIcons(ctx: RuntimeIconsCtx) {
 		}
 		return url;
 	};
-	const takeReady = (): boolean => { const r = ready; ready = false; return r; };
+	const takeReady = (): boolean => {
+		const r = ready;
+		ready = false;
+		return r;
+	};
 	return { runtimeUrl, takeReady };
 }

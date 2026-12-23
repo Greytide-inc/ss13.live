@@ -40,15 +40,15 @@ rt.def("/obj/item/clothing/suit/armor/abductor/vest/proc/<init>", function _init
 rt.def("/obj/item/clothing/suit/armor/abductor/vest/proc/toggle_nodrop", function toggle_nodrop(f: Frame) {
 	(rt.modSrcVar(f, "flags", NODROP, rt.bitXor));
 	if (!ismob(this.loc)) return f.dot;
-	let $0: any = this.loc;
-	to_chat($0, `<span class='notice'>Your vest is now ${rt.bitAnd(this.flags, NODROP) ? "locked" : "unlocked"}.</span>`);
+	to_chat(this.loc, `<span class='notice'>Your vest is now ${rt.bitAnd(this.flags, NODROP) ? "locked" : "unlocked"}.</span>`);
 	return f.dot;
 });
 
 // abduction_gear.dm:37
 rt.def("/obj/item/clothing/suit/armor/abductor/vest/proc/flip_mode", function* flip_mode(f: Frame) {
-	let H: Value = null, X: Value = null, A: Value = null;
-	let $e: any;
+	let H: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (this.mode === VEST_STEALTH) {
 		this.mode = VEST_COMBAT;
 		yield* this.DeactivateStealth();
@@ -242,8 +242,7 @@ rt.def("/obj/item/device/abductor/gizmo/proc/attack_self", function attack_self(
 		this.mode = GIZMO_SCAN;
 		this.icon_state = "gizmo_scan";
 	}
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You switch the device to ${this.mode == GIZMO_SCAN ? "SCAN" : "MARK"} MODE</span>`);
+	to_chat(user, `<span class='notice'>You switch the device to ${this.mode == GIZMO_SCAN ? "SCAN" : "MARK"} MODE</span>`);
 	return f.dot;
 });
 
@@ -381,7 +380,8 @@ rt.def("/obj/item/device/abductor/silencer/proc/radio_off", function radio_off(f
 
 // abduction_gear.dm:271
 rt.def("/obj/item/device/abductor/silencer/proc/radio_off_mob", function radio_off_mob(f: Frame, M: Value) {
-	let I: Value = null, r: Value = null;
+	let I: Value = null;
+	let r: Value = null;
 	let all_items: Value = M.GetAllContents();
 	for (I of each(all_items, T("/obj"))) {
 		if (rt.istype(I, T("/obj/item/device/radio"))) {
@@ -581,7 +581,8 @@ rt.def("/obj/item/weapon/abductor_baton/proc/CuffAttack", function* CuffAttack(f
 
 // abduction_gear.dm:464
 rt.def("/obj/item/weapon/abductor_baton/proc/ProbeAttack", function ProbeAttack(f: Frame, L: Value, user: Value) {
-	let H: Value = null, temp: Value = null;
+	let H: Value = null;
+	let temp: Value = null;
 	L.visible_message(`<span class='danger'>${user} probes ${L} with ${this}!</span>`, `<span class='userdanger'>${user} probes you!</span>`);
 	let species: Value = "<span class='warning'>Unknown species</span>";
 	let helptext: Value = "<span class='warning'>Species unsuitable for experiments.</span>";
@@ -678,7 +679,8 @@ rt.type(12205, "/obj/structure/table_frame/abductor", "/obj/structure/table_fram
 
 // abduction_gear.dm:606
 rt.def("/obj/structure/table_frame/abductor/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let i: Value = null, _P: Value = null;
+	let i: Value = null;
+	let _P: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/wrench"))) {
 		to_chat(user, `<span class='notice'>You start disassembling ${this}...</span>`);
 		playsound(this.loc, I.usesound, 50, 1);
@@ -767,7 +769,8 @@ rt.def("/obj/structure/table/optable/abductor/proc/Crossed", function Crossed(f:
 
 // abduction_gear.dm:672
 rt.def("/obj/structure/table/optable/abductor/proc/process", function* process(f: Frame) {
-	let C: Value = null, chemical: Value = null;
+	let C: Value = null;
+	let chemical: Value = null;
 	f.dot = PROCESS_KILL;
 	for (C of each(rt.getStep(f, this, 0), T("/mob/living/carbon"))) {
 		f.dot = 1;

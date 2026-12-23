@@ -10,7 +10,13 @@
 //   gone     refused, or left before joining: later players come in without them
 
 export type FirstMode = "waiting" | "setup" | "in" | "gone";
-export interface Arrival { key: string; ckey: string; job: string; near?: boolean; address?: string }
+export interface Arrival {
+	key: string;
+	ckey: string;
+	job: string;
+	near?: boolean;
+	address?: string;
+}
 
 /** BYOND's ckey: lower case, letters, digits and @ only. */
 export const ckeyOf = (key: string): string => key.toLowerCase().replace(/[^a-z0-9@]/g, "");
@@ -25,22 +31,34 @@ export class Joins {
 	constructor(readonly firstCkey: string) {}
 
 	/** Later players come in once the first join is settled. */
-	get open(): boolean { return this.mode === "in" || this.mode === "gone"; }
+	get open(): boolean {
+		return this.mode === "in" || this.mode === "gone";
+	}
 
 	/** A player connected (a message: runs in a later tick). */
 	connect(a: Omit<Arrival, "ckey">): void {
 		const ckey = ckeyOf(a.key);
-		if (this.mode === "waiting" && ckey === this.firstCkey) { this.firstAway = false; return; } // the first player back before their join: they join as the first
+		if (this.mode === "waiting" && ckey === this.firstCkey) {
+			this.firstAway = false;
+			return;
+		} // the first player back before their join: they join as the first
 		this.arrivals = this.arrivals.filter((x) => x.ckey !== ckey);
 		this.arrivals.push({ ...a, ckey });
 	}
 
 	/** A player's connection closed (a message: runs in a later tick). */
 	disconnect(key: string): void {
-		const ckey = ckeyOf(key), n = this.arrivals.length;
+		const ckey = ckeyOf(key),
+			n = this.arrivals.length;
 		this.arrivals = this.arrivals.filter((x) => x.ckey !== ckey);
-		if (this.arrivals.length < n) { this.cancelled.push(ckey); return; } // never came in: nothing to drop
-		if (this.mode === "waiting" && ckey === this.firstCkey) { this.firstAway = true; return; }
+		if (this.arrivals.length < n) {
+			this.cancelled.push(ckey);
+			return;
+		} // never came in: nothing to drop
+		if (this.mode === "waiting" && ckey === this.firstCkey) {
+			this.firstAway = true;
+			return;
+		}
 		this.leaving.push(ckey);
 	}
 
@@ -51,20 +69,34 @@ export class Joins {
 	}
 
 	/** The first player's connect was refused, or they left before joining. */
-	firstGone(): void { if (this.mode !== "in") this.mode = "gone"; }
+	firstGone(): void {
+		if (this.mode !== "in") this.mode = "gone";
+	}
 
 	/** The first player has joined. */
-	firstIn(): void { if (this.mode === "setup") this.mode = "in"; }
+	firstIn(): void {
+		if (this.mode === "setup") this.mode = "in";
+	}
 
 	/** The players to drop this tick (their records exist, or did). */
-	takeLeaving(): string[] { const l = this.leaving; this.leaving = []; return l; }
+	takeLeaving(): string[] {
+		const l = this.leaving;
+		this.leaving = [];
+		return l;
+	}
 
 	/** Waiting connects cancelled by a disconnect: each still gets the "disconnect" answer a dropped client gets. */
-	takeCancelled(): string[] { const l = this.cancelled; this.cancelled = []; return l; }
+	takeCancelled(): string[] {
+		const l = this.cancelled;
+		this.cancelled = [];
+		return l;
+	}
 
 	/** The players to connect this tick: none until the first join is settled. */
 	takeArrivals(): Arrival[] {
 		if (!this.open) return [];
-		const l = this.arrivals; this.arrivals = []; return l;
+		const l = this.arrivals;
+		this.arrivals = [];
+		return l;
 	}
 }

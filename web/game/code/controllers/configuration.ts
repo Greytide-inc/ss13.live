@@ -40,7 +40,6 @@ rt.type(81, "/datum/configuration", "/datum", {
 	vote_period: 600,
 	vote_no_default: 0,
 	vote_no_dead: 0,
-	del_new_on_log: 1,
 	allow_Metadata: 0,
 	popup_admin_pm: 0,
 	fps: 20,
@@ -223,7 +222,8 @@ rt.def("/datum/configuration/proc/<init>", function _init_(f: Frame) {
 
 // configuration.dm:274
 rt.def("/datum/configuration/proc/New", function* New(f: Frame) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	this.gamemode_cache = typecacheof(T("/datum/game_mode"), 1);
 	for (_T of each(this.gamemode_cache)) {
 		if ((M = (yield* new_(_T))).config_tag) {
@@ -258,8 +258,25 @@ rt.def("/datum/configuration/proc/Reload", function Reload(f: Frame) {
 
 // configuration.dm:305
 rt.def("/datum/configuration/proc/load", function load(f: Frame, filename: Value, type: Value) {
-	let t: Value = null, pos: Value = null, name: Value = null, value: Value = null, ticklag: Value = null, mode_name: Value = null, pop_pos: Value = null, mode_name_6: Value = null, mode_value: Value = null, prob_pos: Value = null, prob_name: Value = null, prob_value: Value = null, law_id: Value = null, L: Value = null, lawid: Value = null, weight: Value = null, race_id: Value = null, species_id: Value = null, BombCap: Value = null;
-	let $e: any;
+	let t: Value = null;
+	let pos: Value = null;
+	let name: Value = null;
+	let value: Value = null;
+	let ticklag: Value = null;
+	let mode_name: Value = null;
+	let pop_pos: Value = null;
+	let mode_name_6: Value = null;
+	let mode_value: Value = null;
+	let prob_pos: Value = null;
+	let prob_name: Value = null;
+	let prob_value: Value = null;
+	let law_id: Value = null;
+	let L: Value = null;
+	let lawid: Value = null;
+	let weight: Value = null;
+	let race_id: Value = null;
+	let species_id: Value = null;
+	let BombCap: Value = null;
 	type ??= "config";
 	let Lines: Value = rt.world().file2list(filename);
 	for (t of each(Lines)) {
@@ -701,8 +718,11 @@ rt.def("/datum/configuration/proc/load", function load(f: Frame, filename: Value
 
 // configuration.dm:801
 rt.def("/datum/configuration/proc/loadmaplist", function loadmaplist(f: Frame, filename: Value) {
-	let currentmap: Value = null, t: Value = null, pos: Value = null, command: Value = null, data: Value = null;
-	let $e: any;
+	let currentmap: Value = null;
+	let t: Value = null;
+	let pos: Value = null;
+	let command: Value = null;
+	let data: Value = null;
 	let Lines: Value = rt.world().file2list(filename);
 	for (t of each(Lines)) {
 		if (!t) {
@@ -755,7 +775,8 @@ rt.def("/datum/configuration/proc/loadmaplist", function loadmaplist(f: Frame, f
 
 // configuration.dm:898
 rt.def("/datum/configuration/proc/pick_mode", function* pick_mode(f: Frame, mode_name: Value) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	for (_T of each(this.gamemode_cache)) {
 		if ((M = (yield* new_(_T))).config_tag && M.config_tag == mode_name) {
 			return M;
@@ -767,7 +788,8 @@ rt.def("/datum/configuration/proc/pick_mode", function* pick_mode(f: Frame, mode
 
 // configuration.dm:906
 rt.def("/datum/configuration/proc/get_runnable_modes", function* get_runnable_modes(f: Frame) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	let runnable_modes: Value = (yield* new_(T("/list")));
 	for (_T of each(this.gamemode_cache)) {
 		if (!rt.isIn(f, (M = (yield* new_(_T))).config_tag, this.modes)) {
@@ -793,7 +815,8 @@ rt.def("/datum/configuration/proc/get_runnable_modes", function* get_runnable_mo
 
 // configuration.dm:926
 rt.def("/datum/configuration/proc/get_runnable_midround_modes", function* get_runnable_midround_modes(f: Frame, crew: Value) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	let runnable_modes: Value = (yield* new_(T("/list")));
 	for (_T of each(this.gamemode_cache - GLOB.SSticker.mode.type)) {
 		if (!rt.isIn(f, (M = (yield* new_(_T))).config_tag, this.modes)) {

@@ -10,7 +10,7 @@ export function createSound(log) {
 		if (!cache.has(path)) cache.set(path, fetch("/" + path.replace(/^\//, "")).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => ctx.decodeAudioData(b)).catch((e) => { log(`[page] sound load FAILED ${path}: ${e}`); return null; }));
 		return cache.get(path);
 	};
-	const stop = (ch) => { const c = chans.get(ch); if (c) { c.queue.length = 0; try { c.src.onended = null; c.src.stop(); } catch {} chans.delete(ch); } };
+	const stop = (ch) => { const c = chans.get(ch); if (c) { c.queue.length = 0; try { c.src.onended = null; c.src.stop(); } catch { /* never started, or already stopped: nothing to stop */ } chans.delete(ch); } };
 	let start = async function (m, ch) {
 		const buf = await load(m.file);
 		if (!buf || chans.get(ch)?.pending !== m) return; // failed, or replaced/stopped while decoding

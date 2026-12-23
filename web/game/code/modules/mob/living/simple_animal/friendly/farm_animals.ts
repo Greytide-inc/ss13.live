@@ -67,7 +67,8 @@ rt.def("/mob/living/simple_animal/hostile/retaliate/goat/proc/Destroy", function
 
 // farm_animals.dm:42
 rt.def("/mob/living/simple_animal/hostile/retaliate/goat/proc/Life", function* Life(f: Frame) {
-	let direction: Value = null, step: Value = null;
+	let direction: Value = null;
+	let step: Value = null;
 	f.dot = (yield* parent_proc());
 	if (f.dot) {
 		if (!rt.len(f, this.enemies) && prob(1)) {
@@ -110,7 +111,8 @@ rt.def("/mob/living/simple_animal/hostile/retaliate/goat/proc/Move", function* M
 
 // farm_animals.dm:73
 rt.def("/mob/living/simple_animal/hostile/retaliate/goat/proc/eat_plants", function* eat_plants(f: Frame) {
-	let SV: Value = null, GS: Value = null;
+	let SV: Value = null;
+	let GS: Value = null;
 	let eaten: Value = 0;
 	if (SV = rt.locateIn(f, T("/obj/structure/spacevine"), this.loc)) {
 		yield* SV.eat(this);
@@ -211,7 +213,9 @@ rt.def("/mob/living/simple_animal/cow/proc/Life", function* Life(f: Frame) {
 
 // farm_animals.dm:143
 rt.def("/mob/living/simple_animal/cow/proc/attack_hand", function* attack_hand(f: Frame, M: Value) {
-	let external: Value = null, internal: Value = null, text: Value = null;
+	let external: Value = null;
+	let internal: Value = null;
+	let text: Value = null;
 	if (!this.stat && M.a_intent == "disarm" && this.icon_state != this.icon_dead) {
 		M.visible_message(`<span class='warning'>${M} tips over ${this}.</span>`, `<span class='notice'>You tip over ${this}.</span>`);
 		to_chat(this, `<span class='userdanger'>You are tipped over by ${M}!</span>`);
@@ -467,7 +471,8 @@ rt.def("/obj/item/udder/proc/generateMilk", function* generateMilk(f: Frame) {
 
 // farm_animals.dm:320
 rt.def("/obj/item/udder/proc/milkAnimal", function* milkAnimal(f: Frame, O: Value, user: Value) {
-	let G: Value = null, transfered: Value = null;
+	let G: Value = null;
+	let transfered: Value = null;
 	if ((G = O).reagents.total_volume >= G.volume) {
 		to_chat(user, `<span class='danger'>${O} is full.</span>`);
 		return f.dot;

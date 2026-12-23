@@ -97,7 +97,8 @@ rt.def("/obj/structure/plasticflaps/proc/CanAStarPass", function CanAStarPass(f:
 
 // plasticflaps.dm:67
 rt.def("/obj/structure/plasticflaps/proc/CanPass", function CanPass(f: Frame) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	if (rt.istype(f.args[0], T("/atom/movable")) && f.args[0].checkpass(2)) {
 		return prob(60);
 	}

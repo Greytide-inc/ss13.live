@@ -54,7 +54,6 @@ rt.def("/obj/machinery/modular_computer/proc/emag_act", function emag_act(f: Fra
 
 // modular_computer.dm:47
 rt.def("/obj/machinery/modular_computer/proc/update_icon", function* update_icon(f: Frame) {
-	let $0: any;
 	this.cut_overlays();
 	this.icon_state = this.icon_state_powered;
 	if (!this.cpu || !this.cpu.enabled) {
@@ -67,12 +66,7 @@ rt.def("/obj/machinery/modular_computer/proc/update_icon", function* update_icon
 	} else {
 		this.set_light(this.light_strength);
 		if (this.cpu.active_program) {
-			if (this.cpu.active_program.program_icon_state) {
-				$0 = this.cpu.active_program.program_icon_state;
-			} else {
-				$0 = this.screen_icon_state_menu;
-			}
-			this.add_overlay($0);
+			this.add_overlay(this.cpu.active_program.program_icon_state ? this.cpu.active_program.program_icon_state : this.screen_icon_state_menu);
 		} else {
 			this.add_overlay(this.screen_icon_state_menu);
 		}
@@ -128,11 +122,10 @@ rt.def("/obj/machinery/modular_computer/proc/process", function process(f: Frame
 
 // modular_computer.dm:109
 rt.def("/obj/machinery/modular_computer/proc/power_failure", function* power_failure(f: Frame, malfunction: Value) {
-	let $0: any, $1: any;
+	let $1: any;
 	malfunction ??= 0;
 	let battery_module: Value = rt.index(this.cpu.all_components, "CELL");
 	if (this.cpu && this.cpu.enabled) {
-		$0 = this;
 		if (battery_module) {
 			if (malfunction) {
 				$1 = "MALFUNCTION";
@@ -143,7 +136,7 @@ rt.def("/obj/machinery/modular_computer/proc/power_failure", function* power_fai
 		} else {
 			$1 = "\"EXTERNAL POWER LOSS\"";
 		}
-		this.visible_message(fmt("<span class='danger'>＄！'s screen flickers ＀ warning as it shuts down unexpectedly.</span>", [$0, $1]));
+		this.visible_message(fmt("<span class='danger'>＄！'s screen flickers ＀ warning as it shuts down unexpectedly.</span>", [this, $1]));
 		if (this.cpu) {
 			yield* this.cpu.shutdown_computer(0);
 		}

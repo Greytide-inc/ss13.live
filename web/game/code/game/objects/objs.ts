@@ -89,7 +89,8 @@ rt.def("/obj/proc/return_air", function return_air(f: Frame) {
 
 // objs.dm:87
 rt.def("/obj/proc/handle_internal_lifeform", function* handle_internal_lifeform(f: Frame, lifeform_inside_me: Value, breath_request: Value) {
-	let environment: Value = null, breath_percentage: Value = null;
+	let environment: Value = null;
+	let breath_percentage: Value = null;
 	if (breath_request > 0) {
 		environment = this.return_air();
 		breath_percentage = BREATH_VOLUME / environment.return_volume();
@@ -101,7 +102,8 @@ rt.def("/obj/proc/handle_internal_lifeform", function* handle_internal_lifeform(
 
 // objs.dm:97
 rt.def("/obj/proc/updateUsrDialog", function* updateUsrDialog(f: Frame) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	if (!this.in_use) return f.dot;
 	let is_in_use: Value = 0;
 	let nearby: Value = viewers(1, this);
@@ -136,7 +138,8 @@ rt.def("/obj/proc/updateUsrDialog", function* updateUsrDialog(f: Frame) {
 
 // objs.dm:122
 rt.def("/obj/proc/updateDialog", function* updateDialog(f: Frame) {
-	let M: Value = null, ai_in_use: Value = null;
+	let M: Value = null;
+	let ai_in_use: Value = null;
 	if (!this.in_use) return f.dot;
 	let nearby: Value = viewers(1, this);
 	let is_in_use: Value = 0;

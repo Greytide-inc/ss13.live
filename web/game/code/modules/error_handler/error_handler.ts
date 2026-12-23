@@ -23,7 +23,14 @@ rt.def("/world/proc/Error", undefined, false, { args: ["exception"] });
 
 // error_handler.dm:6
 rt.def("/world/proc/Error", function Error(f: Frame, E: Value, e_src: Value) {
-	let skipcount: Value = null, usrinfo: Value = null, locinfo: Value = null, splitlines: Value = null, desclines: Value = null, line: Value = null, split: Value = null, i: Value = null;
+	let skipcount: Value = null;
+	let usrinfo: Value = null;
+	let locinfo: Value = null;
+	let splitlines: Value = null;
+	let desclines: Value = null;
+	let line: Value = null;
+	let split: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (!rt.istype(E, T("/exception"))) {
 		log_world(`[${time_stamp()}] Uncaught exception: ${E}`);

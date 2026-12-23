@@ -100,7 +100,8 @@ rt.def("/proc/sanitize_hexcolor", function sanitize_hexcolor(f: Frame, color: Va
 
 // sanitize_values.dm:71
 rt.def("/proc/sanitize_ooccolor", function sanitize_ooccolor(f: Frame, color: Value) {
-	let HSL: Value = null, RGB: Value = null;
+	let HSL: Value = null;
+	let RGB: Value = null;
 	// tg 5beb871aea: only #RRGGBB goes through; anything else is the normal OOC colour
 	if (typeof color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(color)) return GLOB.normal_ooc_colour;
 	rt.setAt((HSL = rgb2hsl(hex2num(copytext(color, 2, 4)), hex2num(copytext(color, 4, 6)), hex2num(copytext(color, 6, 8)))), 3, min(rt.index(HSL, 3), 0.4));

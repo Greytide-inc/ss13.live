@@ -63,7 +63,8 @@ rt.def("/mob/living/simple_animal/drone/proc/attack_hand", function* attack_hand
 
 // interaction.dm:59
 rt.def("/mob/living/simple_animal/drone/proc/try_reactivate", function* try_reactivate(f: Frame, user: Value) {
-	let faux_gadgets: Value = null, faux_problems: Value = null;
+	let faux_gadgets: Value = null;
+	let faux_problems: Value = null;
 	let G: Value = this.get_ghost();
 	if (!this.client && (!G || !G.client)) {
 		faux_gadgets = list("hypertext inflator", "failsafe directory", "DRM switch", "stack initializer", "anti-freeze capacitor", "data stream diode", "TCP bottleneck", "supercharged I/O bolt", "tradewind stablizer", "radiated XML cable", "registry fluid tank", "open-source debunker");
@@ -87,7 +88,8 @@ rt.def("/mob/living/simple_animal/drone/proc/try_reactivate", function* try_reac
 
 // interaction.dm:84
 rt.def("/mob/living/simple_animal/drone/proc/attackby", function* attackby(f: Frame, I: Value, user: Value) {
-	let $0: any, $1: any;
+	let $0: any;
+	let $1: any;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver")) && this.stat != 2) {
 		if (this.health < this.maxHealth) {
 			to_chat(user, `<span class='notice'>You start to tighten loose screws on ${this}...</span>`);
@@ -100,12 +102,7 @@ rt.def("/mob/living/simple_animal/drone/proc/attackby", function* attackby(f: Fr
 					$1 = `${this}'s`;
 				}
 				$0 = `<span class='notice'>${$0} tightens ${$1} loose screws!</span>`;
-				if (this == user) {
-					$1 = "your";
-				} else {
-					$1 = `${this}'s`;
-				}
-				this.visible_message($0, `<span class='notice'>You tighten ${$1} loose screws.</span>`);
+				this.visible_message($0, `<span class='notice'>You tighten ${(this == user) ? "your" : `${this}'s`} loose screws.</span>`);
 			} else {
 				to_chat(user, `<span class='warning'>You need to remain still to tighten ${this}'s screws!</span>`);
 			}
@@ -139,7 +136,6 @@ rt.def("/mob/living/simple_animal/drone/proc/getarmor", function getarmor(f: Fra
 
 // interaction.dm:119
 rt.def("/mob/living/simple_animal/drone/proc/update_drone_hack", function* update_drone_hack(f: Frame, hack: Value, clockwork: Value) {
-	let $0: any, $1: any, $2: any;
 	if (!rt.istype(this, T("/mob/living/simple_animal/drone")) || !this.mind) {
 		return f.dot;
 	}
@@ -165,14 +161,7 @@ rt.def("/mob/living/simple_animal/drone/proc/update_drone_hack", function* updat
 		this.seeStatic = 0;
 		this.ventcrawler = VENTCRAWLER_NONE;
 		this.speed = 1;
-		$0 = this;
-		$1 = this.key;
-		if (clockwork) {
-			$2 = "serving Ratvar";
-		} else {
-			$2 = "destroying the station";
-		}
-		message_admins(`${$0} (${$1}) became a hacked drone hellbent on ${$2}!`);
+		message_admins(`${this} (${this.key}) became a hacked drone hellbent on ${clockwork ? "serving Ratvar" : "destroying the station"}!`);
 	} else {
 		if (!this.hacked) {
 			return f.dot;

@@ -27,7 +27,8 @@ rt.def("/datum/reagent/consumable/ethanol/proc/on_mob_life", function* on_mob_li
 
 // alcohol_reagents.dm:44
 rt.def("/datum/reagent/consumable/ethanol/proc/reaction_obj", function reaction_obj(f: Frame, O: Value, reac_volume: Value) {
-	let paperaffected: Value = null, affectedbook: Value = null;
+	let paperaffected: Value = null;
+	let affectedbook: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/paper"))) {
 		(paperaffected = O).clearpaper();
 		to_chat(f.usr, `<span class='notice'>${paperaffected}'s ink washes away.</span>`);
@@ -45,7 +46,10 @@ rt.def("/datum/reagent/consumable/ethanol/proc/reaction_obj", function reaction_
 
 // alcohol_reagents.dm:58
 rt.def("/datum/reagent/consumable/ethanol/proc/reaction_mob", function* reaction_mob(f: Frame) {
-	let C: Value = null, power_multiplier: Value = null, s: Value = null, S: Value = null;
+	let C: Value = null;
+	let power_multiplier: Value = null;
+	let s: Value = null;
+	let S: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = TOUCH;
 	}

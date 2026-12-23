@@ -184,7 +184,8 @@ rt.def("/datum/status_effect/maniamotor/proc/Destroy", function* Destroy(f: Fram
 // debuffs.dm:171
 rt.def("/datum/status_effect/maniamotor/proc/tick", function* tick(f: Frame) {
 	let pickedmessage: Value = null;
-	let $0: any, $1: any, $2: any;
+	let owner: Value = null;
+	let $2: any;
 	let is_servant: Value = is_servant_of_ratvar(this.owner);
 	let span_part: Value = this.severity > 50 ? "" : "_small";
 	if (!this.motor || this.motor.gc_destroyed) {
@@ -200,14 +201,13 @@ rt.def("/datum/status_effect/maniamotor/proc/tick", function* tick(f: Frame) {
 				to_chat(this.owner, `<span class='sevtug${span_part}'>"${text2ratvar(pick(GLOB.turnoff_messages))}"</span>`);
 			} else {
 				pickedmessage = pick(GLOB.powerloss_messages);
-				$0 = this.owner;
-				$1 = span_part;
+				owner = this.owner;
 				if (rt.index(GLOB.powerloss_messages, pickedmessage)) {
 					$2 = `${text2ratvar(pickedmessage)}`;
 				} else {
 					$2 = pickedmessage;
 				}
-				to_chat($0, `<span class='sevtug${$1}'>${$2}</span>`);
+				to_chat(owner, `<span class='sevtug${span_part}'>${$2}</span>`);
 			}
 			this.warned_turnoff = 1;
 		}
@@ -405,7 +405,8 @@ rt.def("/datum/status_effect/saw_bleed/proc/add_bleed", function* add_bleed(f: F
 
 // debuffs.dm:335
 rt.def("/datum/status_effect/saw_bleed/proc/on_remove", function* on_remove(f: Frame) {
-	let _T: Value = null, d: Value = null;
+	let _T: Value = null;
+	let d: Value = null;
 	if (this.needs_to_bleed) {
 		yield* new_(T("/obj/effect/temp_visual/bleed/explode"), (_T = rt.getStep(f, this.owner, 0)));
 		for (d of each(GLOB.alldirs)) {

@@ -33,7 +33,8 @@ rt.def("/obj/item/drone_shell/proc/Destroy", function* Destroy(f: Frame) {
 
 // drones_as_items.dm:31
 rt.def("/obj/item/drone_shell/proc/attack_ghost", function* attack_ghost(f: Frame, user: Value) {
-	let be_drone: Value = null, D: Value = null;
+	let be_drone: Value = null;
+	let D: Value = null;
 	if (jobban_isbanned(user, "drone")) {
 		return f.dot;
 	}

@@ -30,7 +30,10 @@ rt.def("/datum/clockwork_scripture/create_object/ark_of_the_clockwork_justiciar/
 
 // scripture_judgement.dm:26
 rt.def("/datum/clockwork_scripture/create_object/ark_of_the_clockwork_justiciar/proc/check_special_requirements", function check_special_requirements(f: Frame) {
-	let G: Value = null, gate_area: Value = null, A: Value = null, _T: Value = null;
+	let G: Value = null;
+	let gate_area: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	if (!this.slab.no_cost) {
 		if (GLOB.ratvar_awakens) {
 			to_chat(this.invoker, "<span class='big_brass'>\"I am already here, idiot.\"</span>");

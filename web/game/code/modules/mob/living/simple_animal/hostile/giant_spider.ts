@@ -210,7 +210,10 @@ rt.tail("/mob/living/simple_animal/hostile/poison/giant_spider/nurse/proc/GiveUp
 
 // giant_spider.dm:152
 rt.def("/mob/living/simple_animal/hostile/poison/giant_spider/nurse/proc/handle_automated_action", function* handle_automated_action(f: Frame) {
-	let can_see: Value = null, C: Value = null, W: Value = null, O: Value = null;
+	let can_see: Value = null;
+	let C: Value = null;
+	let W: Value = null;
+	let O: Value = null;
 	if (yield* parent_proc()) {
 		can_see = view(this, 10);
 		if (!this.busy && prob(30)) {
@@ -275,7 +278,11 @@ rt.def("/mob/living/simple_animal/hostile/poison/giant_spider/verb/Web", functio
 
 // giant_spider.dm:221
 rt.def("/mob/living/simple_animal/hostile/poison/giant_spider/nurse/verb/Wrap", function* Wrap(f: Frame) {
-	let choices: Value = null, L: Value = null, O: Value = null, temp_input: Value = null, C: Value = null;
+	let choices: Value = null;
+	let L: Value = null;
+	let O: Value = null;
+	let temp_input: Value = null;
+	let C: Value = null;
 	if (this.stat == 2) {
 		return f.dot;
 	}

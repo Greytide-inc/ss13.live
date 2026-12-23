@@ -198,7 +198,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalroundstart_species", functi
 
 // mobs.dm:174
 rt.def("/proc/add_logs", function add_logs(f: Frame, user: Value, target: Value, what_done: Value, object: Value, addition: Value) {
-	let living_target: Value = null, message: Value = null;
+	let living_target: Value = null;
+	let message: Value = null;
 	let attack_location: Value = rt.getStep(f, target, 0);
 	let is_mob_user: Value = (user && rt.index(GLOB.typecache_mob, user.type));
 	let is_mob_target: Value = (target && rt.index(GLOB.typecache_mob, target.type));
@@ -314,7 +315,8 @@ rt.def("/mob/living/proc/break_do_after_checks", function break_do_after_checks(
 
 // mobs.dm:276
 rt.def("/proc/do_after", function* do_after(f: Frame, user: Value, delay: Value, needhand: Value, target: Value, progress: Value, extra_checks: Value) {
-	let Tloc: Value = null, progbar: Value = null;
+	let Tloc: Value = null;
+	let progbar: Value = null;
 	needhand ??= 1;
 	progress ??= 1;
 	if (!user) {
@@ -378,7 +380,9 @@ rt.def("/proc/do_after", function* do_after(f: Frame, user: Value, delay: Value,
 
 // mobs.dm:333
 rt.def("/proc/do_after_mob", function* do_after_mob(f: Frame, user: Value, targets: Value, time: Value, uninterruptible: Value, progress: Value, extra_checks: Value) {
-	let target: Value = null, progbar: Value = null, target_7: Value = null;
+	let target: Value = null;
+	let progbar: Value = null;
+	let target_7: Value = null;
 	time ??= 30;
 	uninterruptible ??= 0;
 	progress ??= 1;
@@ -446,7 +450,9 @@ rt.def("/proc/is_species", function is_species(f: Frame, A: Value, species_datum
 
 // mobs.dm:385
 rt.def("/proc/spawn_atom_to_turf", function* spawn_atom_to_turf(f: Frame, spawn_type: Value, target: Value, amount: Value, admin_spawn: Value) {
-	let _T: Value = null, j: Value = null, X: Value = null;
+	let _T: Value = null;
+	let j: Value = null;
+	let X: Value = null;
 	let $e: any;
 	admin_spawn ??= 0;
 	if (!(_T = rt.getStep(f, target, 0))) {
@@ -463,7 +469,9 @@ rt.def("/proc/spawn_atom_to_turf", function* spawn_atom_to_turf(f: Frame, spawn_
 
 // mobs.dm:394
 rt.def("/proc/spawn_and_random_walk", function* spawn_and_random_walk(f: Frame, spawn_type: Value, target: Value, amount: Value, walk_chance: Value, max_walk: Value, always_max_walk: Value, admin_spawn: Value) {
-	let j: Value = null, X: Value = null, i: Value = null;
+	let j: Value = null;
+	let X: Value = null;
+	let i: Value = null;
 	let $e: any;
 	walk_chance ??= 100;
 	max_walk ??= 3;
@@ -499,8 +507,12 @@ rt.def("/proc/spawn_and_random_walk", function* spawn_and_random_walk(f: Frame, 
 
 // mobs.dm:413
 rt.def("/proc/deadchat_broadcast", function* deadchat_broadcast(f: Frame, message: Value, follow_target: Value, turf_target: Value, speaker_key: Value, message_type: Value) {
-	let M: Value = null, prefs: Value = null, adminoverride: Value = null, rendered_message: Value = null, F: Value = null, turf_link: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let prefs: Value = null;
+	let adminoverride: Value = null;
+	let rendered_message: Value = null;
+	let F: Value = null;
+	let turf_link: Value = null;
 	message_type ??= "regular-deadchat";
 	for (M of each(GLOB.player_list, T("/mob"))) {
 		prefs = null;

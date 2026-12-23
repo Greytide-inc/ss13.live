@@ -96,7 +96,8 @@ rt.def("/obj/machinery/computer/camera_advanced/base_construction/proc/Initializ
 
 // aux_base_camera.dm:66
 rt.def("/obj/machinery/computer/camera_advanced/base_construction/proc/CreateEye", function* CreateEye(f: Frame) {
-	let spawn_spot: Value = null, ABC: Value = null;
+	let spawn_spot: Value = null;
+	let ABC: Value = null;
 	for (ABC of each(GLOB.machines, T("/obj/machinery/computer/auxillary_base"))) {
 		if (rt.istype(get_area(ABC), T("/area/shuttle/auxillary_base"))) {
 			this.found_aux_console = ABC;

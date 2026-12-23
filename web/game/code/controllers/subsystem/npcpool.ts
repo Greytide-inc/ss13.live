@@ -82,8 +82,19 @@ rt.def("/datum/controller/subsystem/npcpool/proc/npc_z_asleep", function npc_z_a
 
 // npcpool.dm:48
 rt.def("/datum/controller/subsystem/npcpool/proc/fire", function fire(f: Frame, resumed: Value) {
-	let C: Value = null, _T: Value = null, SA: Value = null, thing: Value = null, checkInRange: Value = null, check: Value = null, candidate: Value = null, helpProb: Value = null, chfac: Value = null, canfac: Value = null, facCount: Value = null, C_8: Value = null;
-	let $0: any, $e: any;
+	let C: Value = null;
+	let _T: Value = null;
+	let SA: Value = null;
+	let thing: Value = null;
+	let checkInRange: Value = null;
+	let check: Value = null;
+	let candidate: Value = null;
+	let helpProb: Value = null;
+	let chfac: Value = null;
+	let canfac: Value = null;
+	let facCount: Value = null;
+	let C_8: Value = null;
+	let $0: any;
 	resumed ??= 0;
 	if (!resumed) {
 		this.currentrun = this.beat_take(GLOB.simple_animals);

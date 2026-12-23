@@ -87,7 +87,10 @@ rt.def("/obj/item/toy/crayon/proc/New", function* New(f: Frame) {
 
 // crayons.dm:93
 rt.def("/obj/item/toy/crayon/proc/refill", function* refill(f: Frame) {
-	let key: Value = null, reagent: Value = null, weight: Value = null, amount: Value = null;
+	let key: Value = null;
+	let reagent: Value = null;
+	let weight: Value = null;
+	let amount: Value = null;
 	if (this.charges == -1) {
 		this.charges_left = 100;
 	} else {
@@ -178,25 +181,23 @@ rt.type(9663, "/obj/item/toy/crayon/spraycan", "/obj/item/toy/crayon", {
 
 // crayons.dm:152
 rt.def("/obj/item/toy/crayon/spraycan/proc/AltClick", function AltClick(f: Frame, user: Value) {
-	let $2: any;
 	if (!this.has_cap) return f.dot;
 	this.is_capped = (!this.is_capped ? 1 : 0);
-	let $0: any = user;
-	let $1: any = this;
-	if (this.is_capped) {
-
-		$2 = "on";
-	} else {
-		$2 = "off";
-	}
-	to_chat($0, `<span class='notice'>The cap on ${$1} is now ${$2}.</span>`);
+	to_chat(user, `<span class='notice'>The cap on ${this} is now ${this.is_capped ? "on" : "off"}.</span>`);
 	this.update_icon();
 	return f.dot;
 });
 
 // crayons.dm:157
 rt.def("/obj/item/toy/crayon/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, _g: Value = null, glh: Value = null, L: Value = null, N: Value = null, O: Value = null, R: Value = null, i: Value = null;
+	let data: Value = null;
+	let _g: Value = null;
+	let glh: Value = null;
+	let L: Value = null;
+	let N: Value = null;
+	let O: Value = null;
+	let R: Value = null;
+	let i: Value = null;
 	rt.setAt((data = list()), "drawables", list());
 	let D: Value = rt.at(data, "drawables");
 	let g_items: Value = list();
@@ -245,7 +246,8 @@ rt.def("/obj/item/toy/crayon/proc/ui_data", function ui_data(f: Frame) {
 
 // crayons.dm:207
 rt.def("/obj/item/toy/crayon/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let stencil: Value = null, txt: Value = null;
+	let stencil: Value = null;
+	let txt: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -295,8 +297,10 @@ rt.def("/obj/item/toy/crayon/proc/crayon_text_strip", function crayon_text_strip
 
 // crayons.dm:246
 rt.def("/obj/item/toy/crayon/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let graf_rot: Value = null, left: Value = null, right: Value = null, t: Value = null;
-	let $e: any;
+	let graf_rot: Value = null;
+	let left: Value = null;
+	let right: Value = null;
+	let t: Value = null;
 	if (!proximity || !this.check_allowed_items(target)) {
 		return f.dot;
 	}
@@ -428,7 +432,8 @@ rt.def("/obj/item/toy/crayon/proc/afterattack", function* afterattack(f: Frame, 
 
 // crayons.dm:376
 rt.def("/obj/item/toy/crayon/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let eaten: Value = null, fraction: Value = null;
+	let eaten: Value = null;
+	let fraction: Value = null;
 	if (this.edible && M == user) {
 		to_chat(user, `You take a bite of the ${this.name}. Delicious!`);
 		eaten = (yield* this.use_charges(5));
@@ -446,7 +451,10 @@ rt.def("/obj/item/toy/crayon/proc/attack", function* attack(f: Frame, M: Value, 
 
 // crayons.dm:391
 rt.def("/obj/item/toy/crayon/proc/can_claim_for_gang", function can_claim_for_gang(f: Frame, user: Value, target: Value) {
-	let A: Value = null, G: Value = null, apc: Value = null, occupying_gang: Value = null;
+	let A: Value = null;
+	let G: Value = null;
+	let apc: Value = null;
+	let occupying_gang: Value = null;
 	if (!(A = get_area(target)) || A.z != ZLEVEL_STATION || !A.valid_territory) {
 		to_chat(user, `<span class='warning'>${A} is unsuitable for tagging.</span>`);
 		return 0;
@@ -687,11 +695,11 @@ rt.def("/obj/item/weapon/storage/crayons/proc/update_icon", function update_icon
 rt.def("/obj/item/weapon/storage/crayons/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
 	let C: Value = null;
 	if (rt.istype(W, T("/obj/item/toy/crayon"))) {
-		const item_color_2 = (C = W).item_color;
-		if (item_color_2 === "mime") {
+		const item_color = (C = W).item_color;
+		if (item_color === "mime") {
 			to_chat(f.usr, "This crayon is too sad to be contained in this box.");
 			return f.dot;
-		} else if (item_color_2 === "rainbow") {
+		} else if (item_color === "rainbow") {
 			to_chat(f.usr, "This crayon is too powerful to be contained in this box.");
 			return f.dot;
 		}
@@ -713,7 +721,8 @@ rt.def("/obj/item/toy/crayon/spraycan/proc/<init>", function _init_(f: Frame) {
 
 // crayons.dm:572
 rt.def("/obj/item/toy/crayon/spraycan/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
-	let used: Value = null, fraction: Value = null;
+	let used: Value = null;
+	let fraction: Value = null;
 	let H: Value = user;
 	if (this.is_capped || !this.actually_paints) {
 		user.visible_message(`<span class='suicide'>${user} shakes up ${this} with a rattle and lifts it to ${user.p_their()} mouth, but nothing happens!</span>`);
@@ -766,7 +775,10 @@ rt.def("/obj/item/toy/crayon/spraycan/proc/examine", function examine(f: Frame, 
 
 // crayons.dm:614
 rt.def("/obj/item/toy/crayon/spraycan/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let C: Value = null, H: Value = null, fraction: Value = null, fraction_0: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let fraction: Value = null;
+	let fraction_0: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}
@@ -827,17 +839,12 @@ rt.def("/obj/item/toy/crayon/spraycan/proc/afterattack", function* afterattack(f
 // crayons.dm:670
 rt.def("/obj/item/toy/crayon/spraycan/proc/update_icon", function update_icon(f: Frame) {
 	let spray_overlay: Value = null;
-	let $0: any, $1: any;
+	let icon_value: Value = null;
 	this.icon_state = this.is_capped ? this.icon_capped : this.icon_uncapped;
 	if (!this.use_overlays) return f.dot;
 	this.cut_overlays();
-	$0 = rt.rsc("icons/obj/crayons.dmi");
-	if (this.is_capped) {
-		$1 = "spraycan_cap_colors";
-	} else {
-		$1 = "spraycan_colors";
-	}
-	(spray_overlay = mutable_appearance($0, `${$1}`)).color = this.paint_color;
+	icon_value = rt.rsc("icons/obj/crayons.dmi");
+	(spray_overlay = mutable_appearance(icon_value, `${this.is_capped ? "spraycan_cap_colors" : "spraycan_colors"}`)).color = this.paint_color;
 	this.add_overlay(spray_overlay);
 	return f.dot;
 });

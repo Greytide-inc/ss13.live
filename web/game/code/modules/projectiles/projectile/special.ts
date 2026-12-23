@@ -81,7 +81,8 @@ rt.type(8842, "/obj/item/projectile/bullet/a84mm", "/obj/item/projectile/bullet"
 
 // special.dm:56
 rt.def("/obj/item/projectile/bullet/a84mm/proc/on_hit", function* on_hit(f: Frame) {
-	let M: Value = null, S: Value = null;
+	let M: Value = null;
+	let S: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -280,7 +281,9 @@ rt.type(8919, "/obj/item/projectile/plasma", "/obj/item/projectile", {
 
 // special.dm:209
 rt.def("/obj/item/projectile/plasma/proc/Initialize", function* Initialize(f: Frame) {
-	let proj_turf: Value = null, environment: Value = null, pressure: Value = null;
+	let proj_turf: Value = null;
+	let environment: Value = null;
+	let pressure: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!isturf((proj_turf = rt.getStep(f, this, 0)))) {
 		return f.dot;
@@ -338,7 +341,9 @@ rt.def("/obj/item/projectile/gravityrepulse/proc/Initialize", function* Initiali
 
 // special.dm:269
 rt.def("/obj/item/projectile/gravityrepulse/proc/on_hit", function* on_hit(f: Frame) {
-	let A: Value = null, throwtarget: Value = null, F: Value = null;
+	let A: Value = null;
+	let throwtarget: Value = null;
+	let F: Value = null;
 	f.dot = (yield* parent_proc());
 	this.T = rt.getStep(f, this, 0);
 	for (A of each(range(this.T, this.power), T("/atom/movable"))) {
@@ -387,7 +392,8 @@ rt.def("/obj/item/projectile/gravityattract/proc/Initialize", function* Initiali
 
 // special.dm:300
 rt.def("/obj/item/projectile/gravityattract/proc/on_hit", function* on_hit(f: Frame) {
-	let A: Value = null, F: Value = null;
+	let A: Value = null;
+	let F: Value = null;
 	f.dot = (yield* parent_proc());
 	this.T = rt.getStep(f, this, 0);
 	for (A of each(range(this.T, this.power), T("/atom/movable"))) {
@@ -435,7 +441,8 @@ rt.def("/obj/item/projectile/gravitychaos/proc/Initialize", function* Initialize
 
 // special.dm:330
 rt.def("/obj/item/projectile/gravitychaos/proc/on_hit", function* on_hit(f: Frame) {
-	let A: Value = null, Z: Value = null;
+	let A: Value = null;
+	let Z: Value = null;
 	f.dot = (yield* parent_proc());
 	this.T = rt.getStep(f, this, 0);
 	for (A of each(range(this.T, this.power), T("/atom/movable"))) {

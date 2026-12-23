@@ -46,7 +46,9 @@ rt.def("/obj/item/weapon/circuitboard/machine/circuit_imprinter/proc/<init>", fu
 
 // circuitprinter.dm:51
 rt.def("/obj/machinery/r_n_d/circuit_imprinter/proc/RefreshParts", function* RefreshParts(f: Frame) {
-	let G: Value = null, M: Value = null, M_1: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let M_1: Value = null;
 	this.reagents.maximum_volume = 0;
 	for (G of each(this.component_parts, T("/obj/item/weapon/reagent_containers/glass"))) {
 		this.reagents.maximum_volume += G.volume;
@@ -101,7 +103,11 @@ rt.def("/obj/machinery/r_n_d/circuit_imprinter/proc/disconnect_console", functio
 
 // circuitprinter.dm:92
 rt.def("/obj/machinery/r_n_d/circuit_imprinter/proc/Insert_Item", function* Insert_Item(f: Frame, O: Value, user: Value) {
-	let sheet_material: Value = null, stack: Value = null, amount: Value = null, amount_inserted: Value = null, bs_material: Value = null;
+	let sheet_material: Value = null;
+	let stack: Value = null;
+	let amount: Value = null;
+	let amount_inserted: Value = null;
+	let bs_material: Value = null;
 	if (rt.istype(O, T("/obj/item/stack/sheet"))) {
 		f.dot = 1;
 		if (!this.is_insertion_ready(user)) {

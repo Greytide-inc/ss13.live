@@ -204,7 +204,8 @@ rt.def("/mob/living/simple_animal/slaughter/laughter/proc/ex_act", function* ex_
 
 // slaughter.dm:168
 rt.def("/mob/living/simple_animal/slaughter/laughter/proc/release_friends", function* release_friends(f: Frame) {
-	let M: Value = null, _T: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	if (!this.consumed_mobs) {
 		return f.dot;
 	}

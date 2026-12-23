@@ -46,7 +46,10 @@ rt.def("/datum/mapGeneratorModule/proc/generate", function* generate(f: Frame) {
 
 // mapGeneratorModule.dm:30
 rt.def("/datum/mapGeneratorModule/proc/place", function* place(f: Frame, _T: Value) {
-	let turfPath: Value = null, F: Value = null, atomPath: Value = null, M: Value = null;
+	let turfPath: Value = null;
+	let F: Value = null;
+	let atomPath: Value = null;
+	let M: Value = null;
 	if (!_T) {
 		return 0;
 	}

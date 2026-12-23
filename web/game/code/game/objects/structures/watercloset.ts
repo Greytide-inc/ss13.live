@@ -27,7 +27,9 @@ rt.def("/obj/structure/toilet/proc/Initialize", function Initialize(f: Frame) {
 
 // watercloset.dm:22
 rt.def("/obj/structure/toilet/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let GM: Value = null, C: Value = null, I: Value = null;
+	let GM: Value = null;
+	let C: Value = null;
+	let I: Value = null;
 	if (this.swirlie) {
 		user.changeNext_move(8);
 		playsound(this.loc, "swing_hit", 25, 1);
@@ -94,32 +96,19 @@ rt.def("/obj/structure/toilet/proc/update_icon", function update_icon(f: Frame) 
 // watercloset.dm:75
 rt.def("/obj/structure/toilet/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
 	let RG: Value = null;
-	let $0: any, $1: any, $2: any;
+	let $1: any;
 	if (rt.istype(I, T("/obj/item/weapon/crowbar"))) {
-		$0 = user;
 		if (this.cistern) {
 			$1 = "replace the lid on the cistern";
 		} else {
 			$1 = "lift the lid off the cistern";
 		}
-		to_chat($0, `<span class='notice'>You start to ${$1}...</span>`);
+		to_chat(user, `<span class='notice'>You start to ${$1}...</span>`);
 		playsound(this.loc, rt.rsc("sound/effects/stonedoor_openclose.ogg"), 50, 1);
 		if (yield* do_after(user, 30 * I.toolspeed, { target: this })) {
-			$0 = user;
 			$1 = user;
-			if (this.cistern) {
-
-				$2 = "replaces the lid on the cistern";
-			} else {
-				$2 = "lifts the lid off the cistern";
-			}
-			$1 = `${$1} ${$2}!`;
-			if (this.cistern) {
-				$2 = "replace the lid on the cistern";
-			} else {
-				$2 = "lift the lid off the cistern";
-			}
-			$0.visible_message($1, `<span class='notice'>You ${$2}!</span>`, "<span class='italics'>You hear grinding porcelain.</span>");
+			$1 = `${$1} ${this.cistern ? "replaces the lid on the cistern" : "lifts the lid off the cistern"}!`;
+			user.visible_message($1, `<span class='notice'>You ${this.cistern ? "replace the lid on the cistern" : "lift the lid off the cistern"}!</span>`, "<span class='italics'>You hear grinding porcelain.</span>");
 			this.cistern = (!this.cistern ? 1 : 0);
 			yield* this.update_icon();
 		}
@@ -223,32 +212,19 @@ rt.def("/obj/structure/urinal/proc/attack_hand", function* attack_hand(f: Frame,
 
 // watercloset.dm:163
 rt.def("/obj/structure/urinal/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let $0: any, $1: any, $2: any;
+	let $1: any;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
-		$0 = user;
 		if (this.exposed) {
 			$1 = "screw the cap back into place";
 		} else {
 			$1 = "unscrew the cap to the drain protector";
 		}
-		to_chat($0, `<span class='notice'>You start to ${$1}...</span>`);
+		to_chat(user, `<span class='notice'>You start to ${$1}...</span>`);
 		playsound(this.loc, rt.rsc("sound/effects/stonedoor_openclose.ogg"), 50, 1);
 		if (yield* do_after(user, 20 * I.toolspeed, { target: this })) {
-			$0 = user;
 			$1 = user;
-			if (this.exposed) {
-
-				$2 = "screws the cap back into place";
-			} else {
-				$2 = "unscrew the cap to the drain protector";
-			}
-			$1 = `${$1} ${$2}!`;
-			if (this.exposed) {
-				$2 = "screw the cap back into place";
-			} else {
-				$2 = "unscrew the cap on the drain";
-			}
-			$0.visible_message($1, `<span class='notice'>You ${$2}!</span>`, "<span class='italics'>You hear metal and squishing noises.</span>");
+			$1 = `${$1} ${this.exposed ? "screws the cap back into place" : "unscrew the cap to the drain protector"}!`;
+			user.visible_message($1, `<span class='notice'>You ${this.exposed ? "screw the cap back into place" : "unscrew the cap on the drain"}!</span>`, "<span class='italics'>You hear metal and squishing noises.</span>");
 			this.exposed = (!this.exposed ? 1 : 0);
 		}
 	} else {
@@ -304,7 +280,9 @@ rt.type(10879, "/obj/machinery/shower", "/obj/machinery", {
 
 // watercloset.dm:216
 rt.def("/obj/machinery/shower/proc/attack_hand", function* attack_hand(f: Frame, M: Value) {
-	let G: Value = null, L: Value = null, tile: Value = null;
+	let G: Value = null;
+	let L: Value = null;
+	let tile: Value = null;
 	this.on = (!this.on ? 1 : 0);
 	yield* this.update_icon();
 	yield* this.add_fingerprint(M);
@@ -391,7 +369,8 @@ rt.tail("/obj/machinery/shower/proc/update_icon: spawn at game/objects/structure
 
 // watercloset.dm:278
 rt.def("/obj/machinery/shower/proc/Crossed", function* Crossed(f: Frame, O: Value) {
-	let L: Value = null, C: Value = null;
+	let L: Value = null;
+	let C: Value = null;
 	yield* parent_proc();
 	if (!this.on) return f.dot;
 	if (rt.istype(O, T("/mob/living"))) {
@@ -430,7 +409,14 @@ rt.def("/obj/machinery/shower/proc/wash_turf", function* wash_turf(f: Frame) {
 
 // watercloset.dm:308
 rt.def("/obj/machinery/shower/proc/wash_mob", function* wash_mob(f: Frame, L: Value) {
-	let M: Value = null, I: Value = null, H: Value = null, washgloves: Value = null, washshoes: Value = null, washmask: Value = null, washears: Value = null, washglasses: Value = null;
+	let M: Value = null;
+	let I: Value = null;
+	let H: Value = null;
+	let washgloves: Value = null;
+	let washshoes: Value = null;
+	let washmask: Value = null;
+	let washears: Value = null;
+	let washglasses: Value = null;
 	L.wash_cream();
 	yield* L.ExtinguishMob();
 	yield* L.adjust_fire_stacks(-20);
@@ -533,7 +519,8 @@ rt.def("/obj/machinery/shower/proc/wash_mob", function* wash_mob(f: Frame, L: Va
 
 // watercloset.dm:384
 rt.def("/obj/machinery/shower/proc/process", function* process(f: Frame) {
-	let G: Value = null, L: Value = null;
+	let G: Value = null;
+	let L: Value = null;
 	if (!this.on) return f.dot;
 	yield* this.wash_turf();
 	for (G of each(this.loc, T("/atom/movable"))) {
@@ -581,7 +568,6 @@ rt.type(12893, "/obj/structure/sink", "/obj/structure", {
 // watercloset.dm:428
 rt.def("/obj/structure/sink/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
 	let H: Value = null;
-	let $2: any;
 	if (!user || !rt.istype(user, T("/mob/living"))) {
 		return f.dot;
 	}
@@ -600,37 +586,18 @@ rt.def("/obj/structure/sink/proc/attack_hand", function* attack_hand(f: Frame, u
 	if (rt.isIn(f, selected_area, list("head", "mouth", "eyes"))) {
 		washing_face = 1;
 	}
-	let $0: any = user;
 	let $1: any = user;
-	if (washing_face) {
-
-		$2 = "face";
-	} else {
-		$2 = "hands";
-	}
-	$1 = `<span class='notice'>${$1} starts washing their ${$2}...</span>`;
-	if (washing_face) {
-		$2 = "face";
-	} else {
-		$2 = "hands";
-	}
-	$0.visible_message($1, `<span class='notice'>You start washing your ${$2}...</span>`);
+	$1 = `<span class='notice'>${$1} starts washing their ${washing_face ? "face" : "hands"}...</span>`;
+	user.visible_message($1, `<span class='notice'>You start washing your ${washing_face ? "face" : "hands"}...</span>`);
 	this.busy = 1;
 	if (!(yield* do_after(user, 40, { target: this }))) {
 		this.busy = 0;
 		return f.dot;
 	}
 	this.busy = 0;
-	$0 = user;
 	$1 = user;
-	if (washing_face) {
-
-		$2 = "face";
-	} else {
-		$2 = "hands";
-	}
-	$1 = `<span class='notice'>${$1} washes their ${$2} using ${this}.</span>`;
-	$0.visible_message($1, `<span class='notice'>You wash your ${washing_face ? "face" : "hands"} using ${this}.</span>`);
+	$1 = `<span class='notice'>${$1} washes their ${washing_face ? "face" : "hands"} using ${this}.</span>`;
+	user.visible_message($1, `<span class='notice'>You wash your ${washing_face ? "face" : "hands"} using ${this}.</span>`);
 	if (washing_face) {
 		if (rt.istype(user, T("/mob/living/carbon/human"))) {
 			(H = user).lip_style = null;
@@ -647,7 +614,10 @@ rt.def("/obj/structure/sink/proc/attack_hand", function* attack_hand(f: Frame, u
 
 // watercloset.dm:468
 rt.def("/obj/structure/sink/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let RG: Value = null, B: Value = null, stunforce: Value = null, G: Value = null;
+	let RG: Value = null;
+	let B: Value = null;
+	let stunforce: Value = null;
+	let G: Value = null;
 	if (this.busy) {
 		to_chat(user, "<span class='warning'>Someone's already washing here!</span>");
 		return f.dot;

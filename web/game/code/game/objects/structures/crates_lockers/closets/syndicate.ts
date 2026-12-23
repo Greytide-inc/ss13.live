@@ -48,7 +48,8 @@ rt.type(12346, "/obj/structure/closet/syndicate/resources", "/obj/structure/clos
 
 // syndicate.dm:36
 rt.def("/obj/structure/closet/syndicate/resources/proc/PopulateContents", function* PopulateContents(f: Frame) {
-	let pickednum: Value = null, _P: Value = null;
+	let pickednum: Value = null;
+	let _P: Value = null;
 	yield* parent_proc();
 	let common_min: Value = 30;
 	let common_max: Value = 50;
@@ -100,7 +101,8 @@ rt.type(12347, "/obj/structure/closet/syndicate/resources/everything", "/obj/str
 
 // syndicate.dm:101
 rt.def("/obj/structure/closet/syndicate/resources/everything/proc/PopulateContents", function* PopulateContents(f: Frame) {
-	let res: Value = null, R: Value = null;
+	let res: Value = null;
+	let R: Value = null;
 	let resources: Value = list(T("/obj/item/stack/sheet/metal"), T("/obj/item/stack/sheet/glass"), T("/obj/item/stack/sheet/mineral/gold"), T("/obj/item/stack/sheet/mineral/silver"), T("/obj/item/stack/sheet/mineral/plasma"), T("/obj/item/stack/sheet/mineral/uranium"), T("/obj/item/stack/sheet/mineral/diamond"), T("/obj/item/stack/sheet/mineral/bananium"), T("/obj/item/stack/sheet/plasteel"), T("/obj/item/stack/sheet/mineral/titanium"), T("/obj/item/stack/sheet/mineral/plastitanium"), T("/obj/item/stack/rods"));
 	let i: Value = 0;
 	while (i < 2) {

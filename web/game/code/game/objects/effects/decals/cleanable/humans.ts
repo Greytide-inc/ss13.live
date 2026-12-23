@@ -111,7 +111,9 @@ rt.def("/obj/effect/decal/cleanable/blood/gibs/proc/Initialize", function* Initi
 
 // humans.dm:72
 rt.def("/obj/effect/decal/cleanable/blood/gibs/proc/streak", function* streak(f: Frame, directions: Value) {
-	let b: Value = null, D: Value = null, ND: Value = null;
+	let b: Value = null;
+	let D: Value = null;
+	let ND: Value = null;
 	let direction: Value = pick(directions);
 	let i: Value = 0;
 	while (i < rt.op(f, "PickWeighted", [4], [100, 1, 200, 2, 150, 3, 100, 50])) {
@@ -182,7 +184,8 @@ rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/<init>", function _ini
 
 // humans.dm:140
 rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/Crossed", function Crossed(f: Frame, O: Value) {
-	let H: Value = null, S: Value = null;
+	let H: Value = null;
+	let S: Value = null;
 	if (rt.istype(O, T("/mob/living/carbon/human"))) {
 		H = O;
 		if ((S = H.shoes) && rt.index(S.bloody_shoes, this.blood_state)) {
@@ -197,7 +200,8 @@ rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/Crossed", function Cro
 
 // humans.dm:150
 rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/Uncrossed", function Uncrossed(f: Frame, O: Value) {
-	let H: Value = null, S: Value = null;
+	let H: Value = null;
+	let S: Value = null;
 	if (rt.istype(O, T("/mob/living/carbon/human"))) {
 		H = O;
 		if ((S = H.shoes) && rt.index(S.bloody_shoes, this.blood_state)) {
@@ -212,7 +216,8 @@ rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/Uncrossed", function U
 
 // humans.dm:160
 rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/update_icon", function update_icon(f: Frame) {
-	let Ddir: Value = null, bloodstep_overlay: Value = null;
+	let Ddir: Value = null;
+	let bloodstep_overlay: Value = null;
 	this.cut_overlays();
 	for (Ddir of each(GLOB.cardinal)) {
 		if (rt.bitAnd(this.entered_dirs, Ddir)) {
@@ -234,7 +239,8 @@ rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/update_icon", function
 
 // humans.dm:178
 rt.def("/obj/effect/decal/cleanable/blood/footprints/proc/examine", function examine(f: Frame, user: Value) {
-	let shoe: Value = null, S: Value = null;
+	let shoe: Value = null;
+	let S: Value = null;
 	f.dot = parent_proc();
 	if (rt.len(f, this.shoe_types)) {
 		f.dot += "You recognise the footprints as belonging to:\n";

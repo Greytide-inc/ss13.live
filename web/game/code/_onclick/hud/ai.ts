@@ -200,7 +200,8 @@ rt.type(11018, "/obj/screen/ai/image_take", "/obj/screen/ai", {
 
 // ai.dm:133
 rt.def("/obj/screen/ai/image_take/proc/Click", function Click(f: Frame) {
-	let AI: Value = null, R: Value = null;
+	let AI: Value = null;
+	let R: Value = null;
 	if (rt.istype(f.usr, T("/mob/living/silicon/ai"))) {
 		(AI = f.usr).aicamera.toggle_camera_mode();
 	} else {
@@ -217,7 +218,8 @@ rt.type(11019, "/obj/screen/ai/image_view", "/obj/screen/ai", {
 
 // ai.dm:145
 rt.def("/obj/screen/ai/image_view/proc/Click", function* Click(f: Frame) {
-	let AI: Value = null, R: Value = null;
+	let AI: Value = null;
+	let R: Value = null;
 	if (rt.istype(f.usr, T("/mob/living/silicon/ai"))) {
 		yield* (AI = f.usr).aicamera.viewpictures();
 	} else {

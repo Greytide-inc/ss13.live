@@ -121,7 +121,6 @@ rt.type(8518, "/obj/item/clothing/mask/cigarette", "/obj/item/clothing/mask", {
 	icon_on: "cigon",
 	icon_off: "cigoff",
 	type_butt: rt.typePath("/obj/item/weapon/cigbutt"),
-	lastHolder: null,
 	smoketime: 300,
 	chem_volume: 30,
 	list_reagents: null,
@@ -201,7 +200,9 @@ rt.def("/obj/item/clothing/mask/cigarette/proc/afterattack", function* afteratta
 
 // cigs_lighters.dm:162
 rt.def("/obj/item/clothing/mask/cigarette/proc/light", function* light(f: Frame, flavor_text: Value) {
-	let e: Value = null, _T: Value = null, M: Value = null;
+	let e: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	if (this.lit) {
 		return f.dot;
 	}
@@ -242,7 +243,8 @@ rt.def("/obj/item/clothing/mask/cigarette/proc/light", function* light(f: Frame,
 
 // cigs_lighters.dm:197
 rt.def("/obj/item/clothing/mask/cigarette/proc/handle_reagents", function* handle_reagents(f: Frame) {
-	let C: Value = null, fraction: Value = null;
+	let C: Value = null;
+	let fraction: Value = null;
 	if (!this.reagents.total_volume) return f.dot;
 	if (rt.istype(this.loc, T("/mob/living/carbon"))) {
 		C = this.loc;
@@ -485,7 +487,8 @@ rt.def("/obj/item/clothing/mask/cigarette/pipe/proc/process", function* process(
 
 // cigs_lighters.dm:410
 rt.def("/obj/item/clothing/mask/cigarette/pipe/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let G: Value = null, lighting_text: Value = null;
+	let G: Value = null;
+	let lighting_text: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/reagent_containers/food/snacks/grown"))) {
 		G = O;
 		if (!this.packeditem) {
@@ -599,7 +602,10 @@ rt.def("/obj/item/weapon/lighter/proc/set_lit", function set_lit(f: Frame, new_l
 
 // cigs_lighters.dm:509
 rt.def("/obj/item/weapon/lighter/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let prot: Value = null, H: Value = null, G: Value = null, hitzone: Value = null;
+	let prot: Value = null;
+	let H: Value = null;
+	let G: Value = null;
+	let hitzone: Value = null;
 	if (user.is_holding(this)) {
 		if (!this.lit) {
 			this.set_lit(1);
@@ -715,7 +721,8 @@ rt.type(7134, "/obj/item/weapon/rollingpaper", "/obj/item/weapon", {
 
 // cigs_lighters.dm:601
 rt.def("/obj/item/weapon/rollingpaper/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let O: Value = null, R: Value = null;
+	let O: Value = null;
+	let R: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}
@@ -878,7 +885,9 @@ rt.def("/obj/item/clothing/mask/vape/proc/dropped", function dropped(f: Frame, u
 
 // cigs_lighters.dm:730
 rt.def("/obj/item/clothing/mask/vape/proc/hand_reagents", function* hand_reagents(f: Frame) {
-	let C: Value = null, fraction: Value = null, e: Value = null;
+	let C: Value = null;
+	let fraction: Value = null;
+	let e: Value = null;
 	if (!this.reagents.total_volume) return f.dot;
 	if (rt.istype(this.loc, T("/mob/living/carbon"))) {
 		C = this.loc;
@@ -906,7 +915,8 @@ rt.def("/obj/item/clothing/mask/vape/proc/hand_reagents", function* hand_reagent
 
 // cigs_lighters.dm:752
 rt.def("/obj/item/clothing/mask/vape/proc/process", function* process(f: Frame) {
-	let s: Value = null, sp: Value = null;
+	let s: Value = null;
+	let sp: Value = null;
 	let M: Value = this.loc;
 	if (rt.istype(this.loc, T("/mob/living"))) {
 		yield* M.IgniteMob();

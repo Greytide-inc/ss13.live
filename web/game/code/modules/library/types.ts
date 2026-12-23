@@ -3,7 +3,6 @@ import * as rt from "#runtime";
 
 rt.type(7282, "/obj/item/weapon/book/manual", "/obj/item/weapon/book", {
 	icon: rt.rsc("icons/obj/library.dmi"),
-	due_date: 0,
 	unique: 1,
 });
 rt.type(7283, "/obj/item/weapon/book/manual/engineering_particle_accelerator", "/obj/item/weapon/book/manual", {

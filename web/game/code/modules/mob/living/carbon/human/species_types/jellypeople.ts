@@ -103,20 +103,14 @@ rt.def("/datum/action/innate/regenerate_limbs/proc/IsAvailable", function IsAvai
 
 // jellypeople.dm:74
 rt.def("/datum/action/innate/regenerate_limbs/proc/Activate", function* Activate(f: Frame) {
-	let limbs_to_heal: Value = null, healed_limb: Value = null;
-	let $1: any;
+	let limbs_to_heal: Value = null;
+	let healed_limb: Value = null;
 	let H: Value = this.owner;
 	if (rt.len(f, (limbs_to_heal = H.get_missing_limbs())) < 1) {
 		to_chat(H, "<span class='notice'>You feel intact enough as it is.</span>");
 		return f.dot;
 	}
-	let $0: any = H;
-	if (rt.len(f, limbs_to_heal) >= 2) {
-		$1 = "limbs";
-	} else {
-		$1 = "limb";
-	}
-	to_chat($0, `<span class='notice'>You focus intently on your missing ${$1}...</span>`);
+	to_chat(H, `<span class='notice'>You focus intently on your missing ${(rt.len(f, limbs_to_heal) >= 2) ? "limbs" : "limb"}...</span>`);
 	if (H.blood_volume >= 40 * rt.len(f, limbs_to_heal) + BLOOD_VOLUME_OKAY) {
 		yield* H.regenerate_limbs();
 		H.blood_volume -= 40 * rt.len(f, limbs_to_heal);
@@ -253,7 +247,10 @@ rt.def("/datum/action/innate/split_body/proc/Activate", function* Activate(f: Fr
 
 // jellypeople.dm:187
 rt.def("/datum/action/innate/split_body/proc/make_dupe", function* make_dupe(f: Frame) {
-	let H: Value = null, spare: Value = null, origin_datum: Value = null, spare_datum: Value = null;
+	let H: Value = null;
+	let spare: Value = null;
+	let origin_datum: Value = null;
+	let spare_datum: Value = null;
 	if (!(H = this.owner).dna || !H.dna.species) {
 		return f.dot;
 	}
@@ -304,8 +301,16 @@ rt.def("/datum/action/innate/swap_body/proc/ui_interact", function* ui_interact(
 
 // jellypeople.dm:238
 rt.def("/datum/action/innate/swap_body/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let H: Value = null, data: Value = null, b: Value = null, body: Value = null, L: Value = null, A: Value = null, stat: Value = null, current: Value = null, is_conscious: Value = null, button: Value = null;
-	let $e: any;
+	let H: Value = null;
+	let data: Value = null;
+	let b: Value = null;
+	let body: Value = null;
+	let L: Value = null;
+	let A: Value = null;
+	let stat: Value = null;
+	let current: Value = null;
+	let is_conscious: Value = null;
+	let button: Value = null;
 	if (!is_species((H = this.owner), T("/datum/species/jelly/slime"))) {
 		return f.dot;
 	}
@@ -351,8 +356,9 @@ rt.def("/datum/action/innate/swap_body/proc/ui_data", function ui_data(f: Frame,
 
 // jellypeople.dm:289
 rt.def("/datum/action/innate/swap_body/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let M: Value = null, L: Value = null, selected: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let L: Value = null;
+	let selected: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

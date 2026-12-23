@@ -89,7 +89,8 @@ rt.def("/proc/is_type_in_typecache", function is_type_in_typecache(f: Frame, A: 
 
 // _lists.dm:93
 rt.def("/proc/typecache_filter_list", function typecache_filter_list(f: Frame, atoms: Value, typecache: Value) {
-	let thing: Value = null, A: Value = null;
+	let thing: Value = null;
+	let A: Value = null;
 	f.dot = list();
 	for (thing of each(atoms)) {
 		A = thing;
@@ -102,8 +103,12 @@ rt.def("/proc/typecache_filter_list", function typecache_filter_list(f: Frame, a
 
 // _lists.dm:101
 rt.def("/proc/typecacheof", function typecacheof(f: Frame, path: Value, ignore_root_path: Value, only_root_path: Value) {
-	let types: Value = null, L: Value = null, _T: Value = null, pathlist: Value = null, _P: Value = null, _T_3: Value = null;
-	let $e: any;
+	let types: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
+	let pathlist: Value = null;
+	let _P: Value = null;
+	let _T_3: Value = null;
 	only_root_path ??= 0;
 	if (ispath(path)) {
 		types = list();
@@ -302,30 +307,28 @@ rt.def("/proc/uniqueList_inplace", function uniqueList_inplace(f: Frame, L: Valu
 
 // _lists.dm:271
 rt.def("/proc/sortKey", function* sortKey(f: Frame, L: Value, order: Value) {
-	let $1: any;
+	let cmp: Value = null;
 	order ??= 1;
-	let $0: any = L;
 	if (order >= 0) {
-		$1 = P("/proc/cmp_ckey_asc");
+		cmp = P("/proc/cmp_ckey_asc");
 	} else {
-		$1 = P("/proc/cmp_ckey_dsc");
+		cmp = P("/proc/cmp_ckey_dsc");
 	}
-	return (yield* sortTim($0, $1));
+	return (yield* sortTim(L, cmp));
 }, true);
 
 // _lists.dm:275
 rt.def("/proc/sortRecord", function* sortRecord(f: Frame, L: Value, field: Value, order: Value) {
-	let $1: any;
+	let cmp: Value = null;
 	field ??= "name";
 	order ??= 1;
 	GLOB.cmp_field = field;
-	let $0: any = L;
 	if (order >= 0) {
-		$1 = P("/proc/cmp_records_asc");
+		cmp = P("/proc/cmp_records_asc");
 	} else {
-		$1 = P("/proc/cmp_records_dsc");
+		cmp = P("/proc/cmp_records_dsc");
 	}
-	return (yield* sortTim($0, $1));
+	return (yield* sortTim(L, cmp));
 }, true);
 
 // _lists.dm:280
@@ -336,15 +339,14 @@ rt.def("/proc/sortList", function* sortList(f: Frame, L: Value, cmp: Value) {
 
 // _lists.dm:284
 rt.def("/proc/sortNames", function* sortNames(f: Frame, L: Value, order: Value) {
-	let $1: any;
+	let cmp: Value = null;
 	order ??= 1;
-	let $0: any = L;
 	if (order >= 0) {
-		$1 = P("/proc/cmp_name_asc");
+		cmp = P("/proc/cmp_name_asc");
 	} else {
-		$1 = P("/proc/cmp_name_dsc");
+		cmp = P("/proc/cmp_name_dsc");
 	}
-	return (yield* sortTim($0, $1));
+	return (yield* sortTim(L, cmp));
 }, true);
 
 // _lists.dm:309
@@ -525,7 +527,8 @@ rt.def("/proc/counterlist_normalise", function counterlist_normalise(f: Frame, L
 
 // _lists.dm:488
 rt.def("/proc/counterlist_combine", function counterlist_combine(f: Frame, L1: Value, L2: Value) {
-	let key: Value = null, other_value: Value = null;
+	let key: Value = null;
+	let other_value: Value = null;
 	for (key of each(L2)) {
 		other_value = rt.index(L2, key);
 		if (rt.isIn(f, key, L1)) {

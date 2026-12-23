@@ -47,7 +47,10 @@ rt.tail("/obj/structure/closet/cardboard/proc/relaymove: spawn at game/objects/s
 
 // cardboardbox.dm:33
 rt.def("/obj/structure/closet/cardboard/proc/open", function* open(f: Frame) {
-	let alerted: Value = null, Snake: Value = null, L: Value = null, L_1: Value = null;
+	let alerted: Value = null;
+	let Snake: Value = null;
+	let L: Value = null;
+	let L_1: Value = null;
 	let $e: any;
 	if (this.opened || !this.can_open()) {
 		return 0;

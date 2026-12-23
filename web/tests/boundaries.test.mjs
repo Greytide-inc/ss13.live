@@ -21,8 +21,10 @@ const ALLOWED = {
 const TYPE_ONLY = { render: ["worker"] };
 const VM_DIRECT = { render: ["src/vm/view-los.js"] };
 
-const files = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true })
-	.filter((e) => e.isFile() && /\.(ts|mts|mjs|js)$/.test(e.name)).map((e) => join(e.parentPath, e.name));
+const files = (dir) =>
+	readdirSync(dir, { recursive: true, withFileTypes: true })
+		.filter((e) => e.isFile() && /\.(ts|mts|mjs|js)$/.test(e.name))
+		.map((e) => join(e.parentPath, e.name));
 // static import/export ... from "x" (with "type" noted) and import("x")
 const IMPORT_RE = /(?:^|[\n;])\s*(?:import|export)\s+(type\s+)?(?:[^'"`;]*?\sfrom\s+)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;
 
@@ -30,12 +32,18 @@ const bad = [];
 const web = resolve(".");
 for (const f of files("src")) {
 	const from = relative("src", f).split("/")[0];
-	if (!(from in ALLOWED)) { bad.push(`${f}: folder src/${from} has no rule in boundaries.test.mjs`); continue; }
+	if (!(from in ALLOWED)) {
+		bad.push(`${f}: folder src/${from} has no rule in boundaries.test.mjs`);
+		continue;
+	}
 	for (const m of readFileSync(f, "utf8").matchAll(IMPORT_RE)) {
 		const spec = m[2] ?? m[3];
 		if (!spec.startsWith(".")) continue;
 		const to = relative(web, resolve(dirname(f), spec));
-		if (!to.startsWith("src/")) { bad.push(`${f}: imports ${spec} (outside src/)`); continue; }
+		if (!to.startsWith("src/")) {
+			bad.push(`${f}: imports ${spec} (outside src/)`);
+			continue;
+		}
 		const mod = to.split("/")[1];
 		if (mod === "vm" && from !== "vm" && to !== "src/vm/index.js" && !VM_DIRECT[from]?.includes(to)) {
 			bad.push(`${f}: imports ${spec}: outside vm, use its front door ../vm/index.js`);

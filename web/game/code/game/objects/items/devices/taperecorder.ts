@@ -44,8 +44,7 @@ rt.def("/obj/item/device/taperecorder/proc/Initialize", function* Initialize(f: 
 // taperecorder.dm:29
 rt.def("/obj/item/device/taperecorder/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `The wire panel is ${this.open_panel ? "opened" : "closed"}.`);
+	to_chat(user, `The wire panel is ${this.open_panel ? "opened" : "closed"}.`);
 	return f.dot;
 }, false);
 
@@ -141,7 +140,8 @@ rt.def("/obj/item/device/taperecorder/proc/Hear", function Hear(f: Frame, messag
 
 // taperecorder.dm:104
 rt.def("/obj/item/device/taperecorder/verb/record", function* record(f: Frame) {
-	let used: Value = null, max: Value = null;
+	let used: Value = null;
+	let max: Value = null;
 	if (!this.can_use(f.usr)) {
 		return f.dot;
 	}

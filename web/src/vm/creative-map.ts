@@ -18,13 +18,15 @@ export const SIZE = 255 - 2 * RIM; // 239: the map, rim included, fills tg's 255
 
 /** The _maps json and the .dmm text for a floor `size` tiles across (SIZE in the game; smaller in tests). */
 export function creativeMap(size: number): { json: string; dmm: string } {
-	const area = '/area/awaymission/beach{name = "Creative"}', floor = "/turf/open/indestructible/creative";
+	const area = '/area/awaymission/beach{name = "Creative"}',
+		floor = "/turf/open/indestructible/creative";
 	const keys = [
 		`"w" = (/turf/closed/indestructible,${area})`,
 		`"f" = (${floor},${area})`,
 		`"s" = (/obj/effect/landmark/latejoin,/obj/effect/landmark/observer_start,${floor},${area})`,
 	];
-	const across = size + 2 * RIM, mid = RIM + Math.floor(size / 2);
+	const across = size + 2 * RIM,
+		mid = RIM + Math.floor(size / 2);
 	const rows: string[] = [];
 	for (let y = 0; y < across; y++) {
 		let row = "";
@@ -35,7 +37,13 @@ export function creativeMap(size: number): { json: string; dmm: string } {
 		rows.push(row);
 	}
 	const dmm = `${keys.join("\n")}\n\n(1,1,1) = {"\n${rows.join("\n")}\n"}\n`;
-	const json = JSON.stringify({ map_name: "Creative", map_path: "map_files/creative", map_file: "creative.dmm", minetype: "none", transition_config: "default" });
+	const json = JSON.stringify({
+		map_name: "Creative",
+		map_path: "map_files/creative",
+		map_file: "creative.dmm",
+		minetype: "none",
+		transition_config: "default",
+	});
 	return { json, dmm };
 }
 
@@ -48,17 +56,37 @@ export function creativeStation(map: string | undefined): string | null {
 /** Creative on a station map (?map=creative-box, --map creative-meta): the station's own _maps json with "creative": true added
  * (map_config.ts reads it, is_creative() in game/code/modules/creative/creative.ts), and no random events. Lavaland and ruins stay.
  * mapJson: the text of _maps/<name>station.json. No saved world: these boot normally (~40 s). */
-export function setUpCreativeStation(vm: { vfs: { writeText(path: string, text: string): void; readText(path: string): string | null } }, mapJson: string): void {
+export function setUpCreativeStation(
+	vm: { vfs: { writeText(path: string, text: string): void; readText(path: string): string | null } },
+	mapJson: string,
+): void {
 	vm.vfs.writeText("data/next_map.json", JSON.stringify({ ...JSON.parse(mapJson), creative: true }));
 	vm.vfs.writeText("config/game_options.txt", (vm.vfs.readText("config/game_options.txt") ?? "").replace(/^ALLOW_RANDOM_EVENTS/im, "#ALLOW_RANDOM_EVENTS"));
 }
 
 /** Sets a VM up for creative mode (see the top of this file): the map in its VFS, no Lavaland, no space ruins, no random events
  * (the rest of creative mode is game code: game/code/modules/creative/creative.ts). */
-export function setUpCreative(vm: { vfs: { writeText(path: string, text: string): void; readText(path: string): string | null }; compiledMapSwaps: Record<string, string> | null }): void {
+export function setUpCreative(vm: {
+	vfs: { writeText(path: string, text: string): void; readText(path: string): string | null };
+	compiledMapSwaps: Record<string, string> | null;
+}): void {
 	const m = creativeMap(SIZE);
 	vm.vfs.writeText("_maps/map_files/creative/creative.dmm", m.dmm);
 	vm.vfs.writeText("data/next_map.json", m.json);
-	vm.vfs.writeText("config/game_options.txt", (vm.vfs.readText("config/game_options.txt") ?? "").replace(/^Space_Budget \d+/im, "SPACE_BUDGET 0").replace(/^ALLOW_RANDOM_EVENTS/im, "#ALLOW_RANDOM_EVENTS"));
+	trimWorld(vm);
+}
+
+/** The world trims of Creative's floor (the top of this file), shared with the tutorial room (tutorial-map.ts): no space ruins, no random
+ * events, plain space instead of Lavaland on z5. */
+export function trimWorld(vm: {
+	vfs: { writeText(path: string, text: string): void; readText(path: string): string | null };
+	compiledMapSwaps: Record<string, string> | null;
+}): void {
+	vm.vfs.writeText(
+		"config/game_options.txt",
+		(vm.vfs.readText("config/game_options.txt") ?? "")
+			.replace(/^Space_Budget \d+/im, "SPACE_BUDGET 0")
+			.replace(/^ALLOW_RANDOM_EVENTS/im, "#ALLOW_RANDOM_EVENTS"),
+	);
 	vm.compiledMapSwaps = { "_maps/map_files/Mining/Lavaland.dmm": "_maps/map_files/generic/Space.dmm" }; // game/_maps.ts's z5
 }

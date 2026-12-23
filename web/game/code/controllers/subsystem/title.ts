@@ -28,7 +28,9 @@ rt.def("/datum/controller/subsystem/title/proc/New", function* New(f: Frame) {
 
 // title.dm:11
 rt.def("/datum/controller/subsystem/title/proc/PreInit", function PreInit(f: Frame) {
-	let previous_path: Value = null, S: Value = null, L: Value = null;
+	let previous_path: Value = null;
+	let S: Value = null;
+	let L: Value = null;
 	if (this.file_path && this.icon) {
 		return f.dot;
 	}
@@ -77,7 +79,9 @@ rt.def("/datum/controller/subsystem/title/proc/vv_edit_var", function vv_edit_va
 
 // title.dm:55
 rt.def("/datum/controller/subsystem/title/proc/Shutdown", function* Shutdown(f: Frame) {
-	let F: Value = null, thing: Value = null, S: Value = null;
+	let F: Value = null;
+	let thing: Value = null;
+	let S: Value = null;
 	if (this.file_path) {
 		F = file("data/previous_title.dat");
 		rt.op(f, "Output", [], [F, this.file_path], false);

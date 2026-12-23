@@ -81,7 +81,9 @@ rt.type(6567, "/obj/item/weapon/paper/talisman/teleport", "/obj/item/weapon/pape
 
 // talisman.dm:58
 rt.def("/obj/item/weapon/paper/talisman/teleport/proc/invoke", function* invoke(f: Frame) {
-	let R: Value = null, _T: Value = null, target: Value = null;
+	let R: Value = null;
+	let _T: Value = null;
+	let target: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 1;
 	}
@@ -217,7 +219,9 @@ rt.def("/obj/item/weapon/paper/talisman/stun/proc/invoke", function* invoke(f: F
 
 // talisman.dm:163
 rt.def("/obj/item/weapon/paper/talisman/stun/proc/attack", function* attack(f: Frame) {
-	let N: Value = null, S: Value = null, C: Value = null;
+	let N: Value = null;
+	let S: Value = null;
+	let C: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 1;
 	}

@@ -300,7 +300,9 @@ rt.def("/obj/item/clothing/head/helmet/proc/ui_action_click", function* ui_actio
 
 // helmet.dm:250
 rt.def("/obj/item/clothing/head/helmet/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let S: Value = null, A: Value = null, THL: Value = null;
+	let S: Value = null;
+	let A: Value = null;
+	let THL: Value = null;
 	if (rt.istype(I, T("/obj/item/device/flashlight/seclite"))) {
 		S = I;
 		if (this.can_flashlight) {
@@ -357,8 +359,7 @@ rt.def("/obj/item/clothing/head/helmet/proc/toggle_helmlight", function* toggle_
 		return f.dot;
 	}
 	this.F.on = (!this.F.on ? 1 : 0);
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You toggle the helmetlight ${this.F.on ? "on" : "off"}.</span>`);
+	to_chat(user, `<span class='notice'>You toggle the helmetlight ${this.F.on ? "on" : "off"}.</span>`);
 	playsound(user, rt.rsc("sound/weapons/empty.ogg"), 100, 1);
 	yield* this.update_helmlight(user);
 	return f.dot;
@@ -366,7 +367,8 @@ rt.def("/obj/item/clothing/head/helmet/proc/toggle_helmlight", function* toggle_
 
 // helmet.dm:304
 rt.def("/obj/item/clothing/head/helmet/proc/update_helmlight", function* update_helmlight(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (this.F) {
 		if (this.F.on) {
 			this.set_light(this.F.brightness_on);

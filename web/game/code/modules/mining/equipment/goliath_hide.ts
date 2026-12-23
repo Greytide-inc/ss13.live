@@ -19,7 +19,9 @@ rt.type(9035, "/obj/item/stack/sheet/animalhide/goliath_hide", "/obj/item/stack/
 
 // goliath_hide.dm:16
 rt.def("/obj/item/stack/sheet/animalhide/goliath_hide/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity_flag: Value) {
-	let C: Value = null, current_armor: Value = null, D: Value = null;
+	let C: Value = null;
+	let current_armor: Value = null;
+	let D: Value = null;
 	if (!proximity_flag) return f.dot;
 	if (rt.istype(target, T("/obj/item/clothing/suit/space/hardsuit/mining")) || rt.istype(target, T("/obj/item/clothing/head/helmet/space/hardsuit/mining")) || rt.istype(target, T("/obj/item/clothing/suit/hooded/explorer")) || rt.istype(target, T("/obj/item/clothing/head/hooded/explorer"))) {
 		C = target;

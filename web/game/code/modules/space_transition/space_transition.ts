@@ -121,8 +121,21 @@ rt.def("/datum/point/proc/set_neigbours", function set_neigbours(f: Frame, grid:
 
 // space_transition.dm:78
 rt.def("/proc/setup_map_transitions", function* setup_map_transitions(f: Frame) {
-	let D: Value = null, A: Value = null, _P: Value = null, j: Value = null, pnt: Value = null, A_10: Value = null, side: Value = null, beginning: Value = null, ending: Value = null, turfblock: Value = null, dirside: Value = null, zdestination: Value = null, S: Value = null, A_16: Value = null;
-	let $0: any, $1: any, $e: any;
+	let D: Value = null;
+	let A: Value = null;
+	let _P: Value = null;
+	let j: Value = null;
+	let pnt: Value = null;
+	let A_10: Value = null;
+	let side: Value = null;
+	let beginning: Value = null;
+	let ending: Value = null;
+	let turfblock: Value = null;
+	let dirside: Value = null;
+	let zdestination: Value = null;
+	let S: Value = null;
+	let A_16: Value = null;
+	let destination_x: Value = null;
 	let SLS: Value = list();
 	let cached_transitions: Value = GLOB.SSmapping.config.transition_config;
 	let conf_set_len: Value = rt.len(f, cached_transitions);
@@ -202,20 +215,18 @@ rt.def("/proc/setup_map_transitions", function* setup_map_transitions(f: Frame) 
 				D = rt.index(grid, `${zlevelnumber}`);
 				S = null;
 				for (S of each(turfblock, T("/turf/open/space"))) {
-					$0 = S;
 					if (rt.index(x_pos_transition, side) == 1) {
-						$1 = S.x;
+						destination_x = S.x;
 					} else {
-						$1 = rt.index(x_pos_transition, side);
+						destination_x = rt.index(x_pos_transition, side);
 					}
-					$0.destination_x = $1;
-					$0 = S;
+					S.destination_x = destination_x;
 					if (rt.index(y_pos_transition, side) == 1) {
-						$1 = S.y;
+						destination_x = S.y;
 					} else {
-						$1 = rt.index(y_pos_transition, side);
+						destination_x = rt.index(y_pos_transition, side);
 					}
-					$0.destination_y = $1;
+					S.destination_y = destination_x;
 					S.destination_z = zdestination;
 				}
 				side++;

@@ -61,7 +61,11 @@ rt.def("/obj/item/weapon/circuitboard/machine/plantgenes/proc/<init>", function 
 
 // gene_modder.dm:41
 rt.def("/obj/machinery/plantgenes/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let M: Value = null, SM: Value = null, ML: Value = null, wratemod: Value = null, vaultcheck: Value = null;
+	let M: Value = null;
+	let SM: Value = null;
+	let ML: Value = null;
+	let wratemod: Value = null;
+	let vaultcheck: Value = null;
 	for (M of each(this.component_parts, T("/obj/item/weapon/stock_parts/manipulator"))) {
 		if (M.rating > 3) {
 			this.max_potency = 95;
@@ -169,8 +173,11 @@ rt.def("/obj/machinery/plantgenes/proc/attack_hand", function* attack_hand(f: Fr
 
 // gene_modder.dm:123
 rt.def("/obj/machinery/plantgenes/proc/interact", function* interact(f: Frame, user: Value) {
-	let gene: Value = null, can_insert: Value = null, can_extract: Value = null, a: Value = null, G: Value = null;
-	let $e: any;
+	let gene: Value = null;
+	let can_insert: Value = null;
+	let can_extract: Value = null;
+	let a: Value = null;
+	let G: Value = null;
 	yield* user.set_machine(this);
 	if (!user) {
 		return f.dot;
@@ -338,7 +345,10 @@ rt.def("/obj/machinery/plantgenes/proc/interact", function* interact(f: Frame, u
 
 // gene_modder.dm:272
 rt.def("/obj/machinery/plantgenes/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let I: Value = null, G: Value = null, gene: Value = null, C: Value = null;
+	let I: Value = null;
+	let G: Value = null;
+	let gene: Value = null;
+	let C: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -475,7 +485,8 @@ rt.def("/obj/machinery/plantgenes/proc/insert_seed", function insert_seed(f: Fra
 
 // gene_modder.dm:393
 rt.def("/obj/machinery/plantgenes/proc/update_genes", function update_genes(f: Frame) {
-	let a: Value = null, G: Value = null;
+	let a: Value = null;
+	let G: Value = null;
 	this.core_genes = list();
 	this.reagent_genes = list();
 	this.trait_genes = list();
@@ -569,22 +580,14 @@ rt.def("/obj/item/weapon/disk/plantgene/proc/update_name", function update_name(
 
 // gene_modder.dm:468
 rt.def("/obj/item/weapon/disk/plantgene/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $1: any;
 	this.read_only = (!this.read_only ? 1 : 0);
-	let $0: any = user;
-	if (this.read_only) {
-		$1 = "protected";
-	} else {
-		$1 = "unprotected";
-	}
-	to_chat($0, `<span class='notice'>You flip the write-protect tab to ${$1}.</span>`);
+	to_chat(user, `<span class='notice'>You flip the write-protect tab to ${this.read_only ? "protected" : "unprotected"}.</span>`);
 	return f.dot;
 });
 
 // gene_modder.dm:472
 rt.def("/obj/item/weapon/disk/plantgene/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `The write-protect tab is set to ${this.read_only ? "protected" : "unprotected"}.`);
+	to_chat(user, `The write-protect tab is set to ${this.read_only ? "protected" : "unprotected"}.`);
 	return f.dot;
 }, false);

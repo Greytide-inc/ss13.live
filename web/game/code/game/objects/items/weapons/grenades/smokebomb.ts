@@ -31,7 +31,8 @@ rt.def("/obj/item/weapon/grenade/smokebomb/proc/Destroy", function* Destroy(f: F
 
 // smokebomb.dm:21
 rt.def("/obj/item/weapon/grenade/smokebomb/proc/prime", function* prime(f: Frame) {
-	let B: Value = null, damage: Value = null;
+	let B: Value = null;
+	let damage: Value = null;
 	yield* this.update_mob();
 	playsound(this.loc, rt.rsc("sound/effects/smoke.ogg"), 50, 1, -3);
 	yield* this.smoke.set_up(4, this);

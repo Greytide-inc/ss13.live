@@ -235,7 +235,16 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalavailable_depts", function 
 
 // security.dm:189
 rt.def("/datum/job/officer/proc/after_spawn", function* after_spawn(f: Frame, H: Value, M: Value) {
-	let department: Value = null, ears: Value = null, accessory: Value = null, dep_access: Value = null, destination: Value = null, spawn_point: Value = null, U: Value = null, W: Value = null, _T: Value = null, safety: Value = null;
+	let department: Value = null;
+	let ears: Value = null;
+	let accessory: Value = null;
+	let dep_access: Value = null;
+	let destination: Value = null;
+	let spawn_point: Value = null;
+	let U: Value = null;
+	let W: Value = null;
+	let _T: Value = null;
+	let safety: Value = null;
 	if (M && M.client && M.client.prefs) {
 		department = M.client.prefs.prefered_security_department;
 		if (!rt.length(GLOB.available_depts) || department == "None") {

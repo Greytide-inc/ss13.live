@@ -35,8 +35,9 @@ rt.def("/datum/controller/subsystem/server_maint/proc/Initialize", function Init
 
 // server_maint.dm:18
 rt.def("/datum/controller/subsystem/server_maint/proc/fire", function* fire(f: Frame, resumed: Value) {
-	let I: Value = null, C: Value = null, cmob: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let C: Value = null;
+	let cmob: Value = null;
 	resumed ??= 0;
 	if (!resumed) {
 		this.currentrun = (yield* GLOB.clients.Copy());
@@ -66,7 +67,8 @@ rt.def("/datum/controller/subsystem/server_maint/proc/fire", function* fire(f: F
 
 // server_maint.dm:42
 rt.def("/datum/controller/subsystem/server_maint/proc/Shutdown", function* Shutdown(f: Frame) {
-	let thing: Value = null, C: Value = null;
+	let thing: Value = null;
+	let C: Value = null;
 	yield* kick_clients_in_lobby("<span class='boldannounce'>The round came to an end with you in the lobby.</span>", 1);
 	for (thing of each(GLOB.clients)) {
 		if ((C = thing) && GLOB.config.server) {

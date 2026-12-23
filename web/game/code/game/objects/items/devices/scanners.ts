@@ -60,7 +60,8 @@ rt.def("/obj/item/device/t_scanner/proc/process", function* process(f: Frame) {
 
 // scanners.dm:48
 rt.def("/obj/item/device/t_scanner/proc/scan", function* scan(f: Frame) {
-	let _T: Value = null, O: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	for (_T of each(range(2, this.loc), T("/turf"))) {
 		O = null;
 		for (O of each(_T.contents, T("/obj"))) {
@@ -134,8 +135,21 @@ rt.def("/obj/item/device/healthanalyzer/proc/attack", function* attack(f: Frame,
 
 // scanners.dm:105
 rt.def("/proc/healthscan", function healthscan(f: Frame, user: Value, M: Value, mode: Value) {
-	let H: Value = null, C: Value = null, damaged: Value = null, org: Value = null, tdelta: Value = null, D: Value = null, blood_id: Value = null, H_7: Value = null, blood_percent: Value = null, blood_type: Value = null, R: Value = null, cyberimp_detect: Value = null, CI: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let H: Value = null;
+	let C: Value = null;
+	let damaged: Value = null;
+	let org: Value = null;
+	let tdelta: Value = null;
+	let D: Value = null;
+	let blood_id: Value = null;
+	let H_7: Value = null;
+	let blood_percent: Value = null;
+	let blood_type: Value = null;
+	let R: Value = null;
+	let cyberimp_detect: Value = null;
+	let CI: Value = null;
+	let $0: any;
+	let $1: any;
 	mode ??= 1;
 	if (user.incapacitated() || user.eye_blind) {
 		return f.dot;
@@ -161,52 +175,27 @@ rt.def("/proc/healthscan", function healthscan(f: Frame, user: Value, M: Value, 
 	}
 	to_chat(user, `<span class='info'>Analyzing results for ${M}:\n\tOverall status: ${mob_status}</span>`);
 	if (brute_loss > 10) {
-		$0 = user;
-		if (brute_loss > 50) {
-			$1 = "Severe";
-		} else {
-			$1 = "Minor";
-		}
-		to_chat($0, `\t<span class='alert'>${$1} tissue damage detected.</span>`);
+		to_chat(user, `\t<span class='alert'>${(brute_loss > 50) ? "Severe" : "Minor"} tissue damage detected.</span>`);
 	}
 	if (fire_loss > 10) {
-		$0 = user;
-		if (fire_loss > 50) {
-			$1 = "Severe";
-		} else {
-			$1 = "Minor";
-		}
-		to_chat($0, `\t<span class='alert'>${$1} burn damage detected.</span>`);
+		to_chat(user, `\t<span class='alert'>${(fire_loss > 50) ? "Severe" : "Minor"} burn damage detected.</span>`);
 	}
 	if (oxy_loss > 10) {
-		$0 = user;
-		if (oxy_loss > 50) {
-			$1 = "Severe";
-		} else {
-			$1 = "Minor";
-		}
-		to_chat($0, `\t<span class='info'><span class='alert'>${$1} oxygen deprivation detected.</span>`);
+		to_chat(user, `\t<span class='info'><span class='alert'>${(oxy_loss > 50) ? "Severe" : "Minor"} oxygen deprivation detected.</span>`);
 	}
 	if (tox_loss > 10) {
-		$0 = user;
-		if (tox_loss > 50) {
-			$1 = "Critical";
-		} else {
-			$1 = "Dangerous";
-		}
-		to_chat($0, `\t<span class='alert'>${$1} amount of toxins detected.</span>`);
+		to_chat(user, `\t<span class='alert'>${(tox_loss > 50) ? "Critical" : "Dangerous"} amount of toxins detected.</span>`);
 	}
 	if (M.getStaminaLoss()) {
 		to_chat(user, "\t<span class='alert'>Subject appears to be suffering from fatigue.</span>");
 	}
 	if (M.getCloneLoss()) {
-		$0 = user;
 		if (M.getCloneLoss() > 30) {
 			$1 = "severe";
 		} else {
 			$1 = "minor";
 		}
-		to_chat($0, `\t<span class='alert'>Subject appears to have ${$1} cellular damage.</span>`);
+		to_chat(user, `\t<span class='alert'>Subject appears to have ${$1} cellular damage.</span>`);
 	}
 	if (M.reagents && M.reagents.get_reagent_amount("epinephrine")) {
 		to_chat(user, `\t<span class='info'>Bloodstream analysis located ${M.reagents.get_reagent_amount("epinephrine")} units of rejuvenation chemicals.</span>`);
@@ -223,19 +212,8 @@ rt.def("/proc/healthscan", function healthscan(f: Frame, user: Value, M: Value, 
 		if (rt.length((damaged = C.get_damaged_bodyparts(1, 1))) > 0 || oxy_loss > 0 || tox_loss > 0 || fire_loss > 0) {
 			to_chat(user, `<span class='info'>\tDamage: <span class='info'><font color='red'>Brute</font></span>-<font color='#FF8000'>Burn</font>-<font color='green'>Toxin</font>-<font color='blue'>Suffocation</font>\n\t\tSpecifics: <font color='red'>${brute_loss}</font>-<font color='#FF8000'>${fire_loss}</font>-<font color='green'>${tox_loss}</font>-<font color='blue'>${oxy_loss}</font></span>`);
 			for (org of each(damaged, T("/obj/item/bodypart"))) {
-				$0 = user;
 				$1 = capitalize(org.name);
-				if (org.brute_dam > 0) {
-					$2 = `<font color='red'>${org.brute_dam}</font></span>`;
-				} else {
-					$2 = "<font color='red'>0</font>";
-				}
-				if (org.burn_dam > 0) {
-					$3 = `<font color='#FF8000'>${org.burn_dam}</font>`;
-				} else {
-					$3 = "<font color='#FF8000'>0</font>";
-				}
-				to_chat($0, `\t\t<span class='info'>${$1}: ${$2}-${$3}`);
+				to_chat(user, `\t\t<span class='info'>${$1}: ${(org.brute_dam > 0) ? `<font color='red'>${org.brute_dam}</font></span>` : "<font color='red'>0</font>"}-${(org.burn_dam > 0) ? `<font color='#FF8000'>${org.burn_dam}</font>` : "<font color='#FF8000'>0</font>"}`);
 			}
 		}
 	}
@@ -293,22 +271,14 @@ rt.def("/proc/healthscan", function healthscan(f: Frame, user: Value, M: Value, 
 
 // scanners.dm:206
 rt.def("/proc/chemscan", function chemscan(f: Frame, user: Value, M: Value) {
-	let H: Value = null, R: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let H: Value = null;
+	let R: Value = null;
 	if (!rt.istype(M, T("/mob/living/carbon/human"))) return f.dot;
 	if (!(H = M).reagents) return f.dot;
 	if (rt.len(f, H.reagents.reagent_list)) {
 		to_chat(user, "<span class='notice'>Subject contains the following reagents:</span>");
 		for (R of each(H.reagents.reagent_list, T("/datum/reagent"))) {
-			$0 = user;
-			$1 = R.volume;
-			$2 = R.name;
-			if (R.overdosed == 1) {
-				$3 = "</span> - <span class='boldannounce'>OVERDOSING</span>";
-			} else {
-				$3 = ".</span>";
-			}
-			to_chat($0, `<span class='notice'>${$1} units of ${$2}${$3}`);
+			to_chat(user, `<span class='notice'>${R.volume} units of ${R.name}${(R.overdosed == 1) ? "</span> - <span class='boldannounce'>OVERDOSING</span>" : ".</span>"}`);
 		}
 	} else {
 		to_chat(user, "<span class='notice'>Subject contains no reagents.</span>");
@@ -363,7 +333,9 @@ rt.def("/obj/item/device/analyzer/proc/<init>", function _init_(f: Frame) {
 
 // scanners.dm:253
 rt.def("/obj/item/device/analyzer/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let location: Value = null, id: Value = null, gas_concentration: Value = null;
+	let location: Value = null;
+	let id: Value = null;
+	let gas_concentration: Value = null;
 	yield* this.add_fingerprint(user);
 	if (user.stat || user.eye_blind) {
 		return f.dot;
@@ -462,7 +434,8 @@ rt.def("/obj/item/device/mass_spectrometer/proc/on_reagent_change", function on_
 
 // scanners.dm:338
 rt.def("/obj/item/device/mass_spectrometer/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let R: Value = null, R_2: Value = null;
+	let R: Value = null;
+	let R_2: Value = null;
 	if (user.stat || user.eye_blind) {
 		return f.dot;
 	}
@@ -531,9 +504,7 @@ rt.def("/obj/item/device/slime_scanner/proc/attack", function attack(f: Frame, M
 	}
 	let _T: Value = M;
 	to_chat(user, "Slime scan results:");
-	let $0: any = user;
-	let $1: any = _T.colour;
-	to_chat($0, `${$1} ${_T.is_adult ? "adult" : "baby"} slime`);
+	to_chat(user, `${_T.colour} ${_T.is_adult ? "adult" : "baby"} slime`);
 	to_chat(user, `Nutrition: ${_T.nutrition}/${_T.get_max_nutrition()}`);
 	if (_T.nutrition < _T.get_starve_nutrition()) {
 		to_chat(user, "<span class='warning'>Warning: slime is starving!</span>");

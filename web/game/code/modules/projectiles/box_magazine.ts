@@ -91,7 +91,10 @@ rt.def("/obj/item/ammo_box/proc/give_round", function* give_round(f: Frame, R: V
 
 // box_magazine.dm:68
 rt.def("/obj/item/ammo_box/proc/attackby", function* attackby(f: Frame, A: Value, user: Value, params: Value, silent: Value, replace_spent: Value) {
-	let AM: Value = null, AC: Value = null, did_load: Value = null, AC_1: Value = null;
+	let AM: Value = null;
+	let AC: Value = null;
+	let did_load: Value = null;
+	let AC_1: Value = null;
 	silent ??= 0;
 	replace_spent ??= 0;
 	let num_loaded: Value = 0;

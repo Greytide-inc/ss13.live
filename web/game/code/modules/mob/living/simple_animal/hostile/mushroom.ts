@@ -111,7 +111,8 @@ rt.def("/mob/living/simple_animal/hostile/mushroom/proc/stop_retreat", function 
 
 // mushroom.dm:75
 rt.def("/mob/living/simple_animal/hostile/mushroom/proc/attack_animal", function* attack_animal(f: Frame, L: Value) {
-	let M: Value = null, level_gain: Value = null;
+	let M: Value = null;
+	let level_gain: Value = null;
 	if (rt.istype(L, T("/mob/living/simple_animal/hostile/mushroom")) && this.stat == 2) {
 		M = L;
 		if (this.faint_ticker < 2) {

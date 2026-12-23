@@ -145,7 +145,8 @@ rt.def("/datum/plant_gene/trait/proc/can_add", function can_add(f: Frame, S: Val
 
 // plant_genes.dm:160
 rt.def("/datum/plant_gene/trait/proc/on_new", function on_new(f: Frame, G: Value, newloc: Value) {
-	let tech: Value = null, t: Value = null;
+	let tech: Value = null;
+	let t: Value = null;
 	if (!this.origin_tech) {
 		return f.dot;
 	}
@@ -238,7 +239,9 @@ rt.def("/datum/plant_gene/trait/cell_charge/proc/on_squash", function* on_squash
 
 // plant_genes.dm:247
 rt.def("/datum/plant_gene/trait/cell_charge/proc/on_consume", function* on_consume(f: Frame, G: Value, target: Value) {
-	let C: Value = null, newcharge: Value = null, O: Value = null;
+	let C: Value = null;
+	let newcharge: Value = null;
+	let O: Value = null;
 	if (G.reagents.total_volume) return f.dot;
 	let batteries_recharged: Value = 0;
 	for (C of each(target.GetAllContents(), T("/obj/item/weapon/stock_parts/cell"))) {
@@ -382,7 +385,9 @@ rt.type(2733, "/datum/plant_gene/trait/battery", "/datum/plant_gene/trait", {
 
 // plant_genes.dm:364
 rt.def("/datum/plant_gene/trait/battery/proc/on_attackby", function* on_attackby(f: Frame, G: Value, I: Value, user: Value) {
-	let C: Value = null, pocell: Value = null, CG: Value = null;
+	let C: Value = null;
+	let pocell: Value = null;
+	let CG: Value = null;
 	if (!rt.istype(I, T("/obj/item/stack/cable_coil"))) return f.dot;
 	if (yield* (C = I).use(5)) {
 		to_chat(user, `<span class='notice'>You add some cable to ${G} and slide it inside the battery encasing.</span>`);

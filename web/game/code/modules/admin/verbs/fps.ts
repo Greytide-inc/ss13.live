@@ -6,7 +6,8 @@ const { g } = rt;
 
 // fps.dm:7
 rt.def("/client/proc/set_server_fps", function* set_server_fps(f: Frame) {
-	let new_fps: Value = null, msg: Value = null;
+	let new_fps: Value = null;
+	let msg: Value = null;
 	if (!check_rights(32)) {
 		return f.dot;
 	}
@@ -29,7 +30,8 @@ rt.def("/client/proc/set_server_fps", function* set_server_fps(f: Frame) {
 // objects all act on one shared 2-second beat, idle hostile mobs only look for targets on their AI turn and a singularity
 // pulls everything in the same tick (SSobj.beat_spread is the switch).
 rt.def("/client/proc/smooth_ticks", function smooth_ticks(f: Frame) {
-	let on: Value = null, msg: Value = null;
+	let on: Value = null;
+	let msg: Value = null;
 	if (!check_rights(32)) {
 		return f.dot;
 	}

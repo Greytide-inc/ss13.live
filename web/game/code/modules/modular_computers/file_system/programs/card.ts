@@ -101,29 +101,40 @@ rt.def("/datum/computer_file/program/card_mod/proc/can_close_job", function can_
 // card.dm:86
 rt.def("/datum/computer_file/program/card_mod/proc/format_jobs", function format_jobs(f: Frame, jobs: Value) {
 	let job: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $e: any;
 	let card_slot: Value = rt.index(this.computer.all_components, "CARD");
 	let id_card: Value = card_slot.stored_card;
 	let formatted: Value = list();
 	for (job of each(jobs)) {
-		$0 = formatted;
-		$1 = "display_name";
-		$2 = replacetext(job, "&nbsp", " ");
-		$3 = "target_rank";
-		if (id_card && id_card.assignment) {
-			$4 = id_card.assignment;
-		} else {
-			$4 = "Unassigned";
-		}
-		$0.Add(list(rt.alist(f, [$1, $2, $3, $4, "job", job])));
+		const replaced = replacetext(job, "&nbsp", " ");
+		formatted.Add(list(rt.alist(f, ["display_name", replaced, "target_rank", (id_card && id_card.assignment) ? id_card.assignment : "Unassigned", "job", job])));
 	}
 	return formatted;
 });
 
 // card.dm:98
 rt.def("/datum/computer_file/program/card_mod/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let card_slot: Value = null, printer: Value = null, user_id_card: Value = null, auth_card: Value = null, h: Value = null, contents: Value = null, known_access_rights: Value = null, A: Value = null, select: Value = null, I: Value = null, temp_name: Value = null, t1: Value = null, temp_t: Value = null, access: Value = null, jobdatum: Value = null, jobtype: Value = null, J: Value = null, access_type: Value = null, access_allowed: Value = null, edit_job_target: Value = null, j: Value = null, regsel: Value = null;
-	let $1: any, $e: any;
+	let card_slot: Value = null;
+	let printer: Value = null;
+	let user_id_card: Value = null;
+	let auth_card: Value = null;
+	let h: Value = null;
+	let contents: Value = null;
+	let known_access_rights: Value = null;
+	let A: Value = null;
+	let select: Value = null;
+	let I: Value = null;
+	let temp_name: Value = null;
+	let t1: Value = null;
+	let temp_t: Value = null;
+	let access: Value = null;
+	let jobdatum: Value = null;
+	let jobtype: Value = null;
+	let J: Value = null;
+	let access_type: Value = null;
+	let access_allowed: Value = null;
+	let edit_job_target: Value = null;
+	let j: Value = null;
+	let regsel: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -160,17 +171,7 @@ rt.def("/datum/computer_file/program/card_mod/proc/ui_act", function* ui_act(f: 
 		if (this.computer && printer) {
 			if (this.mod_mode) {
 				if (this.authorized()) {
-					if (user_id_card && user_id_card.registered_name) {
-						$0 = user_id_card.registered_name;
-					} else {
-						$0 = "Unknown";
-					}
-					if (id_card.registered_name) {
-						$1 = id_card.registered_name;
-					} else {
-						$1 = "Unregistered";
-					}
-					contents = `<h4>Access Report</h4>\n\t\t\t\t\t\t\t\t\t<u>Prepared By:</u> ${$0}<br>\n\t\t\t\t\t\t\t\t\t<u>For:</u> ${$1}<br>\n\t\t\t\t\t\t\t\t\t<hr>\n\t\t\t\t\t\t\t\t\t<u>Assignment:</u> ${id_card.assignment}<br>\n\t\t\t\t\t\t\t\t\t<u>Access:</u><br>\n\t\t\t\t\t\t\t\t`;
+					contents = `<h4>Access Report</h4>\n\t\t\t\t\t\t\t\t\t<u>Prepared By:</u> ${(user_id_card && user_id_card.registered_name) ? user_id_card.registered_name : "Unknown"}<br>\n\t\t\t\t\t\t\t\t\t<u>For:</u> ${id_card.registered_name ? id_card.registered_name : "Unregistered"}<br>\n\t\t\t\t\t\t\t\t\t<hr>\n\t\t\t\t\t\t\t\t\t<u>Assignment:</u> ${id_card.assignment}<br>\n\t\t\t\t\t\t\t\t\t<u>Access:</u><br>\n\t\t\t\t\t\t\t\t`;
 					known_access_rights = get_all_accesses();
 					for (A of each(id_card.access)) {
 						if (rt.isIn(f, A, known_access_rights)) {
@@ -279,8 +280,7 @@ rt.def("/datum/computer_file/program/card_mod/proc/ui_act", function* ui_act(f: 
 		if (rt.at(params, "allowed") && this.computer && this.authorized()) {
 			access_type = text2num(rt.at(params, "access_target"));
 			access_allowed = text2num(rt.at(params, "allowed"));
-			$0 = access_type;
-			if (rt.isIn(f, $0, this.is_centcom ? get_all_centcom_access() : get_all_accesses())) {
+			if (rt.isIn(f, access_type, this.is_centcom ? get_all_centcom_access() : get_all_accesses())) {
 				id_card.access -= access_type;
 				if (!access_allowed) {
 					id_card.access += access_type;
@@ -344,8 +344,26 @@ rt.def("/datum/computer_file/program/card_mod/proc/apply_access", function apply
 
 // card.dm:297
 rt.def("/datum/computer_file/program/card_mod/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let card_slot: Value = null, printer: Value = null, auth_card: Value = null, pos: Value = null, job: Value = null, status_open: Value = null, status_close: Value = null, crew: Value = null, t: Value = null, id_card: Value = null, all_centcom_access: Value = null, access: Value = null, regions: Value = null, i: Value = null, accesses: Value = null, access_8: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $6: any, $7: any, $8: any, $9: any, $10: any, $e: any;
+	let card_slot: Value = null;
+	let printer: Value = null;
+	let auth_card: Value = null;
+	let pos: Value = null;
+	let job: Value = null;
+	let status_open: Value = null;
+	let status_close: Value = null;
+	let crew: Value = null;
+	let t: Value = null;
+	let id_card: Value = null;
+	let all_centcom_access: Value = null;
+	let access: Value = null;
+	let regions: Value = null;
+	let i: Value = null;
+	let accesses: Value = null;
+	let access_8: Value = null;
+	let region_accesses_name: Value = null;
+	let $6: any;
+	let $8: any;
+	let $10: any;
 	let data: Value = this.get_header_data();
 	if (this.computer) {
 		card_slot = rt.index(this.computer.all_components, "CARD");
@@ -369,26 +387,17 @@ rt.def("/datum/computer_file/program/card_mod/proc/ui_data", function* ui_data(f
 			}
 			status_open = this.build_manage(job, 1);
 			status_close = this.build_manage(job, 0);
-			$0 = pos;
-			$1 = "title";
-			$2 = job.title;
-			$3 = "current";
-			$4 = job.current_positions;
-			$5 = "total";
-			$6 = job.total_positions;
-			$7 = "status_open";
 			if (authed && !this.minor) {
 				$8 = rt.at(status_open, "enable");
 			} else {
 				$8 = 0;
 			}
-			$9 = "status_close";
 			if (authed && !this.minor) {
 				$10 = rt.at(status_close, "enable");
 			} else {
 				$10 = 0;
 			}
-			$0.Add(list(rt.alist(f, [$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, "desc_open", rt.at(status_open, "desc"), "desc_close", rt.at(status_close, "desc")])));
+			pos.Add(list(rt.alist(f, ["title", job.title, "current", job.current_positions, "total", job.total_positions, "status_open", $8, "status_close", $10, "desc_open", rt.at(status_open, "desc"), "desc_close", rt.at(status_close, "desc")])));
 		}
 		rt.setAt(data, "slots", pos);
 	}
@@ -437,18 +446,13 @@ rt.def("/datum/computer_file/program/card_mod/proc/ui_data", function* ui_data(f
 			if (this.is_centcom) {
 				all_centcom_access = list();
 				for (access of each(get_all_centcom_access())) {
-					$0 = all_centcom_access;
-					$1 = "desc";
-					$2 = replacetext(get_centcom_access_desc(access), "&nbsp", " ");
-					$3 = "ref";
-					$4 = access;
-					$5 = "allowed";
+					const replaced = replacetext(get_centcom_access_desc(access), "&nbsp", " ");
 					if (rt.isIn(f, access, id_card.access)) {
 						$6 = 1;
 					} else {
 						$6 = 0;
 					}
-					$0.Add(list(rt.alist(f, [$1, $2, $3, $4, $5, $6])));
+					all_centcom_access.Add(list(rt.alist(f, ["desc", replaced, "ref", access, "allowed", $6])));
 				}
 				rt.setAt(data, "all_centcom_access", all_centcom_access);
 			} else {
@@ -461,33 +465,23 @@ rt.def("/datum/computer_file/program/card_mod/proc/ui_data", function* ui_data(f
 							access_8 = null;
 							for (access_8 of each(get_region_accesses(i))) {
 								if (get_access_desc(access_8)) {
-									$0 = accesses;
-									$1 = "desc";
-									$2 = replacetext(get_access_desc(access_8), "&nbsp", " ");
-									$3 = "ref";
-									$4 = access_8;
-									$5 = "allowed";
+									const replaced = replacetext(get_access_desc(access_8), "&nbsp", " ");
 									if (rt.isIn(f, access_8, id_card.access)) {
 										$6 = 1;
 									} else {
 										$6 = 0;
 									}
-									$0.Add(list(rt.alist(f, [$1, $2, $3, $4, $5, $6])));
+									accesses.Add(list(rt.alist(f, ["desc", replaced, "ref", access_8, "allowed", $6])));
 								}
 							}
 						}
-						$0 = regions;
-						$1 = "name";
-						$2 = get_region_accesses_name(i);
-						$3 = "regid";
-						$4 = i;
-						$5 = "selected";
+						region_accesses_name = get_region_accesses_name(i);
 						if (rt.isIn(f, i, this.reg_ids)) {
 							$6 = 1;
 						} else {
 							$6 = null;
 						}
-						$0.Add(list(rt.alist(f, [$1, $2, $3, $4, $5, $6, "accesses", accesses])));
+						regions.Add(list(rt.alist(f, ["name", region_accesses_name, "regid", i, "selected", $6, "accesses", accesses])));
 					}
 					i++;
 				}
@@ -501,7 +495,9 @@ rt.def("/datum/computer_file/program/card_mod/proc/ui_data", function* ui_data(f
 
 // card.dm:423
 rt.def("/datum/computer_file/program/card_mod/proc/build_manage", function build_manage(f: Frame, job: Value, open: Value) {
-	let time_to_wait: Value = null, mins: Value = null, seconds: Value = null;
+	let time_to_wait: Value = null;
+	let mins: Value = null;
+	let seconds: Value = null;
 	open ??= 0;
 	let out: Value = "Denied";
 	let can_change: Value = 0;
@@ -527,7 +523,8 @@ rt.def("/datum/computer_file/program/card_mod/proc/build_manage", function build
 
 // card.dm:445
 rt.def("/datum/computer_file/program/card_mod/proc/authorized", function authorized(f: Frame) {
-	let card_slot: Value = null, auth_card: Value = null;
+	let card_slot: Value = null;
+	let auth_card: Value = null;
 	if (!this.authenticated && this.computer) {
 		if (card_slot = rt.index(this.computer.all_components, "CARD")) {
 			if (auth_card = card_slot.stored_card2) {

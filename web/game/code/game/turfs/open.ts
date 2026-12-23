@@ -35,8 +35,11 @@ rt.def("/turf/open/indestructible/necropolis/proc/Initialize", function* Initial
 
 // open.dm:69
 rt.def("/turf/open/proc/Initalize_Atmos", function Initalize_Atmos(f: Frame, times_fired: Value) {
-	let direction: Value = null, enemy_tile: Value = null, enemy_air: Value = null, is_active: Value = null;
-	let $0: any, $e: any;
+	let direction: Value = null;
+	let enemy_tile: Value = null;
+	let enemy_air: Value = null;
+	let is_active: Value = null;
+	let $0: any;
 	this.excited = 0;
 	this.update_visuals();
 	this.current_cycle = times_fired;
@@ -111,8 +114,8 @@ rt.def("/turf/open/proc/TakeTemperature", function TakeTemperature(f: Frame, tem
 
 // open.dm:125
 rt.def("/turf/open/proc/freon_gas_act", function* freon_gas_act(f: Frame) {
-	let I: Value = null, L: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let L: Value = null;
 	for (I of each(this.contents, T("/obj"))) {
 		if (!(I.secondary_flags ? rt.index(I.secondary_flags, "frozen") : 0)) {
 			I.make_frozen_visual();
@@ -129,7 +132,9 @@ rt.def("/turf/open/proc/freon_gas_act", function* freon_gas_act(f: Frame) {
 
 // open.dm:135
 rt.def("/turf/open/proc/water_vapor_gas_act", function* water_vapor_gas_act(f: Frame) {
-	let M: Value = null, O: Value = null, hotspot: Value = null;
+	let M: Value = null;
+	let O: Value = null;
+	let hotspot: Value = null;
 	yield* this.MakeSlippery({ min_wet_time: 10, wet_time_to_add: 5 });
 	for (M of each(this, T("/mob/living/simple_animal/slime"))) {
 		yield* M.apply_water();
@@ -149,8 +154,8 @@ rt.def("/turf/open/proc/water_vapor_gas_act", function* water_vapor_gas_act(f: F
 
 // open.dm:152
 rt.def("/turf/open/proc/handle_slip", function* handle_slip(f: Frame, C: Value, knockdown_amount: Value, O: Value, lube: Value) {
-	let buckled_obj: Value = null, I: Value = null;
-	let $0: any, $1: any, $e: any;
+	let buckled_obj: Value = null;
+	let I: Value = null;
 	if (rt.bitAnd(C.movement_type, 2)) {
 		return 0;
 	}
@@ -169,20 +174,8 @@ rt.def("/turf/open/proc/handle_slip", function* handle_slip(f: Frame, C: Value, 
 		}
 	}
 	if (!rt.bitAnd(lube, SLIDE_ICE)) {
-		$0 = C;
-		if (O) {
-			$1 = ` on the ${O.name}`;
-		} else {
-			$1 = "";
-		}
-		to_chat($0, `<span class='notice'>You slipped${$1}!</span>`);
-		$0 = C;
-		if (O) {
-			$1 = ` on the ${O.name}`;
-		} else {
-			$1 = "";
-		}
-		$0.log_message(`<font color='orange'>Slipped${$1}${rt.bitAnd(lube, SLIDE) ? " (LUBE)" : ""}!</font>`, "Attack log");
+		to_chat(C, `<span class='notice'>You slipped${O ? ` on the ${O.name}` : ""}!</span>`);
+		C.log_message(`<font color='orange'>Slipped${O ? ` on the ${O.name}` : ""}${rt.bitAnd(lube, SLIDE) ? " (LUBE)" : ""}!</font>`, "Attack log");
 	}
 	if (!rt.bitAnd(lube, SLIDE_ICE)) {
 		playsound(C.loc, rt.rsc("sound/misc/slip.ogg"), 50, 1, -3);
@@ -275,7 +268,6 @@ rt.tail("/turf/open/proc/MakeDry: spawn at game/turfs/open.dm:219", function* (f
 // open.dm:232
 rt.def("/turf/open/proc/HandleWet", function* HandleWet(f: Frame) {
 	let O: Value = null;
-	let $e: any;
 	if (!this.wet) {
 		return f.dot;
 	}

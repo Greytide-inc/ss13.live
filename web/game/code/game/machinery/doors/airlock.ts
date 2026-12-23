@@ -32,7 +32,6 @@ rt.type(10210, "/obj/machinery/door/airlock", "/obj/machinery/door", {
 	doorDeni: rt.rsc("sound/machines/deniedbeep.ogg"),
 	boltUp: rt.rsc("sound/machines/boltsup.ogg"),
 	boltDown: rt.rsc("sound/machines/boltsdown.ogg"),
-	noPower: rt.rsc("sound/machines/doorclick.ogg"),
 	airlock_material: null,
 	overlays_file: rt.rsc("icons/obj/doors/airlocks/station/overlays.dmi"),
 	note_overlay_file: rt.rsc("icons/obj/doors/airlocks/station/overlays.dmi"),
@@ -464,7 +463,14 @@ rt.def("/obj/machinery/door/airlock/proc/update_icon", function update_icon(f: F
 
 // airlock.dm:380
 rt.def("/obj/machinery/door/airlock/proc/set_airlock_overlays", function set_airlock_overlays(f: Frame, state: Value) {
-	let frame_overlay: Value = null, filling_overlay: Value = null, lights_overlay: Value = null, panel_overlay: Value = null, weld_overlay: Value = null, damag_overlay: Value = null, sparks_overlay: Value = null, note_overlay: Value = null;
+	let frame_overlay: Value = null;
+	let filling_overlay: Value = null;
+	let lights_overlay: Value = null;
+	let panel_overlay: Value = null;
+	let weld_overlay: Value = null;
+	let damag_overlay: Value = null;
+	let sparks_overlay: Value = null;
+	let note_overlay: Value = null;
 	let notetype: Value = this.note_type();
 	if (state === AIRLOCK_CLOSED) {
 		frame_overlay = get_airlock_overlay("closed", this.icon);
@@ -1139,8 +1145,10 @@ rt.tail("/obj/machinery/door/airlock/proc/Topic: spawn at game/machinery/doors/a
 
 // airlock.dm:980
 rt.def("/obj/machinery/door/airlock/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value) {
-	let S: Value = null, WT: Value = null, W: Value = null, cable: Value = null;
-	let $0: any, $1: any;
+	let S: Value = null;
+	let WT: Value = null;
+	let W: Value = null;
+	let cable: Value = null;
 	if (!rt.istype(user, T("/mob/living/silicon")) && !IsAdminGhost(user)) {
 		if (this.isElectrified()) {
 			if (yield* this.shock(user, 75)) {
@@ -1301,13 +1309,7 @@ rt.def("/obj/machinery/door/airlock/proc/attackby", function* attackby(f: Frame,
 			return f.dot;
 		}
 		this.panel_open = (!this.panel_open ? 1 : 0);
-		$0 = user;
-		if (this.panel_open) {
-			$1 = "open";
-		} else {
-			$1 = "close";
-		}
-		to_chat($0, `<span class='notice'>You ${$1} the maintenance panel of the airlock.</span>`);
+		to_chat(user, `<span class='notice'>You ${this.panel_open ? "open" : "close"} the maintenance panel of the airlock.</span>`);
 		playsound(this.loc, C.usesound, 50, 1);
 		yield* this.update_icon();
 	} else if (rt.istype(C, T("/obj/item/weapon/wirecutters")) && this.note) {
@@ -1367,43 +1369,20 @@ rt.def("/obj/machinery/door/airlock/proc/attackby", function* attackby(f: Frame,
 
 // airlock.dm:1170
 rt.def("/obj/machinery/door/airlock/proc/try_to_weld", function* try_to_weld(f: Frame, W: Value, user: Value) {
-	let $0: any, $1: any, $2: any;
+	let name_value: Value;
 	if (!(!this.operating && this.density)) return f.dot;
 	if (user.a_intent != "help") {
 		if (yield* W.remove_fuel(0, user)) {
-			$0 = user;
-			$1 = user;
-			if (this.welded) {
-
-				$2 = "unwelding";
-			} else {
-				$2 = "welding";
-			}
-			$1 = `${$1} is ${$2} the airlock.`;
-			if (this.welded) {
-				$2 = "unwelding";
-			} else {
-				$2 = "welding";
-			}
-			$0.visible_message($1, `<span class='notice'>You begin ${$2} the airlock...</span>`, "<span class='italics'>You hear welding.</span>");
+			name_value = user;
+			name_value = `${name_value} is ${this.welded ? "unwelding" : "welding"} the airlock.`;
+			user.visible_message(name_value, `<span class='notice'>You begin ${this.welded ? "unwelding" : "welding"} the airlock...</span>`, "<span class='italics'>You hear welding.</span>");
 			playsound(this.loc, W.usesound, 40, 1);
 			if (yield* do_after(user, 40 * W.toolspeed, 1, { target: this, extra_checks: (yield* new_(T("/datum/callback"), this, P("/obj/machinery/door/airlock/proc/weld_checks"), W, user)) })) {
 				playsound(this.loc, rt.rsc("sound/items/welder2.ogg"), 50, 1);
 				this.welded = (!this.welded ? 1 : 0);
-				$0 = user;
-				$1 = user.name;
-				if (this.welded) {
-					$2 = "welded shut";
-				} else {
-					$2 = "unwelded";
-				}
-				$1 = `${$1} has ${$2} ${this}.`;
-				if (this.welded) {
-					$2 = "weld the airlock shut";
-				} else {
-					$2 = "unweld the airlock";
-				}
-				$0.visible_message($1, `<span class='notice'>You ${$2}.</span>`);
+				name_value = user.name;
+				name_value = `${name_value} has ${this.welded ? "welded shut" : "unwelded"} ${this}.`;
+				user.visible_message(name_value, `<span class='notice'>You ${this.welded ? "weld the airlock shut" : "unweld the airlock"}.</span>`);
 				yield* this.update_icon();
 			}
 		}
@@ -1432,7 +1411,10 @@ rt.def("/obj/machinery/door/airlock/proc/weld_checks", function weld_checks(f: F
 
 // airlock.dm:1205
 rt.def("/obj/machinery/door/airlock/proc/try_to_crowbar", function* try_to_crowbar(f: Frame, I: Value, user: Value) {
-	let beingcrowbarred: Value = null, F: Value = null, time_to_open: Value = null, result: Value = null;
+	let beingcrowbarred: Value = null;
+	let F: Value = null;
+	let time_to_open: Value = null;
+	let result: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/crowbar"))) {
 		beingcrowbarred = 1;
 	} else {
@@ -1528,15 +1510,10 @@ rt.tail("/obj/machinery/door/airlock/proc/try_to_crowbar: spawn at game/machiner
 
 // airlock.dm:1281
 rt.def("/obj/machinery/door/airlock/plasma/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value) {
-	let $0: any, $1: any;
+	let $0: any;
 	if (C.is_hot() > 300) {
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (this) {
-			$1 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-		} else {
-			$1 = "nonexistent location";
-		}
-		message_admins(`Plasma airlock ignited by ${$0} in ${`${$1}`}`);
+		message_admins(`Plasma airlock ignited by ${$0} in ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 		log_game(`Plasma wall ignited by ${key_name(user)} in ${`(${this.x},${this.y},${this.z})`}`);
 		yield* this.ignite(C.is_hot());
 	} else {
@@ -1631,7 +1608,8 @@ rt.def("/obj/machinery/door/airlock/proc/open", function* open(f: Frame, forced:
 
 // airlock.dm:1355
 rt.def("/obj/machinery/door/airlock/proc/close", function* close(f: Frame, forced: Value) {
-	let M: Value = null, killthis: Value = null;
+	let M: Value = null;
+	let killthis: Value = null;
 	forced ??= 0;
 	if (this.operating || this.welded || this.locked) {
 		return f.dot;
@@ -1883,7 +1861,8 @@ rt.def("/obj/machinery/door/airlock/proc/take_damage", function* take_damage(f: 
 
 // airlock.dm:1558
 rt.def("/obj/machinery/door/airlock/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value, user: Value) {
-	let A: Value = null, ae: Value = null;
+	let A: Value = null;
+	let ae: Value = null;
 	disassembled ??= 1;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		if (this.assemblytype) {

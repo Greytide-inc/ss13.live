@@ -31,7 +31,8 @@ rt.def("/datum/round_event/wormholes/proc/setup", function setup(f: Frame) {
 
 // wormholes.dm:23
 rt.def("/datum/round_event/wormholes/proc/start", function* start(f: Frame) {
-	let _T: Value = null, _T_1: Value = null;
+	let _T: Value = null;
+	let _T_1: Value = null;
 	for (_T of each(rt.world(), T("/turf/open/floor"))) {
 		if (_T.z == ZLEVEL_STATION) {
 			this.pick_turfs += _T;
@@ -53,7 +54,8 @@ rt.def("/datum/round_event/wormholes/proc/announce", function* announce(f: Frame
 
 // wormholes.dm:35
 rt.def("/datum/round_event/wormholes/proc/tick", function* tick(f: Frame) {
-	let O: Value = null, _T: Value = null;
+	let O: Value = null;
+	let _T: Value = null;
 	if (this.activeFor % this.shift_frequency != 0) return f.dot;
 	for (O of each(this.wormholes, T("/obj/effect/portal/wormhole"))) {
 		if (_T = pick(this.pick_turfs)) {

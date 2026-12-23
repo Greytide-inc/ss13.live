@@ -34,7 +34,8 @@ rt.def("/datum/paiCandidate/proc/savefile_save", function savefile_save(f: Frame
 
 // personality.dm:35
 rt.def("/datum/paiCandidate/proc/savefile_load", function* savefile_load(f: Frame, user: Value, silent: Value) {
-	let path: Value = null, F: Value = null;
+	let path: Value = null;
+	let F: Value = null;
 	silent ??= 1;
 	if (IsGuestKey(user.key)) {
 		return 0;

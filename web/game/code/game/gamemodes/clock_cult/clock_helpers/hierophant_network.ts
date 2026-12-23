@@ -6,7 +6,8 @@ const { T, fmt } = rt;
 
 // hierophant_network.dm:3
 rt.def("/proc/hierophant_message", function hierophant_message(f: Frame, message: Value, servantsonly: Value, target: Value) {
-	let M: Value = null, link: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	if (!message) {
 		return 0;
 	}
@@ -28,14 +29,14 @@ rt.def("/proc/hierophant_message", function hierophant_message(f: Frame, message
 // hierophant_network.dm:18
 rt.def("/proc/titled_hierophant_message", function titled_hierophant_message(f: Frame, user: Value, message: Value, name_span: Value, message_span: Value, user_title: Value) {
 	let parsed_message: Value = null;
-	let $1: any, $2: any;
+	let $1: any;
+	let $2: any;
 	name_span ??= "heavy_brass";
 	message_span ??= "brass";
 	user_title ??= "Servant";
 	if (!user || !message) {
 		return 0;
 	}
-	let $0: any = name_span;
 	if (user_title) {
 		$1 = `${user_title} `;
 	} else {
@@ -46,7 +47,7 @@ rt.def("/proc/titled_hierophant_message", function titled_hierophant_message(f: 
 	} else {
 		$2 = `${user.real_name} (as ${user.name})`;
 	}
-	hierophant_message((parsed_message = `<span class='${$0}'>${$1}${$2}: </span><span class='${message_span}'>"${message}"</span>`), 0, user);
+	hierophant_message((parsed_message = `<span class='${name_span}'>${$1}${$2}: </span><span class='${message_span}'>"${message}"</span>`), 0, user);
 	return 1;
 });
 

@@ -18,7 +18,8 @@ rt.type(869, "/datum/verbs/menu", "/datum/verbs", {
 
 // menu.dm:20
 rt.def("/datum/verbs/menu/proc/HandleVerb", function HandleVerb(f: Frame, entry: Value, verbpath: Value, C: Value) {
-	let true_checkbox: Value = null, checkedverb: Value = null;
+	let true_checkbox: Value = null;
+	let checkedverb: Value = null;
 	let verb_true_parent: Value = rt.index(GLOB.menulist, rt.index(this.verblist, verbpath));
 	if ((true_checkbox = verb_true_parent.checkbox) != CHECKBOX_NONE) {
 		checkedverb = verb_true_parent.Get_checked(C);

@@ -47,7 +47,8 @@ rt.type(6307, "/obj/item/weapon/reagent_containers/food/snacks/grown/grass", "/o
 
 // grass_carpet.dm:32
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/grass/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let G: Value = null, _T: Value = null;
+	let G: Value = null;
+	let _T: Value = null;
 	to_chat(user, "<span class='notice'>You prepare the astroturf.</span>");
 	let grassAmt: Value = 1 + round(this.seed.potency * this.tile_coefficient);
 	for (G of each(user.loc, T("/obj/item/weapon/reagent_containers/food/snacks/grown/grass"))) {

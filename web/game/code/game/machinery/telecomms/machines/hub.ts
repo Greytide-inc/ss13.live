@@ -6,7 +6,6 @@ const { T } = rt;
 
 rt.type(10725, "/obj/machinery/telecomms/hub", "/obj/machinery/telecomms", {
 	anchored: 1,
-	machinetype: 7,
 	long_range_link: 1,
 	netspeed: 40,
 	name: "telecommunication hub",

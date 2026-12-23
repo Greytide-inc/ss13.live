@@ -29,8 +29,11 @@ rt.def("/datum/round_event/ghost_role/ninja/proc/kill", function kill(f: Frame) 
 
 // ninja_event.dm:40
 rt.def("/datum/round_event/ghost_role/ninja/proc/spawn_role", function* spawn_role(f: Frame) {
-	let spawn_locs: Value = null, L: Value = null, candidates: Value = null, Mind: Value = null, ninjadatum: Value = null;
-	let $e: any;
+	let spawn_locs: Value = null;
+	let L: Value = null;
+	let candidates: Value = null;
+	let Mind: Value = null;
+	let ninjadatum: Value = null;
 	if (!this.spawn_loc) {
 		spawn_locs = list();
 		for (L of each(GLOB.landmarks_list, T("/obj/effect/landmark"))) {

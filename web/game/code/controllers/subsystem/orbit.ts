@@ -43,7 +43,8 @@ rt.def("/datum/controller/subsystem/orbit/proc/stat_entry", function* stat_entry
 
 // orbit.dm:15
 rt.def("/datum/controller/subsystem/orbit/proc/fire", function* fire(f: Frame, resumed: Value) {
-	let O: Value = null, targetloc: Value = null;
+	let O: Value = null;
+	let targetloc: Value = null;
 	let $0: any;
 	resumed ??= 0;
 	if (!resumed) {

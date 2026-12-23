@@ -82,7 +82,17 @@ if (!existsSync(gamePath)) {
 	const matrixType = type("/matrix");
 
 	/** A plain overlay/underlay image, built the same way DM's image() proc would (natives-misc.ts). */
-	function image(opts: { icon?: string; iconState?: string; dir?: number; layer?: number; plane?: number; color?: string; alpha?: number; pixelX?: number; pixelY?: number }): DMObject {
+	function image(opts: {
+		icon?: string;
+		iconState?: string;
+		dir?: number;
+		layer?: number;
+		plane?: number;
+		color?: string;
+		alpha?: number;
+		pixelX?: number;
+		pixelY?: number;
+	}): DMObject {
 		const img = vm.newObject(imageType, []) as DMObject;
 		if (opts.icon !== undefined) img.setVar("icon", opts.icon);
 		if (opts.iconState !== undefined) img.setVar("icon_state", opts.iconState);
@@ -173,11 +183,15 @@ if (!existsSync(gamePath)) {
 		close("fixedPlaneUnderlay floating layer (underlay side of the formula)", shadow.layer, a.layer + FLOAT_LAYER / 1000);
 
 		// Draw order: ascending (plane, layer). shadow (plane 7) sorts after everything on plane 0/default.
-		check("overlays sorted by (plane, layer) ascending", a.overlays.map((l) => l.iconState), (() => {
-			const withoutShadow = [bolt, sparks, glow].sort((x, y) => x.plane - y.plane || x.layer - y.layer).map((l) => l.iconState);
-			// shadow's plane (7) is higher than the others' (airlock's own plane, default 0), so last.
-			return [...withoutShadow, "shadow"];
-		})());
+		check(
+			"overlays sorted by (plane, layer) ascending",
+			a.overlays.map((l) => l.iconState),
+			(() => {
+				const withoutShadow = [bolt, sparks, glow].sort((x, y) => x.plane - y.plane || x.layer - y.layer).map((l) => l.iconState);
+				// shadow's plane (7) is higher than the others' (airlock's own plane, default 0), so last.
+				return [...withoutShadow, "shadow"];
+			})(),
+		);
 	}
 
 	// ---- nested overlays (ov1): BYOND 511 results from tests/render-rules/nested.dm (x = tile) ----
@@ -196,14 +210,29 @@ if (!existsSync(gamePath)) {
 		check("x2 nested child is placed relative to its parent", [ov[1].pixelX, ov[1].pixelY], [16, 16]);
 		// a later sibling draws over the whole group, whatever the child's float layer.
 		for (const kl of [FLOAT_LAYER - 25, FLOAT_LAYER])
-			check(`x4/x6 sibling over nested child (child layer ${kl})`, states(mk([nest(image({ iconState: "o" }), [image({ iconState: "y", layer: kl })]), image({ iconState: "q" })])), "o,y,q");
+			check(
+				`x4/x6 sibling over nested child (child layer ${kl})`,
+				states(mk([nest(image({ iconState: "o" }), [image({ iconState: "y", layer: kl })]), image({ iconState: "q" })])),
+				"o,y,q",
+			);
 		// a child at FLOAT_LAYER-25 still draws over its parent.
 		check("x8 nested child over its parent", states(mk([nest(image({ iconState: "o" }), [image({ iconState: "y", layer: FLOAT_LAYER - 25 })])])), "o,y");
 		// a sibling at FLOAT_LAYER-25 goes under the whole group.
-		check("x10 low sibling under the group", states(mk([nest(image({ iconState: "o" }), [image({ iconState: "y" })]), image({ iconState: "q", layer: FLOAT_LAYER - 25 })])), "q,o,y");
+		check(
+			"x10 low sibling under the group",
+			states(mk([nest(image({ iconState: "o" }), [image({ iconState: "y" })]), image({ iconState: "q", layer: FLOAT_LAYER - 25 })])),
+			"q,o,y",
+		);
 		// cryo shape: a raised image with a mob's overlays copied onto it, then the cover.
-		ov = mk([nest(image({ iconState: "mob", pixelY: 22 }), [image({ iconState: "body", layer: -26 }), image({ iconState: "uniform", layer: -20 })]), image({ iconState: "cover-off" })]);
-		check("cryo: body parts raised with the image, cover drawn last", ov.map((l) => `${l.iconState}@${l.pixelY}`).join(","), "mob@22,body@22,uniform@22,cover-off@0");
+		ov = mk([
+			nest(image({ iconState: "mob", pixelY: 22 }), [image({ iconState: "body", layer: -26 }), image({ iconState: "uniform", layer: -20 })]),
+			image({ iconState: "cover-off" }),
+		]);
+		check(
+			"cryo: body parts raised with the image, cover drawn last",
+			ov.map((l) => `${l.iconState}@${l.pixelY}`).join(","),
+			"mob@22,body@22,uniform@22,cover-off@0",
+		);
 		// nested underlay goes just under its parent; parent's alpha carries down.
 		const u = image({ iconState: "o", alpha: 128 });
 		setList(u, "underlays", [image({ iconState: "under" })]);
@@ -220,11 +249,24 @@ if (!existsSync(gamePath)) {
 			o.setVar("overlays", vm.appearances.newOverlayList(o, img)); // snapshots, as `overlays += img` makes
 			return buildAppearance(o).overlays[0].dir;
 		};
-		const NORTH = 1, SOUTH_ = SOUTH;
+		const NORTH = 1,
+			SOUTH_ = SOUTH;
 		const icon = "icons/obj/atmospherics/pipes/manifold.dmi";
-		check("x2 image(dir = SOUTH) on a NORTH owner stays SOUTH", drawnDir(NORTH, vm.newObject(imageType, [icon, null, "manifold_full", null, SOUTH_]) as DMObject), SOUTH_);
-		check("x6 image(dir = EAST) on a NORTH owner stays EAST", drawnDir(NORTH, vm.newObject(imageType, [icon, null, "manifold_full", null, EAST]) as DMObject), EAST);
-		check("x12 image(icon, null, state, FLOAT_LAYER, SOUTH) on EAST stays SOUTH", drawnDir(EAST, vm.newObject(imageType, [icon, null, "manifold_full", FLOAT_LAYER, SOUTH_]) as DMObject), SOUTH_);
+		check(
+			"x2 image(dir = SOUTH) on a NORTH owner stays SOUTH",
+			drawnDir(NORTH, vm.newObject(imageType, [icon, null, "manifold_full", null, SOUTH_]) as DMObject),
+			SOUTH_,
+		);
+		check(
+			"x6 image(dir = EAST) on a NORTH owner stays EAST",
+			drawnDir(NORTH, vm.newObject(imageType, [icon, null, "manifold_full", null, EAST]) as DMObject),
+			EAST,
+		);
+		check(
+			"x12 image(icon, null, state, FLOAT_LAYER, SOUTH) on EAST stays SOUTH",
+			drawnDir(EAST, vm.newObject(imageType, [icon, null, "manifold_full", FLOAT_LAYER, SOUTH_]) as DMObject),
+			SOUTH_,
+		);
 		check("x7-ish image with no dir argument follows its EAST owner", drawnDir(EAST, vm.newObject(imageType, [icon, "manifold_full"]) as DMObject), EAST);
 		const copied = vm.newObject(imageType, []) as DMObject;
 		vm.appearances.write(copied, vm.appearances.read(vm.newObject(imageType, [icon, null, "manifold_full", null, SOUTH_]) as DMObject));
@@ -289,9 +331,11 @@ if (!existsSync(gamePath)) {
 		check("maptext_x passes through", a.maptextX, 2);
 		check("maptext_y passes through", a.maptextY, -3);
 		check("overlay does NOT inherit the owner's maptext", a.overlays[0].maptext, null);
-		check("overlay with no maptext_width/height/x/y set gets plain defaults (32,32,0,0)", [
-			a.overlays[0].maptextWidth, a.overlays[0].maptextHeight, a.overlays[0].maptextX, a.overlays[0].maptextY,
-		], [32, 32, 0, 0]);
+		check(
+			"overlay with no maptext_width/height/x/y set gets plain defaults (32,32,0,0)",
+			[a.overlays[0].maptextWidth, a.overlays[0].maptextHeight, a.overlays[0].maptextX, a.overlays[0].maptextY],
+			[32, 32, 0, 0],
+		);
 
 		obj.setVar("maptext", "");
 		const a2 = buildAppearance(obj);

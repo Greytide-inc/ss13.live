@@ -207,10 +207,10 @@ rt.def("/obj/item/weapon/tank/proc/ui_interact", function* ui_interact(f: Frame,
 
 // tanks.dm:153
 rt.def("/obj/item/weapon/tank/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, C: Value = null;
+	let data: Value = null;
+	let C: Value = null;
 	let $0: any = (data = list());
-	let $1: any = "tankPressure";
-	rt.setAt($0, $1, round(this.air_contents.return_pressure() ? this.air_contents.return_pressure() : 0));
+	rt.setAt($0, "tankPressure", round(this.air_contents.return_pressure() ? this.air_contents.return_pressure() : 0));
 	rt.setAt(data, "releasePressure", round(this.distribute_pressure ? this.distribute_pressure : 0));
 	rt.setAt(data, "defaultReleasePressure", round(16));
 	rt.setAt(data, "minReleasePressure", round(0));
@@ -271,7 +271,8 @@ rt.def("/obj/item/weapon/tank/proc/assume_air", function* assume_air(f: Frame, g
 
 // tanks.dm:209
 rt.def("/obj/item/weapon/tank/proc/remove_air_volume", function* remove_air_volume(f: Frame, volume_to_return: Value) {
-	let tank_pressure: Value = null, moles_needed: Value = null;
+	let tank_pressure: Value = null;
+	let moles_needed: Value = null;
 	if (!this.air_contents) {
 		return null;
 	}
@@ -290,7 +291,11 @@ rt.def("/obj/item/weapon/tank/proc/process", function* process(f: Frame) {
 
 // tanks.dm:229
 rt.def("/obj/item/weapon/tank/proc/check_status", function* check_status(f: Frame) {
-	let pressure: Value = null, range: Value = null, epicenter: Value = null, _T: Value = null, leaked_gas: Value = null;
+	let pressure: Value = null;
+	let range: Value = null;
+	let epicenter: Value = null;
+	let _T: Value = null;
+	let leaked_gas: Value = null;
 	if (!this.air_contents) {
 		return 0;
 	}

@@ -8,7 +8,9 @@ rt.type(349, "/datum/round_event/wizard/rpgloot", "/datum/round_event/wizard", {
 
 // rpgloot.dm:10
 rt.def("/datum/round_event/wizard/rpgloot/proc/start", function* start(f: Frame) {
-	let I: Value = null, S: Value = null, scroll: Value = null;
+	let I: Value = null;
+	let S: Value = null;
+	let scroll: Value = null;
 	let upgrade_scroll_chance: Value = 0;
 	for (I of each(rt.world(), T("/obj/item"))) {
 		if (!rt.istype(I.rpg_loot, T("/datum/rpg_loot"))) {

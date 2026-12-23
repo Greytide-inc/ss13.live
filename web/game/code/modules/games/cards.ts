@@ -23,7 +23,10 @@ rt.def("/obj/item/weapon/deck/proc/<init>", function _init_(f: Frame) {
 
 // cards.dm:20
 rt.def("/obj/item/weapon/deck/proc/New", function* New(f: Frame) {
-	let cardcolor: Value = null, card: Value = null, suit: Value = null, number: Value = null;
+	let cardcolor: Value = null;
+	let card: Value = null;
+	let suit: Value = null;
+	let number: Value = null;
 	f.dot = (yield* parent_proc());
 	for (suit of each(list("spades", "clubs", "diamonds", "hearts"))) {
 		if (suit == "spades" || suit == "clubs") {
@@ -62,7 +65,8 @@ rt.def("/obj/item/weapon/deck/proc/New", function* New(f: Frame) {
 
 // cards.dm:59
 rt.def("/obj/item/weapon/deck/proc/attackby", function* attackby(f: Frame, O: Value, user: Value) {
-	let H: Value = null, _P: Value = null;
+	let H: Value = null;
+	let _P: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/hand"))) {
 		H = O;
 		for (_P of each(H.cards, T("/datum/playingcard"))) {
@@ -169,7 +173,10 @@ rt.def("/obj/item/weapon/hand/proc/Destroy", function* Destroy(f: Frame) {
 
 // cards.dm:145
 rt.def("/obj/item/weapon/hand/proc/attackby", function* attackby(f: Frame, O: Value, user: Value) {
-	let _P: Value = null, cardtext: Value = null, H: Value = null, _P_1: Value = null;
+	let _P: Value = null;
+	let cardtext: Value = null;
+	let H: Value = null;
+	let _P_1: Value = null;
 	if (rt.len(f, this.cards) == 1 && rt.istype(O, T("/obj/item/weapon/pen"))) {
 		_P = rt.index(this.cards, 1);
 		if (!this.blank) {
@@ -217,18 +224,9 @@ rt.def("/obj/item/weapon/hand/verb/discard", function* discard(f: Frame, card: V
 
 // cards.dm:196
 rt.def("/obj/item/weapon/hand/verb/toggle_conceal", function* toggle_conceal(f: Frame) {
-	let $2: any;
 	this.concealed = (!this.concealed ? 1 : 0);
 	yield* this.update_conceal();
-	let $0: any = f.usr;
-	let $1: any = f.usr;
-	if (this.concealed) {
-
-		$2 = "conceals";
-	} else {
-		$2 = "reveals";
-	}
-	$0.visible_message(fmt("＄！ ＀ their hand.", [$1, $2]));
+	f.usr.visible_message(fmt("＄！ ＀ their hand.", [f.usr, this.concealed ? "conceals" : "reveals"]));
 	yield* this.update_icon();
 	return f.dot;
 }, true, { verb: { name: "Toggle conceal", category: "Object", desc: "Toggle concealment of your hand" } });
@@ -263,8 +261,16 @@ rt.def("/obj/item/weapon/hand/proc/update_conceal", function* update_conceal(f: 
 
 // cards.dm:223
 rt.def("/obj/item/weapon/hand/proc/update_icon", function* update_icon(f: Frame) {
-	let _P: Value = null, card_overlay: Value = null, origin: Value = null, offset: Value = null, i: Value = null, card_overlay_3: Value = null, _P_4: Value = null, html: Value = null, card: Value = null;
-	let $0: any, $1: any, $e: any;
+	let _P: Value = null;
+	let card_overlay: Value = null;
+	let origin: Value = null;
+	let offset: Value = null;
+	let i: Value = null;
+	let card_overlay_3: Value = null;
+	let _P_4: Value = null;
+	let html: Value = null;
+	let card: Value = null;
+	let icon_value: Value = null;
 	if (!rt.len(f, this.cards)) {
 		yield* qdel(this);
 	} else {
@@ -278,13 +284,8 @@ rt.def("/obj/item/weapon/hand/proc/update_icon", function* update_icon(f: Frame)
 		this.cut_overlays();
 		if (rt.len(f, this.cards) == 1) {
 			_P = rt.index(this.cards, 1);
-			$0 = this.icon;
-			if (this.concealed) {
-				$1 = "card_back";
-			} else {
-				$1 = `${_P.card_icon}`;
-			}
-			(card_overlay = mutable_appearance($0, $1)).pixel_x = card_overlay.pixel_x + (-5 + rand(10));
+			icon_value = this.icon;
+			(card_overlay = mutable_appearance(icon_value, this.concealed ? "card_back" : `${_P.card_icon}`)).pixel_x = card_overlay.pixel_x + (-5 + rand(10));
 			card_overlay.pixel_y = card_overlay.pixel_y + (-5 + rand(10));
 			this.add_overlay(card_overlay);
 		} else {
@@ -292,13 +293,7 @@ rt.def("/obj/item/weapon/hand/proc/update_icon", function* update_icon(f: Frame)
 			offset = round(32 / rt.len(f, this.cards));
 			i = 0;
 			for (_P_4 of each(this.cards, T("/datum/playingcard"))) {
-				$0 = this.icon;
-				if (this.concealed) {
-					$1 = "card_back";
-				} else {
-					$1 = _P_4.card_icon;
-				}
-				(card_overlay_3 = mutable_appearance($0, $1)).pixel_x = origin + offset * i;
+				(card_overlay_3 = mutable_appearance(this.icon, this.concealed ? "card_back" : _P_4.card_icon)).pixel_x = origin + offset * i;
 				this.add_overlay(card_overlay_3);
 				i = i + 1;
 			}

@@ -51,7 +51,9 @@ rt.def("/datum/round_event/brand_intelligence/proc/start", function start(f: Fra
 
 // brand_intelligence.dm:43
 rt.def("/datum/round_event/brand_intelligence/proc/tick", function* tick(f: Frame) {
-	let saved: Value = null, upriser: Value = null, M: Value = null;
+	let saved: Value = null;
+	let upriser: Value = null;
+	let M: Value = null;
 	if (!this.originMachine || !this.originMachine || this.originMachine.gc_destroyed || this.originMachine.shut_up || this.originMachine.wires.is_all_cut()) {
 		for (saved of each(this.infectedMachines, T("/obj/machinery/vending"))) {
 			saved.shoot_inventory = 0;

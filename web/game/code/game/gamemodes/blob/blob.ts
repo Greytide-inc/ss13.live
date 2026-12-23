@@ -102,7 +102,11 @@ rt.def("/datum/game_mode/blob/proc/show_message", function show_message(f: Frame
 
 // blob.dm:78
 rt.def("/datum/game_mode/blob/proc/post_setup", function* post_setup(f: Frame) {
-	let blob: Value = null, B: Value = null, _T: Value = null, B_0: Value = null, message_delay: Value = null;
+	let blob: Value = null;
+	let B: Value = null;
+	let _T: Value = null;
+	let B_0: Value = null;
+	let message_delay: Value = null;
 	for (blob of each(this.blob_overminds, T("/datum/mind"))) {
 		(B = (yield* blob.current.become_overmind(1, round(this.blob_base_starting_points / rt.len(f, this.blob_overminds))))).mind.name = B.name;
 		_T = pick(GLOB.blobstart);

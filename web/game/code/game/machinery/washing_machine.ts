@@ -63,7 +63,8 @@ rt.def("/obj/machinery/washing_machine/proc/clean_blood", function clean_blood(f
 
 // washing_machine.dm:50
 rt.def("/obj/machinery/washing_machine/proc/wash_cycle", function* wash_cycle(f: Frame) {
-	let X: Value = null, AM: Value = null;
+	let X: Value = null;
+	let AM: Value = null;
 	for (X of each(this.contents)) {
 		(AM = X).clean_blood();
 		yield* AM.machine_wash(this);
@@ -135,7 +136,10 @@ rt.def("/obj/item/clothing/under/rank/proc/machine_wash", function machine_wash(
 
 // washing_machine.dm:91
 rt.def("/obj/item/clothing/under/proc/jumpsuit_wash", function jumpsuit_wash(f: Frame, WM: Value) {
-	let U: Value = null, _T: Value = null, J: Value = null, R: Value = null;
+	let U: Value = null;
+	let _T: Value = null;
+	let J: Value = null;
+	let R: Value = null;
 	if (!WM.color_source) return f.dot;
 	let wash_color: Value = WM.color_source.item_color;
 	for (_T of each(typesof(T("/obj/item/clothing/under/color")))) {
@@ -171,7 +175,8 @@ rt.type(7663, "/obj/item/clothing/gloves/color", "/obj/item/clothing/gloves", {}
 
 // washing_machine.dm:116
 rt.def("/obj/item/clothing/gloves/color/proc/machine_wash", function machine_wash(f: Frame, WM: Value) {
-	let _T: Value = null, G: Value = null;
+	let _T: Value = null;
+	let G: Value = null;
 	if (!WM.color_source) return f.dot;
 	let wash_color: Value = WM.color_source.item_color;
 	for (_T of each(typesof(T("/obj/item/clothing/gloves/color")))) {
@@ -192,7 +197,8 @@ rt.type(8464, "/obj/item/clothing/shoes/sneakers", "/obj/item/clothing/shoes", {
 
 // washing_machine.dm:132
 rt.def("/obj/item/clothing/shoes/sneakers/proc/machine_wash", function* machine_wash(f: Frame, WM: Value) {
-	let _T: Value = null, S: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	if (this.chained) {
 		this.chained = 0;
 		this.slowdown = SHOES_SLOWDOWN;
@@ -215,7 +221,8 @@ rt.def("/obj/item/clothing/shoes/sneakers/proc/machine_wash", function* machine_
 
 // washing_machine.dm:145
 rt.def("/obj/item/weapon/bedsheet/proc/machine_wash", function machine_wash(f: Frame, WM: Value) {
-	let _T: Value = null, B: Value = null;
+	let _T: Value = null;
+	let B: Value = null;
 	if (!WM.color_source) return f.dot;
 	let wash_color: Value = WM.color_source.item_color;
 	for (_T of each(typesof(T("/obj/item/weapon/bedsheet")))) {
@@ -233,7 +240,8 @@ rt.def("/obj/item/weapon/bedsheet/proc/machine_wash", function machine_wash(f: F
 
 // washing_machine.dm:157
 rt.def("/obj/item/clothing/head/soft/proc/machine_wash", function machine_wash(f: Frame, WM: Value) {
-	let _T: Value = null, H: Value = null;
+	let _T: Value = null;
+	let H: Value = null;
 	if (!WM.color_source) return f.dot;
 	let wash_color: Value = WM.color_source.item_color;
 	for (_T of each(typesof(T("/obj/item/clothing/head/soft")))) {

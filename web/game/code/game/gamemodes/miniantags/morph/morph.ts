@@ -208,7 +208,8 @@ rt.def("/mob/living/simple_animal/hostile/morph/proc/LoseAggro", function LoseAg
 
 // morph.dm:168
 rt.def("/mob/living/simple_animal/hostile/morph/proc/AIShouldSleep", function* AIShouldSleep(f: Frame, possible_targets: Value) {
-	let A: Value = null, _T: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!f.dot) return f.dot;
 	let things: Value = list();
@@ -231,7 +232,8 @@ rt.def("/mob/living/simple_animal/hostile/morph/proc/can_track", function can_tr
 
 // morph.dm:183
 rt.def("/mob/living/simple_animal/hostile/morph/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let L: Value = null, I: Value = null;
+	let L: Value = null;
+	let I: Value = null;
 	if (rt.istype(this.target, T("/mob/living"))) {
 		if ((L = this.target).stat == 2) {
 			if (yield* do_after(this, 30, { target: L })) {
@@ -259,7 +261,8 @@ rt.type(275, "/datum/round_event/ghost_role/morph", "/datum/round_event/ghost_ro
 
 // morph.dm:211
 rt.def("/datum/round_event/ghost_role/morph/proc/spawn_role", function* spawn_role(f: Frame) {
-	let candidates: Value = null, player_mind: Value = null;
+	let candidates: Value = null;
+	let player_mind: Value = null;
 	if (!rt.len(f, (candidates = (yield* this.get_candidates("alien", null, "xenomorph"))))) {
 		return NOT_ENOUGH_PLAYERS;
 	}

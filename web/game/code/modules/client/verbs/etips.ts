@@ -8,8 +8,7 @@ import type { Frame, Value } from "#runtime";
 rt.def("/client/verb/toggle_tips", function toggle_tips(f: Frame) {
 	this.prefs.enable_tips = (!this.prefs.enable_tips ? 1 : 0);
 	this.prefs.save_preferences();
-	let $0: any = f.usr;
-	to_chat($0, `<span class='danger'>Examine tooltips ${this.prefs.enable_tips ? "en" : "dis"}abled.</span>`);
+	to_chat(f.usr, `<span class='danger'>Examine tooltips ${this.prefs.enable_tips ? "en" : "dis"}abled.</span>`);
 	return f.dot;
 }, false, { verb: { name: "Toggle examine tooltips", category: "Preferences", desc: "Toggles examine hover-over tooltips" } });
 

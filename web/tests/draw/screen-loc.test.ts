@@ -31,7 +31,12 @@ function coord(tile: number, pixel = 0) {
 	return { tile, pixel };
 }
 
-function place(x: { tile: number; pixel: number }, y: { tile: number; pixel: number }, toX?: { tile: number; pixel: number }, toY?: { tile: number; pixel: number }): ScreenLocPlacement {
+function place(
+	x: { tile: number; pixel: number },
+	y: { tile: number; pixel: number },
+	toX?: { tile: number; pixel: number },
+	toY?: { tile: number; pixel: number },
+): ScreenLocPlacement {
 	const p: ScreenLocPlacement = { x, y };
 	if (toX) p.toX = toX;
 	if (toY) p.toY = toY;
@@ -64,7 +69,11 @@ const cases: Case[] = [
 		input: "SOUTH:6,WEST",
 		expect: { placements: [place(coord(1), coord(1, 6))] },
 	},
-	{ name: "keyword offset without colon, y-then-x order (ui_ai_camera_light)", input: "SOUTH:6,WEST+3", expect: { placements: [place(coord(4), coord(1, 6))] } },
+	{
+		name: "keyword offset without colon, y-then-x order (ui_ai_camera_light)",
+		input: "SOUTH:6,WEST+3",
+		expect: { placements: [place(coord(4), coord(1, 6))] },
+	},
 	{ name: "double-digit multi-char offset (ui_alert1)", input: "EAST-1:28,CENTER+5:27", expect: { placements: [place(coord(14, 28), coord(13, 27))] } },
 	{ name: "extra internal spaces (ui_borg_sensor)", input: "CENTER-3:16, SOUTH:5", expect: { placements: [place(coord(5, 16), coord(1, 5))] } },
 	{ name: "extra spaces before colon (ui_inv2)", input: "CENTER-1  :16,SOUTH:5", expect: { placements: [place(coord(7, 16), coord(1, 5))] } },
@@ -76,8 +85,16 @@ const cases: Case[] = [
 	{ name: "empty string means hidden", input: "", expect: "empty" },
 	{ name: "empty pixel offset after colon (storage boxes template)", input: "5:,7", expect: { placements: [place(coord(5, 0), coord(7))] } },
 	{ name: "range form, plain numbers", input: "7,7 to 10,8", expect: { placements: [place(coord(7), coord(7), coord(10), coord(8))] } },
-	{ name: "range form, keywords (fullscreen full-tile overlays)", input: "WEST,SOUTH to EAST,NORTH", expect: { placements: [place(coord(1), coord(1), coord(15), coord(15))] } },
-	{ name: "range form with pixel offsets", input: "4:16,2:16 to 19:16,17:16", expect: { placements: [place(coord(4, 16), coord(2, 16), coord(19, 16), coord(17, 16))] } },
+	{
+		name: "range form, keywords (fullscreen full-tile overlays)",
+		input: "WEST,SOUTH to EAST,NORTH",
+		expect: { placements: [place(coord(1), coord(1), coord(15), coord(15))] },
+	},
+	{
+		name: "range form with pixel offsets",
+		input: "4:16,2:16 to 19:16,17:16",
+		expect: { placements: [place(coord(4, 16), coord(2, 16), coord(19, 16), coord(17, 16))] },
+	},
 	{
 		name: "single word CENTER (plane_master.dm/click.dm: centers on both axes)",
 		input: "CENTER",
@@ -85,8 +102,16 @@ const cases: Case[] = [
 	},
 	{ name: "map-name prefix", input: "hudmap:1,1", expect: { placements: [place(coord(1), coord(1))], mapName: "hudmap" } },
 	{ name: "unrecognised garbage", input: "not a screen loc", expect: "error" },
-	{ name: "double-negative-looking keyword offset (ui_deitypower)", input: "EAST-1:28,CENTER-1:15", expect: { placements: [place(coord(14, 28), coord(7, 15))] } },
-	{ name: "flat multi-pair list (documented BYOND form, unused by tg)", input: "1,1,15,15", expect: { placements: [place(coord(1), coord(1)), place(coord(15), coord(15))] } },
+	{
+		name: "double-negative-looking keyword offset (ui_deitypower)",
+		input: "EAST-1:28,CENTER-1:15",
+		expect: { placements: [place(coord(14, 28), coord(7, 15))] },
+	},
+	{
+		name: "flat multi-pair list (documented BYOND form, unused by tg)",
+		input: "1,1,15,15",
+		expect: { placements: [place(coord(1), coord(1)), place(coord(15), coord(15))] },
+	},
 ];
 
 for (const c of cases) {

@@ -8,8 +8,22 @@ assert.equal(parseLight([]), null);
 // a light on the mob's tile lighting its four corners and one corner further east; a room light of 0.125 under it all (each corner's base),
 // except the NE corner (1,1), which a lamp keeps at full strength
 const c = (cx, cy, br, bg, bb) => [cx, cy, br, bg, bb];
-const l = parseLight([7, 0, 0, 1, 2, 3, 0.5, 1, 1, ...c(-1, -1, 0.125, 0.125, 0.125), ...c(1, -1, 0.125, 0.125, 0.125),
-	...c(-1, 1, 0.125, 0.125, 0.125), ...c(1, 1, 1, 1, 1), ...c(3, 1, 0.125, 0.125, 0.125)]);
+const l = parseLight([
+	7,
+	0,
+	0,
+	1,
+	2,
+	3,
+	0.5,
+	1,
+	1,
+	...c(-1, -1, 0.125, 0.125, 0.125),
+	...c(1, -1, 0.125, 0.125, 0.125),
+	...c(-1, 1, 0.125, 0.125, 0.125),
+	...c(1, 1, 1, 1, 1),
+	...c(3, 1, 0.125, 0.125, 0.125),
+]);
 assert.equal(l.mob, 7);
 assert.equal(l.tiles.length, 9 + 2); // the 3x3 round the four inner corners, and two more east of the outer one
 // a source of power 2, range 3, colour (0.5, 1, 1): from the applied turf, corner (-1, -1) is sqrt(0.5 + 1) / 3 out

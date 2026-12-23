@@ -50,8 +50,10 @@ rt.def("/datum/stockMarket/proc/balanceLog", function balanceLog(f: Frame, whose
 
 // stockmarket.dm:22
 rt.def("/datum/stockMarket/proc/generateBrokers", function generateBrokers(f: Frame) {
-	let i: Value = null, pname: Value = null;
-	let $0: any, $e: any;
+	let i: Value = null;
+	let pname: Value = null;
+	let picked: Value = null;
+	let $e: any;
 	this.stockBrokers = list();
 	let fnames: Value = list("Goldman", "Edward", "James", "Luis", "Alexander", "Walter", "Eugene", "Mary", "Morgan", "Jane", "Elizabeth", "Xavier", "Hayden", "Samuel", "Lee");
 	let names: Value = list("Johnson", "Rothschild", "Sachs", "Stanley", "Hepburn", "Brown", "McColl", "Fischer", "Edwards", "Becker", "Witter", "Walker", "Lambert", "Smith", "Montgomery", "Lynch", "Roosevelt", "Lehman");
@@ -62,32 +64,32 @@ rt.def("/datum/stockMarket/proc/generateBrokers", function generateBrokers(f: Fr
 	while (($e = rt.next(f, 0)) !== undefined) {
 		i = $e;
 		pname = "";
-		$0 = rand(1, 5);
-		if ($0 === 1) {
+		const roll_value = rand(1, 5);
+		if (roll_value === 1) {
 			if (prob(10)) {
-				$0 = pick(first) + " ";
+				picked = pick(first) + " ";
 			} else {
-				$0 = null;
+				picked = null;
 			}
-			pname = `${$0}${pick(names)} ${pick(company)}`;
-		} else if ($0 === 2) {
-			$0 = pick(names);
-			pname = `${$0} & ${pick(names)}${prob(25) ? " " + pick(company) : null}`;
-		} else if ($0 === 3) {
+			pname = `${picked}${pick(names)} ${pick(company)}`;
+		} else if (roll_value === 2) {
+			picked = pick(names);
+			pname = `${picked} & ${pick(names)}${prob(25) ? " " + pick(company) : null}`;
+		} else if (roll_value === 3) {
 			if (prob(45)) {
-				$0 = pick(first) + " ";
+				picked = pick(first) + " ";
 			} else {
-				$0 = null;
+				picked = null;
 			}
-			pname = `${$0}${pick(locations)} ${pick(company)}`;
-		} else if ($0 === 4) {
+			pname = `${picked}${pick(locations)} ${pick(company)}`;
+		} else if (roll_value === 4) {
 			if (prob(10)) {
-				$0 = "The ";
+				picked = "The ";
 			} else {
-				$0 = null;
+				picked = null;
 			}
-			pname = `${$0}${pick(names)} ${pick(locations)} ${pick(company)}`;
-		} else if ($0 === 5) {
+			pname = `${picked}${pick(names)} ${pick(locations)} ${pick(company)}`;
+		} else if (roll_value === 5) {
 			pname = `${prob(10) ? "The " : null}${pick(fnames)} ${pick(names)}${prob(10) ? " " + pick(company) : null}`;
 		}
 		if (rt.isIn(f, pname, this.stockBrokers)) {
@@ -102,7 +104,9 @@ rt.def("/datum/stockMarket/proc/generateBrokers", function generateBrokers(f: Fr
 
 // stockmarket.dm:47
 rt.def("/datum/stockMarket/proc/generateDesignation", function generateDesignation(f: Frame, name: Value) {
-	let w: Value = null, d: Value = null, i: Value = null;
+	let w: Value = null;
+	let d: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (rt.length(name) <= 4) {
 		return uppertext(name);
@@ -133,8 +137,14 @@ rt.def("/datum/stockMarket/proc/generateDesignation", function generateDesignati
 
 // stockmarket.dm:68
 rt.def("/datum/stockMarket/proc/generateStocks", function* generateStocks(f: Frame, amt: Value) {
-	let S: Value = null, sname: Value = null, fruit: Value = null, pname: Value = null, dv: Value = null;
-	let $0: any, $1: any, $2: any;
+	let S: Value = null;
+	let sname: Value = null;
+	let fruit: Value = null;
+	let pname: Value = null;
+	let dv: Value = null;
+	let picked: Value = null;
+	let picked_value: Value = null;
+	let $2: any;
 	amt ??= 15;
 	let fruits: Value = list("Banana", "Mimana", "Watermelon", "Ambrosia", "Pomegranate", "Reishi", "Papaya", "Mango", "Tomato", "Conkerberry", "Wood", "Lychee", "Mandarin", "Harebell", "Pumpkin", "Rhubarb", "Tamarillo", "Yantok", "Ziziphus", "Oranges", "Gatfruit", "Daisy", "Kudzu");
 	let tech_prefix: Value = list("Nano", "Cyber", "Funk", "Astro", "Fusion", "Tera", "Exo", "Star", "Virtual", "Plasma", "Robust", "Bit", "Future", "Hugbox", "Carbon", "Nerf", "Buff", "Nova", "Space", "Meta", "Cyber");
@@ -145,35 +155,34 @@ rt.def("/datum/stockMarket/proc/generateStocks", function* generateStocks(f: Fra
 	while (i <= amt) {
 		S = (yield* new_(T("/datum/stock")));
 		sname = "";
-		$0 = rand(1, 6);
-		if ($0 === 1) {
+		const roll_value = rand(1, 6);
+		if (roll_value === 1) {
 			while (sname == "" || sname == "FAG") {
 				sname = `${consonant()}${vowel()}${consonant()}`;
 			}
-		} else if ($0 === 2) {
-			$0 = pick(tech_prefix);
-			$1 = pick(tech_short);
+		} else if (roll_value === 2) {
+			picked = pick(tech_prefix);
+			picked_value = pick(tech_short);
 			if (prob(20)) {
 				$2 = " " + pick(company);
 			} else {
 				$2 = null;
 			}
-			sname = `${$0}${$1}${$2}`;
-		} else if (rt.inRange($0, 3, 4)) {
+			sname = `${picked}${picked_value}${$2}`;
+		} else if (rt.inRange(roll_value, 3, 4)) {
 			fruits -= (fruit = pick(fruits));
 			if (prob(10)) {
-				$0 = "The ";
+				picked = "The ";
 			} else {
-				$0 = null;
+				picked = null;
 			}
-			$1 = fruit;
 			if (prob(40)) {
 				$2 = " " + pick(company);
 			} else {
 				$2 = null;
 			}
-			sname = `${$0}${$1}${$2}`;
-		} else if (rt.inRange($0, 5, 6)) {
+			sname = `${picked}${fruit}${$2}`;
+		} else if (rt.inRange(roll_value, 5, 6)) {
 			random_nouns -= (pname = pick(random_nouns));
 			const die = rand(1, 3);
 			if (die === 1) {
@@ -210,7 +219,8 @@ rt.def("/datum/stockMarket/proc/generateStocks", function* generateStocks(f: Fra
 
 // stockmarket.dm:112
 rt.def("/datum/stockMarket/proc/process", function process(f: Frame) {
-	let stock: Value = null, S: Value = null;
+	let stock: Value = null;
+	let S: Value = null;
 	for (stock of each(this.stocks)) {
 		(S = stock).process();
 	}
@@ -239,7 +249,17 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalstockExchange", function* I
 
 // stockmarket.dm:129
 rt.def("/proc/plotBarGraph", function plotBarGraph(f: Frame, points: Value, base_text: Value, width: Value, height: Value) {
-	let min: Value = null, max: Value = null, v: Value = null, cells: Value = null, diff: Value = null, ost: Value = null, cval: Value = null, cwid: Value = null, y: Value = null, x: Value = null, v_10: Value = null;
+	let min: Value = null;
+	let max: Value = null;
+	let v: Value = null;
+	let cells: Value = null;
+	let diff: Value = null;
+	let ost: Value = null;
+	let cval: Value = null;
+	let cwid: Value = null;
+	let y: Value = null;
+	let x: Value = null;
+	let v_10: Value = null;
 	width ??= 400;
 	height ??= 400;
 	let output: Value = `<table style='border:1px solid black; border-collapse: collapse; width: ${width}px; height: ${height}px'>`;

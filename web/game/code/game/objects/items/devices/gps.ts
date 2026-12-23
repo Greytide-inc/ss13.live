@@ -108,7 +108,13 @@ rt.def("/obj/item/device/gps/proc/ui_interact", function* ui_interact(f: Frame, 
 
 // gps.dm:74
 rt.def("/obj/item/device/gps/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, gps: Value = null, G: Value = null, pos: Value = null, gps_area: Value = null, signal: Value = null, direction: Value = null;
+	let data: Value = null;
+	let gps: Value = null;
+	let G: Value = null;
+	let pos: Value = null;
+	let gps_area: Value = null;
+	let signal: Value = null;
+	let direction: Value = null;
 	rt.setAt((data = list()), "power", this.tracking);
 	rt.setAt(data, "tag", this.gpstag);
 	rt.setAt(data, "updating", this.updating);

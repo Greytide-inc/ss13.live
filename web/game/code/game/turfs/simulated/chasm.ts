@@ -52,7 +52,10 @@ rt.def("/turf/open/chasm/proc/get_smooth_underlay_icon", function get_smooth_und
 
 // chasm.dm:31
 rt.def("/turf/open/chasm/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value, area_restriction: Value) {
-	let R: Value = null, L: Value = null, L_0: Value = null, S: Value = null;
+	let R: Value = null;
+	let L: Value = null;
+	let L_0: Value = null;
+	let S: Value = null;
 	yield* parent_proc();
 	if (rt.istype(C, T("/obj/item/stack/rods"))) {
 		R = C;
@@ -111,7 +114,9 @@ rt.def("/turf/open/chasm/proc/drop_stuff", function* drop_stuff(f: Frame, AM: Va
 
 // chasm.dm:76
 rt.def("/turf/open/chasm/proc/droppable", function* droppable(f: Frame, AM: Value) {
-	let MM: Value = null, H: Value = null, J: Value = null;
+	let MM: Value = null;
+	let H: Value = null;
+	let J: Value = null;
 	if (!rt.istype(AM, T("/mob/living")) && !rt.istype(AM, T("/obj"))) {
 		return 0;
 	}
@@ -139,7 +144,8 @@ rt.def("/turf/open/chasm/proc/droppable", function* droppable(f: Frame, AM: Valu
 
 // chasm.dm:100
 rt.def("/turf/open/chasm/proc/drop", function* drop(f: Frame, AM: Value) {
-	let _T: Value = null, L: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
 	if (!AM || !AM || AM.gc_destroyed) {
 		return f.dot;
 	}
@@ -176,7 +182,9 @@ rt.type(4795, "/turf/open/chasm/straight_down/lava_land_surface", "/turf/open/ch
 
 // chasm.dm:132
 rt.def("/turf/open/chasm/straight_down/lava_land_surface/proc/drop", function* drop(f: Frame, AM: Value) {
-	let L: Value = null, i: Value = null, S: Value = null;
+	let L: Value = null;
+	let i: Value = null;
+	let S: Value = null;
 	let $e: any;
 	if (!AM || !AM || AM.gc_destroyed) {
 		return f.dot;

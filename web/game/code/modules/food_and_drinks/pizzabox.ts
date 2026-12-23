@@ -44,7 +44,10 @@ rt.def("/obj/item/pizzabox/proc/Destroy", function* Destroy(f: Frame) {
 
 // pizzabox.dm:39
 rt.def("/obj/item/pizzabox/proc/update_icon", function update_icon(f: Frame) {
-	let box: Value = null, pizza_overlay: Value = null, bomb_overlay: Value = null, tag_overlay: Value = null;
+	let box: Value = null;
+	let pizza_overlay: Value = null;
+	let bomb_overlay: Value = null;
+	let tag_overlay: Value = null;
 	this.desc = rt.initial(f, this, "desc");
 	if (this.open) {
 		if (this.pizza) {
@@ -110,7 +113,8 @@ rt.def("/obj/item/pizzabox/proc/attack_self", function attack_self(f: Frame, use
 
 // pizzabox.dm:89
 rt.def("/obj/item/pizzabox/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let message: Value = null, topbox: Value = null;
+	let message: Value = null;
+	let topbox: Value = null;
 	if (user.get_inactive_held_item() != this) {
 		yield* parent_proc();
 		return f.dot;
@@ -156,7 +160,9 @@ rt.def("/obj/item/pizzabox/proc/attack_hand", function* attack_hand(f: Frame, us
 
 // pizzabox.dm:131
 rt.def("/obj/item/pizzabox/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let newbox: Value = null, _add: Value = null, box: Value = null;
+	let newbox: Value = null;
+	let _add: Value = null;
+	let box: Value = null;
 	let $0: any;
 	if (rt.istype(I, T("/obj/item/pizzabox"))) {
 		newbox = I;
@@ -179,8 +185,7 @@ rt.def("/obj/item/pizzabox/proc/attackby", function* attackby(f: Frame, I: Value
 				to_chat(user, "<span class='notice'>The stack is dangerously high!</span>");
 			}
 		} else {
-			$0 = user;
-			to_chat($0, `<span class='notice'>Close ${this.open ? this : newbox} first!</span>`);
+			to_chat(user, `<span class='notice'>Close ${this.open ? this : newbox} first!</span>`);
 		}
 	} else if (rt.istype(I, T("/obj/item/weapon/reagent_containers/food/snacks/pizza")) || rt.istype(I, T("/obj/item/weapon/reagent_containers/food/snacks/customizable/pizza"))) {
 		if (this.open) {

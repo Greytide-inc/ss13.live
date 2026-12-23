@@ -61,7 +61,8 @@ rt.def("/obj/item/device/assembly/flash/proc/clown_check", function* clown_check
 
 // flash.dm:38
 rt.def("/obj/item/device/assembly/flash/proc/activate", function* activate(f: Frame) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	if (!(yield* this.try_use_flash())) {
 		return 0;
 	}
@@ -74,7 +75,8 @@ rt.def("/obj/item/device/assembly/flash/proc/activate", function* activate(f: Fr
 
 // flash.dm:47
 rt.def("/obj/item/device/assembly/flash/proc/burn_out", function* burn_out(f: Frame) {
-	let M: Value = null, _T: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	if (!this.crit_fail) {
 		this.crit_fail = 1;
 		yield* this.update_icon();

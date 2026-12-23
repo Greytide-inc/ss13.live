@@ -15,7 +15,8 @@ rt.type(9298, "/obj/item/device/pda/clown", "/obj/item/device/pda", {
 
 // PDA_types.dm:11
 rt.def("/obj/item/device/pda/clown/proc/Crossed", function* Crossed(f: Frame, AM: Value) {
-	let M: Value = null, cart: Value = null;
+	let M: Value = null;
+	let cart: Value = null;
 	if (!rt.istype(AM, T("/mob/living/carbon"))) return f.dot;
 	if (!(yield* (M = AM).slip(120, this, NO_SLIP_WHEN_WALKING))) return f.dot;
 	if (!(rt.istype(M, T("/mob/living/carbon/human")) && M.real_name != this.owner)) return f.dot;

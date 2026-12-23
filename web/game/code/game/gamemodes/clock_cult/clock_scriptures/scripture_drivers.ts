@@ -333,7 +333,8 @@ rt.def("/datum/clockwork_scripture/create_object/tinkerers_cache/proc/<init>", f
 
 // scripture_drivers.dm:261
 rt.def("/datum/clockwork_scripture/create_object/tinkerers_cache/proc/creation_update", function creation_update(f: Frame) {
-	let cache_cost_increase: Value = null, i: Value = null;
+	let cache_cost_increase: Value = null;
+	let i: Value = null;
 	if ((cache_cost_increase = min(round(GLOB.clockwork_caches * 0.4), 10)) != GLOB.prev_cost) {
 		GLOB.prev_cost = cache_cost_increase;
 		this.consumed_components = rt.alist(f, ["belligerent_eye", 0, "vanguard_cogwheel", 0, "geis_capacitor", 0, "replicant_alloy", 1, "hierophant_ansible", 0]);

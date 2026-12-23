@@ -137,12 +137,3 @@ rt.def("/mob/living/silicon/proc/clear_zeroth_law", function* clear_zeroth_law(f
 	yield* this.post_lawchange(announce);
 	return f.dot;
 }, true);
-
-// laws.dm:81
-rt.def("/mob/living/silicon/proc/clear_law_sixsixsix", function* clear_law_sixsixsix(f: Frame, force: Value, announce: Value) {
-	announce ??= 1;
-	yield* this.laws_sanity_check();
-	yield* this.laws.clear_law_sixsixsix(force);
-	yield* this.post_lawchange(announce);
-	return f.dot;
-}, true);

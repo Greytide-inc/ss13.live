@@ -21,7 +21,8 @@ rt.def("/obj/machinery/atmospherics/pipe/manifold4w/proc/SetInitDirections", fun
 
 // manifold4w.dm:19
 rt.def("/obj/machinery/atmospherics/pipe/manifold4w/proc/update_icon", function update_icon(f: Frame) {
-	let invis: Value = null, I: Value = null;
+	let invis: Value = null;
+	let I: Value = null;
 	let $e: any;
 	this.icon_state = `manifold4w_center${(invis = this.invisibility ? "-f" : "")}`;
 	this.cut_overlays();

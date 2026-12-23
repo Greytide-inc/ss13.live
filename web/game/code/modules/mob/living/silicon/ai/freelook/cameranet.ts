@@ -49,7 +49,9 @@ rt.def("/datum/cameranet/proc/getCameraChunk", function getCameraChunk(f: Frame,
 
 // cameranet.dm:43
 rt.def("/datum/cameranet/proc/visibility", function visibility(f: Frame, ai: Value) {
-	let y: Value = null, chunk: Value = null, c: Value = null;
+	let y: Value = null;
+	let chunk: Value = null;
+	let c: Value = null;
 	let x1: Value = rt.bitAnd(max(0, ai.x - 16), 16777200);
 	let y1: Value = rt.bitAnd(max(0, ai.y - 16), 16777200);
 	let x2: Value = rt.bitAnd(min(rt.world().maxx, ai.x + CHUNK_SIZE), 16777200);
@@ -119,7 +121,9 @@ rt.def("/datum/cameranet/proc/updatePortableCamera", function updatePortableCame
 
 // cameranet.dm:108
 rt.def("/datum/cameranet/proc/majorChunkChange", function majorChunkChange(f: Frame, c: Value, choice: Value) {
-	let _T: Value = null, y: Value = null, chunk: Value = null;
+	let _T: Value = null;
+	let y: Value = null;
+	let chunk: Value = null;
 	if (!c) {
 		return f.dot;
 	}

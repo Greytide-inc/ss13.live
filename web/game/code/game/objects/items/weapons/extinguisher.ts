@@ -112,7 +112,10 @@ rt.def("/obj/item/weapon/extinguisher/proc/examine", function examine(f: Frame, 
 
 // extinguisher.dm:75
 rt.def("/obj/item/weapon/extinguisher/proc/AttemptRefill", function* AttemptRefill(f: Frame, target: Value, user: Value) {
-	let safety_save: Value = null, W: Value = null, transferred: Value = null, R: Value = null;
+	let safety_save: Value = null;
+	let W: Value = null;
+	let transferred: Value = null;
+	let R: Value = null;
 	if (rt.istype(target, T("/obj/structure/reagent_dispensers/watertank")) && target.Adjacent(user)) {
 		safety_save = this.safety;
 		this.safety = 1;
@@ -140,7 +143,21 @@ rt.def("/obj/item/weapon/extinguisher/proc/AttemptRefill", function* AttemptRefi
 
 // extinguisher.dm:98
 rt.def("/obj/item/weapon/extinguisher/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, flag: Value) {
-	let direction: Value = null, B: Value = null, movementdirection: Value = null, _T: Value = null, T1: Value = null, T2: Value = null, the_targets: Value = null, T3: Value = null, T4: Value = null, a: Value = null, W: Value = null, my_target: Value = null, R: Value = null, b: Value = null, A: Value = null;
+	let direction: Value = null;
+	let B: Value = null;
+	let movementdirection: Value = null;
+	let _T: Value = null;
+	let T1: Value = null;
+	let T2: Value = null;
+	let the_targets: Value = null;
+	let T3: Value = null;
+	let T4: Value = null;
+	let a: Value = null;
+	let W: Value = null;
+	let my_target: Value = null;
+	let R: Value = null;
+	let b: Value = null;
+	let A: Value = null;
 	if (target.loc == user) {
 		return f.dot;
 	}
@@ -257,7 +274,8 @@ rt.def("/obj/item/weapon/extinguisher/proc/AltClick", function* AltClick(f: Fram
 
 // extinguisher.dm:180
 rt.def("/obj/item/weapon/extinguisher/proc/EmptyExtinguisher", function* EmptyExtinguisher(f: Frame, user: Value) {
-	let _T: Value = null, theturf: Value = null;
+	let _T: Value = null;
+	let theturf: Value = null;
 	if (!(this.loc == user && this.reagents.total_volume)) return f.dot;
 	yield* this.reagents.clear_reagents();
 	if (rt.istype((_T = rt.getStep(f, this.loc, 0)), T("/turf/open"))) {

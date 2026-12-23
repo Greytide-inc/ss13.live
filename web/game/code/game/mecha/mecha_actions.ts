@@ -94,7 +94,8 @@ rt.type(126, "/datum/action/innate/mecha/mech_cycle_equip", "/datum/action/innat
 
 // mecha_actions.dm:66
 rt.def("/datum/action/innate/mecha/mech_cycle_equip/proc/Activate", function* Activate(f: Frame) {
-	let M: Value = null, A: Value = null;
+	let M: Value = null;
+	let A: Value = null;
 	if (!this.owner || !this.chassis || this.chassis.occupant != this.owner) {
 		return f.dot;
 	}
@@ -155,8 +156,7 @@ rt.def("/datum/action/innate/mecha/mech_toggle_lights/proc/Activate", function* 
 		this.chassis.set_light(-this.chassis.lights_power);
 		this.button_icon_state = "mech_lights_off";
 	}
-	let $0: any = this.chassis;
-	$0.occupant_message(`Toggled lights ${this.chassis.lights ? "on" : "off"}.`);
+	this.chassis.occupant_message(`Toggled lights ${this.chassis.lights ? "on" : "off"}.`);
 	this.chassis.log_message(`Toggled lights ${this.chassis.lights ? "on" : "off"}.`);
 	yield* this.UpdateButtonIcon();
 	return f.dot;
@@ -213,7 +213,6 @@ rt.type(130, "/datum/action/innate/mecha/mech_toggle_thrusters", "/datum/action/
 
 // mecha_actions.dm:158
 rt.def("/datum/action/innate/mecha/mech_toggle_thrusters/proc/Activate", function Activate(f: Frame) {
-	let $0: any, $1: any;
 	if (!this.owner || !this.chassis || this.chassis.occupant != this.owner) {
 		return f.dot;
 	}
@@ -221,13 +220,7 @@ rt.def("/datum/action/innate/mecha/mech_toggle_thrusters/proc/Activate", functio
 	this.chassis.thrusters_active = (!this.chassis.thrusters_active ? 1 : 0);
 	this.button_icon_state = `mech_thrusters_${this.chassis.thrusters_active ? "on" : "off"}`;
 	this.chassis.log_message("Toggled thrusters.");
-	$0 = this.chassis;
-	if (this.chassis.thrusters_active) {
-		$1 = "blue";
-	} else {
-		$1 = "red";
-	}
-	$0.occupant_message(`<font color='${$1}'>Thrusters ${this.chassis.thrusters_active ? "en" : "dis"}abled.`);
+	this.chassis.occupant_message(`<font color='${this.chassis.thrusters_active ? "blue" : "red"}'>Thrusters ${this.chassis.thrusters_active ? "en" : "dis"}abled.`);
 	return f.dot;
 });
 
@@ -324,7 +317,6 @@ rt.type(134, "/datum/action/innate/mecha/mech_zoom", "/datum/action/innate/mecha
 
 // mecha_actions.dm:235
 rt.def("/datum/action/innate/mecha/mech_zoom/proc/Activate", function* Activate(f: Frame) {
-	let $0: any, $1: any;
 	if (!this.owner || !this.chassis || this.chassis.occupant != this.owner) {
 		return f.dot;
 	}
@@ -332,13 +324,7 @@ rt.def("/datum/action/innate/mecha/mech_zoom/proc/Activate", function* Activate(
 	this.chassis.zoom_mode = (!this.chassis.zoom_mode ? 1 : 0);
 	this.button_icon_state = `mech_zoom_${this.chassis.zoom_mode ? "on" : "off"}`;
 	this.chassis.log_message("Toggled zoom mode.");
-	$0 = this.chassis;
-	if (this.chassis.zoom_mode) {
-		$1 = "blue";
-	} else {
-		$1 = "red";
-	}
-	$0.occupant_message(`<font color='${$1}'>Zoom mode ${this.chassis.zoom_mode ? "en" : "dis"}abled.</font>`);
+	this.chassis.occupant_message(`<font color='${this.chassis.zoom_mode ? "blue" : "red"}'>Zoom mode ${this.chassis.zoom_mode ? "en" : "dis"}abled.</font>`);
 	if (this.chassis.zoom_mode) {
 		yield* this.owner.client.change_view(12);
 		rt.op(f, "OutputReference", [rt.R.srcVar("owner")], [(yield* sound(rt.rsc("sound/mecha/imag_enh.ogg"), { volume: 50 }))], false);

@@ -22,7 +22,8 @@ rt.def("/obj/effect/proc_holder/spell/targeted/trigger/proc/<init>", function _i
 
 // trigger.dm:9
 rt.def("/obj/effect/proc_holder/spell/targeted/trigger/proc/Initialize", function* Initialize(f: Frame) {
-	let spell: Value = null, spell_to_add: Value = null;
+	let spell: Value = null;
+	let spell_to_add: Value = null;
 	f.dot = (yield* parent_proc());
 	for (spell of each(this.starting_spells)) {
 		spell_to_add = text2path(spell);
@@ -44,7 +45,8 @@ rt.def("/obj/effect/proc_holder/spell/targeted/trigger/proc/Destroy", function* 
 
 // trigger.dm:23
 rt.def("/obj/effect/proc_holder/spell/targeted/trigger/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let target: Value = null, spell: Value = null;
+	let target: Value = null;
+	let spell: Value = null;
 	user ??= f.usr;
 	this.playMagSound();
 	for (target of each(targets, T("/mob/living"))) {

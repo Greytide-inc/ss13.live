@@ -51,7 +51,8 @@ rt.type(11957, "/obj/effect/mob_spawn/human/ash_walker", "/obj/effect/mob_spawn/
 
 // ghost_role_spawners.dm:49
 rt.def("/obj/effect/mob_spawn/human/ash_walker/proc/special", function* special(f: Frame, new_spawn: Value) {
-	let holder: Value = null, H: Value = null;
+	let holder: Value = null;
+	let H: Value = null;
 	new_spawn.real_name = random_unique_lizard_name(this.gender);
 	to_chat(new_spawn, "<b>Drag the corpses of men and beasts to your nest. It will absorb them to create more of your kind. Glory to the Necropolis!</b>");
 	yield* new_spawn.grant_language(T("/datum/language/draconic"));
@@ -92,7 +93,6 @@ rt.def("/obj/effect/mob_spawn/human/exile/proc/Destroy", function* Destroy(f: Fr
 // ghost_role_spawners.dm:91
 rt.def("/obj/effect/mob_spawn/human/exile/proc/special", function special(f: Frame, new_spawn: Value) {
 	let wish: Value = null;
-	let $0: any, $1: any;
 	new_spawn.real_name = `Wish Granter's Victim (${rand(0, 999)})`;
 	const subject = (wish = rand(1, 4));
 	if (subject === 1) {
@@ -100,13 +100,7 @@ rt.def("/obj/effect/mob_spawn/human/exile/proc/special", function special(f: Fra
 	} else if (subject === 2) {
 		to_chat(new_spawn, "<b>You wished for unending wealth, but no amount of money was worth this existence. Maybe charity might redeem your soul?</b>");
 	} else if (subject === 3) {
-		$0 = new_spawn;
-		if (this.gender == "male") {
-			$1 = "king";
-		} else {
-			$1 = "queen";
-		}
-		to_chat($0, `<b>You wished for power. Little good it did you, cast out of the light. You are the ${$1} of a hell that holds no subjects. You feel only remorse.</b>`);
+		to_chat(new_spawn, `<b>You wished for power. Little good it did you, cast out of the light. You are the ${(this.gender == "male") ? "king" : "queen"} of a hell that holds no subjects. You feel only remorse.</b>`);
 	} else if (subject === 4) {
 		to_chat(new_spawn, "<b>You wished for immortality, even as your friends lay dying behind you. No matter how many times you cast yourself into the lava, you awaken in this room again within a few days. There is no escape.</b>");
 	}
@@ -351,7 +345,9 @@ rt.def("/obj/effect/mob_spawn/human/demonic_friend/proc/Initialize", function* I
 
 // ghost_role_spawners.dm:350
 rt.def("/obj/effect/mob_spawn/human/demonic_friend/proc/special", function* special(f: Frame, L: Value) {
-	let H: Value = null, worn: Value = null, id: Value = null;
+	let H: Value = null;
+	let worn: Value = null;
+	let id: Value = null;
 	if (!(!this.owner.current || this.owner.current.gc_destroyed) && this.owner.current.stat != 2) {
 		L.real_name = `${this.owner.name}'s best friend`;
 		L.name = L.real_name;

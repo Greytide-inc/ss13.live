@@ -18,7 +18,9 @@ rt.def("/datum/linked_list/proc/IsEmpty", function IsEmpty(f: Frame) {
 
 // linked_lists.dm:26
 rt.def("/datum/linked_list/proc/Add", function Add(f: Frame, node: Value, position: Value) {
-	let adding: Value = null, location: Value = null, at: Value = null;
+	let adding: Value = null;
+	let location: Value = null;
+	let at: Value = null;
 	if (rt.istype(node, T("/datum/linked_node"))) {
 		adding = node;
 	} else {
@@ -71,7 +73,10 @@ rt.def("/datum/linked_list/proc/Add", function Add(f: Frame, node: Value, positi
 
 // linked_lists.dm:81
 rt.def("/datum/linked_list/proc/Remove", function Remove(f: Frame, node: Value) {
-	let removing: Value = null, location: Value = null, current_value: Value = null, at: Value = null;
+	let removing: Value = null;
+	let location: Value = null;
+	let current_value: Value = null;
+	let at: Value = null;
 	if (rt.istype(node, T("/datum/linked_node"))) {
 		removing = node;
 	} else if (removing == this.head) {

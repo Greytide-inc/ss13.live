@@ -44,7 +44,8 @@ rt.def("/datum/airlock_maker/proc/linkpretty", function linkpretty(f: Frame, hre
 
 // airlock_maker.dm:43
 rt.def("/datum/airlock_maker/proc/interact", function interact(f: Frame) {
-	let access: Value = null, option: Value = null;
+	let access: Value = null;
+	let option: Value = null;
 	let leftcolumn: Value = list();
 	let rightcolumn: Value = list();
 	leftcolumn += "<u><b>Required Access</b></u>";
@@ -81,7 +82,12 @@ rt.def("/datum/airlock_maker/proc/interact", function interact(f: Frame) {
 
 // airlock_maker.dm:72
 rt.def("/datum/airlock_maker/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let newname: Value = null, value: Value = null, t_loc: Value = null, target_type: Value = null, final: Value = null, D: Value = null;
+	let newname: Value = null;
+	let value: Value = null;
+	let t_loc: Value = null;
+	let target_type: Value = null;
+	let final: Value = null;
+	let D: Value = null;
 	if (!f.usr) {
 		return f.dot;
 	}

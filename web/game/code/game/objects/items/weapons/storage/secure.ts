@@ -5,8 +5,6 @@ const { T, add, fmt } = rt;
 
 
 rt.type(5582, "/obj/item/weapon/storage/secure", "/obj/item/weapon/storage", {
-	icon_locking: "secureb",
-	icon_sparking: "securespark",
 	icon_opened: "secure0",
 	locked: 1,
 	code: "",
@@ -24,8 +22,7 @@ rt.type(5582, "/obj/item/weapon/storage/secure", "/obj/item/weapon/storage", {
 // secure.dm:30
 rt.def("/obj/item/weapon/storage/secure/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `The service panel is ${this.open ? "open" : "closed"}.`);
+	to_chat(user, `The service panel is ${this.open ? "open" : "closed"}.`);
 	return f.dot;
 }, false);
 
@@ -78,8 +75,7 @@ rt.def("/obj/item/weapon/storage/secure/proc/MouseDrop", function* MouseDrop(f: 
 // secure.dm:72
 rt.def("/obj/item/weapon/storage/secure/proc/attack_self", function* attack_self(f: Frame, user: Value) {
 	yield* user.set_machine(this);
-	let $0: any = this;
-	let dat: Value = `<TT><B>${$0}</B><BR>\n\nLock Status: ${this.locked ? "LOCKED" : "UNLOCKED"}`;
+	let dat: Value = `<TT><B>${this}</B><BR>\n\nLock Status: ${this.locked ? "LOCKED" : "UNLOCKED"}`;
 	let message: Value = "Code";
 	if (this.l_set == 0 && !this.l_setshort) {
 		dat += "<p>\n<b>5-DIGIT PASSCODE NOT SET.<br>ENTER NEW PASSCODE.</b>";
@@ -209,8 +205,6 @@ rt.def("/obj/item/weapon/storage/secure/briefcase/syndie/proc/PopulateContents",
 
 rt.type(5585, "/obj/item/weapon/storage/secure/safe", "/obj/item/weapon/storage/secure", {
 	icon_opened: "safe0",
-	icon_locking: "safeb",
-	icon_sparking: "safespark",
 	anchored: 1,
 	name: "secure safe",
 	icon: rt.rsc("icons/obj/storage.dmi"),

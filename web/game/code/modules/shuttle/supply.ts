@@ -42,7 +42,9 @@ rt.def("/obj/docking_port/mobile/supply/proc/canMove", function canMove(f: Frame
 
 // supply.dm:48
 rt.def("/obj/docking_port/mobile/supply/proc/check_blacklist", function check_blacklist(f: Frame, areaInstance: Value) {
-	let trf: Value = null, _T: Value = null, a: Value = null;
+	let trf: Value = null;
+	let _T: Value = null;
+	let a: Value = null;
 	for (trf of each(areaInstance)) {
 		_T = trf;
 		a = null;
@@ -78,7 +80,8 @@ rt.def("/obj/docking_port/mobile/supply/proc/dock", function* dock(f: Frame) {
 
 // supply.dm:69
 rt.def("/obj/docking_port/mobile/supply/proc/buy", function* buy(f: Frame) {
-	let _T: Value = null, SO: Value = null;
+	let _T: Value = null;
+	let SO: Value = null;
 	if (!rt.len(f, GLOB.SSshuttle.shoppinglist)) {
 		return f.dot;
 	}
@@ -115,7 +118,10 @@ rt.def("/obj/docking_port/mobile/supply/proc/buy", function* buy(f: Frame) {
 
 // supply.dm:104
 rt.def("/obj/docking_port/mobile/supply/proc/sell", function* sell(f: Frame) {
-	let AM: Value = null, a: Value = null, E: Value = null, export_text: Value = null;
+	let AM: Value = null;
+	let a: Value = null;
+	let E: Value = null;
+	let export_text: Value = null;
 	let presale_points: Value = GLOB.SSshuttle.points;
 	if (!rt.len(f, GLOB.exports_list)) {
 		yield* setupExports();

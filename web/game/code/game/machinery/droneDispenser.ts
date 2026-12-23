@@ -197,7 +197,9 @@ rt.def("/obj/machinery/droneDispenser/proc/update_icon", function update_icon(f:
 
 // droneDispenser.dm:245
 rt.def("/obj/machinery/droneDispenser/proc/attackby", function* attackby(f: Frame, O: Value, user: Value) {
-	let sheets: Value = null, used: Value = null, WT: Value = null;
+	let sheets: Value = null;
+	let used: Value = null;
+	let WT: Value = null;
 	if (rt.istype(O, T("/obj/item/stack"))) {
 		if (!rt.index(O.materials, "$metal") && !rt.index(O.materials, "$glass")) {
 			return (yield* parent_proc());

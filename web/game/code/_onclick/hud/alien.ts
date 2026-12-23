@@ -23,7 +23,9 @@ rt.type(62, "/datum/hud/alien", "/datum/hud", {
 
 // alien.dm:32
 rt.def("/datum/hud/alien/proc/New", function* New(f: Frame) {
-	let using: Value = null, H: Value = null, inv: Value = null;
+	let using: Value = null;
+	let H: Value = null;
+	let inv: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = rt.rsc("icons/mob/screen_alien.dmi");
 	}

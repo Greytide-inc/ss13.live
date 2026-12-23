@@ -138,7 +138,8 @@ rt.def("/datum/disease/advance/proc/HasSymptom", function HasSymptom(f: Frame, S
 
 // advance.dm:133
 rt.def("/datum/disease/advance/proc/GenerateSymptoms", function* GenerateSymptoms(f: Frame, level_min: Value, level_max: Value, amount_get: Value) {
-	let symp: Value = null, S: Value = null;
+	let symp: Value = null;
+	let S: Value = null;
 	amount_get ??= 0;
 	let generated: Value = list();
 	let possible_symptoms: Value = list();
@@ -263,7 +264,8 @@ rt.def("/datum/disease/advance/proc/SetSeverity", function SetSeverity(f: Frame,
 
 // advance.dm:249
 rt.def("/datum/disease/advance/proc/GenerateCure", function GenerateCure(f: Frame) {
-	let res: Value = null, D: Value = null;
+	let res: Value = null;
+	let D: Value = null;
 	if (this.properties && rt.len(f, this.properties)) {
 		res = max(1, min(rt.at(this.properties, "resistance") - rt.len(f, this.symptoms) / 2, rt.len(f, GLOB.advance_cures)));
 		this.cures = list(rt.index(GLOB.advance_cures, res));
@@ -296,7 +298,9 @@ rt.def("/datum/disease/advance/proc/Devolve", function* Devolve(f: Frame) {
 
 // advance.dm:285
 rt.def("/datum/disease/advance/proc/GetDiseaseID", function* GetDiseaseID(f: Frame) {
-	let L: Value = null, S: Value = null, result: Value = null;
+	let L: Value = null;
+	let S: Value = null;
+	let result: Value = null;
 	if (!this.id) {
 		L = list();
 		for (S of each(this.symptoms, T("/datum/symptom"))) {
@@ -330,7 +334,10 @@ rt.def("/datum/disease/advance/proc/RemoveSymptom", function RemoveSymptom(f: Fr
 
 // advance.dm:325
 rt.def("/proc/Advance_Mix", function* Advance_Mix(f: Frame, D_list: Value) {
-	let A: Value = null, D1: Value = null, D2: Value = null, to_return: Value = null;
+	let A: Value = null;
+	let D1: Value = null;
+	let D2: Value = null;
+	let to_return: Value = null;
 	let diseases: Value = list();
 	for (A of each(D_list, T("/datum/disease/advance"))) {
 		diseases += (yield* A.Copy());
@@ -369,7 +376,13 @@ rt.def("/proc/SetViruses", function* SetViruses(f: Frame, R: Value, data: Value)
 
 // advance.dm:365
 rt.def("/proc/AdminCreateVirus", function* AdminCreateVirus(f: Frame, user: Value) {
-	let D: Value = null, symptom: Value = null, S: Value = null, new_name: Value = null, AD: Value = null, H: Value = null, S_5: Value = null;
+	let D: Value = null;
+	let symptom: Value = null;
+	let S: Value = null;
+	let new_name: Value = null;
+	let AD: Value = null;
+	let H: Value = null;
+	let S_5: Value = null;
 	if (!user) {
 		return f.dot;
 	}

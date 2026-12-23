@@ -17,7 +17,8 @@ rt.type(4076, "/datum/species/android", "/datum/species", {
 
 // android.dm:12
 rt.def("/datum/species/android/proc/on_species_gain", function* on_species_gain(f: Frame, C: Value) {
-	let X: Value = null, O: Value = null;
+	let X: Value = null;
+	let O: Value = null;
 	f.dot = (yield* parent_proc());
 	for (X of each(C.bodyparts)) {
 		yield* (O = X).change_bodypart_status(BODYPART_ROBOTIC, 0, 1);
@@ -27,7 +28,8 @@ rt.def("/datum/species/android/proc/on_species_gain", function* on_species_gain(
 
 // android.dm:18
 rt.def("/datum/species/android/proc/on_species_loss", function* on_species_loss(f: Frame, C: Value) {
-	let X: Value = null, O: Value = null;
+	let X: Value = null;
+	let O: Value = null;
 	f.dot = (yield* parent_proc());
 	for (X of each(C.bodyparts)) {
 		yield* (O = X).change_bodypart_status(1, 0, 1);

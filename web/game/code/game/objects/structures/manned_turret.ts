@@ -63,7 +63,9 @@ rt.def("/obj/machinery/manned_turret/proc/unbuckle_mob", function* unbuckle_mob(
 
 // manned_turret.dm:47
 rt.def("/obj/machinery/manned_turret/proc/user_buckle_mob", function* user_buckle_mob(f: Frame, M: Value, user: Value) {
-	let V: Value = null, I: Value = null, TC: Value = null;
+	let V: Value = null;
+	let I: Value = null;
+	let TC: Value = null;
 	if (user.incapacitated() || !rt.istype(user, T("/mob/living/carbon"))) {
 		return f.dot;
 	}
@@ -108,7 +110,9 @@ rt.def("/obj/machinery/manned_turret/proc/process", function* process(f: Frame) 
 
 // manned_turret.dm:77
 rt.def("/obj/machinery/manned_turret/proc/update_positioning", function* update_positioning(f: Frame) {
-	let controller: Value = null, C: Value = null, _T: Value = null;
+	let controller: Value = null;
+	let C: Value = null;
+	let _T: Value = null;
 	if (!rt.istype((controller = rt.index(this.buckled_mobs, 1)), T("/mob/living"))) {
 		return f.dot;
 	}

@@ -48,7 +48,9 @@ rt.def("/datum/surgery_step/add_prosthetic/proc/<init>", function _init_(f: Fram
 
 // prosthetic_replacement.dm:24
 rt.def("/datum/surgery_step/add_prosthetic/proc/preop", function preop(f: Frame, user: Value, target: Value, target_zone: Value, tool: Value, surgery: Value) {
-	let I: Value = null, BP: Value = null, H: Value = null;
+	let I: Value = null;
+	let BP: Value = null;
+	let H: Value = null;
 	if (rt.istype(tool, T("/obj/item/weapon/organ_storage"))) {
 		if (!rt.len(f, tool.contents)) {
 			to_chat(user, `<span class='notice'>There is nothing inside ${tool}!</span>`);
@@ -97,7 +99,8 @@ rt.def("/datum/surgery_step/add_prosthetic/proc/preop", function preop(f: Frame,
 
 // prosthetic_replacement.dm:61
 rt.def("/datum/surgery_step/add_prosthetic/proc/success", function* success(f: Frame, user: Value, target: Value, target_zone: Value, tool: Value, surgery: Value) {
-	let L: Value = null, new_arm: Value = null;
+	let L: Value = null;
+	let new_arm: Value = null;
 	if (rt.istype(tool, T("/obj/item/weapon/organ_storage"))) {
 		tool.icon_state = "evidenceobj";
 		tool.desc = "A container for holding body parts.";

@@ -57,7 +57,10 @@ rt.def("/obj/docking_port/proc/return_coords", function return_coords(f: Frame, 
 
 // shuttle.dm:78
 rt.def("/obj/docking_port/proc/return_ordered_turfs", function return_ordered_turfs(f: Frame, _x: Value, _y: Value, _z: Value, _dir: Value, A: Value) {
-	let xi: Value = null, yi: Value = null, dy: Value = null, _T: Value = null;
+	let xi: Value = null;
+	let yi: Value = null;
+	let dy: Value = null;
+	let _T: Value = null;
 	if (!_dir) {
 		_dir = this.dir;
 	}
@@ -167,7 +170,8 @@ rt.def("/obj/docking_port/stationary/transit/proc/Initialize", function Initiali
 
 // shuttle.dm:176
 rt.def("/obj/docking_port/stationary/transit/proc/dezone", function* dezone(f: Frame) {
-	let i: Value = null, _T: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
 	for (i of each(this.assigned_turfs)) {
 		if ((_T = i).type == this.turf_type) {
 			yield* _T.ChangeTurf(T("/turf/open/space"));
@@ -300,7 +304,8 @@ rt.def("/obj/docking_port/mobile/proc/canDock", function canDock(f: Frame, S: Va
 
 // shuttle.dm:308
 rt.def("/obj/docking_port/mobile/proc/check_dock", function check_dock(f: Frame, S: Value) {
-	let status: Value = null, msg: Value = null;
+	let status: Value = null;
+	let msg: Value = null;
 	if ((status = this.canDock(S)) == "can_dock") {
 		return 1;
 	} else if (status == "we_are_already_docked") {
@@ -364,7 +369,6 @@ rt.def("/obj/docking_port/mobile/proc/cancel", function* cancel(f: Frame) {
 // shuttle.dm:363
 rt.def("/obj/docking_port/mobile/proc/enterTransit", function* enterTransit(f: Frame) {
 	let S1: Value = null;
-	let $0: any, $1: any, $2: any;
 	if (GLOB.SSshuttle.lockdown && this.z == ZLEVEL_STATION) {
 		return f.dot;
 	}
@@ -372,41 +376,21 @@ rt.def("/obj/docking_port/mobile/proc/enterTransit", function* enterTransit(f: F
 	let S0: Value = this.get_docked();
 	if (S1 = this.assigned_transit) {
 		if (yield* this.dock(S1)) {
-			$0 = this.id;
-			if (S0) {
-				$1 = S0.id;
-			} else {
-				$1 = "null";
-			}
-			if (S1) {
-				$2 = S1.id;
-			} else {
-				$2 = "null";
-			}
-			warning(`${`shuttle "${$0}" could not enter transit space. Docked at ${$1}. Transit dock ${$2}.`} in ${"code/modules/shuttle/shuttle.dm"} at line ${372} src: ${this} usr: ${f.usr}.`);
+			warning(`${`shuttle "${this.id}" could not enter transit space. Docked at ${S0 ? S0.id : "null"}. Transit dock ${S1 ? S1.id : "null"}.`} in ${"code/modules/shuttle/shuttle.dm"} at line ${372} src: ${this} usr: ${f.usr}.`);
 		} else {
 			this.previous = S0;
 		}
 	} else {
-		$0 = this.id;
-		if (S0) {
-			$1 = S0.id;
-		} else {
-			$1 = "null";
-		}
-		if (S1) {
-			$2 = S1.id;
-		} else {
-			$2 = "null";
-		}
-		warning(`${`shuttle "${$0}" could not enter transit space. S0=${$1} S1=${$2}`} in ${"code/modules/shuttle/shuttle.dm"} at line ${376} src: ${this} usr: ${f.usr}.`);
+		warning(`${`shuttle "${this.id}" could not enter transit space. S0=${S0 ? S0.id : "null"} S1=${S1 ? S1.id : "null"}`} in ${"code/modules/shuttle/shuttle.dm"} at line ${376} src: ${this} usr: ${f.usr}.`);
 	}
 	return f.dot;
 }, true);
 
 // shuttle.dm:382
 rt.def("/obj/docking_port/mobile/proc/jumpToNullSpace", function* jumpToNullSpace(f: Frame) {
-	let A0: Value = null, T0: Value = null, i: Value = null;
+	let A0: Value = null;
+	let T0: Value = null;
+	let i: Value = null;
 	let S0: Value = this.get_docked();
 	let turf_type: Value = T("/turf/open/space");
 	let area_type: Value = T("/area/space");
@@ -459,7 +443,9 @@ rt.def("/obj/docking_port/mobile/proc/remove_ripples", function* remove_ripples(
 
 // shuttle.dm:422
 rt.def("/obj/docking_port/mobile/proc/ripple_area", function ripple_area(f: Frame, S1: Value) {
-	let i: Value = null, T0: Value = null, T1: Value = null;
+	let i: Value = null;
+	let T0: Value = null;
+	let T1: Value = null;
 	let $e: any;
 	let L0: Value = this.return_ordered_turfs(this.x, this.y, this.z, this.dir, this.areaInstance);
 	let L1: Value = this.return_ordered_turfs(S1.x, S1.y, S1.z, S1.dir);
@@ -492,7 +478,21 @@ rt.def("/obj/docking_port/mobile/proc/check_poddoors", function check_poddoors(f
 
 // shuttle.dm:446
 rt.def("/obj/docking_port/mobile/proc/dock", function* dock(f: Frame, S1: Value, force: Value) {
-	let rotation: Value = null, A0: Value = null, T0: Value = null, old: Value = null, i: Value = null, T1: Value = null, AM: Value = null, i_8: Value = null, T0_9: Value = null, T1_10: Value = null, old_11: Value = null, Ts1: Value = null, AM_12: Value = null, am: Value = null, AM_9: Value = null;
+	let rotation: Value = null;
+	let A0: Value = null;
+	let T0: Value = null;
+	let old: Value = null;
+	let i: Value = null;
+	let T1: Value = null;
+	let AM: Value = null;
+	let i_8: Value = null;
+	let T0_9: Value = null;
+	let T1_10: Value = null;
+	let old_11: Value = null;
+	let Ts1: Value = null;
+	let AM_12: Value = null;
+	let am: Value = null;
+	let AM_9: Value = null;
 	let $e: any;
 	force ??= 0;
 	if (S1.get_docked() == this) {
@@ -633,7 +633,11 @@ rt.def("/obj/docking_port/mobile/proc/dock_id", function* dock_id(f: Frame, id: 
 
 // shuttle.dm:573
 rt.def("/obj/docking_port/mobile/proc/roadkill", function* roadkill(f: Frame, L0: Value, L1: Value, dir: Value) {
-	let i: Value = null, T0: Value = null, T1: Value = null, AM: Value = null, M: Value = null;
+	let i: Value = null;
+	let T0: Value = null;
+	let T1: Value = null;
+	let AM: Value = null;
+	let M: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, rt.len(f, L0), 1);
 	while (($e = rt.next(f, 0)) !== undefined) {
@@ -730,7 +734,10 @@ rt.def("/obj/docking_port/mobile/proc/check_effects", function* check_effects(f:
 
 // shuttle.dm:652
 rt.def("/obj/docking_port/mobile/proc/parallax_slowdown", function* parallax_slowdown(f: Frame) {
-	let thing: Value = null, _T: Value = null, thing2: Value = null, AM: Value = null;
+	let thing: Value = null;
+	let _T: Value = null;
+	let thing2: Value = null;
+	let AM: Value = null;
 	this.areaInstance.parallax_movedir = 0;
 	if (this.assigned_transit && this.assigned_transit.assigned_area) {
 		this.assigned_transit.assigned_area.parallax_movedir = 0;
@@ -779,7 +786,8 @@ rt.def("/obj/docking_port/mobile/proc/modTimer", function modTimer(f: Frame, mul
 
 // shuttle.dm:682
 rt.def("/obj/docking_port/mobile/proc/invertTimer", function invertTimer(f: Frame) {
-	let time_remaining: Value = null, time_passed: Value = null;
+	let time_remaining: Value = null;
+	let time_passed: Value = null;
 	if (!this.last_timer_length) {
 		return f.dot;
 	}
@@ -835,7 +843,8 @@ rt.def("/obj/docking_port/mobile/proc/getTimerStr", function getTimerStr(f: Fram
 
 // shuttle.dm:732
 rt.def("/obj/docking_port/mobile/proc/getStatusText", function getStatusText(f: Frame) {
-	let dockedAt: Value = null, dst: Value = null;
+	let dockedAt: Value = null;
+	let dst: Value = null;
 	f.dot = (dockedAt = this.get_docked()) && dockedAt.name ? dockedAt.name : "unknown";
 	if (!rt.istype(dockedAt, T("/obj/docking_port/stationary/transit"))) return f.dot;
 	if (this.mode == "recall") {
@@ -860,8 +869,9 @@ rt.def("/obj/docking_port/mobile/proc/getControlConsole", function getControlCon
 
 // shuttle.dm:752
 rt.def("/obj/docking_port/mobile/proc/hyperspace_sound", function hyperspace_sound(f: Frame, phase: Value, areas: Value) {
-	let s: Value = null, A: Value = null, E: Value = null;
-	let $e: any;
+	let s: Value = null;
+	let A: Value = null;
+	let E: Value = null;
 	if (phase === HYPERSPACE_WARMUP) {
 		s = rt.rsc("sound/effects/hyperspace_begin.ogg");
 	} else if (phase === HYPERSPACE_LAUNCH) {
@@ -923,7 +933,9 @@ rt.def("/obj/docking_port/mobile/proc/count_engines", function count_engines(f: 
 
 // shuttle.dm:798
 rt.def("/obj/docking_port/mobile/proc/get_engine_coeff", function get_engine_coeff(f: Frame, current: Value, engine_mod: Value) {
-	let new_value: Value = null, delta: Value = null, change_per_engine: Value = null;
+	let new_value: Value = null;
+	let delta: Value = null;
+	let change_per_engine: Value = null;
 	if ((new_value = max(0, current + engine_mod)) == this.initial_engines) {
 		return 1;
 	}

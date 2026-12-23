@@ -142,7 +142,9 @@ rt.def("/obj/structure/reagent_dispensers/fueltank/proc/bullet_act", function* b
 
 // reagent_dispenser.dm:99
 rt.def("/obj/structure/reagent_dispensers/fueltank/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let W: Value = null, message_admins: Value = null, message_log: Value = null;
+	let W: Value = null;
+	let message_admins: Value = null;
+	let message_log: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/weldingtool"))) {
 		if (!this.reagents.has_reagent("welding_fuel")) {
 			to_chat(user, `<span class='warning'>${this} is out of fuel!</span>`);
@@ -201,8 +203,7 @@ rt.type(12529, "/obj/structure/reagent_dispensers/water_cooler", "/obj/structure
 // reagent_dispenser.dm:149
 rt.def("/obj/structure/reagent_dispensers/water_cooler/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `There are ${this.paper_cups ? this.paper_cups : "no"} paper cups left.`);
+	to_chat(user, `There are ${this.paper_cups ? this.paper_cups : "no"} paper cups left.`);
 	return f.dot;
 }, false);
 

@@ -6,7 +6,10 @@ import type { Frame, Value } from "#runtime";
 
 // view.dm:5
 rt.def("/proc/getviewsize", function getviewsize(f: Frame, view: Value) {
-	let viewX: Value = null, viewY: Value = null, totalviewrange: Value = null, viewrangelist: Value = null;
+	let viewX: Value = null;
+	let viewY: Value = null;
+	let totalviewrange: Value = null;
+	let viewrangelist: Value = null;
 	if (isnum(view)) {
 		viewX = (totalviewrange = 1 + 2 * view);
 		viewY = totalviewrange;

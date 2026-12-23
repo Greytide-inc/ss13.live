@@ -6,7 +6,8 @@ const { T, P, g } = rt;
 
 // emote.dm:3
 rt.def("/mob/living/proc/emote", function* emote(f: Frame, act: Value, m_type: Value, message: Value) {
-	let custom_param: Value = null, E: Value = null;
+	let custom_param: Value = null;
+	let E: Value = null;
 	act = lowertext(act);
 	let param: Value = message;
 	if (custom_param = findchar(act, " ")) {
@@ -113,13 +114,12 @@ rt.def("/datum/emote/living/flap/proc/run_emote", function* run_emote(f: Frame, 
 	} else {
 		yield* H.OpenWings();
 	}
-	let $0: any = H;
 	if (open) {
 		$1 = P("/mob/living/carbon/human/proc/OpenWings");
 	} else {
 		$1 = P("/mob/living/carbon/human/proc/CloseWings");
 	}
-	yield* addtimer((yield* new_(T("/datum/callback"), $0, $1)), this.wing_time);
+	yield* addtimer((yield* new_(T("/datum/callback"), H, $1)), this.wing_time);
 	return f.dot;
 }, true);
 
@@ -178,7 +178,8 @@ rt.def("/datum/emote/living/custom/proc/check_invalid", function check_invalid(f
 
 // emote.dm:398
 rt.def("/datum/emote/living/custom/proc/run_emote", function* run_emote(f: Frame) {
-	let custom_emote: Value = null, type: Value = null;
+	let custom_emote: Value = null;
+	let type: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = null;
 	}
@@ -219,7 +220,9 @@ rt.type(491, "/datum/emote/living/help", "/datum/emote/living", {
 
 // emote.dm:432
 rt.def("/datum/emote/living/help/proc/run_emote", function* run_emote(f: Frame, user: Value, params: Value) {
-	let E: Value = null, e: Value = null, emote: Value = null;
+	let E: Value = null;
+	let e: Value = null;
+	let emote: Value = null;
 	let keys: Value = list();
 	let message: Value = list("Available emotes, you can use them with say \"*emote\": ");
 	let emote_list: Value = GLOB.emote_list;
@@ -252,7 +255,8 @@ rt.type(492, "/datum/emote/living/spin", "/datum/emote/living", {
 
 // emote.dm:471
 rt.def("/datum/emote/living/spin/proc/run_emote", function* run_emote(f: Frame, user: Value) {
-	let R: Value = null, M: Value = null;
+	let R: Value = null;
+	let M: Value = null;
 	yield* user.spin(20, 1);
 	if (rt.istype(user, T("/mob/living/silicon/robot"))) {
 		if ((R = user).buckled_mobs) {

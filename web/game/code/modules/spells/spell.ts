@@ -150,7 +150,9 @@ rt.type(11274, "/obj/effect/proc_holder/spell", "/obj/effect/proc_holder", {
 
 // spell.dm:129
 rt.def("/obj/effect/proc_holder/spell/proc/cast_check", function* cast_check(f: Frame, skipcharge: Value, user: Value) {
-	let _T: Value = null, H: Value = null, casting_clothes: Value = null;
+	let _T: Value = null;
+	let H: Value = null;
+	let casting_clothes: Value = null;
 	skipcharge ??= 0;
 	user ??= f.usr;
 	if (this.player_lock) {
@@ -332,7 +334,9 @@ rt.def("/obj/effect/proc_holder/spell/proc/perform", function* perform(f: Frame,
 
 // spell.dm:282
 rt.def("/obj/effect/proc_holder/spell/proc/before_cast", function* before_cast(f: Frame, targets: Value) {
-	let target: Value = null, location: Value = null, spell: Value = null;
+	let target: Value = null;
+	let location: Value = null;
+	let spell: Value = null;
 	if (!this.overlay) return f.dot;
 	for (target of each(targets, T("/atom"))) {
 		location = null;
@@ -352,7 +356,9 @@ rt.def("/obj/effect/proc_holder/spell/proc/before_cast", function* before_cast(f
 
 // spell.dm:296
 rt.def("/obj/effect/proc_holder/spell/proc/after_cast", function* after_cast(f: Frame, targets: Value) {
-	let target: Value = null, location: Value = null, smoke: Value = null;
+	let target: Value = null;
+	let location: Value = null;
+	let smoke: Value = null;
 	for (target of each(targets, T("/atom"))) {
 		location = null;
 		if (rt.istype(target, T("/mob/living"))) {
@@ -433,8 +439,13 @@ rt.type(11275, "/obj/effect/proc_holder/spell/targeted", "/obj/effect/proc_holde
 
 // spell.dm:371
 rt.def("/obj/effect/proc_holder/spell/targeted/proc/choose_targets", function* choose_targets(f: Frame, user: Value) {
-	let possible_targets: Value = null, target: Value = null, i: Value = null, target_3: Value = null, target_1: Value = null, M: Value = null, L: Value = null;
-	let $e: any;
+	let possible_targets: Value = null;
+	let target: Value = null;
+	let i: Value = null;
+	let target_3: Value = null;
+	let target_1: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	user ??= f.usr;
 	let targets: Value = list();
 	if (this.max_targets === 0) {
@@ -554,7 +565,9 @@ rt.def("/obj/effect/proc_holder/spell/proc/can_be_cast_by", function can_be_cast
 
 // spell.dm:462
 rt.def("/obj/effect/proc_holder/spell/targeted/proc/los_check", function* los_check(f: Frame, A: Value, B: Value) {
-	let dummy: Value = null, turf: Value = null, AM: Value = null;
+	let dummy: Value = null;
+	let turf: Value = null;
+	let AM: Value = null;
 	(rt.modField(f, (dummy = (yield* new_(T("/obj"), A.loc))), "pass_flags", 1, rt.bitOr));
 	for (turf of each(getline(A, B), T("/turf"))) {
 		AM = null;

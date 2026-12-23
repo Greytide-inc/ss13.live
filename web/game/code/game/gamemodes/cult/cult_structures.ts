@@ -22,17 +22,8 @@ rt.def("/obj/structure/destructible/cult/proc/<init>", function _init_(f: Frame)
 
 // cult_structures.dm:10
 rt.def("/obj/structure/destructible/cult/proc/examine", function examine(f: Frame, user: Value) {
-	let $2: any;
 	parent_proc();
-	let $0: any = user;
-	let $1: any = this;
-	if (this.anchored) {
-
-		$2 = "";
-	} else {
-		$2 = "not ";
-	}
-	to_chat($0, fmt("<span class='notice'>＄！ is ＀secured to the floor.</span>", [$1, $2]));
+	to_chat(user, fmt("<span class='notice'>＄！ is ＀secured to the floor.</span>", [this, this.anchored ? "" : "not "]));
 	if (!((iscultist(user) || rt.istype(user, T("/mob/dead/observer"))) && this.cooldowntime > rt.worldTime(f))) return f.dot;
 	to_chat(user, `<span class='cultitalic'>The magic in ${this} is too weak, ${this.p_they()} will be ready to use again in ${this.getETA()}.</span>`);
 	return f.dot;
@@ -40,7 +31,8 @@ rt.def("/obj/structure/destructible/cult/proc/examine", function examine(f: Fram
 
 // cult_structures.dm:16
 rt.def("/obj/structure/destructible/cult/proc/examine_status", function examine_status(f: Frame, user: Value) {
-	let t_It: Value = null, t_is: Value = null;
+	let t_It: Value = null;
+	let t_is: Value = null;
 	if (iscultist(user) || rt.istype(user, T("/mob/dead/observer"))) {
 		t_It = this.p_they(1);
 		t_is = this.p_are();
@@ -68,16 +60,9 @@ rt.def("/obj/structure/destructible/cult/proc/attack_animal", function* attack_a
 
 // cult_structures.dm:36
 rt.def("/obj/structure/destructible/cult/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let $0: any, $1: any;
 	if (rt.istype(I, T("/obj/item/weapon/tome")) && iscultist(user)) {
 		this.anchored = (!this.anchored ? 1 : 0);
-		$0 = user;
-		if (this.anchored) {
-			$1 = "";
-		} else {
-			$1 = "un";
-		}
-		to_chat($0, fmt("<span class='notice'>You ＀secure ％！ ＀ the floor.</span>", [$1, this, this.anchored ? "to" : "from"]));
+		to_chat(user, fmt("<span class='notice'>You ＀secure ％！ ＀ the floor.</span>", [this.anchored ? "" : "un", this, this.anchored ? "to" : "from"]));
 		if (!this.anchored) {
 			this.icon_state = `${rt.initial(f, this, "icon_state")}_off`;
 		} else {
@@ -218,7 +203,10 @@ rt.def("/obj/structure/destructible/cult/pylon/proc/Destroy", function* Destroy(
 
 // cult_structures.dm:148
 rt.def("/obj/structure/destructible/cult/pylon/proc/process", function* process(f: Frame) {
-	let L: Value = null, M: Value = null, _T: Value = null, F: Value = null;
+	let L: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
+	let F: Value = null;
 	if (!this.anchored) {
 		return f.dot;
 	}
@@ -283,8 +271,8 @@ rt.type(12171, "/obj/structure/destructible/cult/tome", "/obj/structure/destruct
 
 // cult_structures.dm:208
 rt.def("/obj/structure/destructible/cult/tome/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let N: Value = null, D: Value = null;
-	let $e: any;
+	let N: Value = null;
+	let D: Value = null;
 	if (!iscultist(user)) {
 		to_chat(user, "<span class='warning'>All of these books seem to be gibberish.</span>");
 		return f.dot;

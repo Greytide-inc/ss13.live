@@ -83,16 +83,9 @@ rt.def("/obj/item/clothing/shoes/clown_shoes/banana_shoes/proc/attackby", functi
 
 // bananashoes.dm:56
 rt.def("/obj/item/clothing/shoes/clown_shoes/banana_shoes/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any;
 	parent_proc();
 	let ban_amt: Value = this.bananium.amount("$bananium");
-	let $0: any = user;
-	if (this.on) {
-		$1 = "enabled";
-	} else {
-		$1 = "disabled";
-	}
-	to_chat($0, `<span class='notice'>The shoes are ${$1}. There is ${ban_amt ? ban_amt : "no"} bananium left.</span>`);
+	to_chat(user, `<span class='notice'>The shoes are ${this.on ? "enabled" : "disabled"}. There is ${ban_amt ? ban_amt : "no"} bananium left.</span>`);
 	return f.dot;
 }, false);
 
@@ -115,7 +108,8 @@ rt.def("/obj/item/clothing/shoes/clown_shoes/banana_shoes/proc/ui_action_click",
 
 // bananashoes.dm:74
 rt.def("/obj/item/clothing/shoes/clown_shoes/banana_shoes/proc/update_icon", function* update_icon(f: Frame) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (this.on) {
 		this.icon_state = "clown_prototype_on";
 	} else {

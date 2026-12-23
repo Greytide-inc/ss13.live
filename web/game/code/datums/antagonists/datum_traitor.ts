@@ -150,7 +150,10 @@ rt.type(907, "/datum/antagonist/traitor/human", "/datum/antagonist/traitor", {
 
 // datum_traitor.dm:127
 rt.def("/datum/antagonist/traitor/human/proc/forge_traitor_objectives", function* forge_traitor_objectives(f: Frame) {
-	let hijack_objective: Value = null, O: Value = null, martyr_objective: Value = null, escape_objective: Value = null;
+	let hijack_objective: Value = null;
+	let O: Value = null;
+	let martyr_objective: Value = null;
+	let escape_objective: Value = null;
 	let is_hijacker: Value = prob(10);
 	let martyr_chance: Value = prob(20);
 	let objective_count: Value = is_hijacker;
@@ -197,7 +200,8 @@ rt.def("/datum/antagonist/traitor/human/proc/forge_traitor_objectives", function
 
 // datum_traitor.dm:171
 rt.def("/datum/antagonist/traitor/AI/proc/forge_traitor_objectives", function forge_traitor_objectives(f: Frame) {
-	let kill_objective: Value = null, survive_objective: Value = null;
+	let kill_objective: Value = null;
+	let survive_objective: Value = null;
 	let objective_count: Value = 0;
 	if (prob(30)) {
 		objective_count += this.forge_single_objective();
@@ -216,7 +220,11 @@ rt.def("/datum/antagonist/traitor/AI/proc/forge_traitor_objectives", function fo
 
 // datum_traitor.dm:187
 rt.def("/datum/antagonist/traitor/human/proc/forge_single_objective", function* forge_single_objective(f: Frame) {
-	let active_ais: Value = null, destroy_objective: Value = null, maroon_objective: Value = null, kill_objective: Value = null, steal_objective: Value = null;
+	let active_ais: Value = null;
+	let destroy_objective: Value = null;
+	let maroon_objective: Value = null;
+	let kill_objective: Value = null;
+	let steal_objective: Value = null;
 	f.dot = 1;
 	if (prob(50)) {
 		if (rt.len(f, (active_ais = (yield* g.call(f, P("/proc/active_ais"), null, [])))) && prob(100 / rt.len(f, GLOB.joined_player_list))) {
@@ -242,7 +250,12 @@ rt.def("/datum/antagonist/traitor/human/proc/forge_single_objective", function* 
 
 // datum_traitor.dm:212
 rt.def("/datum/antagonist/traitor/AI/proc/forge_single_objective", function forge_single_objective(f: Frame) {
-	let special_pick: Value = null, block_objective: Value = null, purge_objective: Value = null, robot_objective: Value = null, yandere_one: Value = null, yandere_two: Value = null;
+	let special_pick: Value = null;
+	let block_objective: Value = null;
+	let purge_objective: Value = null;
+	let robot_objective: Value = null;
+	let yandere_one: Value = null;
+	let yandere_two: Value = null;
 	f.dot = 1;
 	const subject = (special_pick = rand(1, 4));
 	if (subject === 1) {
@@ -340,14 +353,16 @@ rt.def("/datum/antagonist/traitor/human/proc/equip", function* equip(f: Frame, s
 
 // datum_traitor.dm:290
 rt.def("/datum/antagonist/traitor/human/proc/assign_exchange_role", function* assign_exchange_role(f: Frame) {
-	let exchange_objective: Value = null, backstab_objective: Value = null, folder: Value = null, equipped_slot: Value = null;
+	let exchange_objective: Value = null;
+	let backstab_objective: Value = null;
+	let folder: Value = null;
+	let equipped_slot: Value = null;
 	let faction: Value = "red";
 	if (this.owner == GLOB.SSticker.mode.exchange_blue) {
 		faction = "blue";
 	}
 	let $0: any = (exchange_objective = (yield* new_(T("/datum/objective/steal/exchange"))));
-	let $1: any = faction;
-	$0.set_faction($1, faction == "red" ? GLOB.SSticker.mode.exchange_blue : GLOB.SSticker.mode.exchange_red);
+	$0.set_faction(faction, faction == "red" ? GLOB.SSticker.mode.exchange_blue : GLOB.SSticker.mode.exchange_red);
 	exchange_objective.owner = this.owner;
 	this.add_objective(exchange_objective);
 	if (prob(20)) {

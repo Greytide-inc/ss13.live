@@ -36,7 +36,9 @@ rt.def("/datum/emote/proc/New", function New(f: Frame) {
 
 // emotes.dm:32
 rt.def("/datum/emote/proc/run_emote", function* run_emote(f: Frame, user: Value, params: Value, type_override: Value) {
-	let I: Value = null, M: Value = null, _T: Value = null;
+	let I: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	f.dot = 1;
 	if (!this.can_run_emote(user)) {
 		return 0;

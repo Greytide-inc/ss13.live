@@ -89,7 +89,8 @@ rt.def("/datum/game_mode/clockwork_cult/proc/<init>", function _init_(f: Frame) 
 
 // clock_cult.dm:111
 rt.def("/datum/game_mode/clockwork_cult/proc/pre_setup", function pre_setup(f: Frame) {
-	let number_players: Value = null, servant: Value = null;
+	let number_players: Value = null;
+	let servant: Value = null;
 	if (GLOB.config.protect_roles_from_antagonist) {
 		this.restricted_jobs += this.protected_jobs;
 	}
@@ -115,7 +116,9 @@ rt.def("/datum/game_mode/clockwork_cult/proc/pre_setup", function pre_setup(f: F
 
 // clock_cult.dm:132
 rt.def("/datum/game_mode/clockwork_cult/proc/post_setup", function* post_setup(f: Frame) {
-	let S: Value = null, servant: Value = null, L: Value = null;
+	let S: Value = null;
+	let servant: Value = null;
+	let L: Value = null;
 	for (S of each(this.servants_to_serve)) {
 		log_game(`${(servant = S).key} was made an initial servant of Ratvar`);
 		this.greet_servant((L = servant.current));
@@ -186,8 +189,11 @@ rt.def("/datum/game_mode/clockwork_cult/proc/declare_completion", function decla
 
 // clock_cult.dm:189
 rt.def("/datum/game_mode/proc/auto_declare_completion_clockwork_cult", function auto_declare_completion_clockwork_cult(f: Frame) {
-	let C: Value = null, half_victory: Value = null, G: Value = null, i: Value = null, M: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let half_victory: Value = null;
+	let G: Value = null;
+	let i: Value = null;
+	let M: Value = null;
 	let text: Value = "";
 	if (rt.istype(GLOB.SSticker.mode, T("/datum/game_mode/clockwork_cult"))) {
 		if ((C = GLOB.SSticker.mode).check_clockwork_victory()) {

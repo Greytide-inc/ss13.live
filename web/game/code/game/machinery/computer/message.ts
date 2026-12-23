@@ -46,7 +46,8 @@ rt.def("/obj/machinery/computer/message_monitor/proc/attackby", function* attack
 
 // message.dm:43
 rt.def("/obj/machinery/computer/message_monitor/proc/emag_act", function* emag_act(f: Frame, user: Value) {
-	let MK: Value = null, time: Value = null;
+	let MK: Value = null;
+	let time: Value = null;
 	if (this.emagged) return f.dot;
 	if (this.linkedServer !== null) {
 		this.emagged = 1;
@@ -75,8 +76,15 @@ rt.def("/obj/machinery/computer/message_monitor/proc/Initialize", function* Init
 
 // message.dm:67
 rt.def("/obj/machinery/computer/message_monitor/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let i: Value = null, n: Value = null, index: Value = null, pda: Value = null, rc: Value = null, popup: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $e: any;
+	let i: Value = null;
+	let n: Value = null;
+	let index: Value = null;
+	let pda: Value = null;
+	let rc: Value = null;
+	let popup: Value = null;
+	let sender: Value = null;
+	let recipient: Value = null;
+	let message: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -86,21 +94,10 @@ rt.def("/obj/machinery/computer/message_monitor/proc/attack_hand", function* att
 	let dat: Value = `<center><font color='blue'${rt.sv(f, "message")}</font>/</center>`;
 	if (this.auth) {
 		dat += fmt("<h4><dd><A href='?src=＃;auth=1'>&#09;<font color='green'>[Authenticated]</font></a>&#09;/", [this]);
-		$0 = this;
-		if (this.linkedServer && this.linkedServer.active) {
-			$1 = "<font color='green'>[On]</font>";
-		} else {
-			$1 = "<font color='red'>[Off]</font>";
-		}
-		dat += fmt(" Server Power: <A href='?src=＃;active=1'>＀</a></h4>", [$0, $1]);
+		dat += fmt(" Server Power: <A href='?src=＃;active=1'>＀</a></h4>", [this, (this.linkedServer && this.linkedServer.active) ? "<font color='green'>[On]</font>" : "<font color='red'>[Off]</font>"]);
 	} else {
 		dat += fmt("<h4><dd><A href='?src=＃;auth=1'>&#09;<font color='red'>[Unauthenticated]</font></a>&#09;/", [this]);
-		if (this.linkedServer && this.linkedServer.active) {
-			$0 = "<font color='green'>[On]</font>";
-		} else {
-			$0 = "<font color='red'>[Off]</font>";
-		}
-		dat += ` Server Power: <u>${$0}</u></h4>`;
+		dat += ` Server Power: <u>${(this.linkedServer && this.linkedServer.active) ? "<font color='green'>[On]</font>" : "<font color='red'>[Off]</font>"}</u></h4>`;
 	}
 	if (this.hacking || this.emagged) {
 		this.screen = 2;
@@ -150,17 +147,10 @@ rt.def("/obj/machinery/computer/message_monitor/proc/attack_hand", function* att
 			if (index > 3000) {
 				break;
 			}
-			$0 = this;
-			$1 = pda;
-			$2 = pda.sender;
-			$3 = pda.recipient;
-			$4 = rt.fv(f, "message", pda);
-			if (pda.photo) {
-				$5 = fmt("<a href='byond://?src=＃;photo=1'>(Photo)</a>", [pda]);
-			} else {
-				$5 = "";
-			}
-			dat += fmt("<tr><td width = '5%'><center><A href='?src=＃;delete=＃' style='color: rgb(255,0,0)'>X</a></center></td><td width='15%'>＀</td><td width='15%'>＀</td><td width='300px'>＀＀</td></tr>", [$0, $1, $2, $3, $4, $5]);
+			sender = pda.sender;
+			recipient = pda.recipient;
+			message = rt.fv(f, "message", pda);
+			dat += fmt("<tr><td width = '5%'><center><A href='?src=＃;delete=＃' style='color: rgb(255,0,0)'>X</a></center></td><td width='15%'>＀</td><td width='15%'>＀</td><td width='300px'>＀＀</td></tr>", [this, pda, sender, recipient, message, pda.photo ? fmt("<a href='byond://?src=＃;photo=1'>(Photo)</a>", [pda]) : ""]);
 		}
 		dat += "</table>";
 	} else if (this.screen === 2) {
@@ -173,15 +163,7 @@ rt.def("/obj/machinery/computer/message_monitor/proc/attack_hand", function* att
 	} else if (this.screen === 3) {
 		dat += fmt("<center><A href='?src=＃;back=1'>Back</a> - <A href='?src=＃;Reset=1'>Reset</a></center><hr>", [this, this]);
 		dat += fmt("<table border='1' width='100%'>\n\t\t\t\t\t<tr><td width='20%'><A href='?src=＃;select=Sender'>Sender</a></td>\n\t\t\t\t\t<td width='20%'><A href='?src=＃;select=RecJob'>Sender's Job</a></td>\n\t\t\t\t\t<td width='20%'><A href='?src=＃;select=Recepient'>Recipient</a></td>\n\t\t\t\t\t<td width='300px' word-wrap: break-word><A href='?src=＃;select=Message'>Message</a></td></tr>", [this, this, this, this]);
-		$0 = this.customsender;
-		$1 = this.customjob;
-		if (this.customrecepient) {
-			$2 = this.customrecepient.owner;
-		} else {
-
-			$2 = "NONE";
-		}
-		dat += `<tr><td width='20%'>${$0}</td>\n\t\t\t<td width='20%'>${$1}</td>\n\t\t\t<td width='20%'>${$2}</td>\n\t\t\t<td width='300px'>${this.custommessage}</td></tr>`;
+		dat += `<tr><td width='20%'>${this.customsender}</td>\n\t\t\t<td width='20%'>${this.customjob}</td>\n\t\t\t<td width='20%'>${this.customrecepient ? this.customrecepient.owner : "NONE"}</td>\n\t\t\t<td width='300px'>${this.custommessage}</td></tr>`;
 		dat += fmt("</table><br><center><A href='?src=＃;select=Send'>Send</a>", [this]);
 	} else if (this.screen === 4) {
 		index = 0;
@@ -234,8 +216,12 @@ rt.def("/obj/machinery/computer/message_monitor/proc/ResetMessage", function Res
 
 // message.dm:247
 rt.def("/obj/machinery/computer/message_monitor/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let dkey: Value = null, newkey: Value = null, sendPDAs: Value = null, PDARec: Value = null, _P: Value = null, H: Value = null;
-	let $e: any;
+	let dkey: Value = null;
+	let newkey: Value = null;
+	let sendPDAs: Value = null;
+	let PDARec: Value = null;
+	let _P: Value = null;
+	let H: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

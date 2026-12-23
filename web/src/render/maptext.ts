@@ -64,13 +64,15 @@ export interface MaptextDoc {
 
 // tg's skin.dmf map element: Arial 7pt, text-color none (-> white). BYOND 511 screenshot (
 // screenshots, 2026-09): 7pt Arial = 9.33px, 9px line pitch, baseline 3px above the line bottom.
-const DEFAULT_FONT_PX = 7 * 96 / 72;
+const DEFAULT_FONT_PX = (7 * 96) / 72;
 const PT_TO_PX = 96 / 72;
-const fontOf = (run: MaptextRun) => `${run.bold ? "bold " : ""}${run.fontSize ?? DEFAULT_FONT_PX}px ${run.family ? `"${run.family}", ` : ""}Arial, "Liberation Sans", sans-serif`;
+const fontOf = (run: MaptextRun) =>
+	`${run.bold ? "bold " : ""}${run.fontSize ?? DEFAULT_FONT_PX}px ${run.family ? `"${run.family}", ` : ""}Arial, "Liberation Sans", sans-serif`;
 
 /** Parses one `style="..."` attribute value; unknown properties are ignored. */
 function parseStyle(style: string): { color: string | null; fontSize: number | null; align: MaptextAlign | null; family: string | null } {
-	let color: string | null = null, family: string | null = null;
+	let color: string | null = null,
+		family: string | null = null;
 	let fontSize: number | null = null;
 	let align: MaptextAlign | null = null;
 	for (const decl of style.split(";")) {
@@ -83,7 +85,11 @@ function parseStyle(style: string): { color: string | null; fontSize: number | n
 			const n = parseFloat(value);
 			if (!Number.isNaN(n)) fontSize = value.endsWith("pt") ? n * PT_TO_PX : n;
 		} else if (prop === "font-family") {
-			family = value.split(",")[0].trim().replace(/^["']|["']$/g, "") || null;
+			family =
+				value
+					.split(",")[0]
+					.trim()
+					.replace(/^["']|["']$/g, "") || null;
 		} else if (prop === "text-align") {
 			if (value === "left" || value === "center" || value === "right") align = value;
 		}
@@ -100,7 +106,12 @@ function attr(tagBody: string, name: string): string | null {
 }
 
 const ENTITIES: Record<string, string> = {
-	amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
+	amp: "&",
+	lt: "<",
+	gt: ">",
+	quot: '"',
+	apos: "'",
+	nbsp: " ",
 };
 
 function decodeEntities(text: string): string {
@@ -136,7 +147,11 @@ export function parseMaptext(html: string): MaptextDoc {
 		if (text === "") return;
 		const top = stack[stack.length - 1];
 		if (align === null) ({ align, valign } = top);
-		currentLine().push(top.family ? { text, color: top.color, fontSize: top.fontSize, bold: top.bold, family: top.family } : { text, color: top.color, fontSize: top.fontSize, bold: top.bold });
+		currentLine().push(
+			top.family
+				? { text, color: top.color, fontSize: top.fontSize, bold: top.bold, family: top.family }
+				: { text, color: top.color, fontSize: top.fontSize, bold: top.bold },
+		);
 	};
 
 	// Literal newlines are NOT line breaks in BYOND maptext (only <br> is): they are kept as spaces.
@@ -165,7 +180,7 @@ export function parseMaptext(html: string): MaptextDoc {
 		if ((name === "span" || name === "div") && !closing) {
 			const style = attr(body, "style");
 			const top = stack[stack.length - 1];
-			let next: StyleFrame = { ...top };
+			const next: StyleFrame = { ...top };
 			const a = attr(body, "align")?.toLowerCase();
 			if (a === "left" || a === "center" || a === "right") next.align = a;
 			const v = attr(body, "valign")?.toLowerCase();
@@ -228,7 +243,11 @@ function regroupRuns(chars: FlatChar[]): MaptextRun[] {
 		if (top && top.color === run.color && top.fontSize === run.fontSize && top.bold === run.bold && top.family === run.family) {
 			top.text += ch;
 		} else {
-			out.push(run.family ? { text: ch, color: run.color, fontSize: run.fontSize, bold: run.bold, family: run.family } : { text: ch, color: run.color, fontSize: run.fontSize, bold: run.bold });
+			out.push(
+				run.family
+					? { text: ch, color: run.color, fontSize: run.fontSize, bold: run.bold, family: run.family }
+					: { text: ch, color: run.color, fontSize: run.fontSize, bold: run.bold },
+			);
 		}
 	}
 	return out;
@@ -340,7 +359,16 @@ function measureCharOnCanvas(ctx: CanvasRenderingContext2D, ch: string, run: Map
 /** Draws one atom/overlay's maptext (if any), word-wrapped, clipped to its box, anchored to the box's BOTTOM
  *  (header "Vertical anchor"): overflow clips the earliest lines at the top. `originX`/`originY` are the tile's
  *  top-left in the destination canvas (as drawLayer); `tileSize` is passed in so this module has no station-client.ts import. */
-const OUTLINE_OFFSETS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+const OUTLINE_OFFSETS: [number, number][] = [
+	[-1, 0],
+	[1, 0],
+	[0, -1],
+	[0, 1],
+	[-1, -1],
+	[1, -1],
+	[-1, 1],
+	[1, 1],
+];
 
 /** a maptext with a text-shadow style (runechat, balloon alerts) gets a black edge so it reads on light and dark floors. */
 export const maptextOutlined = (a: MaptextBox): boolean => !!a.maptext && a.maptext.includes("text-shadow");
@@ -387,7 +415,8 @@ export function drawMaptext(ctx: CanvasRenderingContext2D, a: MaptextBox, origin
 		for (let i = 0; i < line.length; i++) {
 			const run = line[i];
 			ctx.font = fontOf(run);
-			if (outlined) { // a style with text-shadow gets a 1 px black outline all round, so runechat reads on light and dark floors
+			if (outlined) {
+				// a style with text-shadow gets a 1 px black outline all round, so runechat reads on light and dark floors
 				ctx.fillStyle = "#000000";
 				for (const [dx, dy] of OUTLINE_OFFSETS) ctx.fillText(run.text, Math.round(x) + dx, baseline + dy);
 			}
@@ -403,7 +432,9 @@ export function drawMaptext(ctx: CanvasRenderingContext2D, a: MaptextBox, origin
 // --- Sharp speech (pixi-view's text overlay) -------------------------------------------------------
 
 /** The soft shadow behind sharp outlined text: blur (game px, Gaussian sigma), squashed to this share of its height, this dark. Picked from mockups (2026-11-28). */
-const SHADOW_BLUR = 10, SHADOW_SQUASH = 0.5, SHADOW_ALPHA = 0.9 * 0.85;
+const SHADOW_BLUR = 10,
+	SHADOW_SQUASH = 0.5,
+	SHADOW_ALPHA = 0.9 * 0.85;
 const sharpCache = new Map<string, SharpMaptext | null>();
 
 export interface SharpMaptext {
@@ -424,20 +455,25 @@ export function clearSharpMaptext(): void {
  *  (the nearest to k, at least 1), its 1 px edge all round, and a blurred shadow squashed flat behind it. Cached: the same speech is drawn every frame. */
 export function sharpMaptext(a: MaptextBox, k: number): SharpMaptext | null {
 	if (!a.maptext || a.maptextWidth <= 0 || a.maptextHeight <= 0) return null;
-	const unit = Math.max(1, Math.round(k)), sigma = Math.round(SHADOW_BLUR * k);
+	const unit = Math.max(1, Math.round(k)),
+		sigma = Math.round(SHADOW_BLUR * k);
 	const key = `${unit}|${sigma}|${a.maptextWidth}x${a.maptextHeight}|${a.maptext}`;
 	const hit = sharpCache.get(key);
 	if (hit !== undefined) return hit;
 	if (sharpCache.size >= 256) sharpCache.clear(); // ponytail: cleared whole when full
-	const pad = sigma * 3, w = a.maptextWidth * unit + 2 * pad, h = a.maptextHeight * unit + 2 * pad;
+	const pad = sigma * 3,
+		w = a.maptextWidth * unit + 2 * pad,
+		h = a.maptextHeight * unit + 2 * pad;
 	const text = document.createElement("canvas");
-	text.width = w; text.height = h;
+	text.width = w;
+	text.height = h;
 	const tc = text.getContext("2d")!;
 	tc.setTransform(unit, 0, 0, unit, pad, pad);
 	drawMaptext(tc, { ...a, maptextX: 0, maptextY: 0 }, 0, a.maptextHeight - TILE_FOR_BOX, TILE_FOR_BOX);
 	// the shadow: the text's shape, blurred, turned black, squashed about the text's own middle row
 	const shape = document.createElement("canvas");
-	shape.width = w; shape.height = h;
+	shape.width = w;
+	shape.height = h;
 	const sc = shape.getContext("2d")!;
 	sc.filter = `blur(${sigma}px)`;
 	sc.drawImage(text, 0, 0);
@@ -446,11 +482,22 @@ export function sharpMaptext(a: MaptextBox, k: number): SharpMaptext | null {
 	sc.fillStyle = "#000";
 	sc.fillRect(0, 0, w, h);
 	const rows = tc.getImageData(0, 0, w, h).data;
-	let top = -1, bottom = -1;
-	for (let y = 0; y < h; y++) for (let x = 3 + y * w * 4, end = x + w * 4; x < end; x += 4) if (rows[x]) { if (top < 0) top = y; bottom = y; break; }
-	if (top < 0) { sharpCache.set(key, null); return null; }
+	let top = -1,
+		bottom = -1;
+	for (let y = 0; y < h; y++)
+		for (let x = 3 + y * w * 4, end = x + w * 4; x < end; x += 4)
+			if (rows[x]) {
+				if (top < 0) top = y;
+				bottom = y;
+				break;
+			}
+	if (top < 0) {
+		sharpCache.set(key, null);
+		return null;
+	}
 	const img = document.createElement("canvas");
-	img.width = w; img.height = h;
+	img.width = w;
+	img.height = h;
 	const ic = img.getContext("2d")!;
 	const mid = (top + bottom + 1) / 2;
 	ic.setTransform(1, 0, 0, SHADOW_SQUASH, 0, mid * (1 - SHADOW_SQUASH));

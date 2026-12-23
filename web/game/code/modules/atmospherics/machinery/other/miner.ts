@@ -46,7 +46,9 @@ rt.def("/obj/machinery/atmospherics/miner/proc/examine", function examine(f: Fra
 
 // miner.dm:42
 rt.def("/obj/machinery/atmospherics/miner/proc/check_operation", function check_operation(f: Frame) {
-	let _T: Value = null, OT: Value = null, G: Value = null;
+	let _T: Value = null;
+	let OT: Value = null;
+	let G: Value = null;
 	if (!this.active) {
 		return 0;
 	}
@@ -122,7 +124,8 @@ rt.def("/obj/machinery/atmospherics/miner/proc/update_power", function update_po
 
 // miner.dm:101
 rt.def("/obj/machinery/atmospherics/miner/proc/do_use_power", function do_use_power(f: Frame, amount: Value) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	if ((_T = rt.getStep(f, this, 0)) && rt.istype(_T, T("/turf"))) {
 		if ((C = _T.get_cable_node()) && C.powernet && C.powernet.avail > amount) {
 			C.powernet.load += amount;
@@ -165,7 +168,8 @@ rt.def("/obj/machinery/atmospherics/miner/proc/process", function process(f: Fra
 
 // miner.dm:131
 rt.def("/obj/machinery/atmospherics/miner/proc/mine_gas", function mine_gas(f: Frame) {
-	let O: Value = null, merger: Value = null;
+	let O: Value = null;
+	let merger: Value = null;
 	if (!rt.istype((O = rt.getStep(f, this, 0)), T("/turf/open"))) {
 		return 0;
 	}

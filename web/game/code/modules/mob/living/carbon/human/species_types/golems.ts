@@ -417,7 +417,9 @@ rt.def("/datum/species/golem/glass/proc/spec_death", function* spec_death(f: Fra
 
 // golems.dm:356
 rt.def("/datum/species/golem/glass/proc/bullet_act", function bullet_act(f: Frame, _P: Value, H: Value) {
-	let new_x: Value = null, new_y: Value = null, curloc: Value = null;
+	let new_x: Value = null;
+	let new_y: Value = null;
+	let curloc: Value = null;
 	if (!(_P.original == H && _P.firer == H)) {
 		if (_P.flag == "laser" || _P.flag == "energy") {
 			H.visible_message(`<span class='danger'>The ${_P.name} gets reflected by ${H}'s glass skin!</span>`, `<span class='userdanger'>The ${_P.name} gets reflected by ${H}'s glass skin!</span>`);

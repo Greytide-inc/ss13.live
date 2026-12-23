@@ -215,8 +215,8 @@ rt.def("/obj/effect/portal/proc/Destroy", function* Destroy(f: Frame) {
 
 // portals.dm:129
 rt.def("/obj/effect/portal/proc/teleport", function* teleport(f: Frame, M: Value) {
-	let real_target: Value = null, _P: Value = null;
-	let $0: any, $1: any;
+	let real_target: Value = null;
+	let _P: Value = null;
 	if (!rt.istype(M, T("/atom/movable")) || rt.istype(M, T("/obj/effect")) || rt.istype(M, T("/obj/mecha")) && !this.mech_sized || !rt.istype(M, T("/obj")) && !ismob(M)) {
 		return f.dot;
 	}
@@ -224,13 +224,7 @@ rt.def("/obj/effect/portal/proc/teleport", function* teleport(f: Frame, M: Value
 		return 0;
 	}
 	if (rt.istype(M, T("/mob/living/simple_animal/hostile/megafauna"))) {
-		$0 = M;
-		if (this) {
-			$1 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-		} else {
-			$1 = "nonexistent location";
-		}
-		message_admins(`${$0} has used a portal at ${`${$1}`} made by ${f.usr}.`);
+		message_admins(`${M} has used a portal at ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`} made by ${f.usr}.`);
 	}
 	if (yield* do_teleport(M, real_target, 0)) {
 		if (rt.istype(M, T("/obj/item/projectile"))) {

@@ -225,7 +225,16 @@ rt.def("/obj/machinery/computer/teleporter/proc/reset_regime", function reset_re
 
 // teleporter.dm:165
 rt.def("/obj/machinery/computer/teleporter/proc/set_target", function* set_target(f: Frame, user: Value) {
-	let R: Value = null, _T: Value = null, I: Value = null, M: Value = null, _T_4: Value = null, desc: Value = null, S: Value = null, R_3: Value = null, desc_3: Value = null, trg: Value = null;
+	let R: Value = null;
+	let _T: Value = null;
+	let I: Value = null;
+	let M: Value = null;
+	let _T_4: Value = null;
+	let desc: Value = null;
+	let S: Value = null;
+	let R_3: Value = null;
+	let desc_3: Value = null;
+	let trg: Value = null;
 	let L: Value = list();
 	let areaindex: Value = list();
 	if (this.regime_set == "Teleporter") {
@@ -401,7 +410,8 @@ rt.def("/obj/machinery/teleport/hub/proc/attackby", function* attackby(f: Frame,
 
 // teleporter.dm:297
 rt.def("/obj/machinery/teleport/hub/proc/teleport", function* teleport(f: Frame, M: Value, _T: Value) {
-	let com: Value = null, human: Value = null;
+	let com: Value = null;
+	let human: Value = null;
 	if (!(com = this.power_station.teleporter_console)) {
 		return f.dot;
 	}
@@ -516,7 +526,8 @@ rt.def("/obj/machinery/teleport/station/proc/Initialize", function* Initialize(f
 
 // teleporter.dm:370
 rt.def("/obj/machinery/teleport/station/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let E: Value = null, C: Value = null;
+	let E: Value = null;
+	let C: Value = null;
 	for (C of each(this.component_parts, T("/obj/item/weapon/stock_parts/capacitor"))) {
 		E += C.rating;
 	}

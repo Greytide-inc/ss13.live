@@ -30,15 +30,15 @@ rt.type(2802, "/datum/lighting_corner", "/datum", {
 
 // lighting_corner.dm:29
 rt.def("/datum/lighting_corner/proc/New", function New(f: Frame, new_turf: Value, diagonal: Value) {
-	let _T: Value = null, i: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
 	f.dot = parent_proc();
 	this.masters = list();
 	rt.setAt(this.masters, new_turf, turn(diagonal, 180));
 	this.z = new_turf.z;
 	let vertical: Value = rt.bitAnd(diagonal, rt.op(f, "BitNot", [], [diagonal - 1]));
 	let horizontal: Value = rt.bitAnd(diagonal, rt.op(f, "BitNot", [], [vertical]));
-	let $0: any = new_turf.x;
-	this.x = $0 + (horizontal == 4 ? 0.5 : -0.5);
+	this.x = new_turf.x + (horizontal == 4 ? 0.5 : -0.5);
 	this.y = new_turf.y + (vertical == 1 ? 0.5 : -0.5);
 	if (_T = rt.getStep(f, new_turf, diagonal)) {
 		if (!_T.corners) {
@@ -70,7 +70,8 @@ rt.def("/datum/lighting_corner/proc/New", function New(f: Frame, new_turf: Value
 
 // lighting_corner.dm:82
 rt.def("/datum/lighting_corner/proc/update_active", function update_active(f: Frame) {
-	let _T: Value = null, thing: Value = null;
+	let _T: Value = null;
+	let thing: Value = null;
 	this.active = 0;
 	for (thing of each(this.masters)) {
 		if ((_T = thing).lighting_object) {
@@ -93,7 +94,8 @@ rt.def("/datum/lighting_corner/proc/update_lumcount", function update_lumcount(f
 
 // lighting_corner.dm:102
 rt.def("/datum/lighting_corner/proc/update_objects", function update_objects(f: Frame) {
-	let TT: Value = null, _T: Value = null;
+	let TT: Value = null;
+	let _T: Value = null;
 	let lum_r: Value = this.lum_r;
 	let lum_g: Value = this.lum_g;
 	let lum_b: Value = this.lum_b;

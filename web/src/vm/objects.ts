@@ -42,10 +42,22 @@ export class VarShape {
  * through VM.readIC's fill or getField. `w` is the last type a plain write there saw. Not saved in snapshots.
  */
 export class FieldIC {
-	t0: DMType | null = null; s0: VarShape | null = null; i0 = -1; d0: Value = null;
-	t1: DMType | null = null; s1: VarShape | null = null; i1 = -1; d1: Value = null;
-	t2: DMType | null = null; s2: VarShape | null = null; i2 = -1; d2: Value = null;
-	t3: DMType | null = null; s3: VarShape | null = null; i3 = -1; d3: Value = null;
+	t0: DMType | null = null;
+	s0: VarShape | null = null;
+	i0 = -1;
+	d0: Value = null;
+	t1: DMType | null = null;
+	s1: VarShape | null = null;
+	i1 = -1;
+	d1: Value = null;
+	t2: DMType | null = null;
+	s2: VarShape | null = null;
+	i2 = -1;
+	d2: Value = null;
+	t3: DMType | null = null;
+	s3: VarShape | null = null;
+	i3 = -1;
+	d3: Value = null;
 	/** The slot the next fill goes to (round-robin). */
 	n = 0;
 	w: DMType | null = null;
@@ -111,7 +123,7 @@ export class DMObject extends GCNode {
 		incRef(v);
 		if (old !== undefined) decRef(old);
 		// Measured: a non-null tag keeps an object alive (it can still be found with locate(tag)).
-		if (name === "tag" && (old ?? null) === null !== (v === null)) {
+		if (name === "tag" && ((old ?? null) === null) !== (v === null)) {
 			if (v !== null) {
 				this.rc++;
 				taggedDatums.add(this);
@@ -135,7 +147,12 @@ export class DMObject extends GCNode {
 	}
 
 	/** `vars` with the type's own global/static vars included (read and written through `globals`). */
-	varsViewWith(globals: Value[], names: string[] | null, writer: ((name: string, v: Value) => void) | null = null, identity: (() => Value) | null = null): VarsList {
+	varsViewWith(
+		globals: Value[],
+		names: string[] | null,
+		writer: ((name: string, v: Value) => void) | null = null,
+		identity: (() => Value) | null = null,
+	): VarsList {
 		return (this.varsList ??= new VarsList(this, globals, names, writer, identity));
 	}
 
@@ -161,7 +178,8 @@ export function releaseRefs(n: GCNode): void {
 		for (const v of n.items) decRef(v);
 		const a = n.assoc;
 		if (a !== null) {
-			if (Array.isArray(a)) for (let i = 1; i < a.length; i += 2) decRef(a[i]); // no temporary array (assocValues)
+			if (Array.isArray(a))
+				for (let i = 1; i < a.length; i += 2) decRef(a[i]); // no temporary array (assocValues)
 			else for (const v of a.values()) decRef(v);
 		}
 	}
@@ -586,7 +604,8 @@ export class DMList extends GCNode {
 			a.copyWithin(1, 0, i);
 			a.shift();
 		} else {
-			if (i === a.length - 1) a.pop(); // splice would allocate the removed-items array
+			if (i === a.length - 1)
+				a.pop(); // splice would allocate the removed-items array
 			else a.splice(i, 1);
 		}
 		this.indexOut(old);
@@ -610,7 +629,7 @@ export class DMList extends GCNode {
 	 * Measured: Start < 1 or End past len+1 is "list index out of bounds". (Start > End: unverified, empty.)
 	 */
 	range(start: Value, end: Value): [number, number] {
-		let s = typeof start === "number" ? Math.trunc(start) : 1;
+		const s = typeof start === "number" ? Math.trunc(start) : 1;
 		let e = typeof end === "number" ? Math.trunc(end) : 0;
 		const n = this.items.length;
 		if (e === 0) e = n + 1;
@@ -812,4 +831,3 @@ export class ScreenList extends DMList {
 		}
 	}
 }
-

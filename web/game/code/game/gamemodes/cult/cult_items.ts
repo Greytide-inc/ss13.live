@@ -434,7 +434,8 @@ rt.def("/obj/item/device/cult_shift/proc/examine", function examine(f: Frame, us
 
 // cult_items.dm:334
 rt.def("/obj/item/device/cult_shift/proc/handle_teleport_grab", function* handle_teleport_grab(f: Frame, _T: Value, user: Value) {
-	let C: Value = null, pulled: Value = null;
+	let C: Value = null;
+	let pulled: Value = null;
 	if (!(C = user).pulling) return f.dot;
 	yield* (pulled = C.pulling).forceMove(_T);
 	f.dot = pulled;
@@ -443,7 +444,8 @@ rt.def("/obj/item/device/cult_shift/proc/handle_teleport_grab", function* handle
 
 // cult_items.dm:341
 rt.def("/obj/item/device/cult_shift/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let destination: Value = null, pulled: Value = null;
+	let destination: Value = null;
+	let pulled: Value = null;
 	if (!this.uses || !rt.istype(user, T("/mob/living/carbon"))) {
 		to_chat(user, fmt("<span class='warning'>＄！ is dull and unmoving in your hands.</span>", [this]));
 		return f.dot;
@@ -493,7 +495,9 @@ rt.type(9123, "/obj/item/device/flashlight/flare/culttorch", "/obj/item/device/f
 
 // cult_items.dm:387
 rt.def("/obj/item/device/flashlight/flare/culttorch/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let cultists: Value = null, M: Value = null, cultist_to_receive: Value = null;
+	let cultists: Value = null;
+	let M: Value = null;
+	let cultist_to_receive: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}

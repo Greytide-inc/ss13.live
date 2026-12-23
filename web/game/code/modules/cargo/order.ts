@@ -67,7 +67,7 @@ rt.def("/datum/supply_order/proc/generateRequisition", function* generateRequisi
 	_P.info += `Access Restrictions: ${get_access_desc(this.pack.access)}<br/>`;
 	_P.info += `Requested by: ${this.orderer}<br/>`;
 	_P.info += `Rank: ${this.orderer_rank}<br/>`;
-	_P.info += `Comment: ${this.reason}<br/>`;
+	_P.info += `Comment: ${html_encode(this.reason)}<br/>`; // tg_js: the typed reason was raw HTML on the paper, a popup that runs scripts (tg's own)
 	yield* _P.update_icon();
 	return _P;
 }, true);
@@ -75,7 +75,7 @@ rt.def("/datum/supply_order/proc/generateRequisition", function* generateRequisi
 // order.dm:57
 rt.def("/datum/supply_order/proc/generateManifest", function* generateManifest(f: Frame, C: Value) {
 	let AM: Value = null;
-	let $0: any, $e: any;
+	let $0: any;
 	let _P: Value = (yield* new_(T("/obj/item/weapon/paper/manifest"), C, this.id, this.pack.cost));
 	if (rt.bitAnd(_P.errors, MANIFEST_ERROR_NAME)) {
 		$0 = new_station_name();
@@ -112,7 +112,8 @@ rt.def("/datum/supply_order/proc/generateManifest", function* generateManifest(f
 
 // order.dm:87
 rt.def("/datum/supply_order/proc/generate", function* generate(f: Frame, _T: Value) {
-	let M: Value = null, lost: Value = null;
+	let M: Value = null;
+	let lost: Value = null;
 	let C: Value = (yield* this.pack.generate(_T));
 	if (rt.bitAnd((M = (yield* this.generateManifest(C))).errors, 4)) {
 		if (rt.istype(C, T("/obj/structure/closet/crate/secure")) || rt.istype(C, T("/obj/structure/closet/crate/large"))) {

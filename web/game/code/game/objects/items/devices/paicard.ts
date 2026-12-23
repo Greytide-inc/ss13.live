@@ -33,8 +33,9 @@ rt.def("/obj/item/device/paicard/proc/Destroy", function* Destroy(f: Frame) {
 
 // paicard.dm:24
 rt.def("/obj/item/device/paicard/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let slaws: Value = null, H: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let slaws: Value = null;
+	let H: Value = null;
+	let $2: any;
 	if (!(get_dist(this, user) <= 1)) {
 		return f.dot;
 	}
@@ -54,35 +55,25 @@ rt.def("/obj/item/device/paicard/proc/attack_self", function* attack_self(f: Fra
 		dat += "<h3>Device Settings</h3><br>";
 		if (this.pai.radio) {
 			dat += "<b>Radio Uplink</b><br>";
-			$0 = this;
-			$1 = "Transmit";
 			if (this.pai.radio.wires.is_cut("Transmit")) {
 				$2 = "Disabled";
 			} else {
 				$2 = "Enabled";
 			}
-			dat += fmt("Transmit: <A href='byond://?src=＃;wires=＀'>＀</A><br>", [$0, $1, $2]);
-			$0 = this;
-			$1 = "Recieve";
+			dat += fmt("Transmit: <A href='byond://?src=＃;wires=＀'>＀</A><br>", [this, "Transmit", $2]);
 			if (this.pai.radio.wires.is_cut("Recieve")) {
 				$2 = "Disabled";
 			} else {
 				$2 = "Enabled";
 			}
-			dat += fmt("Receive: <A href='byond://?src=＃;wires=＀'>＀</A><br>", [$0, $1, $2]);
+			dat += fmt("Receive: <A href='byond://?src=＃;wires=＀'>＀</A><br>", [this, "Recieve", $2]);
 		} else {
 			dat += "<b>Radio Uplink</b><br>";
 			dat += "<font color=red><i>Radio firmware not loaded. Please install a pAI personality to load firmware.</i></font><br>";
 		}
 		if (rt.istype(user, T("/mob/living/carbon/human"))) {
 			if ((H = user).real_name == this.pai.master || H.dna.unique_enzymes == this.pai.master_dna) {
-				$0 = this;
-				if (this.pai.canholo) {
-					$1 = "Disable";
-				} else {
-					$1 = "Enable";
-				}
-				dat += fmt("<A href='byond://?src=＃;toggle_holo=1'>[＀ holomatrix projectors]</a><br>", [$0, $1]);
+				dat += fmt("<A href='byond://?src=＃;toggle_holo=1'>[＀ holomatrix projectors]</a><br>", [this, this.pai.canholo ? "Disable" : "Enable"]);
 			}
 		}
 		dat += fmt("<A href='byond://?src=＃;wipe=1'>[Wipe current pAI personality]</a><br>", [this]);
@@ -98,7 +89,10 @@ rt.def("/obj/item/device/paicard/proc/attack_self", function* attack_self(f: Fra
 
 // paicard.dm:60
 rt.def("/obj/item/device/paicard/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let M: Value = null, confirm: Value = null, wire: Value = null, newlaws: Value = null;
+	let M: Value = null;
+	let confirm: Value = null;
+	let wire: Value = null;
+	let newlaws: Value = null;
 	if (!f.usr || f.usr.stat) {
 		return f.dot;
 	}

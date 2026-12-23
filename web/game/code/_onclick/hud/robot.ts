@@ -209,7 +209,11 @@ rt.def("/datum/hud/proc/toggle_show_robot_modules", function toggle_show_robot_m
 
 // robot.dm:191
 rt.def("/datum/hud/proc/update_robot_modules_display", function update_robot_modules_display(f: Frame, viewer: Value) {
-	let display_rows: Value = null, x: Value = null, y: Value = null, A: Value = null, A_2: Value = null;
+	let display_rows: Value = null;
+	let x: Value = null;
+	let y: Value = null;
+	let A: Value = null;
+	let A_2: Value = null;
 	if (!rt.istype(this.mymob, T("/mob/living/silicon/robot"))) {
 		return f.dot;
 	}
@@ -270,7 +274,10 @@ rt.def("/mob/living/silicon/robot/proc/create_mob_hud", function* create_mob_hud
 
 // robot.dm:252
 rt.def("/datum/hud/robot/proc/persistent_inventory_update", function persistent_inventory_update(f: Frame, viewer: Value) {
-	let screenmob: Value = null, i: Value = null, I: Value = null, I_2: Value = null;
+	let screenmob: Value = null;
+	let i: Value = null;
+	let I: Value = null;
+	let I_2: Value = null;
 	let $e: any;
 	if (!this.mymob) {
 		return f.dot;

@@ -40,7 +40,14 @@ rt.def("/datum/controller/subsystem/weather/proc/<init>", function _init_(f: Fra
 
 // weather.dm:12
 rt.def("/datum/controller/subsystem/weather/proc/fire", function* fire(f: Frame) {
-	let V: Value = null, W: Value = null, L: Value = null, Z: Value = null, possible_weather_for_this_z: Value = null, V_2: Value = null, WE: Value = null, W_2: Value = null;
+	let V: Value = null;
+	let W: Value = null;
+	let L: Value = null;
+	let Z: Value = null;
+	let possible_weather_for_this_z: Value = null;
+	let V_2: Value = null;
+	let WE: Value = null;
+	let W_2: Value = null;
 	for (V of each(this.processing)) {
 		if ((W = V).aesthetic) {
 			continue;
@@ -69,7 +76,8 @@ rt.def("/datum/controller/subsystem/weather/proc/fire", function* fire(f: Frame)
 
 // weather.dm:31
 rt.def("/datum/controller/subsystem/weather/proc/Initialize", function* Initialize(f: Frame, start_timeofday: Value) {
-	let V: Value = null, W: Value = null;
+	let V: Value = null;
+	let W: Value = null;
 	yield* parent_proc();
 	for (V of each(typesof(T("/datum/weather")) - T("/datum/weather"))) {
 		W = V;
@@ -80,7 +88,8 @@ rt.def("/datum/controller/subsystem/weather/proc/Initialize", function* Initiali
 
 // weather.dm:37
 rt.def("/datum/controller/subsystem/weather/proc/run_weather", function* run_weather(f: Frame, weather_name: Value, Z: Value) {
-	let V: Value = null, W: Value = null;
+	let V: Value = null;
+	let W: Value = null;
 	if (!weather_name) {
 		return f.dot;
 	}

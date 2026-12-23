@@ -44,7 +44,8 @@ rt.def("/datum/computer_file/program/aidiag/proc/get_ai", function get_ai(f: Fra
 
 // airestorer.dm:36
 rt.def("/datum/computer_file/program/aidiag/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let A: Value = null, ai_slot: Value = null;
+	let A: Value = null;
+	let ai_slot: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -104,7 +105,8 @@ rt.def("/datum/computer_file/program/aidiag/proc/process_tick", function* proces
 
 // airestorer.dm:92
 rt.def("/datum/computer_file/program/aidiag/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let aicard: Value = null, cardhold: Value = null;
+	let aicard: Value = null;
+	let cardhold: Value = null;
 	let data: Value = this.get_header_data();
 	let AI: Value = this.get_ai();
 	if (!(aicard = this.get_ai(2))) {

@@ -64,29 +64,22 @@ rt.def("/obj/structure/destructible/clockwork/proc/narsie_act", function* narsie
 // clock_structure.dm:43
 rt.def("/obj/structure/destructible/clockwork/proc/examine", function examine(f: Frame, user: Value) {
 	let can_see_clockwork: Value = null;
-	let $2: any;
 	if ((can_see_clockwork = (is_servant_of_ratvar(user) || (rt.istype(user, T("/mob/dead/observer")) ? 1 : 0))) && this.clockwork_desc) {
 		this.desc = this.clockwork_desc;
 	}
 	parent_proc();
 	this.desc = rt.initial(f, this, "desc");
 	if (!this.unanchored_icon) return f.dot;
-	let $0: any = user;
-	let $1: any = this;
-	if (this.anchored) {
-
-		$2 = "";
-	} else {
-		$2 = "not ";
-	}
-	to_chat($0, `<span class='notice'>${$1} is ${$2}secured to the floor.</span>`);
+	to_chat(user, `<span class='notice'>${this} is ${this.anchored ? "" : "not "}secured to the floor.</span>`);
 	return f.dot;
 }, false);
 
 // clock_structure.dm:52
 rt.def("/obj/structure/destructible/clockwork/proc/examine_status", function examine_status(f: Frame, user: Value) {
-	let t_It: Value = null, t_is: Value = null, heavily_damaged: Value = null, healthpercent: Value = null;
-	let $0: any;
+	let t_It: Value = null;
+	let t_is: Value = null;
+	let heavily_damaged: Value = null;
+	let healthpercent: Value = null;
 	if (is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer"))) {
 		t_It = this.p_they(1);
 		t_is = this.p_are();
@@ -94,12 +87,7 @@ rt.def("/obj/structure/destructible/clockwork/proc/examine_status", function exa
 		if ((healthpercent = this.obj_integrity / this.max_integrity * 100) < 50) {
 			heavily_damaged = 1;
 		}
-		if (heavily_damaged) {
-			$0 = "alloy";
-		} else {
-			$0 = "brass";
-		}
-		return `<span class='${$0}'>${t_It} ${t_is} at <b>${this.obj_integrity}/${this.max_integrity}</b> integrity${heavily_damaged ? "!" : "."}</span>`;
+		return `<span class='${heavily_damaged ? "alloy" : "brass"}'>${t_It} ${t_is} at <b>${this.obj_integrity}/${this.max_integrity}</b> integrity${heavily_damaged ? "!" : "."}</span>`;
 	}
 	return parent_proc();
 }, false);
@@ -261,34 +249,11 @@ rt.type(12152, "/obj/structure/destructible/clockwork/powered", "/obj/structure/
 
 // clock_structure.dm:166
 rt.def("/obj/structure/destructible/clockwork/powered/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any, $2: any, $4: any, $5: any;
 	parent_proc();
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
 	let powered: Value = this.total_accessable_power();
 	let sigil_number: Value = rt.length(this.check_apc_and_sigils());
-	let $0: any = user;
-	if (powered) {
-		$1 = "brass";
-	} else {
-		$1 = "alloy";
-	}
-	if (powered == 1e+31) {
-		$2 = "INFINITY";
-	} else {
-		$2 = `${powered}`;
-	}
-	let $3: any = sigil_number;
-	if (sigil_number == 1) {
-		$4 = "";
-	} else {
-		$4 = "s";
-	}
-	if (sigil_number == 1) {
-		$5 = "is";
-	} else {
-		$5 = "are";
-	}
-	to_chat($0, `<span class='${$1}'>It has access to <b>${$2}W</b> of power, and <b>${$3}</b> Sigil${$4} of Transmission ${$5} in range.</span>`);
+	to_chat(user, `<span class='${powered ? "brass" : "alloy"}'>It has access to <b>${(powered == 1e+31) ? "INFINITY" : `${powered}`}W</b> of power, and <b>${sigil_number}</b> Sigil${(sigil_number == 1) ? "" : "s"} of Transmission ${(sigil_number == 1) ? "is" : "are"} in range.</span>`);
 	return f.dot;
 }, false);
 
@@ -382,7 +347,10 @@ rt.def("/obj/structure/destructible/clockwork/powered/proc/total_accessable_powe
 
 // clock_structure.dm:231
 rt.def("/obj/structure/destructible/clockwork/powered/proc/accessable_apc_power", function accessable_apc_power(f: Frame) {
-	let targetAPCA: Value = null, APC: Value = null, APCA: Value = null, apccharge: Value = null;
+	let targetAPCA: Value = null;
+	let APC: Value = null;
+	let APCA: Value = null;
+	let apccharge: Value = null;
 	let power: Value = 0;
 	let A: Value = get_area(this);
 	for (APC of each(GLOB.apcs_list, T("/obj/machinery/power/apc"))) {
@@ -429,7 +397,9 @@ rt.def("/obj/structure/destructible/clockwork/powered/proc/try_use_power", funct
 
 // clock_structure.dm:265
 rt.def("/obj/structure/destructible/clockwork/powered/proc/use_power", function* use_power(f: Frame, amount: Value) {
-	let _T: Value = null, S: Value = null, _T_3: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
+	let _T_3: Value = null;
 	let sigilpower: Value = this.accessable_sigil_power();
 	let sigils_in_range: Value = list();
 	for (_T of each(range(SIGIL_ACCESS_RANGE, this), T("/obj/effect/clockwork/sigil/transmission"))) {
@@ -468,7 +438,9 @@ rt.def("/obj/structure/destructible/clockwork/powered/proc/use_power", function*
 
 // clock_structure.dm:293
 rt.def("/obj/structure/destructible/clockwork/powered/proc/return_power", function* return_power(f: Frame, amount: Value) {
-	let sigils_in_range: Value = null, S: Value = null, _T: Value = null;
+	let sigils_in_range: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
 	if (amount <= 0) {
 		return 0;
 	}
@@ -498,7 +470,8 @@ rt.def("/obj/structure/destructible/clockwork/powered/proc/return_power", functi
 
 // clock_structure.dm:313
 rt.def("/obj/structure/destructible/clockwork/powered/proc/check_apc_and_sigils", function check_apc_and_sigils(f: Frame) {
-	let _T: Value = null, L: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
 	f.dot = list();
 	for (_T of each(range(SIGIL_ACCESS_RANGE, this), T("/obj/effect/clockwork/sigil/transmission"))) {
 		f.dot += _T;

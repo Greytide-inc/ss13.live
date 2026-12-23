@@ -15,7 +15,8 @@ rt.type(6561, "/obj/item/weapon/tome", "/obj/item/weapon", {
 
 // ritual.dm:17
 rt.def("/obj/item/weapon/tome/proc/Initialize", function* Initialize(f: Frame) {
-	let i_can_do_loops_now_thanks_remie: Value = null, R: Value = null;
+	let i_can_do_loops_now_thanks_remie: Value = null;
+	let R: Value = null;
 	f.dot = (yield* parent_proc());
 	if (rt.length(GLOB.rune_types)) return f.dot;
 	GLOB.rune_types = list();
@@ -137,8 +138,14 @@ rt.def("/obj/item/weapon/tome/proc/read_tome", function* read_tome(f: Frame, use
 
 // ritual.dm:175
 rt.def("/obj/item/weapon/tome/proc/scribe_rune", function* scribe_rune(f: Frame, user: Value) {
-	let chosen_keyword: Value = null, rune_to_scribe: Value = null, confirm_final: Value = null, B: Value = null, N: Value = null, V: Value = null, S: Value = null, R: Value = null;
-	let $2: any, $e: any;
+	let chosen_keyword: Value = null;
+	let rune_to_scribe: Value = null;
+	let confirm_final: Value = null;
+	let B: Value = null;
+	let N: Value = null;
+	let V: Value = null;
+	let S: Value = null;
+	let R: Value = null;
 	let Turf: Value = rt.getStep(f, user, 0);
 	let shields: Value = list();
 	let A: Value = get_area(this);
@@ -194,20 +201,9 @@ rt.def("/obj/item/weapon/tome/proc/scribe_rune", function* scribe_rune(f: Frame,
 			shields += (N = (yield* new_(T("/obj/structure/emergency_shield/sanguine"), B)));
 		}
 	}
-	let $0: any = user;
 	let $1: any = user;
-	if (user.blood_volume) {
-		$2 = "cuts open their arm and begins writing in their own blood";
-	} else {
-		$2 = "begins sketching out a strange design";
-	}
-	$1 = `<span class='warning'>${$1} ${$2}!</span>`;
-	if (user.blood_volume) {
-		$2 = "slice open your arm and ";
-	} else {
-		$2 = "";
-	}
-	$0.visible_message($1, `<span class='cult'>You ${$2}begin drawing a sigil of the Geometer.</span>`);
+	$1 = `<span class='warning'>${$1} ${user.blood_volume ? "cuts open their arm and begins writing in their own blood" : "begins sketching out a strange design"}!</span>`;
+	user.visible_message($1, `<span class='cult'>You ${user.blood_volume ? "slice open your arm and " : ""}begin drawing a sigil of the Geometer.</span>`);
 	if (user.blood_volume) {
 		yield* user.apply_damage(rt.initial(f, rune_to_scribe, "scribe_damage"), "brute", pick("l_arm", "r_arm"));
 	}
@@ -226,14 +222,8 @@ rt.def("/obj/item/weapon/tome/proc/scribe_rune", function* scribe_rune(f: Frame,
 	if (!this.check_rune_turf(Turf, user)) {
 		return f.dot;
 	}
-	$0 = user;
 	$1 = user;
-	if (user.blood_volume) {
-		$2 = " in their own blood";
-	} else {
-		$2 = "";
-	}
-	$0.visible_message(`<span class='warning'>${$1} creates a strange circle${$2}.</span>`, "<span class='cult'>You finish drawing the arcane markings of the Geometer.</span>");
+	user.visible_message(`<span class='warning'>${$1} creates a strange circle${user.blood_volume ? " in their own blood" : ""}.</span>`, "<span class='cult'>You finish drawing the arcane markings of the Geometer.</span>");
 	V = null;
 	for (V of each(shields)) {
 		if ((S = V) && !(!S || S.gc_destroyed)) {

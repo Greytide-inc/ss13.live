@@ -151,7 +151,10 @@ rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/proc/can_be_inserted", functi
 
 // bags.dm:171
 rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/proc/handle_item_insertion", function* handle_item_insertion(f: Frame, W: Value, prevent_warning: Value) {
-	let S: Value = null, amount: Value = null, S2: Value = null, sheet: Value = null;
+	let S: Value = null;
+	let amount: Value = null;
+	let S2: Value = null;
+	let sheet: Value = null;
 	prevent_warning ??= 0;
 	if (!rt.istype((S = W), T("/obj/item/stack/sheet"))) {
 		return 0;
@@ -199,7 +202,9 @@ rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/proc/handle_item_insertion", 
 
 // bags.dm:218
 rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/proc/orient2hud", function* orient2hud(f: Frame, user: Value) {
-	let numbered_contents: Value = null, I: Value = null, D: Value = null;
+	let numbered_contents: Value = null;
+	let I: Value = null;
+	let D: Value = null;
 	let adjusted_contents: Value = rt.len(f, this.contents);
 	if (this.display_contents_with_number) {
 		numbered_contents = list();
@@ -221,7 +226,9 @@ rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/proc/orient2hud", function* o
 
 // bags.dm:236
 rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/quick_empty", function* quick_empty(f: Frame) {
-	let S: Value = null, N: Value = null, stacksize: Value = null;
+	let S: Value = null;
+	let N: Value = null;
+	let stacksize: Value = null;
 	let location: Value = rt.getStep(f, this, 0);
 	for (S of each(this.contents, T("/obj/item/stack/sheet"))) {
 		while (S.amount) {
@@ -244,7 +251,8 @@ rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/quick_empty", function* quick
 
 // bags.dm:252
 rt.def("/obj/item/weapon/storage/bag/sheetsnatcher/proc/remove_from_storage", function* remove_from_storage(f: Frame, W: Value, new_location: Value) {
-	let S: Value = null, temp: Value = null;
+	let S: Value = null;
+	let temp: Value = null;
 	if (!rt.istype((S = W), T("/obj/item/stack/sheet"))) {
 		return 0;
 	}
@@ -300,7 +308,8 @@ rt.def("/obj/item/weapon/storage/bag/tray/proc/<init>", function _init_(f: Frame
 
 // bags.dm:312
 rt.def("/obj/item/weapon/storage/bag/tray/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let I: Value = null, i: Value = null;
+	let I: Value = null;
+	let i: Value = null;
 	yield* parent_proc();
 	let oldContents: Value = (yield* this.contents.Copy());
 	yield* this.quick_empty();

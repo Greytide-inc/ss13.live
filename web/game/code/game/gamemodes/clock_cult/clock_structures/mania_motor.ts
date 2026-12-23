@@ -72,7 +72,10 @@ rt.def("/obj/structure/destructible/clockwork/powered/mania_motor/proc/toggle", 
 
 // mania_motor.dm:49
 rt.def("/obj/structure/destructible/clockwork/powered/mania_motor/proc/process", function* process(f: Frame) {
-	let H: Value = null, effects: Value = null, M: Value = null, MM: Value = null;
+	let H: Value = null;
+	let effects: Value = null;
+	let M: Value = null;
+	let MM: Value = null;
 	if (!(yield* this.try_use_power(this.mania_cost))) {
 		yield* this.forced_disable(0);
 		return f.dot;

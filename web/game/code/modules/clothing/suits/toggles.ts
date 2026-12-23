@@ -65,7 +65,9 @@ rt.def("/obj/item/clothing/suit/hooded/proc/equipped", function* equipped(f: Fra
 
 // toggles.dm:37
 rt.def("/obj/item/clothing/suit/hooded/proc/RemoveHood", function* RemoveHood(f: Frame) {
-	let H: Value = null, X: Value = null, A: Value = null;
+	let H: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	this.icon_state = `${rt.initial(f, this, "icon_state")}`;
 	this.suittoggled = 0;
 	if (rt.istype(this.hood.loc, T("/mob/living/carbon/human"))) {
@@ -89,7 +91,9 @@ rt.def("/obj/item/clothing/suit/hooded/proc/dropped", function* dropped(f: Frame
 
 // toggles.dm:54
 rt.def("/obj/item/clothing/suit/hooded/proc/ToggleHood", function* ToggleHood(f: Frame) {
-	let H: Value = null, X: Value = null, A: Value = null;
+	let H: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (!this.suittoggled) {
 		if (rt.istype(this.loc, T("/mob/living/carbon/human"))) {
 			if ((H = this.loc).wear_suit != this) {
@@ -166,7 +170,8 @@ rt.def("/obj/item/clothing/suit/toggle/proc/ui_action_click", function* ui_actio
 
 // toggles.dm:109
 rt.def("/obj/item/clothing/suit/toggle/proc/suit_toggle", function* suit_toggle(f: Frame) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (!this.can_use(f.usr)) {
 		return 0;
 	}

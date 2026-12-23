@@ -53,7 +53,8 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/<init>", function _init_(f: Fra
 
 // ed209bot.dm:46
 rt.def("/mob/living/simple_animal/bot/ed209/proc/Initialize", function* Initialize(f: Frame, mapload: Value, created_name: Value, created_lasercolor: Value) {
-	let J: Value = null, secsensor: Value = null;
+	let J: Value = null;
+	let secsensor: Value = null;
 	yield* parent_proc();
 	if (created_name) {
 		this.name = created_name;
@@ -127,16 +128,19 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/set_custom_texts", function set
 // ed209bot.dm:98
 rt.def("/mob/living/simple_animal/bot/ed209/proc/get_controls", function get_controls(f: Frame, user: Value) {
 	let dat: Value = null;
-	let $1: any, $2: any, $3: any, $4: any, $5: any, $6: any;
+	let $1: any;
+	let $2: any;
+	let $3: any;
+	let $4: any;
 	dat += this.hack(user);
 	dat += this.showpai(user);
-	let $0: any = this;
+	let status: any = this;
 	if (this.on) {
 		$1 = "On";
 	} else {
 		$1 = "Off";
 	}
-	$0 = fmt("<A href='?src=＃;power=1'>＀</A>", [$0, $1]);
+	status = fmt("<A href='?src=＃;power=1'>＀</A>", [status, $1]);
 	if (this.locked) {
 		$1 = "locked";
 	} else {
@@ -147,11 +151,11 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/get_controls", function get_con
 	} else {
 		$2 = "closed";
 	}
-	dat += `\n<TT><B>Security Unit v2.6 controls</B></TT><BR><BR>\nStatus: ${$0}<BR>\nBehaviour controls are ${$1}<BR>\nMaintenance panel panel is ${$2}<BR>`;
+	dat += `\n<TT><B>Security Unit v2.6 controls</B></TT><BR><BR>\nStatus: ${status}<BR>\nBehaviour controls are ${$1}<BR>\nMaintenance panel panel is ${$2}<BR>`;
 	if (!this.locked || rt.istype(user, T("/mob/living/silicon")) || IsAdminGhost(user)) {
 		if (!this.lasercolor) {
-			$0 = this;
-			$0 = fmt("<A href='?src=＃;operation=idcheck'>＀</A>", [$0, this.idcheck ? "Yes" : "No"]);
+			status = this;
+			status = fmt("<A href='?src=＃;operation=idcheck'>＀</A>", [status, this.idcheck ? "Yes" : "No"]);
 			$1 = this;
 			$1 = fmt("<A href='?src=＃;operation=weaponscheck'>＀</A>", [$1, this.weaponscheck ? "Yes" : "No"]);
 			$2 = this;
@@ -160,13 +164,7 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/get_controls", function get_con
 			$3 = fmt("<A href='?src=＃;operation=switchmode'>＀</A>", [$3, this.arrest_type ? "Detain" : "Arrest"]);
 			$4 = this;
 			$4 = fmt("<A href='?src=＃;operation=declarearrests'>＀</A>", [$4, this.declare_arrests ? "Yes" : "No"]);
-			$5 = this;
-			if (this.auto_patrol) {
-				$6 = "On";
-			} else {
-				$6 = "Off";
-			}
-			dat += `<BR>\nArrest Unidentifiable Persons: ${$0}<BR>\nArrest for Unauthorized Weapons: ${$1}<BR>\nArrest for Warrant: ${$2}<BR>\n<BR>\nOperating Mode: ${$3}<BR>\nReport Arrests${$4}<BR>\nAuto Patrol${fmt("<A href='?src=＃;operation=patrol'>＀</A>", [$5, $6])}`;
+			dat += `<BR>\nArrest Unidentifiable Persons: ${status}<BR>\nArrest for Unauthorized Weapons: ${$1}<BR>\nArrest for Warrant: ${$2}<BR>\n<BR>\nOperating Mode: ${$3}<BR>\nReport Arrests${$4}<BR>\nAuto Patrol${fmt("<A href='?src=＃;operation=patrol'>＀</A>", [this, this.auto_patrol ? "On" : "Off"])}`;
 		}
 	}
 	return dat;
@@ -286,8 +284,11 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/bullet_act", function* bullet_a
 
 // ed209bot.dm:211
 rt.def("/mob/living/simple_animal/bot/ed209/proc/handle_automated_action", function* handle_automated_action(f: Frame) {
-	let C: Value = null, threatlevel: Value = null, dst: Value = null, t: Value = null, olddist: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let threatlevel: Value = null;
+	let dst: Value = null;
+	let t: Value = null;
+	let olddist: Value = null;
 	if (!(yield* parent_proc())) {
 		return f.dot;
 	}
@@ -464,7 +465,8 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/check_for_weapons", function ch
 
 // ed209bot.dm:372
 rt.def("/mob/living/simple_animal/bot/ed209/proc/explode", function* explode(f: Frame) {
-	let Sa: Value = null, G: Value = null;
+	let Sa: Value = null;
+	let G: Value = null;
 	walk_to(this, 0);
 	this.visible_message(`<span class='boldannounce'>${this} blows apart!</span>`);
 	let Tsec: Value = rt.getStep(f, this, 0);
@@ -567,7 +569,10 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/attack_alien", function* attack
 
 // ed209bot.dm:461
 rt.def("/mob/living/simple_animal/bot/ed209/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
-	let targets: Value = null, C: Value = null, toshoot: Value = null, toarrest: Value = null;
+	let targets: Value = null;
+	let C: Value = null;
+	let toshoot: Value = null;
+	let toarrest: Value = null;
 	if (severity == 2 && prob(70)) {
 		yield* parent_proc(severity - 1);
 	} else {
@@ -669,8 +674,10 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/RangedAttack", function* Ranged
 
 // ed209bot.dm:537
 rt.def("/mob/living/simple_animal/bot/ed209/proc/stun_attack", function* stun_attack(f: Frame, C: Value) {
-	let threat: Value = null, H: Value = null, judgement_criteria: Value = null, location: Value = null;
-	let $0: any;
+	let threat: Value = null;
+	let H: Value = null;
+	let judgement_criteria: Value = null;
+	let location: Value = null;
 	playsound(this.loc, rt.rsc("sound/weapons/egloves.ogg"), 50, 1, -1);
 	this.icon_state = `${this.lasercolor}ed209-c`;
 	rt.spawnTail(f, 2, "/mob/living/simple_animal/bot/ed209/proc/stun_attack: spawn at modules/mob/living/simple_animal/bot/ed209bot.dm:539", C, threat, H, judgement_criteria, location);
@@ -685,12 +692,7 @@ rt.def("/mob/living/simple_animal/bot/ed209/proc/stun_attack", function* stun_at
 	add_logs(this, C, "stunned");
 	if (this.declare_arrests) {
 		location = get_area(this);
-		if (this.arrest_type) {
-			$0 = "Detaining";
-		} else {
-			$0 = "Arresting";
-		}
-		yield* this.speak(`${$0} level ${threat} scumbag <b>${C}</b> in ${location}.`, this.radio_channel);
+		yield* this.speak(`${this.arrest_type ? "Detaining" : "Arresting"} level ${threat} scumbag <b>${C}</b> in ${location}.`, this.radio_channel);
 	}
 	C.visible_message(`<span class='danger'>${this} has stunned ${C}!</span>`, `<span class='userdanger'>${this} has stunned you!</span>`);
 	return f.dot;

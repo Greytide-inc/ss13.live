@@ -98,8 +98,8 @@ rt.def("/obj/item/weapon/his_grace/proc/relaymove", function* relaymove(f: Frame
 
 // his_grace.dm:71
 rt.def("/obj/item/weapon/his_grace/proc/process", function* process(f: Frame) {
-	let master: Value = null, L: Value = null;
-	let $e: any;
+	let master: Value = null;
+	let L: Value = null;
 	if (!this.bloodthirst) {
 		this.drowse();
 		return f.dot;
@@ -226,7 +226,6 @@ rt.def("/obj/item/weapon/his_grace/proc/adjust_bloodthirst", function adjust_blo
 
 // his_grace.dm:170
 rt.def("/obj/item/weapon/his_grace/proc/update_stats", function update_stats(f: Frame) {
-	let $0: any, $1: any, $2: any, $3: any, $4: any;
 	(rt.modSrcVar(f, "flags", 16777213, rt.bitAnd));
 	let master: Value = get_atom_on_turf(this, T("/mob/living"));
 	if (rt.inRange(this.bloodthirst, HIS_GRACE_CONSUME_OWNER, HIS_GRACE_FALL_ASLEEP)) {
@@ -236,30 +235,13 @@ rt.def("/obj/item/weapon/his_grace/proc/update_stats", function update_stats(f: 
 	} else if (rt.inRange(this.bloodthirst, HIS_GRACE_STARVING, HIS_GRACE_CONSUME_OWNER)) {
 		(rt.modSrcVar(f, "flags", NODROP, rt.bitOr));
 		if (HIS_GRACE_STARVING > this.prev_bloodthirst) {
-			$0 = master;
-			$1 = `<span class='boldwarning'>${this} is starving!</span>`;
-			$2 = this;
-			$3 = this;
-			if (this.force_bonus < 15) {
-				$4 = " And still, His power grows.";
-			} else {
-				$4 = "";
-			}
-			$0.visible_message($1, `<span class='his_grace big'>${$2}'s bloodlust overcomes you. ${$3} must be fed, or you will become His meal.${$4}</span>`);
+			master.visible_message(`<span class='boldwarning'>${this} is starving!</span>`, `<span class='his_grace big'>${this}'s bloodlust overcomes you. ${this} must be fed, or you will become His meal.${(this.force_bonus < 15) ? " And still, His power grows." : ""}</span>`);
 			this.force_bonus = max(this.force_bonus, 15);
 		}
 	} else if (rt.inRange(this.bloodthirst, HIS_GRACE_FAMISHED, HIS_GRACE_STARVING)) {
 		(rt.modSrcVar(f, "flags", NODROP, rt.bitOr));
 		if (HIS_GRACE_FAMISHED > this.prev_bloodthirst) {
-			$0 = master;
-			$1 = `<span class='warning'>${this} is very hungry!</span>`;
-			$2 = this;
-			if (this.force_bonus < 10) {
-				$3 = " His power grows.";
-			} else {
-				$3 = "";
-			}
-			$0.visible_message($1, `<span class='his_grace big'>Spines sink into your hand. ${$2} must feed immediately.${$3}</span>`);
+			master.visible_message(`<span class='warning'>${this} is very hungry!</span>`, `<span class='his_grace big'>Spines sink into your hand. ${this} must feed immediately.${(this.force_bonus < 10) ? " His power grows." : ""}</span>`);
 			this.force_bonus = max(this.force_bonus, 10);
 		}
 		if (this.prev_bloodthirst >= HIS_GRACE_STARVING) {
@@ -267,15 +249,7 @@ rt.def("/obj/item/weapon/his_grace/proc/update_stats", function update_stats(f: 
 		}
 	} else if (rt.inRange(this.bloodthirst, HIS_GRACE_HUNGRY, HIS_GRACE_FAMISHED)) {
 		if (HIS_GRACE_HUNGRY > this.prev_bloodthirst) {
-			$0 = master;
-			$1 = `<span class='warning'>${this} is getting hungry.</span>`;
-			$2 = this;
-			if (this.force_bonus < 5) {
-				$3 = " His power grows.";
-			} else {
-				$3 = "";
-			}
-			$0.visible_message($1, `<span class='his_grace big'>You feel ${$2}'s hunger within you.${$3}</span>`);
+			master.visible_message(`<span class='warning'>${this} is getting hungry.</span>`, `<span class='his_grace big'>You feel ${this}'s hunger within you.${(this.force_bonus < 5) ? " His power grows." : ""}</span>`);
 			this.force_bonus = max(this.force_bonus, 5);
 		}
 		if (this.prev_bloodthirst >= HIS_GRACE_FAMISHED) {

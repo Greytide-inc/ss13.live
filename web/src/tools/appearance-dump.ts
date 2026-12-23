@@ -41,7 +41,8 @@ vm.runGlobalInit();
 
 // 5x5 scene (columns 1-5) + one extra column (6) as scratch space for the single-atom gallery,
 // so converting scene turfs to wall/floor never collides with atoms placed for the gallery.
-const W = 5, H = 5;
+const W = 5,
+	H = 5;
 vm.map.resize(6, Math.max(H, 6), 1);
 
 function type(p: string): DMType {
@@ -123,7 +124,12 @@ const atoms: AtomEntry[] = [];
 {
 	const floor = setTurf(5, 6, "/turf/open/floor");
 	const cow = vm.newObject(type("/mob/living/simple_animal/cow"), [floor]) as DMObject;
-	for (const [name, dir] of [["south", SOUTH], ["north", NORTH], ["east", EAST], ["west", WEST]] as const) {
+	for (const [name, dir] of [
+		["south", SOUTH],
+		["north", NORTH],
+		["east", EAST],
+		["west", WEST],
+	] as const) {
 		cow.setVar("dir", dir);
 		atoms.push({ id: `cow-${name}`, label: `cow, facing ${name}`, appearance: buildAppearance(cow) });
 	}

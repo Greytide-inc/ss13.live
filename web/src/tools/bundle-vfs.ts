@@ -58,7 +58,15 @@ function normDir(p: string): string {
 	return s === "" ? "" : s + "/";
 }
 
-function walk(root: string, relBase: string, recursive: boolean, extFilter: ((n: string) => boolean) | undefined, files: Map<string, string>, dirs: Set<string>, presenceOnly = false) {
+function walk(
+	root: string,
+	relBase: string,
+	recursive: boolean,
+	extFilter: ((n: string) => boolean) | undefined,
+	files: Map<string, string>,
+	dirs: Set<string>,
+	presenceOnly = false,
+) {
 	dirs.add(normDir(relBase));
 	const entries = readdirSync(join(root, relBase), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
 	for (const e of entries) {

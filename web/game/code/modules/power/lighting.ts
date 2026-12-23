@@ -346,7 +346,8 @@ rt.def("/obj/machinery/light/proc/examine", function examine(f: Frame, user: Val
 
 // lighting.dm:308
 rt.def("/obj/machinery/light/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let LR: Value = null, L: Value = null;
+	let LR: Value = null;
+	let L: Value = null;
 	if (rt.istype(W, T("/obj/item/device/lightreplacer"))) {
 		yield* (LR = W).ReplaceLight(this, user);
 	} else if (rt.istype(W, T("/obj/item/weapon/light"))) {
@@ -401,7 +402,8 @@ rt.def("/obj/machinery/light/proc/attackby", function* attackby(f: Frame, W: Val
 
 // lighting.dm:360
 rt.def("/obj/machinery/light/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value) {
-	let newlight: Value = null, cur_stage: Value = null;
+	let newlight: Value = null;
+	let cur_stage: Value = null;
 	disassembled ??= 1;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		cur_stage = LIGHT_BROKEN;
@@ -517,8 +519,10 @@ rt.def("/obj/machinery/light/proc/attack_ai", function attack_ai(f: Frame, user:
 
 // lighting.dm:445
 rt.def("/obj/machinery/light/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let prot: Value = null, H: Value = null, G: Value = null, affecting: Value = null;
-	let $0: any, $1: any;
+	let prot: Value = null;
+	let H: Value = null;
+	let G: Value = null;
+	let affecting: Value = null;
 	user.changeNext_move(8);
 	yield* this.add_fingerprint(user);
 	if (this.status == LIGHT_EMPTY) {
@@ -542,13 +546,7 @@ rt.def("/obj/machinery/light/proc/attack_hand", function* attack_hand(f: Frame, 
 			to_chat(user, `<span class='notice'>You telekinetically remove the light ${this.fitting}.</span>`);
 		} else {
 			to_chat(user, `<span class='warning'>You try to remove the light ${this.fitting}, but you burn your hand on it!</span>`);
-			$0 = H;
-			if (user.active_hand_index % 2 == 0) {
-				$1 = "r";
-			} else {
-				$1 = "l";
-			}
-			if ((affecting = $0.get_bodypart(`${$1}_arm`)) && (yield* affecting.receive_damage(0, 5))) {
+			if ((affecting = H.get_bodypart(`${(user.active_hand_index % 2 == 0) ? "r" : "l"}_arm`)) && (yield* affecting.receive_damage(0, 5))) {
 				H.update_damage_overlays();
 			}
 			return f.dot;

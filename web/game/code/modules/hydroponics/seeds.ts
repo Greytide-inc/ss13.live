@@ -44,7 +44,8 @@ rt.def("/obj/item/seeds/proc/<init>", function _init_(f: Frame) {
 
 // seeds.dm:39
 rt.def("/obj/item/seeds/proc/New", function* New(f: Frame) {
-	let p: Value = null, reag_id: Value = null;
+	let p: Value = null;
+	let reag_id: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -86,7 +87,9 @@ rt.def("/obj/item/seeds/proc/New", function* New(f: Frame) {
 
 // seeds.dm:72
 rt.def("/obj/item/seeds/proc/Copy", function* Copy(f: Frame) {
-	let S: Value = null, _g: Value = null, G: Value = null;
+	let S: Value = null;
+	let _g: Value = null;
+	let G: Value = null;
 	(S = (yield* new_(this.type, null, 1))).lifespan = this.lifespan;
 	S.endurance = this.endurance;
 	S.maturation = this.maturation;
@@ -143,7 +146,8 @@ rt.def("/obj/item/seeds/proc/mutate", function* mutate(f: Frame, lifemut: Value,
 
 // seeds.dm:111
 rt.def("/obj/item/seeds/proc/bullet_act", function* bullet_act(f: Frame, Proj: Value) {
-	let rating: Value = null, H: Value = null;
+	let rating: Value = null;
+	let H: Value = null;
 	if (rt.istype(Proj, T("/obj/item/projectile/energy/florayield"))) {
 		rating = 1;
 		if (rt.istype(this.loc, T("/obj/machinery/hydroponics"))) {
@@ -176,7 +180,8 @@ rt.def("/obj/item/seeds/proc/getYield", function getYield(f: Frame) {
 
 // seeds.dm:140
 rt.def("/obj/item/seeds/proc/harvest", function* harvest(f: Frame, user: Value) {
-	let product_name: Value = null, t_prod: Value = null;
+	let product_name: Value = null;
+	let t_prod: Value = null;
 	user ??= f.usr;
 	let parent: Value = this.loc;
 	let t_amount: Value = 0;
@@ -422,7 +427,9 @@ rt.def("/obj/item/seeds/proc/randomize_stats", function randomize_stats(f: Frame
 
 // seeds.dm:359
 rt.def("/obj/item/seeds/proc/add_random_reagents", function* add_random_reagents(f: Frame, lower: Value, upper: Value) {
-	let i: Value = null, random_amount: Value = null, R: Value = null;
+	let i: Value = null;
+	let random_amount: Value = null;
+	let R: Value = null;
 	let $e: any;
 	lower ??= 0;
 	upper ??= 2;
@@ -444,7 +451,9 @@ rt.def("/obj/item/seeds/proc/add_random_reagents", function* add_random_reagents
 
 // seeds.dm:370
 rt.def("/obj/item/seeds/proc/add_random_traits", function* add_random_traits(f: Frame, lower: Value, upper: Value) {
-	let i: Value = null, random_trait: Value = null, _T: Value = null;
+	let i: Value = null;
+	let random_trait: Value = null;
+	let _T: Value = null;
 	let $e: any;
 	lower ??= 0;
 	upper ??= 2;

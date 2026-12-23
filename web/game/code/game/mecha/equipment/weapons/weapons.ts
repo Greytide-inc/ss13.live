@@ -29,7 +29,10 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/proc/can_attach", function 
 
 // weapons.dm:23
 rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/proc/action", function* action(f: Frame, target: Value, params: Value) {
-	let targloc: Value = null, i: Value = null, A: Value = null, spread: Value = null;
+	let targloc: Value = null;
+	let i: Value = null;
+	let A: Value = null;
+	let spread: Value = null;
 	let $e: any;
 	if (!this.action_checks(target)) {
 		return 0;
@@ -130,8 +133,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/honker/proc/can_attach", fu
 
 // weapons.dm:168
 rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/honker/proc/action", function* action(f: Frame, target: Value, params: Value) {
-	let M: Value = null, H: Value = null;
-	let $1: any, $e: any;
+	let M: Value = null;
+	let H: Value = null;
 	if (!this.action_checks(target)) {
 		return f.dot;
 	}
@@ -158,12 +161,7 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/honker/proc/action", functi
 	this.log_message(`Honked from ${this.name}. HONK!`);
 	let _T: Value = rt.getStep(f, this, 0);
 	let $0: any = `${key_name_admin(this.chassis.occupant)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [this.chassis.occupant])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.chassis.occupant])}`;
-	if (_T) {
-		$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-	} else {
-		$1 = "nonexistent location";
-	}
-	message_admins(`${$0} used a Mecha Honker in ${`${$1}`}`, 0, 1);
+	message_admins(`${$0} used a Mecha Honker in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	log_game(`${this.chassis.occupant.ckey}(${this.chassis.occupant}) used a Mecha Honker in ${`(${_T.x},${_T.y},${_T.z})`}`);
 	return 1;
 }, true);
@@ -193,15 +191,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/proc/action_check
 
 // weapons.dm:213
 rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/proc/get_equip_info", function get_equip_info(f: Frame) {
-	let $2: any;
 	let $0: any = parent_proc();
-	let $1: any = this.projectiles;
-	if (this.projectiles < rt.initial(f, this, "projectiles")) {
-		$2 = fmt(" - <a href='?src=＃;rearm=1'>Rearm</a>", [this]);
-	} else {
-		$2 = null;
-	}
-	return `${$0} [${$1}]${$2}`;
+	return `${$0} [${this.projectiles}]${(this.projectiles < rt.initial(f, this, "projectiles")) ? fmt(" - <a href='?src=＃;rearm=1'>Rearm</a>", [this]) : null}`;
 });
 
 // weapons.dm:217
@@ -279,16 +270,9 @@ rt.type(9645, "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/f
 
 // weapons.dm:339
 rt.def("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang/proc/proj_init", function* proj_init(f: Frame, F: Value) {
-	let $2: any;
 	let _T: Value = rt.getStep(f, this, 0);
 	let $0: any = `${key_name_admin(this.chassis.occupant)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [this.chassis.occupant])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.chassis.occupant])}`;
-	let $1: any = this;
-	if (_T) {
-		$2 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`${$0} fired a ${$1} in ${`${$2}`}`, 0, 1);
+	message_admins(`${$0} fired a ${this} in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	log_game(`${key_name(this.chassis.occupant)} fired a ${this} ${`(${_T.x},${_T.y},${_T.z})`}`);
 	yield* addtimer((yield* new_(T("/datum/callback"), F, P("/obj/item/weapon/grenade/flashbang/proc/prime"))), this.det_time);
 	return f.dot;

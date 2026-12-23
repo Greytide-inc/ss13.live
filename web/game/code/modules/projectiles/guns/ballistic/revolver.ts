@@ -246,7 +246,9 @@ rt.def("/obj/item/weapon/gun/ballistic/revolver/russian/proc/attack_self", funct
 
 // revolver.dm:200
 rt.def("/obj/item/weapon/gun/ballistic/revolver/russian/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, flag: Value, params: Value) {
-	let AC: Value = null, zone: Value = null, affecting: Value = null;
+	let AC: Value = null;
+	let zone: Value = null;
+	let affecting: Value = null;
 	if (flag) {
 		if (!rt.isIn(f, target, user.contents) && ismob(target)) {
 			if (user.a_intent == "harm") {

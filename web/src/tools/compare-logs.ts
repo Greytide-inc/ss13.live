@@ -24,7 +24,19 @@ export interface Milestone {
 }
 
 const SUBSYSTEMS_BEFORE_MAP = ["Server Tasks", "Jobs", "Events", "Ticker"];
-const SUBSYSTEMS_AFTER_ATOMS = ["Language", "Machines", "Shuttle", "Weather", "Atmospherics", "Minimap", "Assets", "Icon Smoothing", "Overlay", "Lighting", "Persistence"];
+const SUBSYSTEMS_AFTER_ATOMS = [
+	"Language",
+	"Machines",
+	"Shuttle",
+	"Weather",
+	"Atmospherics",
+	"Minimap",
+	"Assets",
+	"Icon Smoothing",
+	"Overlay",
+	"Lighting",
+	"Persistence",
+];
 const sub = (name: string): Milestone => ({ kind: `subsystem:${name}`, label: `Initialized ${name} subsystem` });
 
 export const MILESTONES: readonly Milestone[] = [
@@ -156,7 +168,14 @@ export function findBadWarnings(logText: string): RuntimeHit[] {
 	logText.split("\n").forEach((raw, i) => {
 		for (const re of BAD_WARNINGS) {
 			const m = raw.replace(/\r$/, "").match(re);
-			if (m) out.push({ signature: "/datum/pipeline/build_pipeline", where: `warning at ${m[2]}`, message: `${m[1]} in two pipe networks`, line: i + 1, detail: [] });
+			if (m)
+				out.push({
+					signature: "/datum/pipeline/build_pipeline",
+					where: `warning at ${m[2]}`,
+					message: `${m[1]} in two pipe networks`,
+					line: i + 1,
+					detail: [],
+				});
 		}
 	});
 	return out;

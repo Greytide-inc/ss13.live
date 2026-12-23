@@ -33,7 +33,6 @@ rt.type(1081, "/datum/game_mode", "/datum", {
 	allow_persistence_save: 1,
 	changelings: null,
 	servants_of_ratvar: null,
-	clockwork_explanation: "Construct a Gateway to the Celestial Derelict and free Ratvar.",
 	cult: null,
 	cult_objectives: null,
 	eldergod: 1,
@@ -104,7 +103,7 @@ rt.def("/datum/game_mode/proc/<init>", function _init_(f: Frame) {
 
 // game_mode.dm:50
 rt.def("/datum/game_mode/proc/announce", function announce(f: Frame) {
-	if (is_creative()) return f.dot; // tg_js: Creative starts quietly
+	if (quiet_start()) return f.dot; // tg_js: Creative and the tutorial start quietly
 	to_chat(rt.world(), `<b>The gamemode is: <span class='${this.announce_span}'>${this.name}</span>!</b>`);
 	to_chat(rt.world(), `<b>${this.announce_text}</b>`);
 	return f.dot;
@@ -142,7 +141,7 @@ rt.def("/datum/game_mode/proc/post_setup", function* post_setup(f: Frame, report
 		report = GLOB.config.intercept;
 	}
 	yield* addtimer((yield* new_(T("/datum/callback"), "some_magic_bullshit", P("/proc/display_roundstart_logout_report"))), 6000);
-	if (report && !is_creative()) { // tg_js: creative mode: no CentCom report (nor its blue alert)
+	if (report && !quiet_start()) { // tg_js: creative mode: no CentCom report (nor its blue alert)
 		yield* addtimer((yield* new_(T("/datum/callback"), this, P("/datum/game_mode/proc/send_intercept"), 0)), rand(600, 1800));
 	}
 	yield* this.generate_station_goals();
@@ -159,8 +158,9 @@ rt.def("/datum/game_mode/proc/make_antag_chance", function* make_antag_chance(f:
 
 // game_mode.dm:111
 rt.def("/datum/game_mode/proc/convert_roundtype", function* convert_roundtype(f: Frame) {
-	let Player: Value = null, G: Value = null, H: Value = null;
-	let $e: any;
+	let Player: Value = null;
+	let G: Value = null;
+	let H: Value = null;
 	let living_crew: Value = list();
 	for (Player of each(GLOB.mob_list, T("/mob"))) {
 		if (Player.mind && Player.stat != 2 && !rt.istype(Player, T("/mob/dead/new_player")) && !rt.istype(Player, T("/mob/living/brain"))) {
@@ -332,7 +332,10 @@ rt.def("/datum/game_mode/proc/declare_completion", function declare_completion(f
 
 // game_mode.dm:280
 rt.def("/datum/game_mode/proc/send_intercept", function* send_intercept(f: Frame) {
-	let possible_modes: Value = null, i: Value = null, V: Value = null, G: Value = null;
+	let possible_modes: Value = null;
+	let i: Value = null;
+	let V: Value = null;
+	let G: Value = null;
 	let $e: any;
 	let intercepttext: Value = "<b><i>Central Command Status Summary</i></b><hr>";
 	intercepttext += "<b>Central Command has intercepted and partially decoded a Syndicate transmission with vital information regarding their movements. The following report outlines the most likely threats to appear in your sector.</b>";
@@ -366,7 +369,9 @@ rt.def("/datum/game_mode/proc/send_intercept", function* send_intercept(f: Frame
 
 // game_mode.dm:310
 rt.def("/datum/game_mode/proc/get_players_for_role", function get_players_for_role(f: Frame, role: Value) {
-	let applicant: Value = null, player: Value = null, job: Value = null;
+	let applicant: Value = null;
+	let player: Value = null;
+	let job: Value = null;
 	let players: Value = list();
 	let candidates: Value = list();
 	let drafted: Value = list();
@@ -518,8 +523,12 @@ rt.def("/datum/game_mode/proc/get_all_sec", function get_all_sec(f: Frame) {
 
 // game_mode.dm:433
 rt.def("/proc/display_roundstart_logout_report", function display_roundstart_logout_report(f: Frame) {
-	let L: Value = null, found: Value = null, C: Value = null, D: Value = null, M: Value = null;
-	if (is_creative()) return null; // tg_js: Creative has no crew to report on
+	let L: Value = null;
+	let found: Value = null;
+	let C: Value = null;
+	let D: Value = null;
+	let M: Value = null;
+	if (quiet_start()) return null; // tg_js: Creative and the tutorial have no crew to report on
 	let msg: Value = "<span class='boldnotice'>Roundstart logout report\n\n</span>";
 	for (L of each(GLOB.mob_list, T("/mob/living"))) {
 		if (L.ckey) {
@@ -643,7 +652,9 @@ rt.def("/datum/game_mode/proc/remove_antag_for_borging", function* remove_antag_
 
 // game_mode.dm:545
 rt.def("/datum/game_mode/proc/generate_station_goals", function* generate_station_goals(f: Frame) {
-	let _T: Value = null, G: Value = null, picked: Value = null;
+	let _T: Value = null;
+	let G: Value = null;
+	let picked: Value = null;
 	let possible: Value = list();
 	for (_T of each(typesof(T("/datum/station_goal")) - T("/datum/station_goal"))) {
 		G = _T;
@@ -662,7 +673,8 @@ rt.def("/datum/game_mode/proc/generate_station_goals", function* generate_statio
 
 // game_mode.dm:559
 rt.def("/datum/game_mode/proc/declare_station_goal_completion", function declare_station_goal_completion(f: Frame) {
-	let V: Value = null, G: Value = null;
+	let V: Value = null;
+	let G: Value = null;
 	for (V of each(this.station_goals)) {
 		(G = V).print_result();
 	}

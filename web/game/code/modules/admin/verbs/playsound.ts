@@ -6,8 +6,9 @@ const { T } = rt;
 
 // playsound.dm:4
 rt.def("/client/proc/play_sound", function* play_sound(f: Frame, S: Value) {
-	let admin_sound: Value = null, res: Value = null, M: Value = null;
-	let $e: any;
+	let admin_sound: Value = null;
+	let res: Value = null;
+	let M: Value = null;
 	if (!check_rights(2048)) {
 		return f.dot;
 	}

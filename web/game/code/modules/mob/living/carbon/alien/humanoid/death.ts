@@ -18,7 +18,8 @@ rt.def("/mob/living/carbon/alien/humanoid/proc/death", function* death(f: Frame,
 
 // death.dm:13
 rt.def("/mob/living/carbon/alien/humanoid/royal/queen/proc/death", function* death(f: Frame, gibbed: Value) {
-	let C: Value = null, node: Value = null;
+	let C: Value = null;
+	let node: Value = null;
 	if (this.stat == 2) {
 		return f.dot;
 	}

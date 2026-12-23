@@ -19,7 +19,18 @@ rt.type(11284, "/obj/effect/proc_holder/spell/targeted/charge", "/obj/effect/pro
 
 // charge.dm:16
 rt.def("/obj/effect/proc_holder/spell/targeted/charge/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let L: Value = null, hand_items: Value = null, charged_item: Value = null, burnt_out: Value = null, M: Value = null, S: Value = null, item: Value = null, I: Value = null, W: Value = null, C: Value = null, C_6: Value = null, G: Value = null;
+	let L: Value = null;
+	let hand_items: Value = null;
+	let charged_item: Value = null;
+	let burnt_out: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let item: Value = null;
+	let I: Value = null;
+	let W: Value = null;
+	let C: Value = null;
+	let C_6: Value = null;
+	let G: Value = null;
 	user ??= f.usr;
 	for (L of each(targets, T("/mob/living"))) {
 		hand_items = list(L.get_active_held_item(), L.get_inactive_held_item());

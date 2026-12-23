@@ -279,7 +279,8 @@ rt.def("/datum/creative_menu/proc/open", function* open(f: Frame) {
 	const C: Value = this.holder;
 	if (!C || !C.mob) return 0;
 	catalogue(f, TABS, (root: Value) => typesof(root), (icon: Value) => icon_states(icon));
-	const picked: Value = this.picked, pic = picked ? picOf(f, picked) : "";
+	const picked: Value = this.picked;
+	const pic = picked ? picOf(f, picked) : "";
 	yield* sendPictures(f, this, C, firstView(f));
 	const html = menuHtml({ count: Number(this.count) || 1, ref: rt.fmt("＃", [this]), data: windowData(f), tab: 0, sent: sentList(this), picked: pic });
 	const W: Value = yield* new_(T(WINDOW), C.mob, WINDOW_ID, "Creative", 640, 560, this);
@@ -306,7 +307,9 @@ rt.def("/datum/creative_menu/proc/Topic", function* Topic(f: Frame, href: Value,
 		this.is_open = 0;
 		return f.dot;
 	}
-	const pick = arg(href, "pick", 120), pics = arg(href, "pics", 4000), count = Number(arg(href, "count"));
+	const pick = arg(href, "pick", 120);
+	const pics = arg(href, "pics", 4000);
+	const count = Number(arg(href, "count"));
 	if (COUNTS.includes(count)) this.count = count; // the window shows it already
 	if (pick) {
 		const t = findType(f, pick); // a picture name, or a type path (scripts)
@@ -351,7 +354,8 @@ rt.def("/datum/creative_menu/proc/InterceptClickOn", function* InterceptClickOn(
 		return 1;
 	}
 	if (!this.picked || pa.Find("shift") || pa.Find("ctrl") || pa.Find("alt") || pa.Find("middle")) return 0;
-	let here: Value = object, at: Value = null;
+	let here: Value = object;
+	let at: Value = null;
 	while (here && !isturf(here)) here = here.loc;
 	if (!here) return 1;
 	const turf = isTurfType(this.picked);

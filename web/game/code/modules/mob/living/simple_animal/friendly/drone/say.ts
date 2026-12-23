@@ -22,7 +22,9 @@ rt.def("/mob/living/simple_animal/drone/proc/get_spans", function get_spans(f: F
 
 // say.dm:21
 rt.def("/proc/_alert_drones", function _alert_drones(f: Frame, msg: Value, dead_can_hear: Value, faction_checked_mob: Value, exact_faction_match: Value) {
-	let W: Value = null, M: Value = null, link: Value = null;
+	let W: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	dead_can_hear ??= 0;
 	for (W of each(GLOB.mob_list)) {
 		if (rt.istype((M = W), T("/mob/living/simple_animal/drone")) && M.stat != 2) {

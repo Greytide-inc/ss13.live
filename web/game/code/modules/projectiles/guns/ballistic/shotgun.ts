@@ -102,8 +102,7 @@ rt.def("/obj/item/weapon/gun/ballistic/shotgun/proc/pump_reload", function pump_
 rt.def("/obj/item/weapon/gun/ballistic/shotgun/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
 	if (!this.chambered) return f.dot;
-	let $0: any = user;
-	to_chat($0, `A ${this.chambered.BB ? "live" : "spent"} one is in the chamber.`);
+	to_chat(user, `A ${this.chambered.BB ? "live" : "spent"} one is in the chamber.`);
 	return f.dot;
 }, false);
 
@@ -164,8 +163,7 @@ rt.def("/obj/item/weapon/gun/ballistic/shotgun/boltaction/proc/attackby", functi
 // shotgun.dm:127
 rt.def("/obj/item/weapon/gun/ballistic/shotgun/boltaction/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `The bolt is ${this.bolt_open ? "open" : "closed"}.`);
+	to_chat(user, `The bolt is ${this.bolt_open ? "open" : "closed"}.`);
 	return f.dot;
 }, false);
 

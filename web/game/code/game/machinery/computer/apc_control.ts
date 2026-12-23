@@ -39,7 +39,8 @@ rt.def("/obj/machinery/computer/apc_control/proc/Initialize", function* Initiali
 
 // apc_control.dm:24
 rt.def("/obj/machinery/computer/apc_control/proc/process", function* process(f: Frame) {
-	let V: Value = null, APC: Value = null;
+	let V: Value = null;
+	let APC: Value = null;
 	this.apcs = list();
 	for (V of each(GLOB.apcs_list)) {
 		if (this.check_apc((APC = V))) {
@@ -77,39 +78,36 @@ rt.def("/obj/machinery/computer/apc_control/proc/check_apc", function check_apc(
 
 // apc_control.dm:52
 rt.def("/obj/machinery/computer/apc_control/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, A: Value = null, APC: Value = null, entry: Value = null, popup: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $6: any, $7: any, $e: any;
+	let dat: Value = null;
+	let A: Value = null;
+	let APC: Value = null;
+	let entry: Value = null;
+	let popup: Value = null;
+	let charge: Value = null;
+	let maxcharge: Value = null;
+	let $1: any;
 	if (this.authenticated) {
 		if (!this.checking_logs) {
 			dat += `Logged in as ${this.auth_id}.<br><br>`;
 			dat += "<i>Filters</i><br>";
-			$0 = this;
 			if (rt.at(this.filters, "Name")) {
 				$1 = rt.at(this.filters, "Name");
 			} else {
 				$1 = "None set";
 			}
-			dat += fmt("<b>Name:</b> <a href='?src=＃;name_filter=1'>＀</a><br>", [$0, $1]);
-			$0 = this;
+			dat += fmt("<b>Name:</b> <a href='?src=＃;name_filter=1'>＀</a><br>", [this, $1]);
 			if (rt.at(this.filters, "Charge Above")) {
 				$1 = rt.at(this.filters, "Charge Above");
 			} else {
 				$1 = "NaN";
 			}
-			$2 = this;
 			if (rt.at(this.filters, "Charge Below")) {
-				$3 = rt.at(this.filters, "Charge Below");
+				charge = rt.at(this.filters, "Charge Below");
 			} else {
-				$3 = "NaN";
+				charge = "NaN";
 			}
-			dat += fmt("<b>Charge:</b> <a href='?src=＃;above_filter=1'>>＀%</a> and <a href='?src=＃;below_filter=1'><＀%</a><br>", [$0, $1, $2, $3]);
-			$0 = this;
-			if (rt.at(this.filters, "Responsive")) {
-				$1 = "Non-Responsive Only";
-			} else {
-				$1 = "All";
-			}
-			dat += fmt("<b>Accessible:</b> <a href='?src=＃;access_filter=1'>＀</a><br><br>", [$0, $1]);
+			dat += fmt("<b>Charge:</b> <a href='?src=＃;above_filter=1'>>＀%</a> and <a href='?src=＃;below_filter=1'><＀%</a><br>", [this, $1, this, charge]);
+			dat += fmt("<b>Accessible:</b> <a href='?src=＃;access_filter=1'>＀</a><br><br>", [this, rt.at(this.filters, "Responsive") ? "Non-Responsive Only" : "All"]);
 			for (A of each(this.apcs)) {
 				APC = rt.index(this.apcs, A);
 				if (rt.at(this.filters, "Name") && !findtext(APC.name, rt.at(this.filters, "Name")) && !findtext(APC.area.name, rt.at(this.filters, "Name"))) {
@@ -124,19 +122,10 @@ rt.def("/obj/machinery/computer/apc_control/proc/interact", function* interact(f
 				if (rt.at(this.filters, "Responsive") && !APC.aidisabled) {
 					continue;
 				}
-				$0 = this;
-				$1 = APC;
-				$2 = A;
-				$3 = APC.cell.charge;
-				$4 = APC.cell.maxcharge;
-				$5 = round(APC.cell.charge / APC.cell.maxcharge * 100);
-				$6 = APC.area;
-				if (APC.aidisabled || APC.panel_open) {
-					$7 = "<font color='#FF0000'>APC does not respond to interface query.</font>";
-				} else {
-					$7 = "<font color='#00FF00'>APC responds to interface query.</font>";
-				}
-				dat += fmt("<a href='?src=＃;access_apc=＃'>＀</a><br><b>Charge:</b> ＀ / ＀ W (＀%)<br><b>Area:</b> ＀<br>＀<br><br>", [$0, $1, $2, $3, $4, $5, $6, $7]);
+				charge = APC.cell.charge;
+				maxcharge = APC.cell.maxcharge;
+				const rounded = round(APC.cell.charge / APC.cell.maxcharge * 100);
+				dat += fmt("<a href='?src=＃;access_apc=＃'>＀</a><br><b>Charge:</b> ＀ / ＀ W (＀%)<br><b>Area:</b> ＀<br>＀<br><br>", [this, APC, A, charge, maxcharge, rounded, APC.area, (APC.aidisabled || APC.panel_open) ? "<font color='#FF0000'>APC does not respond to interface query.</font>" : "<font color='#00FF00'>APC responds to interface query.</font>"]);
 			}
 			dat += fmt("<a href='?src=＃;check_logs=1'>Check Logs</a><br>", [this]);
 			dat += fmt("<a href='?src=＃;log_out=1'>Log Out</a><br>", [this]);
@@ -169,7 +158,10 @@ rt.def("/obj/machinery/computer/apc_control/proc/interact", function* interact(f
 
 // apc_control.dm:95
 rt.def("/obj/machinery/computer/apc_control/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let ID: Value = null, E: Value = null, APC: Value = null, new_filter: Value = null;
+	let ID: Value = null;
+	let E: Value = null;
+	let APC: Value = null;
+	let new_filter: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

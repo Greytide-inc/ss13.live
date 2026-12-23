@@ -56,7 +56,9 @@ rt.def("/datum/controller/subsystem/vote/proc/<init>", function _init_(f: Frame)
 
 // vote.dm:21
 rt.def("/datum/controller/subsystem/vote/proc/fire", function* fire(f: Frame) {
-	let C: Value = null, client_popup: Value = null, C_1: Value = null;
+	let C: Value = null;
+	let client_popup: Value = null;
+	let C_1: Value = null;
 	if (!this.mode) return f.dot;
 	this.time_remaining = round((this.started_time + GLOB.config.vote_period - rt.worldTime(f)) / 10);
 	if (this.time_remaining < 0) {
@@ -93,7 +95,13 @@ rt.def("/datum/controller/subsystem/vote/proc/reset", function* reset(f: Frame) 
 
 // vote.dm:51
 rt.def("/datum/controller/subsystem/vote/proc/get_result", function get_result(f: Frame) {
-	let option: Value = null, votes: Value = null, non_voters: Value = null, non_voter_ckey: Value = null, C: Value = null, seen: Value = null, id: Value = null;
+	let option: Value = null;
+	let votes: Value = null;
+	let non_voters: Value = null;
+	let non_voter_ckey: Value = null;
+	let C: Value = null;
+	let seen: Value = null;
+	let id: Value = null;
 	let greatest_votes: Value = 0;
 	let total_votes: Value = 0;
 	for (option of each(this.choices)) {
@@ -150,7 +158,10 @@ rt.def("/datum/controller/subsystem/vote/proc/get_result", function get_result(f
 
 // vote.dm:83
 rt.def("/datum/controller/subsystem/vote/proc/announce_result", function* announce_result(f: Frame) {
-	let text: Value = null, i: Value = null, votes: Value = null, option: Value = null;
+	let text: Value = null;
+	let i: Value = null;
+	let votes: Value = null;
+	let option: Value = null;
 	let winners: Value = this.get_result();
 	if (rt.len(f, winners) > 0) {
 		if (this.question) {
@@ -194,8 +205,8 @@ rt.def("/datum/controller/subsystem/vote/proc/announce_result", function* announ
 
 // vote.dm:112
 rt.def("/datum/controller/subsystem/vote/proc/result", function* result(f: Frame) {
-	let active_admins: Value = null, C: Value = null;
-	let $e: any;
+	let active_admins: Value = null;
+	let C: Value = null;
 	f.dot = (yield* this.announce_result());
 	let restart: Value = 0;
 	if (f.dot) {
@@ -269,8 +280,15 @@ rt.def("/datum/controller/subsystem/vote/proc/submit_vote", function* submit_vot
 
 // vote.dm:152
 rt.def("/datum/controller/subsystem/vote/proc/initiate_vote", function* initiate_vote(f: Frame, vote_type: Value, initiator_key: Value, target: Value) {
-	let next_allowed_time: Value = null, admin: Value = null, ckey: Value = null, i: Value = null, option: Value = null, text: Value = null, c: Value = null, C: Value = null, V: Value = null;
-	let $e: any;
+	let next_allowed_time: Value = null;
+	let admin: Value = null;
+	let ckey: Value = null;
+	let i: Value = null;
+	let option: Value = null;
+	let text: Value = null;
+	let c: Value = null;
+	let C: Value = null;
+	let V: Value = null;
 	if (!this.mode) {
 		if (initiator_key !== null && (yield* this.newcomer_refused(f.usr.client, "start a vote"))) { // ss13.live
 			return 0;
@@ -363,8 +381,8 @@ rt.def("/datum/controller/subsystem/vote/proc/initiate_vote", function* initiate
 
 // vote.dm:205
 rt.def("/datum/controller/subsystem/vote/proc/interface", function _interface(f: Frame, C: Value) {
-	let i: Value = null, votes: Value = null;
-	let $0: any, $1: any;
+	let i: Value = null;
+	let votes: Value = null;
 	if (!C) {
 		return f.dot;
 	}
@@ -404,13 +422,7 @@ rt.def("/datum/controller/subsystem/vote/proc/interface", function _interface(f:
 			f.dot += "<font color='grey'>Restart (Disallowed)</font>";
 		}
 		if (trialmin) {
-			$0 = this;
-			if (GLOB.config.allow_vote_restart) {
-				$1 = "Allowed";
-			} else {
-				$1 = "Disallowed";
-			}
-			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_restart'>＀</a>)", [$0, $1]);
+			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_restart'>＀</a>)", [this, GLOB.config.allow_vote_restart ? "Allowed" : "Disallowed"]);
 		}
 		f.dot += "</li><li>";
 		if (trialmin || GLOB.config.allow_vote_mode) {
@@ -419,13 +431,7 @@ rt.def("/datum/controller/subsystem/vote/proc/interface", function _interface(f:
 			f.dot += "<font color='grey'>GameMode (Disallowed)</font>";
 		}
 		if (trialmin) {
-			$0 = this;
-			if (GLOB.config.allow_vote_mode) {
-				$1 = "Allowed";
-			} else {
-				$1 = "Disallowed";
-			}
-			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_gamemode'>＀</a>)", [$0, $1]);
+			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_gamemode'>＀</a>)", [this, GLOB.config.allow_vote_mode ? "Allowed" : "Disallowed"]);
 		}
 		// ss13.live: the shuttle vote
 		f.dot += "</li><li>";
@@ -435,13 +441,7 @@ rt.def("/datum/controller/subsystem/vote/proc/interface", function _interface(f:
 			f.dot += "<font color='grey'>Shuttle (Disallowed)</font>";
 		}
 		if (trialmin) {
-			$0 = this;
-			if (GLOB.config.allow_vote_shuttle) {
-				$1 = "Allowed";
-			} else {
-				$1 = "Disallowed";
-			}
-			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_shuttle'>＀</a>)", [$0, $1]);
+			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_shuttle'>＀</a>)", [this, GLOB.config.allow_vote_shuttle ? "Allowed" : "Disallowed"]);
 		}
 		// ss13.live: the map vote
 		f.dot += "</li><li>";
@@ -451,13 +451,7 @@ rt.def("/datum/controller/subsystem/vote/proc/interface", function _interface(f:
 			f.dot += "<font color='grey'>Next map (Disallowed)</font>";
 		}
 		if (trialmin) {
-			$0 = this;
-			if (GLOB.config.allow_vote_map) {
-				$1 = "Allowed";
-			} else {
-				$1 = "Disallowed";
-			}
-			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_map'>＀</a>)", [$0, $1]);
+			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_map'>＀</a>)", [this, GLOB.config.allow_vote_map ? "Allowed" : "Disallowed"]);
 		}
 		// ss13.live: the boot vote
 		f.dot += "</li><li>";
@@ -467,13 +461,7 @@ rt.def("/datum/controller/subsystem/vote/proc/interface", function _interface(f:
 			f.dot += "<font color='grey'>Boot a player (Disallowed)</font>";
 		}
 		if (trialmin) {
-			$0 = this;
-			if (GLOB.config.allow_vote_boot) {
-				$1 = "Allowed";
-			} else {
-				$1 = "Disallowed";
-			}
-			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_boot'>＀</a>)", [$0, $1]);
+			f.dot += fmt("\t(<a href='?src=＃;vote=toggle_boot'>＀</a>)", [this, GLOB.config.allow_vote_boot ? "Allowed" : "Disallowed"]);
 		}
 		f.dot += "</li>";
 		if (trialmin) {
@@ -486,7 +474,7 @@ rt.def("/datum/controller/subsystem/vote/proc/interface", function _interface(f:
 
 // vote.dm:257
 rt.def("/datum/controller/subsystem/vote/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value, hsrc: Value) {
-	let $0: any;
+	let target: Value = null;
 	if (!f.usr || !f.usr.client) {
 		return f.dot;
 	}
@@ -533,9 +521,9 @@ rt.def("/datum/controller/subsystem/vote/proc/Topic", function* Topic(f: Frame, 
 		}
 	} else if (item === "boot") {
 		if (GLOB.config.allow_vote_boot || f.usr.client.holder) {
-			$0 = (yield* this.boot_pick());
-			if ($0) {
-				yield* this.initiate_vote("boot", f.usr.key, $0);
+			target = (yield* this.boot_pick());
+			if (target) {
+				yield* this.initiate_vote("boot", f.usr.key, target);
 			}
 		}
 	} else if (item === "gamemode") {
@@ -594,7 +582,8 @@ rt.def("/datum/controller/subsystem/vote/proc/vote_id", function vote_id(f: Fram
 // server starts each round as soon as its world is up, and the regulars rejoin within seconds. A known name or address shares the wait (or none) already
 // recorded for it, so a reconnect, a new tab or a new name from the same address doesn't skip or restart it. arrivals: id -> world.time the wait ends.
 rt.def("/datum/controller/subsystem/vote/proc/note_arrival", function note_arrival(f: Frame, C: Value) {
-	const ids = [C.ckey], address = this.vote_id(C);
+	const ids = [C.ckey];
+	const address = this.vote_id(C);
 	if (address != ids[0]) ids.push(address);
 	let until: Value = null;
 	for (const id of ids) {
@@ -658,7 +647,8 @@ rt.def("/datum/controller/subsystem/vote/proc/status_quo", function status_quo(f
 
 // ss13.live: the map vote. The choices: config/maps.txt's maps that allow this many players.
 rt.def("/datum/controller/subsystem/vote/proc/map_choices", function* map_choices(f: Frame) {
-	let name: Value = null, VM: Value = null;
+	let name: Value = null;
+	let VM: Value = null;
 	let L: Value = list();
 	let players: Value = rt.len(f, GLOB.clients);
 	for (name of each(GLOB.config.maplist)) {
@@ -732,7 +722,8 @@ rt.def("/datum/controller/subsystem/vote/proc/boot_vote_passed", function* boot_
 
 // vote.dm:287
 rt.def("/datum/controller/subsystem/vote/proc/remove_action_buttons", function* remove_action_buttons(f: Frame) {
-	let v: Value = null, V: Value = null;
+	let v: Value = null;
+	let V: Value = null;
 	for (v of each(this.generated_actions)) {
 		if (!(!(V = v) || V.gc_destroyed)) {
 			yield* V.Remove(V.owner);

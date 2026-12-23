@@ -5,29 +5,42 @@
 // in 2017 tg pipe colour doesn't matter (no pipe layers), so a supply and a scrubber pipe side by side clash too.
 import { readFileSync, readdirSync } from "node:fs";
 
-const N = 1, S = 2, E = 4, W = 8;
+const N = 1,
+	S = 2,
+	E = 4,
+	W = 8;
 
-function parseDmm(t) { // tgm: "key" = (atoms), then (x,1,1) = {" one key per line, top row first "}
-	const keys = {}, cols = {};
+function parseDmm(t) {
+	// tgm: "key" = (atoms), then (x,1,1) = {" one key per line, top row first "}
+	const keys = {},
+		cols = {};
 	for (const m of t.matchAll(/^"(\w+)" = \(([\s\S]*?)\)\n(?="|\n)/gm)) keys[m[1]] = m[2];
 	for (const m of t.matchAll(/^\((\d+),1,1\) = \{"\n([\s\S]*?)\n"\}/gm)) cols[+m[1]] = m[2].split("\n");
 	return { keys, cols };
 }
 
-function atoms(def) { // split a key's atom list at top-level commas
+function atoms(def) {
+	// split a key's atom list at top-level commas
 	const out = [];
-	let depth = 0, cur = "";
+	let depth = 0,
+		cur = "";
 	for (const ch of def) {
 		if (ch === "{") depth++;
 		if (ch === "}") depth--;
-		if (ch === "," && depth === 0) { out.push(cur.trim()); cur = ""; } else cur += ch;
+		if (ch === "," && depth === 0) {
+			out.push(cur.trim());
+			cur = "";
+		} else cur += ch;
 	}
 	if (cur.trim()) out.push(cur.trim());
 	return out;
 }
 
-function sides(atom) { // the sides an atmos object connects on, or null for kinds this test doesn't know
-	const path = atom.split("{")[0].trim(), m = atom.match(/\bdir = (\d+)/), dir = m ? +m[1] : S;
+function sides(atom) {
+	// the sides an atmos object connects on, or null for kinds this test doesn't know
+	const path = atom.split("{")[0].trim(),
+		m = atom.match(/\bdir = (\d+)/),
+		dir = m ? +m[1] : S;
 	if (!path.startsWith("/obj/machinery/atmospherics/")) return null;
 	if (/\/pipe\/simple\//.test(path)) return dir === N || dir === S ? [N, S] : dir === E || dir === W ? [E, W] : [N, S, E, W].filter((b) => dir & b);
 	if (/\/pipe\/manifold4w\//.test(path)) return [N, S, E, W];
@@ -37,8 +50,10 @@ function sides(atom) { // the sides an atmos object connects on, or null for kin
 	return null;
 }
 
-export function clashes(dmmText) { // ["x,y: atom", ...] for each tile where a pipe reaches a side another already reaches
-	const { keys, cols } = parseDmm(dmmText), badKeys = new Map();
+export function clashes(dmmText) {
+	// ["x,y: atom", ...] for each tile where a pipe reaches a side another already reaches
+	const { keys, cols } = parseDmm(dmmText),
+		badKeys = new Map();
 	for (const [k, def] of Object.entries(keys)) {
 		let used = 0;
 		for (const a of atoms(def)) {
@@ -49,12 +64,18 @@ export function clashes(dmmText) { // ["x,y: atom", ...] for each tile where a p
 		}
 	}
 	const out = [];
-	for (const [x, col] of Object.entries(cols)) col.forEach((k, i) => { if (badKeys.has(k)) out.push(`${x},${col.length - i}: ${badKeys.get(k)}`); });
+	for (const [x, col] of Object.entries(cols))
+		col.forEach((k, i) => {
+			if (badKeys.has(k)) out.push(`${x},${col.length - i}: ${badKeys.get(k)}`);
+		});
 	return out;
 }
 
 let bad = 0;
-const fail = (t) => { bad++; console.log(`FAIL map-pipes: ${t}`); };
+const fail = (t) => {
+	bad++;
+	console.log(`FAIL map-pipes: ${t}`);
+};
 
 // planted: a tile with two stacked east-west pipes clashes; a vent under a crossing pipe (different sides) doesn't
 const planted = `"a" = (\n/obj/machinery/atmospherics/pipe/simple/supply/hidden{\n\tdir = 4\n\t},\n/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden{\n\tdir = 8\n\t},\n/turf/open/floor/plasteel,\n/area/space)

@@ -135,7 +135,8 @@ rt.def("/obj/structure/tank_dispenser/proc/ui_act", function* ui_act(f: Frame, a
 
 // tank_dispenser.dm:106
 rt.def("/obj/structure/tank_dispenser/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value) {
-	let X: Value = null, I: Value = null;
+	let X: Value = null;
+	let I: Value = null;
 	disassembled ??= 1;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		for (X of each(this)) {

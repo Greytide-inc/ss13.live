@@ -11,21 +11,27 @@ const mi = process.argv.indexOf("--max");
 const max = mi > 0 ? Number(process.argv[mi + 1]) : 40;
 const A = snapshotObjects(readFileSync(fa));
 const B = snapshotObjects(readFileSync(fb));
-let shown = 0, total = 0, count = 0;
+let shown = 0,
+	total = 0,
+	count = 0;
 const byClass = new Map<string, number>();
 for (;;) {
-	const a = A.next(), b = B.next();
+	const a = A.next(),
+		b = B.next();
 	if (a.done || b.done) {
 		console.log(a.done && b.done ? `same object count (${count})` : `object count differs: ${a.done ? "A" : "B"} ended first at ${count}`);
 		break;
 	}
 	count++;
-	const x = a.value, y = b.value;
+	const x = a.value,
+		y = b.value;
 	const diffs: string[] = [];
 	if (x.cls !== y.cls) diffs.push(`class ${x.cls} vs ${y.cls}`);
 	else if ((x.keys ?? []).join() !== (y.keys ?? []).join()) diffs.push(`keys [${x.keys}] vs [${y.keys}]`);
 	else if (x.vals.length !== y.vals.length) diffs.push(`${x.vals.length} vs ${y.vals.length} items`);
-	else for (let i = 0; i < x.vals.length; i++) if (x.vals[i] !== y.vals[i]) diffs.push(`${x.keys ? x.keys[i] : `[${i}]`}: ${x.vals[i].slice(0, 80)} vs ${y.vals[i].slice(0, 80)}`);
+	else
+		for (let i = 0; i < x.vals.length; i++)
+			if (x.vals[i] !== y.vals[i]) diffs.push(`${x.keys ? x.keys[i] : `[${i}]`}: ${x.vals[i].slice(0, 80)} vs ${y.vals[i].slice(0, 80)}`);
 	if (!diffs.length) continue;
 	total++;
 	byClass.set(x.cls, (byClass.get(x.cls) ?? 0) + 1);

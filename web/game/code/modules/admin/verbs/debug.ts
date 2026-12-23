@@ -23,8 +23,14 @@ rt.def("/client/proc/Debug2", function Debug2(f: Frame) {
 
 // debug.dm:34
 rt.def("/client/proc/callproc", function* callproc(f: Frame) {
-	let target: Value = null, returnval: Value = null, value: Value = null, procname: Value = null, procpath: Value = null, lst: Value = null, msg: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let target: Value = null;
+	let returnval: Value = null;
+	let value: Value = null;
+	let procname: Value = null;
+	let procpath: Value = null;
+	let lst: Value = null;
+	let msg: Value = null;
+	let $3: any;
 	if (!check_rights(32)) {
 		return f.dot;
 	}
@@ -69,15 +75,13 @@ rt.def("/client/proc/callproc", function* callproc(f: Frame) {
 			to_chat(f.usr, "<font color='red'>Error: callproc(): owner of proc no longer exists.</font>");
 			return f.dot;
 		}
-		$0 = key_name(this);
-		$1 = target;
-		$2 = procname;
+		const key_text = key_name(this);
 		if (rt.len(f, lst)) {
 			$3 = `the arguments ${list2params(lst)}`;
 		} else {
 			$3 = "no arguments";
 		}
-		log_admin((msg = `${$0} called ${$1}'s ${$2}() with ${$3}.`));
+		log_admin((msg = `${key_text} called ${target}'s ${procname}() with ${$3}.`));
 		message_admins(msg);
 		admin_ticket_log(target, msg);
 		returnval = (yield* WrapAdminProcCall(target, procname, lst));
@@ -150,7 +154,10 @@ rt.def("/world/proc/WrapAdminProcCall", function* WrapAdminProcCall(f: Frame, ta
 
 // debug.dm:136
 rt.def("/client/proc/callproc_datum", function* callproc_datum(f: Frame, A: Value) {
-	let procname: Value = null, lst: Value = null, msg: Value = null, returnval: Value = null;
+	let procname: Value = null;
+	let lst: Value = null;
+	let msg: Value = null;
+	let returnval: Value = null;
 	let $3: any;
 	if (!check_rights(32)) {
 		return f.dot;
@@ -169,24 +176,20 @@ rt.def("/client/proc/callproc_datum", function* callproc_datum(f: Frame, A: Valu
 		to_chat(f.usr, "<span class='warning'>Error: callproc_datum(): owner of proc no longer exists.</span>");
 		return f.dot;
 	}
-	let $0: any = key_name(this);
-	let $1: any = A;
-	let $2: any = procname;
+	let key_text: any = key_name(this);
 	if (rt.len(f, lst)) {
 		$3 = `the arguments ${list2params(lst)}`;
 	} else {
 		$3 = "no arguments";
 	}
-	log_admin(`${$0} called ${$1}'s ${$2}() with ${$3}.`);
-	$0 = key_name(this);
-	$1 = A;
-	$2 = procname;
+	log_admin(`${key_text} called ${A}'s ${procname}() with ${$3}.`);
+	key_text = key_name(this);
 	if (rt.len(f, lst)) {
 		$3 = `the arguments ${list2params(lst)}`;
 	} else {
 		$3 = "no arguments";
 	}
-	message_admins((msg = `${$0} called ${$1}'s ${$2}() with ${$3}.`));
+	message_admins((msg = `${key_text} called ${A}'s ${procname}() with ${$3}.`));
 	admin_ticket_log(A, msg);
 	f.dot = this.get_callproc_returnval((returnval = (yield* WrapAdminProcCall(A, procname, lst))), procname);
 	if (!f.dot) return f.dot;
@@ -196,7 +199,9 @@ rt.def("/client/proc/callproc_datum", function* callproc_datum(f: Frame, A: Valu
 
 // debug.dm:166
 rt.def("/client/proc/get_callproc_args", function* get_callproc_args(f: Frame) {
-	let argnum: Value = null, named_arg: Value = null, value: Value = null;
+	let argnum: Value = null;
+	let named_arg: Value = null;
+	let value: Value = null;
 	let $t: any;
 	if ((argnum = (yield* g.op(f, "Prompt", [33], [null, 0, "Number:", "Number of arguments", null]))) === null) {
 		return f.dot;
@@ -221,8 +226,10 @@ rt.def("/client/proc/get_callproc_args", function* get_callproc_args(f: Frame) {
 
 // debug.dm:185
 rt.def("/client/proc/get_callproc_returnval", function get_callproc_returnval(f: Frame, returnval: Value, procname: Value) {
-	let returnedlist: Value = null, assoc_check: Value = null, key: Value = null, elem: Value = null;
-	let $e: any;
+	let returnedlist: Value = null;
+	let assoc_check: Value = null;
+	let key: Value = null;
+	let elem: Value = null;
 	f.dot = "";
 	if (rt.istype(returnval, T("/list"))) {
 		returnedlist = returnval;
@@ -251,7 +258,8 @@ rt.def("/client/proc/get_callproc_returnval", function get_callproc_returnval(f:
 
 // debug.dm:211
 rt.def("/client/proc/Cell", function Cell(f: Frame) {
-	let _T: Value = null, id: Value = null;
+	let _T: Value = null;
+	let id: Value = null;
 	if (!this.mob) {
 		return f.dot;
 	}
@@ -295,7 +303,8 @@ rt.tail("/client/proc/cmd_admin_robotize: spawn at modules/admin/verbs/debug.dm:
 
 // debug.dm:249
 rt.def("/client/proc/cmd_admin_blobize", function* cmd_admin_blobize(f: Frame, M: Value) {
-	let H: Value = null, B: Value = null;
+	let H: Value = null;
+	let B: Value = null;
 	if (!GLOB.SSticker.HasRoundStarted()) {
 		yield* alert("Wait until the game starts");
 		return f.dot;
@@ -343,7 +352,11 @@ rt.tail("/client/proc/cmd_admin_animalize: spawn at modules/admin/verbs/debug.dm
 
 // debug.dm:289
 rt.def("/client/proc/makepAI", function* makepAI(f: Frame, _T: Value) {
-	let C: Value = null, choice: Value = null, confirm: Value = null, pai: Value = null, candidate: Value = null;
+	let C: Value = null;
+	let choice: Value = null;
+	let confirm: Value = null;
+	let pai: Value = null;
+	let candidate: Value = null;
 	let available: Value = list();
 	for (C of each(GLOB.mob_list, T("/mob"))) {
 		if (C.key) {
@@ -419,7 +432,9 @@ rt.tail("/client/proc/cmd_admin_slimeize: spawn at modules/admin/verbs/debug.dm:
 
 // debug.dm:346
 rt.def("/proc/make_types_fancy", function make_types_fancy(f: Frame, types: Value) {
-	let type: Value = null, typename: Value = null, tn: Value = null;
+	let type: Value = null;
+	let typename: Value = null;
+	let tn: Value = null;
 	if (ispath(types)) {
 		types = list(types);
 	}
@@ -456,7 +471,8 @@ rt.def("/proc/get_fancy_list_of_datum_types", function* get_fancy_list_of_datum_
 
 // debug.dm:399
 rt.def("/proc/filter_fancy_list", function filter_fancy_list(f: Frame, L: Value, filter: Value) {
-	let key: Value = null, value: Value = null;
+	let key: Value = null;
+	let value: Value = null;
 	let matches: Value = new_(T("/list"));
 	for (key of each(L)) {
 		value = rt.index(L, key);
@@ -469,7 +485,8 @@ rt.def("/proc/filter_fancy_list", function filter_fancy_list(f: Frame, L: Value,
 
 // debug.dm:411
 rt.def("/client/proc/cmd_debug_del_all", function* cmd_debug_del_all(f: Frame, object: Value) {
-	let hsbitem: Value = null, O: Value = null;
+	let hsbitem: Value = null;
+	let O: Value = null;
 	let matches: Value = get_fancy_list_of_atom_types();
 	if (object !== null && object != "") {
 		matches = filter_fancy_list(matches, object);
@@ -504,7 +521,9 @@ rt.def("/client/proc/cmd_debug_make_powernets", function* cmd_debug_make_powerne
 
 // debug.dm:443
 rt.def("/client/proc/cmd_admin_grantfullaccess", function* cmd_admin_grantfullaccess(f: Frame, M: Value) {
-	let H: Value = null, worn: Value = null, id: Value = null;
+	let H: Value = null;
+	let worn: Value = null;
+	let id: Value = null;
 	if (!GLOB.SSticker.HasRoundStarted()) {
 		yield* alert("Wait until the game starts");
 		return f.dot;
@@ -566,7 +585,16 @@ rt.def("/client/proc/cmd_assume_direct_control", function* cmd_assume_direct_con
 
 // debug.dm:502
 rt.def("/client/proc/cmd_admin_areatest", function cmd_admin_areatest(f: Frame) {
-	let A: Value = null, APC: Value = null, A_9: Value = null, AA: Value = null, RC: Value = null, L: Value = null, LS: Value = null, I: Value = null, C: Value = null, areatype: Value = null;
+	let A: Value = null;
+	let APC: Value = null;
+	let A_9: Value = null;
+	let AA: Value = null;
+	let RC: Value = null;
+	let L: Value = null;
+	let LS: Value = null;
+	let I: Value = null;
+	let C: Value = null;
+	let areatype: Value = null;
 	let areas_all: Value = list();
 	let areas_with_APC: Value = list();
 	let areas_with_air_alarm: Value = list();
@@ -661,8 +689,18 @@ rt.def("/client/proc/cmd_admin_areatest", function cmd_admin_areatest(f: Frame) 
 
 // debug.dm:589
 rt.def("/client/proc/cmd_admin_dress", function* cmd_admin_dress(f: Frame, M: Value) {
-	let path: Value = null, O: Value = null, dresscode: Value = null, job_paths: Value = null, job_outfits: Value = null, path_5: Value = null, O_6: Value = null, custom: Value = null, custom_names: Value = null, D: Value = null, selected_name: Value = null, I: Value = null;
-	let $e: any;
+	let path: Value = null;
+	let O: Value = null;
+	let dresscode: Value = null;
+	let job_paths: Value = null;
+	let job_outfits: Value = null;
+	let path_5: Value = null;
+	let O_6: Value = null;
+	let custom: Value = null;
+	let custom_names: Value = null;
+	let D: Value = null;
+	let selected_name: Value = null;
+	let I: Value = null;
 	if (!rt.istype(M, T("/mob/living/carbon/human"))) {
 		yield* alert("Invalid mob");
 		return f.dot;
@@ -720,7 +758,13 @@ rt.def("/client/proc/cmd_admin_dress", function* cmd_admin_dress(f: Frame, M: Va
 
 // debug.dm:657
 rt.def("/client/proc/startSinglo", function* startSinglo(f: Frame) {
-	let E: Value = null, F: Value = null, G: Value = null, S: Value = null, Rad: Value = null, Plasma: Value = null, SMES: Value = null;
+	let E: Value = null;
+	let F: Value = null;
+	let G: Value = null;
+	let S: Value = null;
+	let Rad: Value = null;
+	let Plasma: Value = null;
+	let SMES: Value = null;
 	if ((yield* alert("Are you sure? This will start up the engine. Should only be used during debug!", null, "Yes", "No")) != "Yes") {
 		return f.dot;
 	}
@@ -840,7 +884,13 @@ rt.def("/client/proc/debug_huds", function* debug_huds(f: Frame, i: Value) {
 
 // debug.dm:769
 rt.def("/client/proc/jump_to_ruin", function* jump_to_ruin(f: Frame) {
-	let i: Value = null, ruin_landmark: Value = null, template: Value = null, count: Value = null, name: Value = null, original_name: Value = null, landmark: Value = null;
+	let i: Value = null;
+	let ruin_landmark: Value = null;
+	let template: Value = null;
+	let count: Value = null;
+	let name: Value = null;
+	let original_name: Value = null;
+	let landmark: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}

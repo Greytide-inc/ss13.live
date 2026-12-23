@@ -12,7 +12,8 @@ rt.type(286, "/datum/round_event/anomaly", "/datum/round_event", {
 
 // anomaly.dm:16
 rt.def("/datum/round_event/anomaly/proc/setup", function setup(f: Frame, loop: Value) {
-	let safety_loop: Value = null, turf_test: Value = null;
+	let safety_loop: Value = null;
+	let turf_test: Value = null;
 	loop ??= 0;
 	if ((safety_loop = loop + 1) > 50) {
 		this.kill();

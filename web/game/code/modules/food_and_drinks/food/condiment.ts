@@ -88,7 +88,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/condiment/proc/afterattack", fu
 
 // condiment.dm:83
 rt.def("/obj/item/weapon/reagent_containers/food/condiment/proc/on_reagent_change", function on_reagent_change(f: Frame) {
-	let main_reagent: Value = null, temp_list: Value = null;
+	let main_reagent: Value = null;
+	let temp_list: Value = null;
 	if (!rt.len(f, this.possible_states)) {
 		return f.dot;
 	}
@@ -377,7 +378,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/condiment/pack/proc/afterattack
 
 // condiment.dm:253
 rt.def("/obj/item/weapon/reagent_containers/food/condiment/pack/proc/on_reagent_change", function on_reagent_change(f: Frame) {
-	let main_reagent: Value = null, temp_list: Value = null;
+	let main_reagent: Value = null;
+	let temp_list: Value = null;
 	if (rt.len(f, this.reagents.reagent_list) > 0) {
 		if (rt.isIn(f, (main_reagent = this.reagents.get_master_reagent_id()), this.possible_states)) {
 			this.icon_state = rt.index((temp_list = rt.index(this.possible_states, main_reagent)), 1);

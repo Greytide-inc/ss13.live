@@ -59,7 +59,10 @@ rt.def("/obj/machinery/navbeacon/proc/Destroy", function* Destroy(f: Frame) {
 
 // navbeacon.dm:48
 rt.def("/obj/machinery/navbeacon/proc/set_codes", function set_codes(f: Frame) {
-	let e: Value = null, index: Value = null, key: Value = null, val: Value = null;
+	let e: Value = null;
+	let index: Value = null;
+	let key: Value = null;
+	let val: Value = null;
 	if (!this.codes_txt) {
 		return f.dot;
 	}
@@ -98,22 +101,15 @@ rt.def("/obj/machinery/navbeacon/proc/updateicon", function updateicon(f: Frame)
 // navbeacon.dm:82
 rt.def("/obj/machinery/navbeacon/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
 	let _T: Value = null;
-	let $0: any, $1: any, $2: any;
+	let $1: any;
 	if ((_T = this.loc).intact) {
 		return f.dot;
 	}
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		this.open = (!this.open ? 1 : 0);
-		$0 = user;
 		$1 = user;
-		if (this.open) {
-
-			$2 = "opens";
-		} else {
-			$2 = "closes";
-		}
-		$1 = `${$1} ${$2} the beacon's cover.`;
-		$0.visible_message($1, `<span class='notice'>You ${this.open ? "open" : "close"} the beacon's cover.</span>`);
+		$1 = `${$1} ${this.open ? "opens" : "closes"} the beacon's cover.`;
+		user.visible_message($1, `<span class='notice'>You ${this.open ? "open" : "close"} the beacon's cover.</span>`);
 		this.updateicon();
 	} else if (rt.istype(I, T("/obj/item/weapon/card/id")) || rt.istype(I, T("/obj/item/device/pda"))) {
 		if (this.open) {
@@ -147,8 +143,10 @@ rt.def("/obj/machinery/navbeacon/proc/attack_hand", function* attack_hand(f: Fra
 
 // navbeacon.dm:116
 rt.def("/obj/machinery/navbeacon/proc/interact", function* interact(f: Frame, user: Value, ai: Value) {
-	let _T: Value = null, t: Value = null, key: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let _T: Value = null;
+	let t: Value = null;
+	let key: Value = null;
+	let popup: Value = null;
 	ai ??= 0;
 	if ((_T = this.loc).intact) {
 		return f.dot;
@@ -158,24 +156,13 @@ rt.def("/obj/machinery/navbeacon/proc/interact", function* interact(f: Frame, us
 		return f.dot;
 	}
 	if (this.locked && !ai) {
-		if (this.location) {
-			$0 = this.location;
-		} else {
-			$0 = "(none)";
-		}
-		t = `<TT><B>Navigation Beacon</B><HR><BR>\n<i>(swipe card to unlock controls)</i><BR>\nLocation: ${$0}</A><BR>\nTransponder Codes:<UL>`;
+		t = `<TT><B>Navigation Beacon</B><HR><BR>\n<i>(swipe card to unlock controls)</i><BR>\nLocation: ${this.location ? this.location : "(none)"}</A><BR>\nTransponder Codes:<UL>`;
 		for (key of each(this.codes)) {
 			t += `<LI>${key} ... ${rt.index(this.codes, key)}`;
 		}
 		t += "<UL></TT>";
 	} else {
-		$0 = this;
-		if (this.location) {
-			$1 = this.location;
-		} else {
-			$1 = "None";
-		}
-		t = fmt("<TT><B>Navigation Beacon</B><HR><BR>\n<i>(swipe card to lock controls)</i><BR>\n\n<HR>\nLocation: <A href='byond://?src=＃;locedit=1'>＀</A><BR>\nTransponder Codes:<UL>", [$0, $1]);
+		t = fmt("<TT><B>Navigation Beacon</B><HR><BR>\n<i>(swipe card to lock controls)</i><BR>\n\n<HR>\nLocation: <A href='byond://?src=＃;locedit=1'>＀</A><BR>\nTransponder Codes:<UL>", [this, this.location ? this.location : "None"]);
 		key = null;
 		for (key of each(this.codes)) {
 			t += `<LI>${key} ... ${rt.index(this.codes, key)}`;
@@ -192,7 +179,13 @@ rt.def("/obj/machinery/navbeacon/proc/interact", function* interact(f: Frame, us
 
 // navbeacon.dm:159
 rt.def("/obj/machinery/navbeacon/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let newloc: Value = null, codekey: Value = null, newkey: Value = null, codeval: Value = null, newval: Value = null, newkey_0: Value = null, newval_1: Value = null;
+	let newloc: Value = null;
+	let codekey: Value = null;
+	let newkey: Value = null;
+	let codeval: Value = null;
+	let newval: Value = null;
+	let newkey_0: Value = null;
+	let newval_1: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

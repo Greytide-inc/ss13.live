@@ -42,7 +42,8 @@ rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/junction/proc/getNodeCo
 
 // junction.dm:37
 rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/junction/proc/can_be_node", function can_be_node(f: Frame, target: Value, iteration: Value) {
-	let init_dir: Value = null, H: Value = null;
+	let init_dir: Value = null;
+	let H: Value = null;
 	if (iteration === 1) {
 		init_dir = target.initialize_directions;
 	} else if (iteration === 2) {

@@ -20,7 +20,8 @@ const walk = (dir: string): void => {
 			if (!(dir === repoRoot && SKIP.has(e.name)) && e.name !== "node_modules") walk(p);
 		} else if (/\.(dmi|png)$/i.test(e.name)) {
 			const d = parseDmiBytes(readFileSync(p));
-			if (d) sizes[relative(repoRoot, p).split("\\").join("/")] = [d.width, d.height, d.states.map((s) => [s.name, s.dirs, s.frames, s.movement ? 1 : 0])];
+			if (d)
+				sizes[relative(repoRoot, p).split("\\").join("/")] = [d.width, d.height, d.states.map((s) => [s.name, s.dirs, s.frames, s.movement ? 1 : 0])];
 		}
 	}
 };

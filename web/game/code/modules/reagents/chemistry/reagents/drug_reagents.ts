@@ -249,7 +249,8 @@ rt.def("/datum/reagent/drug/methamphetamine/proc/on_mob_life", function* on_mob_
 
 // drug_reagents.dm:185
 rt.def("/datum/reagent/drug/methamphetamine/proc/overdose_process", function* overdose_process(f: Frame, M: Value) {
-	let i: Value = null, I: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	let $e: any;
 	if (M.canmove && !rt.istype(M.loc, T("/atom/movable"))) {
 		rt.forRange(f, 0, 1, 4, 1);
@@ -371,7 +372,8 @@ rt.def("/datum/reagent/drug/bath_salts/proc/on_mob_life", function* on_mob_life(
 
 // drug_reagents.dm:264
 rt.def("/datum/reagent/drug/bath_salts/proc/overdose_process", function* overdose_process(f: Frame, M: Value) {
-	let i: Value = null, I: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	let $e: any;
 	M.hallucination += 10;
 	if (M.canmove && !rt.istype(M.loc, T("/atom/movable"))) {

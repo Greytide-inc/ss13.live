@@ -305,7 +305,9 @@ rt.type(4971, "/mob/living/simple_animal/hostile/mimic/copy/ranged", "/mob/livin
 
 // mimic.dm:203
 rt.def("/mob/living/simple_animal/hostile/mimic/copy/ranged/proc/CopyObject", function* CopyObject(f: Frame) {
-	let G: Value = null, M: Value = null, E: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let E: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 0;
 	}

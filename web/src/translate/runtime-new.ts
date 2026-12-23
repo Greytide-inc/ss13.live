@@ -2,7 +2,21 @@
 // callDyn (call()()), input, del, spawn, and tails (the rest of a proc after a sleep in a plain proc: sleepThen,
 // spawnTail). Split out of runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, ListEnumerator, NONE, DMList, DMObject, live, describe, NotImplementedError, type Value, DMProc, TAIL_MARK, Thread } from "../vm/index.js";
+import {
+	EndProc,
+	Frame,
+	ListEnumerator,
+	NONE,
+	DMList,
+	DMObject,
+	live,
+	describe,
+	NotImplementedError,
+	type Value,
+	DMProc,
+	TAIL_MARK,
+	Thread,
+} from "../vm/index.js";
 import { vm, plain, gens, nParams, setNewPlainProc, type GenLike, type GenFn, type Gen } from "./runtime-state.js";
 import { Ref, checkSrc, gap, refGet, RefKind } from "./runtime-ops.js";
 import { Args, resolveArgs, callResolved, callGenFromPlain, callPlain, type ArgKind } from "./runtime-calls.js";
@@ -36,13 +50,17 @@ function newPlain(f: Frame, tv: Value, ov: string | null, vals: Value[], kind: A
 		let end: EndProc | null = null;
 		if (init) {
 			try {
-				setNewPlainProc(plain[init.id] === undefined ? init : null); callResolved(f, init, obj, []);
+				setNewPlainProc(plain[init.id] === undefined ? init : null);
+				callResolved(f, init, obj, []);
 			} catch (e) {
 				if (!(e instanceof EndProc && e.frame === f)) throw e;
 				end = e; // (init) deleted the caller's src: New() still runs (as on a thread), then the caller ends
 			}
 		}
-		if (newProc !== null) { setNewPlainProc(plain[newProc.id] === undefined ? newProc : null); callResolved(f, newProc, obj, args); }
+		if (newProc !== null) {
+			setNewPlainProc(plain[newProc.id] === undefined ? newProc : null);
+			callResolved(f, newProc, obj, args);
+		}
 		if (end !== null) throw end;
 		return obj;
 	} finally {
@@ -186,13 +204,19 @@ export function del(f: Frame, v: Value): void {
 	const gfn = gens[d.id];
 	if (gfn !== undefined) {
 		const n = nParams[d.id];
-		callGenFromPlain(f, d, function* (fr: Frame, ...a: Value[]): Gen {
-			try {
-				return yield* invoke(gfn, fr, a, n);
-			} finally {
-				vm.markDeleted(o);
-			}
-		}, o, []);
+		callGenFromPlain(
+			f,
+			d,
+			function* (fr: Frame, ...a: Value[]): Gen {
+				try {
+					return yield* invoke(gfn, fr, a, n);
+				} finally {
+					vm.markDeleted(o);
+				}
+			},
+			o,
+			[],
+		);
 	} else vm.markDeleted(o);
 	checkSrc(f);
 }

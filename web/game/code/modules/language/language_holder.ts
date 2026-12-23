@@ -103,7 +103,10 @@ rt.def("/datum/language_holder/proc/has_language", function* has_language(f: Fra
 
 // language_holder.dm:69
 rt.def("/datum/language_holder/proc/copy_known_languages_from", function* copy_known_languages_from(f: Frame, thing: Value, replace: Value) {
-	let other: Value = null, AM: Value = null, M: Value = null, l: Value = null;
+	let other: Value = null;
+	let AM: Value = null;
+	let M: Value = null;
+	let l: Value = null;
 	replace ??= 0;
 	if (rt.istype(thing, T("/datum/language_holder"))) {
 		other = thing;

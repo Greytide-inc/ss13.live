@@ -6,7 +6,9 @@ const { T } = rt;
 
 // death.dm:2
 rt.def("/mob/living/simple_animal/slime/proc/death", function* death(f: Frame, gibbed: Value) {
-	let M: Value = null, R: Value = null, E: Value = null;
+	let M: Value = null;
+	let R: Value = null;
+	let E: Value = null;
 	if (this.stat == 2) {
 		return f.dot;
 	}

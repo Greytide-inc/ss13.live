@@ -225,7 +225,10 @@ rt.def("/obj/item/clockwork/slab/proc/check_on_mob", function* check_on_mob(f: F
 
 // clockwork_slab.dm:113
 rt.def("/obj/item/clockwork/slab/proc/process", function* process(f: Frame) {
-	let M: Value = null, L: Value = null, component_to_generate: Value = null, S: Value = null;
+	let M: Value = null;
+	let L: Value = null;
+	let component_to_generate: Value = null;
+	let S: Value = null;
 	if (!this.produces_components) {
 		this.isprocessing = 0;
 		GLOB.SSobj.processing -= this;
@@ -264,8 +267,11 @@ rt.def("/obj/item/clockwork/slab/proc/process", function* process(f: Frame) {
 
 // clockwork_slab.dm:142
 rt.def("/obj/item/clockwork/slab/proc/examine", function examine(f: Frame, user: Value) {
-	let i: Value = null, quickbind_slot: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let i: Value = null;
+	let quickbind_slot: Value = null;
+	let component_span: Value = null;
+	let component_name: Value = null;
+	let $e: any;
 	parent_proc();
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
 	if (rt.length(this.quickbound)) {
@@ -284,29 +290,17 @@ rt.def("/obj/item/clockwork/slab/proc/examine", function examine(f: Frame, user:
 		to_chat(user, "<b>Stored components (with global cache):</b>");
 		i = null;
 		for (i of each(this.stored_components)) {
-			$0 = user;
-			$1 = get_component_span(i);
-			$2 = get_component_name(i);
-			if (i != "replicant_alloy") {
-				$3 = "s";
-			} else {
-				$3 = "";
-			}
-			to_chat($0, `<span class='${$1}_small'><i>${$2}${$3}:</i> <b>${rt.index(this.stored_components, i)}</b> (<b>${rt.index(this.stored_components, i) + rt.index(GLOB.clockwork_component_cache, i)}</b>)</span>`);
+			component_span = get_component_span(i);
+			component_name = get_component_name(i);
+			to_chat(user, `<span class='${component_span}_small'><i>${component_name}${(i != "replicant_alloy") ? "s" : ""}:</i> <b>${rt.index(this.stored_components, i)}</b> (<b>${rt.index(this.stored_components, i) + rt.index(GLOB.clockwork_component_cache, i)}</b>)</span>`);
 		}
 	} else {
 		to_chat(user, "<b>Stored components:</b>");
 		i = null;
 		for (i of each(this.stored_components)) {
-			$0 = user;
-			$1 = get_component_span(i);
-			$2 = get_component_name(i);
-			if (i != "replicant_alloy") {
-				$3 = "s";
-			} else {
-				$3 = "";
-			}
-			to_chat($0, `<span class='${$1}_small'><i>${$2}${$3}:</i> <b>${rt.index(this.stored_components, i)}</b></span>`);
+			component_span = get_component_span(i);
+			component_name = get_component_name(i);
+			to_chat(user, `<span class='${component_span}_small'><i>${component_name}${(i != "replicant_alloy") ? "s" : ""}:</i> <b>${rt.index(this.stored_components, i)}</b></span>`);
 		}
 	}
 	return f.dot;
@@ -314,7 +308,12 @@ rt.def("/obj/item/clockwork/slab/proc/examine", function examine(f: Frame, user:
 
 // clockwork_slab.dm:162
 rt.def("/obj/item/clockwork/slab/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let targetslab: Value = null, highest_component_amount: Value = null, S: Value = null, totalcomponents: Value = null, i: Value = null, i_2: Value = null;
+	let targetslab: Value = null;
+	let highest_component_amount: Value = null;
+	let S: Value = null;
+	let totalcomponents: Value = null;
+	let i: Value = null;
+	let i_2: Value = null;
 	if (is_servant_of_ratvar(user) && is_servant_of_ratvar(target)) {
 		highest_component_amount = 0;
 		for (S of each(target.GetAllContents(), T("/obj/item/clockwork/slab"))) {
@@ -353,23 +352,16 @@ rt.def("/obj/item/clockwork/slab/proc/attack", function* attack(f: Frame, target
 
 // clockwork_slab.dm:190
 rt.def("/obj/item/clockwork/slab/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let C: Value = null, S: Value = null, needs_update: Value = null, i: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $e: any;
+	let C: Value = null;
+	let S: Value = null;
+	let needs_update: Value = null;
+	let i: Value = null;
 	let ratvarian: Value = is_servant_of_ratvar(user);
 	if (rt.istype(I, T("/obj/item/clockwork/component")) && ratvarian) {
 		if (!(C = I).component_id) {
 			return 0;
 		}
-		$0 = user;
-		$1 = `<span class='notice'>${user} inserts ${C} into ${this}.</span>`;
-		$2 = C;
-		$3 = this;
-		if (GLOB.clockwork_caches) {
-			$4 = ", where it is added to the global cache";
-		} else {
-			$4 = "";
-		}
-		$0.visible_message($1, `<span class='notice'>You insert ${$2} into ${$3}${$4}.</span>`);
+		user.visible_message(`<span class='notice'>${user} inserts ${C} into ${this}.</span>`, `<span class='notice'>You insert ${C} into ${this}${GLOB.clockwork_caches ? ", where it is added to the global cache" : ""}.</span>`);
 		if (GLOB.clockwork_caches) {
 			rt.incAt(GLOB.clockwork_component_cache, C.component_id, 1, true);
 			yield* update_slab_info();
@@ -482,7 +474,8 @@ rt.def("/obj/item/clockwork/slab/proc/ui_interact", function* ui_interact(f: Fra
 
 // clockwork_slab.dm:279
 rt.def("/obj/item/clockwork/slab/proc/recite_scripture", function* recite_scripture(f: Frame, scripture: Value, user: Value) {
-	let initial_tier: Value = null, scripture_to_recite: Value = null;
+	let initial_tier: Value = null;
+	let scripture_to_recite: Value = null;
 	if (!scripture || !user || !user.canUseTopic(this) || !can_recite_scripture(user)) {
 		return 0;
 	}
@@ -504,7 +497,14 @@ rt.def("/obj/item/clockwork/slab/proc/recite_scripture", function* recite_script
 
 // clockwork_slab.dm:297
 rt.def("/obj/item/clockwork/slab/proc/recollection", function recollection(f: Frame) {
-	let i: Value = null, servants: Value = null, production_time: Value = null, M: Value = null, production_text_addon: Value = null, production_text: Value = null, i_5: Value = null, quickbind_slot: Value = null;
+	let i: Value = null;
+	let servants: Value = null;
+	let production_time: Value = null;
+	let M: Value = null;
+	let production_text_addon: Value = null;
+	let production_text: Value = null;
+	let i_5: Value = null;
+	let quickbind_slot: Value = null;
 	let $e: any;
 	let textlist: Value = list("If you're seeing this, file a bug report.");
 	if (GLOB.ratvar_awakens) {
@@ -566,8 +566,17 @@ rt.def("/obj/item/clockwork/slab/proc/recollection", function recollection(f: Fr
 
 // clockwork_slab.dm:382
 rt.def("/obj/item/clockwork/slab/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let data: Value = null, i: Value = null, s: Value = null, S: Value = null, scripture_color: Value = null, temp_info: Value = null, found: Value = null, costs_components: Value = null, i_8: Value = null, really_temp_data: Value = null, i_9: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let i: Value = null;
+	let s: Value = null;
+	let S: Value = null;
+	let scripture_color: Value = null;
+	let temp_info: Value = null;
+	let found: Value = null;
+	let costs_components: Value = null;
+	let i_8: Value = null;
+	let really_temp_data: Value = null;
+	let i_9: Value = null;
 	rt.setAt((data = list()), "components", (yield* this.stored_components.Copy()));
 	let temp_data: Value = list("<font color=#B18B25>");
 	for (i of each(rt.at(data, "components"))) {
@@ -662,8 +671,14 @@ rt.def("/obj/item/clockwork/slab/proc/ui_data", function* ui_data(f: Frame, user
 
 // clockwork_slab.dm:466
 rt.def("/obj/item/clockwork/slab/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let components: Value = null, i: Value = null, cache_components: Value = null, input_component: Value = null, path: Value = null, found_index: Value = null, target_index: Value = null, S: Value = null;
-	let $e: any;
+	let components: Value = null;
+	let i: Value = null;
+	let cache_components: Value = null;
+	let input_component: Value = null;
+	let path: Value = null;
+	let found_index: Value = null;
+	let target_index: Value = null;
+	let S: Value = null;
 	if (action === "toggle") {
 		this.recollecting = (!this.recollecting ? 1 : 0);
 	} else if (action === "recite") {
@@ -722,7 +737,12 @@ rt.def("/obj/item/clockwork/slab/proc/quickbind_to_slot", function* quickbind_to
 
 // clockwork_slab.dm:514
 rt.def("/obj/item/clockwork/slab/proc/update_quickbind", function* update_quickbind(f: Frame) {
-	let Q: Value = null, i: Value = null, Q_1: Value = null, quickbind_slot: Value = null, temp_desc: Value = null, c: Value = null;
+	let Q: Value = null;
+	let i: Value = null;
+	let Q_1: Value = null;
+	let quickbind_slot: Value = null;
+	let temp_desc: Value = null;
+	let c: Value = null;
 	let $e: any;
 	for (Q of each(this.actions, T("/datum/action/item_action/clock/quickbind"))) {
 		yield* qdel(Q);

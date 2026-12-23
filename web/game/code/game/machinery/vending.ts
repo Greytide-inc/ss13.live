@@ -111,7 +111,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/vendor/proc/<init>", function _ini
 
 // vending.dm:99
 rt.def("/obj/item/weapon/circuitboard/machine/vendor/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let position: Value = null, typepath: Value = null;
+	let position: Value = null;
+	let typepath: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		position = (position = this.names_paths.Find(this.build_path)) == rt.len(f, this.names_paths) ? 1 : position + 1;
 		typepath = rt.index(this.names_paths, position);
@@ -214,7 +215,9 @@ rt.def("/obj/machinery/vending/proc/deconstruct", function* deconstruct(f: Frame
 
 // vending.dm:157
 rt.def("/obj/machinery/vending/proc/obj_break", function* obj_break(f: Frame, damage_flag: Value) {
-	let R: Value = null, dump_path: Value = null, O: Value = null;
+	let R: Value = null;
+	let dump_path: Value = null;
+	let O: Value = null;
 	if (!(!rt.bitAnd(this.stat, 1) && !rt.bitAnd(this.flags, NODECONSTRUCT))) return f.dot;
 	let dump_amount: Value = 0;
 	for (R of each(this.product_records, T("/datum/data/vending_product"))) {
@@ -226,7 +229,7 @@ rt.def("/obj/machinery/vending/proc/obj_break", function* obj_break(f: Frame, da
 		}
 		while (R.amount > 0) {
 			yield* step((O = (yield* new_(dump_path, this.loc))), pick(GLOB.alldirs));
-			R.amount -= 5;
+			R.amount = max(R.amount - 5, 0); // tg_js: went below zero (tg's own); a repaired machine showed it
 			dump_amount++;
 		}
 		if (dump_amount > 15) {
@@ -240,15 +243,17 @@ rt.def("/obj/machinery/vending/proc/obj_break", function* obj_break(f: Frame, da
 
 // vending.dm:177
 rt.def("/obj/machinery/vending/proc/build_inventory", function* build_inventory(f: Frame, productlist: Value, hidden: Value, req_coin: Value, start_empty: Value) {
-	let typepath: Value = null, amount: Value = null, temp: Value = null, R: Value = null;
+	let typepath: Value = null;
+	let amount: Value = null;
+	let R: Value = null;
 	hidden ??= 0;
 	req_coin ??= 0;
 	for (typepath of each(productlist)) {
 		if ((amount = rt.index(productlist, typepath)) === null) {
 			amount = 0;
 		}
-		temp = (yield* new_(typepath, null));
-		(R = (yield* new_(T("/datum/data/vending_product")))).product_name = rt.initial(f, temp, "name");
+		// tg_js: tg made each product (812 on Box, never deleted) only to read its name; initial() of the path gives the same name
+		(R = (yield* new_(T("/datum/data/vending_product")))).product_name = rt.initial(f, typepath, "name");
 		R.product_path = typepath;
 		if (!start_empty) {
 			R.amount = amount;
@@ -268,7 +273,10 @@ rt.def("/obj/machinery/vending/proc/build_inventory", function* build_inventory(
 
 // vending.dm:202
 rt.def("/obj/machinery/vending/proc/refill_inventory", function refill_inventory(f: Frame, refill: Value, machine: Value, charge_type: Value) {
-	let machine_content: Value = null, tmp_charges: Value = null, machine_content_3: Value = null, restock: Value = null;
+	let machine_content: Value = null;
+	let tmp_charges: Value = null;
+	let machine_content_3: Value = null;
+	let restock: Value = null;
 	charge_type ??= 1;
 	let total: Value = 0;
 	let to_restock: Value = 0;
@@ -306,7 +314,11 @@ rt.def("/obj/machinery/vending/proc/refill_inventory", function refill_inventory
 
 // vending.dm:227
 rt.def("/obj/machinery/vending/snack/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let S: Value = null, _T: Value = null, loaded: Value = null, denied_items: Value = null, S_3: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
+	let loaded: Value = null;
+	let denied_items: Value = null;
+	let S_3: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/reagent_containers/food/snacks"))) {
 		if (!this.compartment_access_check(user)) {
 			return f.dot;
@@ -390,7 +402,9 @@ rt.def("/obj/machinery/vending/snack/proc/food_load", function* food_load(f: Fra
 
 // vending.dm:290
 rt.def("/obj/machinery/vending/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let S: Value = null, canister: Value = null, transfered: Value = null;
+	let S: Value = null;
+	let canister: Value = null;
+	let transfered: Value = null;
 	if (this.panel_open) {
 		if (yield* this.default_unfasten_wrench(user, W, { time: 60 })) {
 			return f.dot;
@@ -485,7 +499,9 @@ rt.def("/obj/machinery/vending/proc/attackby", function* attackby(f: Frame, W: V
 
 // vending.dm:369
 rt.def("/obj/machinery/vending/proc/on_deconstruction", function on_deconstruction(f: Frame) {
-	let machine_content: Value = null, safety: Value = null, VR: Value = null;
+	let machine_content: Value = null;
+	let safety: Value = null;
+	let VR: Value = null;
 	let product_list: Value = list(this.product_records, this.hidden_records, this.coin_records);
 	let i: Value = 1;
 	while (i <= 3) {
@@ -563,8 +579,9 @@ rt.def("/obj/machinery/vending/proc/ui_interact", function* ui_interact(f: Frame
 // products / hidden / premium are lists of {name, amount, color, ref}; hidden only with extended_inventory,
 // premium only with a coin or bill inside. dishes are the snack machine's chef food compartment.
 rt.def("/obj/machinery/vending/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let R: Value = null, O: Value = null, E: Value = null;
-	let $e: any;
+	let R: Value = null;
+	let O: Value = null;
+	let E: Value = null;
 	let data: Value = list();
 	let products: Value = list();
 	let hidden: Value = list();
@@ -627,7 +644,9 @@ rt.def("/obj/machinery/vending/proc/ui_act", function* ui_act(f: Frame, action: 
 
 // vending.dm:453
 rt.def("/obj/machinery/vending/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let R: Value = null, N: Value = null, O: Value = null;
+	let R: Value = null;
+	let N: Value = null;
+	let O: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -813,7 +832,10 @@ rt.def("/obj/machinery/vending/proc/power_change", function power_change(f: Fram
 
 // vending.dm:620
 rt.def("/obj/machinery/vending/proc/throw_item", function* throw_item(f: Frame) {
-	let throw_item: Value = null, target: Value = null, R: Value = null, dump_path: Value = null;
+	let throw_item: Value = null;
+	let target: Value = null;
+	let R: Value = null;
+	let dump_path: Value = null;
 	if (!(target = rt.locateIn(f, T("/mob/living"), view(7, this)))) {
 		return 0;
 	}
@@ -1184,7 +1206,8 @@ rt.def("/obj/machinery/vending/security/proc/<init>", function _init_(f: Frame) 
 
 // vending.dm:960
 rt.def("/obj/machinery/vending/security/proc/pre_throw", function* pre_throw(f: Frame, I: Value) {
-	let G: Value = null, F: Value = null;
+	let G: Value = null;
+	let F: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/grenade"))) {
 		yield* (G = I).preprime();
 	} else {

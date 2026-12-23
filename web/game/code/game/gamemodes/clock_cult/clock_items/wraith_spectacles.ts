@@ -54,7 +54,6 @@ rt.def("/obj/item/clothing/glasses/wraith_spectacles/proc/visor_toggling", funct
 // wraith_spectacles.dm:31
 rt.def("/obj/item/clothing/glasses/wraith_spectacles/proc/weldingvisortoggle", function* weldingvisortoggle(f: Frame, user: Value) {
 	let WS: Value = null;
-	let $0: any, $1: any;
 	f.dot = (yield* parent_proc());
 	if (!rt.istype(this.loc, T("/mob/living/carbon/human"))) return f.dot;
 	let H: Value = this.loc;
@@ -67,13 +66,7 @@ rt.def("/obj/item/clothing/glasses/wraith_spectacles/proc/weldingvisortoggle", f
 		return f.dot;
 	}
 	if (is_servant_of_ratvar(H)) {
-		$0 = H;
-		if (GLOB.ratvar_awakens) {
-			$1 = "";
-		} else {
-			$1 = " Your eyes begin to itch - you cannot do this for long.";
-		}
-		to_chat($0, `<span class='heavy_brass'>You push the spectacles down, and all is revealed to you.${$1}</span>`);
+		to_chat(H, `<span class='heavy_brass'>You push the spectacles down, and all is revealed to you.${GLOB.ratvar_awakens ? "" : " Your eyes begin to itch - you cannot do this for long."}</span>`);
 		if (WS = H.has_status_effect(T("/datum/status_effect/wraith_spectacles"))) {
 			yield* WS.apply_eye_damage(H);
 		}
@@ -120,7 +113,6 @@ rt.def("/obj/item/clothing/glasses/wraith_spectacles/proc/set_vision_vars", func
 // wraith_spectacles.dm:76
 rt.def("/obj/item/clothing/glasses/wraith_spectacles/proc/equipped", function* equipped(f: Frame, user: Value, slot: Value) {
 	let WS: Value = null;
-	let $0: any, $1: any;
 	yield* parent_proc();
 	if (slot != slot_glasses || this.up) {
 		return f.dot;
@@ -134,13 +126,7 @@ rt.def("/obj/item/clothing/glasses/wraith_spectacles/proc/equipped", function* e
 	}
 	yield* this.set_vision_vars(1);
 	if (is_servant_of_ratvar(user)) {
-		$0 = user;
-		if (GLOB.ratvar_awakens) {
-			$1 = "";
-		} else {
-			$1 = " Your eyes begin to itch - you cannot do this for long.";
-		}
-		to_chat($0, `<span class='heavy_brass'>As you put on the spectacles, all is revealed to you.${$1}</span>`);
+		to_chat(user, `<span class='heavy_brass'>As you put on the spectacles, all is revealed to you.${GLOB.ratvar_awakens ? "" : " Your eyes begin to itch - you cannot do this for long."}</span>`);
 		if (WS = user.has_status_effect(T("/datum/status_effect/wraith_spectacles"))) {
 			yield* WS.apply_eye_damage(user);
 		}
@@ -160,28 +146,15 @@ rt.type(11080, "/obj/screen/alert/status_effect/wraith_spectacles", "/obj/screen
 
 // wraith_spectacles.dm:111
 rt.def("/obj/screen/alert/status_effect/wraith_spectacles/proc/MouseEntered", function MouseEntered(f: Frame, location: Value, control: Value, params: Value) {
-	let L: Value = null, W: Value = null, glasses_right: Value = null, WS: Value = null;
-	let $0: any, $1: any, $2: any;
+	let L: Value = null;
+	let W: Value = null;
+	let glasses_right: Value = null;
+	let WS: Value = null;
 	if (rt.istype((L = f.usr), T("/mob/living/carbon/human"))) {
 		W = this.attached_effect;
 		glasses_right = (rt.istype(L.glasses, T("/obj/item/clothing/glasses/wraith_spectacles")) ? 1 : 0);
 		WS = L.glasses;
-		if (glasses_right && !WS.up) {
-			$0 = "<font color=#DAAA18><b>";
-		} else {
-			$0 = "";
-		}
-		if (glasses_right) {
-			$1 = "";
-		} else {
-			$1 = "not ";
-		}
-		if (glasses_right && !WS.up) {
-			$2 = "!</b></font>";
-		} else {
-			$2 = ".";
-		}
-		this.desc = `${$0}You are ${$1}wearing wraith spectacles${$2}<br>You have taken <font color=#DAAA18><b>${W.eye_damage_done}</b></font> eye damage from them.<br>`;
+		this.desc = `${(glasses_right && !WS.up) ? "<font color=#DAAA18><b>" : ""}You are ${glasses_right ? "" : "not "}wearing wraith spectacles${(glasses_right && !WS.up) ? "!</b></font>" : "."}<br>You have taken <font color=#DAAA18><b>${W.eye_damage_done}</b></font> eye damage from them.<br>`;
 		if (rt.bitAnd(L.disabilities, 8)) {
 			this.desc += "<font color=#DAAA18><b>You are nearsighted!</b></font><br>";
 		} else if (glasses_right && !WS.up) {

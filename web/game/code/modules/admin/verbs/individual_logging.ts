@@ -6,7 +6,11 @@ const { T, fmt } = rt;
 
 // individual_logging.dm:2
 rt.def("/proc/show_individual_logging_panel", function show_individual_logging_panel(f: Frame, M: Value, type: Value) {
-	let log_type: Value = null, reversed: Value = null, entry: Value = null, reversed_1: Value = null, entry_2: Value = null;
+	let log_type: Value = null;
+	let reversed: Value = null;
+	let entry: Value = null;
+	let reversed_1: Value = null;
+	let entry_2: Value = null;
 	type ??= "Attack log";
 	if (!M || !ismob(M)) {
 		return f.dot;

@@ -79,7 +79,10 @@ rt.def("/obj/item/device/mmi/posibrain/soul_vessel/proc/attack_self", function* 
 
 // soul_vessel.dm:55
 rt.def("/obj/item/device/mmi/posibrain/soul_vessel/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let H: Value = null, I: Value = null, HE: Value = null, B: Value = null;
+	let H: Value = null;
+	let I: Value = null;
+	let HE: Value = null;
+	let B: Value = null;
 	if (!is_servant_of_ratvar(user) || !rt.istype(target, T("/mob/living/carbon/human"))) {
 		yield* parent_proc();
 		return f.dot;

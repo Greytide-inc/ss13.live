@@ -27,8 +27,51 @@ rt.def("/datum/admins/proc/Secrets", function Secrets(f: Frame) {
 
 // secrets.dm:97
 rt.def("/datum/admins/proc/Secrets_topic", function* Secrets_topic(f: Frame, item: Value, href_list: Value) {
-	let E: Value = null, dat: Value = null, l: Value = null, line: Value = null, job: Value = null, ckey: Value = null, D: Value = null, delete_mobs: Value = null, thunderdome: Value = null, mob: Value = null, obj: Value = null, template: Value = null, choice: Value = null, D_3: Value = null, new_name: Value = null, sig: Value = null, A: Value = null, new_perma: Value = null, t: Value = null, H: Value = null, H_2: Value = null, result: Value = null, newtype: Value = null, H_4: Value = null, objective: Value = null, traitordatum: Value = null, new_objective: Value = null, newBombCap: Value = null, L: Value = null, animetype: Value = null, droptype: Value = null, honorifics: Value = null, names: Value = null, forename: Value = null, newname: Value = null, seifuku: Value = null, I: Value = null, olduniform: Value = null, virus: Value = null, DO: Value = null, W: Value = null, survivor_probability: Value = null, B: Value = null, M: Value = null, J: Value = null;
-	let $e: any;
+	let E: Value = null;
+	let dat: Value = null;
+	let l: Value = null;
+	let line: Value = null;
+	let job: Value = null;
+	let ckey: Value = null;
+	let D: Value = null;
+	let delete_mobs: Value = null;
+	let thunderdome: Value = null;
+	let mob: Value = null;
+	let obj: Value = null;
+	let template: Value = null;
+	let choice: Value = null;
+	let D_3: Value = null;
+	let new_name: Value = null;
+	let sig: Value = null;
+	let A: Value = null;
+	let new_perma: Value = null;
+	let t: Value = null;
+	let H: Value = null;
+	let H_2: Value = null;
+	let result: Value = null;
+	let newtype: Value = null;
+	let H_4: Value = null;
+	let objective: Value = null;
+	let traitordatum: Value = null;
+	let new_objective: Value = null;
+	let newBombCap: Value = null;
+	let L: Value = null;
+	let animetype: Value = null;
+	let droptype: Value = null;
+	let honorifics: Value = null;
+	let names: Value = null;
+	let forename: Value = null;
+	let newname: Value = null;
+	let seifuku: Value = null;
+	let I: Value = null;
+	let olduniform: Value = null;
+	let virus: Value = null;
+	let DO: Value = null;
+	let W: Value = null;
+	let survivor_probability: Value = null;
+	let B: Value = null;
+	let M: Value = null;
+	let J: Value = null;
 	let ok: Value = 0;
 	let $0: any = item;
 	if ($0 === "admin_log") {

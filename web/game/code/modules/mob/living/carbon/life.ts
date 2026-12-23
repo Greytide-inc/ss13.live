@@ -6,7 +6,8 @@ const { T, g, add, subtract } = rt;
 
 // life.dm:10
 rt.def("/mob/living/carbon/proc/Life", function* Life(f: Frame) {
-	let V: Value = null, O: Value = null;
+	let V: Value = null;
+	let O: Value = null;
 	if (this.notransform) {
 		return f.dot;
 	}
@@ -44,7 +45,10 @@ rt.def("/mob/living/carbon/proc/handle_breathing", function* handle_breathing(f:
 
 // life.dm:44
 rt.def("/mob/living/carbon/proc/breathe", function* breathe(f: Frame) {
-	let environment: Value = null, breath: Value = null, loc_as_obj: Value = null, breath_moles: Value = null;
+	let environment: Value = null;
+	let breath: Value = null;
+	let loc_as_obj: Value = null;
+	let breath_moles: Value = null;
 	if (this.reagents.has_reagent("lexorin")) {
 		return f.dot;
 	}
@@ -87,7 +91,10 @@ rt.def("/mob/living/carbon/proc/breathe", function* breathe(f: Frame) {
 
 // life.dm:99
 rt.def("/mob/living/carbon/proc/check_breath", function* check_breath(f: Frame, breath: Value) {
-	let lungs: Value = null, ratio: Value = null, SA_partialpressure: Value = null, bz_partialpressure: Value = null;
+	let lungs: Value = null;
+	let ratio: Value = null;
+	let SA_partialpressure: Value = null;
+	let bz_partialpressure: Value = null;
 	if (rt.bitAnd(this.status_flags, 4096)) {
 		return f.dot;
 	}
@@ -219,8 +226,8 @@ rt.def("/mob/living/carbon/proc/handle_changeling", function* handle_changeling(
 
 // life.dm:235
 rt.def("/mob/living/carbon/proc/handle_mutations_and_radiation", function* handle_mutations_and_radiation(f: Frame) {
-	let HM: Value = null, mut: Value = null;
-	let $e: any;
+	let HM: Value = null;
+	let mut: Value = null;
 	if (this.dna && rt.len(f, this.dna.temporary_mutations)) {
 		for (mut of each(this.dna.temporary_mutations)) {
 			if (rt.index(this.dna.temporary_mutations, mut) < rt.worldTime(f)) {
@@ -310,7 +317,13 @@ rt.def("/mob/living/carbon/proc/handle_stomach", function* handle_stomach(f: Fra
 
 // life.dm:305
 rt.def("/mob/living/carbon/proc/handle_status_effects", function* handle_status_effects(f: Frame) {
-	let C: Value = null, pixel_x_diff: Value = null, pixel_y_diff: Value = null, temp: Value = null, saved_dizz: Value = null, oldsrc: Value = null, amplitude: Value = null;
+	let C: Value = null;
+	let pixel_x_diff: Value = null;
+	let pixel_y_diff: Value = null;
+	let temp: Value = null;
+	let saved_dizz: Value = null;
+	let oldsrc: Value = null;
+	let amplitude: Value = null;
 	yield* parent_proc();
 	if (rt.sv(f, "staminaloss")) {
 		yield* g.srcCall(f, "adjustStaminaLoss", -3);

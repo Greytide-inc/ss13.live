@@ -47,7 +47,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/microwave/proc/<init>", function _
 
 // microwave.dm:44
 rt.def("/obj/machinery/microwave/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let E: Value = null, M: Value = null;
+	let E: Value = null;
+	let M: Value = null;
 	let max_items: Value = 10;
 	for (M of each(this.component_parts, T("/obj/item/weapon/stock_parts/micro_laser"))) {
 		E += M.rating;
@@ -63,7 +64,11 @@ rt.def("/obj/machinery/microwave/proc/RefreshParts", function RefreshParts(f: Fr
 
 // microwave.dm:58
 rt.def("/obj/machinery/microwave/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let clean_spray: Value = null, _P: Value = null, _T: Value = null, loaded: Value = null, S: Value = null;
+	let clean_spray: Value = null;
+	let _P: Value = null;
+	let _T: Value = null;
+	let loaded: Value = null;
+	let S: Value = null;
 	if (this.operating) {
 		return f.dot;
 	}
@@ -180,7 +185,11 @@ rt.def("/obj/machinery/microwave/proc/attack_hand", function* attack_hand(f: Fra
 
 // microwave.dm:187
 rt.def("/obj/machinery/microwave/proc/interact", function* interact(f: Frame, user: Value) {
-	let items_counts: Value = null, O: Value = null, S: Value = null, N: Value = null, popup: Value = null;
+	let items_counts: Value = null;
+	let O: Value = null;
+	let S: Value = null;
+	let N: Value = null;
+	let popup: Value = null;
 	if (this.panel_open || !this.anchored) {
 		return f.dot;
 	}
@@ -221,7 +230,8 @@ rt.def("/obj/machinery/microwave/proc/interact", function* interact(f: Frame, us
 
 // microwave.dm:225
 rt.def("/obj/machinery/microwave/proc/cook", function* cook(f: Frame) {
-	let metal: Value = null, O: Value = null;
+	let metal: Value = null;
+	let O: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}

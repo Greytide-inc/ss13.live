@@ -38,7 +38,9 @@ rt.def("/datum/surgery_step/remove_object/proc/preop", function preop(f: Frame, 
 
 // remove_embedded_object.dm:24
 rt.def("/datum/surgery_step/remove_object/proc/success", function* success(f: Frame, user: Value, target: Value, target_zone: Value, tool: Value, surgery: Value) {
-	let H: Value = null, objects: Value = null, I: Value = null;
+	let H: Value = null;
+	let objects: Value = null;
+	let I: Value = null;
 	if (this.L) {
 		if (rt.istype(target, T("/mob/living/carbon/human"))) {
 			H = target;

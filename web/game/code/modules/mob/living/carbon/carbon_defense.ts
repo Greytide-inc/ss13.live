@@ -6,7 +6,10 @@ const { T, fmt } = rt;
 
 // carbon_defense.dm:3
 rt.def("/mob/living/carbon/proc/get_eye_protection", function get_eye_protection(f: Frame) {
-	let HFP: Value = null, GFP: Value = null, MFP: Value = null, E: Value = null;
+	let HFP: Value = null;
+	let GFP: Value = null;
+	let MFP: Value = null;
+	let E: Value = null;
 	let number: Value = parent_proc();
 	if (rt.istype(this.head, T("/obj/item/clothing/head"))) {
 		number += (HFP = this.head).flash_protect;
@@ -29,26 +32,26 @@ rt.def("/mob/living/carbon/proc/get_eye_protection", function get_eye_protection
 rt.def("/mob/living/carbon/proc/get_ear_protection", function get_ear_protection(f: Frame) {
 	let E: Value = null;
 	let number: Value = parent_proc();
-	let $0: any = this.ears;
-	if ($0) {
+	let ears: any = this.ears;
+	if (ears) {
 		if (this.ears.secondary_flags) {
-			$0 = rt.index(this.ears.secondary_flags, "bang_protect");
+			ears = rt.index(this.ears.secondary_flags, "bang_protect");
 		} else {
-			$0 = 0;
+			ears = 0;
 		}
 	}
-	if ($0) {
+	if (ears) {
 		number += 1;
 	}
-	$0 = this.head;
-	if ($0) {
+	ears = this.head;
+	if (ears) {
 		if (this.head.secondary_flags) {
-			$0 = rt.index(this.head.secondary_flags, "bang_protect");
+			ears = rt.index(this.head.secondary_flags, "bang_protect");
 		} else {
-			$0 = 0;
+			ears = 0;
 		}
 	}
-	if ($0) {
+	if (ears) {
 		number += 1;
 	}
 	if (!(E = this.getorganslot("ears"))) {
@@ -119,7 +122,9 @@ rt.def("/mob/living/carbon/proc/hitby", function* hitby(f: Frame) {
 
 // carbon_defense.dm:70
 rt.def("/mob/living/carbon/proc/attacked_by", function* attacked_by(f: Frame, I: Value, user: Value) {
-	let affecting: Value = null, location: Value = null, probability: Value = null;
+	let affecting: Value = null;
+	let location: Value = null;
+	let probability: Value = null;
 	if (!(affecting = this.get_bodypart(ran_zone(user.zone_selected)))) {
 		affecting = rt.index(this.bodyparts, 1);
 	}
@@ -161,7 +166,8 @@ rt.def("/mob/living/carbon/proc/attacked_by", function* attacked_by(f: Frame, I:
 
 // carbon_defense.dm:109
 rt.def("/mob/living/carbon/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let D: Value = null, S: Value = null;
+	let D: Value = null;
+	let S: Value = null;
 	for (D of each(this.viruses, T("/datum/disease"))) {
 		if (D.IsSpreadByTouch()) {
 			yield* user.ContractDisease(D);
@@ -213,7 +219,8 @@ rt.def("/mob/living/carbon/proc/attack_paw", function* attack_paw(f: Frame, M: V
 
 // carbon_defense.dm:145
 rt.def("/mob/living/carbon/proc/attack_slime", function* attack_slime(f: Frame, M: Value) {
-	let stunprob: Value = null, power: Value = null;
+	let stunprob: Value = null;
+	let power: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	if (M.powerlevel > 0) {
 		if (prob((stunprob = M.powerlevel * 7 + 10))) {
@@ -238,7 +245,10 @@ rt.def("/mob/living/carbon/proc/attack_slime", function* attack_slime(f: Frame, 
 
 // carbon_defense.dm:167
 rt.def("/mob/living/carbon/proc/dismembering_strike", function* dismembering_strike(f: Frame, attacker: Value, dam_zone: Value) {
-	let affecting: Value = null, things_to_ruin: Value = null, B: Value = null, bodypart: Value = null;
+	let affecting: Value = null;
+	let things_to_ruin: Value = null;
+	let B: Value = null;
+	let bodypart: Value = null;
 	if (!attacker.limb_destroyer) {
 		return dam_zone;
 	}
@@ -279,7 +289,8 @@ rt.def("/mob/living/carbon/proc/blob_act", function* blob_act(f: Frame, B: Value
 
 // carbon_defense.dm:197
 rt.def("/mob/living/carbon/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
-	let X: Value = null, O: Value = null;
+	let X: Value = null;
+	let O: Value = null;
 	for (X of each(this.internal_organs)) {
 		yield* (O = X).emp_act(severity);
 	}
@@ -438,7 +449,9 @@ rt.def("/mob/living/carbon/proc/flash_act", function* flash_act(f: Frame) {
 
 // carbon_defense.dm:307
 rt.def("/mob/living/carbon/proc/soundbang_act", function* soundbang_act(f: Frame, intensity: Value, stun_pwr: Value, damage_pwr: Value, deafen_pwr: Value) {
-	let effect_amount: Value = null, ear_damage: Value = null, deaf: Value = null;
+	let effect_amount: Value = null;
+	let ear_damage: Value = null;
+	let deaf: Value = null;
 	intensity ??= 1;
 	stun_pwr ??= 20;
 	damage_pwr ??= 5;

@@ -15,7 +15,10 @@ rt.type(11246, "/obj/effect/proc_holder/changeling/panacea", "/obj/effect/proc_h
 
 // panacea.dm:11
 rt.def("/obj/effect/proc_holder/changeling/panacea/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let o: Value = null, O: Value = null, C: Value = null, D: Value = null;
+	let o: Value = null;
+	let O: Value = null;
+	let C: Value = null;
+	let D: Value = null;
 	to_chat(user, "<span class='notice'>We cleanse impurities from our form.</span>");
 	let bad_organs: Value = list(user.getorgan(T("/obj/item/organ/body_egg")), user.getorgan(T("/obj/item/organ/zombie_infection")));
 	for (o of each(bad_organs)) {

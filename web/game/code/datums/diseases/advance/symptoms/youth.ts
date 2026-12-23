@@ -15,7 +15,8 @@ rt.type(1026, "/datum/symptom/youth", "/datum/symptom", {
 
 // youth.dm:28
 rt.def("/datum/symptom/youth/proc/Activate", function Activate(f: Frame, A: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	parent_proc();
 	if (prob(GLOB.SYMPTOM_ACTIVATION_PROB * 2)) {
 		if (rt.istype((M = A.affected_mob), T("/mob/living/carbon/human"))) {

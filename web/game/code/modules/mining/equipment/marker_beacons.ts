@@ -47,7 +47,6 @@ rt.def("/obj/item/stack/marker_beacon/proc/update_icon", function update_icon(f:
 // marker_beacons.dm:47
 rt.def("/obj/item/stack/marker_beacon/proc/attack_self", function* attack_self(f: Frame, user: Value) {
 	let M: Value = null;
-	let $1: any;
 	if (!isturf(user.loc)) {
 		to_chat(user, `<span class='warning'>You need more space to place a ${this.singular_name} here.</span>`);
 		return f.dot;
@@ -57,13 +56,7 @@ rt.def("/obj/item/stack/marker_beacon/proc/attack_self", function* attack_self(f
 		return f.dot;
 	}
 	if (!(yield* this.use(1))) return f.dot;
-	let $0: any = user;
-	if (this.amount) {
-		$1 = "a";
-	} else {
-		$1 = "the";
-	}
-	to_chat($0, `<span class='notice'>You activate and anchor ${$1} ${this.singular_name} in place.</span>`);
+	to_chat(user, `<span class='notice'>You activate and anchor ${this.amount ? "a" : "the"} ${this.singular_name} in place.</span>`);
 	playsound(user, rt.rsc("sound/machines/click.ogg"), 50, 1);
 	this.transfer_fingerprints_to((M = (yield* new_(T("/obj/structure/marker_beacon"), user.loc, this.picked_color))));
 	return f.dot;

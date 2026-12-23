@@ -60,7 +60,8 @@ rt.def("/datum/controller/subsystem/proc/beat_take", function beat_take(f: Frame
 	let now: Value = rt.worldTime(f);
 	this.beat_prev = this.beat_last === null ? now - 0.001 : this.beat_last;
 	this.beat_last = now;
-	let from: Value = this.beat_prev / this.beat, to: Value = now / this.beat;
+	let from: Value = this.beat_prev / this.beat;
+	let to: Value = now / this.beat;
 	this.beat_rounds = Math.floor(to);
 	this.beat_turned = Math.floor(to) > Math.floor(from) ? 1 : 0;
 	if (!this.beat_spread) return this.beat_turned ? L.Copy() : list();
@@ -74,7 +75,8 @@ rt.def("/datum/controller/subsystem/proc/beat_take", function beat_take(f: Frame
 // The things of L due at another beat (deciseconds) over the same stretch of game time as this fire's beat_take.
 rt.def("/datum/controller/subsystem/proc/beat_take_also", function beat_take_also(f: Frame, L: Value, beat: Value) {
 	let thing: Value = null;
-	let from: Value = this.beat_prev / beat, to: Value = this.beat_last / beat;
+	let from: Value = this.beat_prev / beat;
+	let to: Value = this.beat_last / beat;
 	let out: Value = list();
 	for (thing of each(L)) {
 		if (beatDue(beatPhase(thing), from, to)) out += thing;
@@ -118,7 +120,8 @@ rt.def("/datum/controller/subsystem/proc/Destroy", function Destroy(f: Frame) {
 
 // subsystem.dm:78
 rt.def("/datum/controller/subsystem/proc/enqueue", function enqueue(f: Frame) {
-	let queue_node_priority: Value = null, queue_node_flags: Value = null;
+	let queue_node_priority: Value = null;
+	let queue_node_flags: Value = null;
 	let SS_priority: Value = this.priority;
 	let SS_flags: Value = this.flags;
 	let queue_node: Value = GLOB.Master.queue_head;
@@ -213,14 +216,13 @@ rt.def("/datum/controller/subsystem/proc/pause", function pause(f: Frame) {
 // subsystem.dm:160
 rt.def("/datum/controller/subsystem/proc/Initialize", function Initialize(f: Frame, start_timeofday: Value) {
 	let $2: any;
-	let $0: any = rt.world().timeofday;
-	let $1: any = 864000;
+	let timeofday: any = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let time: Value = ($0 + $1 * $2 - start_timeofday) / 10;
+	let time: Value = (timeofday + 864000 * $2 - start_timeofday) / 10;
 	let msg: Value = `Initialized ${this.name} subsystem within ${time} second${time == 1 ? "" : "s"}!`;
 	to_chat(rt.world(), `<span class='boldannounce'>${msg}</span>`);
 	log_world(msg);

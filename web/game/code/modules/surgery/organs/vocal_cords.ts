@@ -52,7 +52,9 @@ rt.def("/datum/action/item_action/organ_action/use/adamantine_vocal_cords/proc/T
 
 // vocal_cords.dm:47
 rt.def("/obj/item/organ/vocal_cords/adamantine/proc/handle_speech", function handle_speech(f: Frame, message: Value) {
-	let m: Value = null, C: Value = null, link: Value = null;
+	let m: Value = null;
+	let C: Value = null;
+	let link: Value = null;
 	let msg: Value = `<span class='resonate'><span class='name'>${this.owner.real_name}</span> <span class='message'>resonates, "${message}"</span></span>`;
 	for (m of each(GLOB.player_list)) {
 		if (rt.istype(m, T("/mob/living/carbon"))) {
@@ -173,8 +175,25 @@ rt.def("/obj/item/organ/vocal_cords/colossus/proc/speak_with", function* speak_w
 
 // vocal_cords.dm:130
 rt.def("/proc/voice_of_god", function* voice_of_god(f: Frame, message: Value, user: Value, span_list: Value, base_multiplier: Value) {
-	let L: Value = null, H: Value = null, found_string: Value = null, V: Value = null, L_7: Value = null, devilinfo: Value = null, start: Value = null, C: Value = null, H_6: Value = null, throwtarget: Value = null, S: Value = null, direction: Value = null, i: Value = null, V_8: Value = null, L_9: Value = null, chair: Value = null;
-	let $0: any, $1: any, $e: any;
+	let L: Value = null;
+	let H: Value = null;
+	let found_string: Value = null;
+	let V: Value = null;
+	let L_7: Value = null;
+	let devilinfo: Value = null;
+	let start: Value = null;
+	let C: Value = null;
+	let H_6: Value = null;
+	let throwtarget: Value = null;
+	let S: Value = null;
+	let direction: Value = null;
+	let i: Value = null;
+	let V_8: Value = null;
+	let L_9: Value = null;
+	let chair: Value = null;
+	let Ref: Value = null;
+	let Dir: Value = null;
+	let $e: any;
 	base_multiplier ??= 1;
 	let cooldown: Value = 0;
 	if (!user || !user.can_speak() || user.stat) {
@@ -388,14 +407,14 @@ rt.def("/proc/voice_of_god", function* voice_of_god(f: Frame, message: Value, us
 		while (i <= 5 * power_multiplier) {
 			V_8 = null;
 			for (V_8 of each(listeners)) {
-				$0 = (L_9 = V_8);
+				Ref = (L_9 = V_8);
 				if (direction) {
 
-					$1 = direction;
+					Dir = direction;
 				} else {
-					$1 = pick(GLOB.cardinal);
+					Dir = pick(GLOB.cardinal);
 				}
-				yield* step($0, $1);
+				yield* step(Ref, Dir);
 			}
 			yield* sleep(10);
 			i++;

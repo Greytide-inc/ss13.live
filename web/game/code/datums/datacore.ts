@@ -74,7 +74,8 @@ rt.def("/datum/datacore/proc/createCrimeEntry", function createCrimeEntry(f: Fra
 
 // datacore.dm:48
 rt.def("/datum/datacore/proc/addMinorCrime", function addMinorCrime(f: Frame, id: Value, crime: Value) {
-	let R: Value = null, crimes: Value = null;
+	let R: Value = null;
+	let crimes: Value = null;
 	id ??= "";
 	for (R of each(this.security, T("/datum/data/record"))) {
 		if (rt.index(R.fields, "id") == id) {
@@ -88,7 +89,9 @@ rt.def("/datum/datacore/proc/addMinorCrime", function addMinorCrime(f: Frame, id
 
 // datacore.dm:55
 rt.def("/datum/datacore/proc/removeMinorCrime", function removeMinorCrime(f: Frame, id: Value, cDataId: Value) {
-	let R: Value = null, crimes: Value = null, crime: Value = null;
+	let R: Value = null;
+	let crimes: Value = null;
+	let crime: Value = null;
 	for (R of each(this.security, T("/datum/data/record"))) {
 		if (rt.index(R.fields, "id") == id) {
 			crimes = rt.index(R.fields, "mi_crim");
@@ -106,7 +109,9 @@ rt.def("/datum/datacore/proc/removeMinorCrime", function removeMinorCrime(f: Fra
 
 // datacore.dm:64
 rt.def("/datum/datacore/proc/removeMajorCrime", function removeMajorCrime(f: Frame, id: Value, cDataId: Value) {
-	let R: Value = null, crimes: Value = null, crime: Value = null;
+	let R: Value = null;
+	let crimes: Value = null;
+	let crime: Value = null;
 	for (R of each(this.security, T("/datum/data/record"))) {
 		if (rt.index(R.fields, "id") == id) {
 			crimes = rt.index(R.fields, "ma_crim");
@@ -124,7 +129,8 @@ rt.def("/datum/datacore/proc/removeMajorCrime", function removeMajorCrime(f: Fra
 
 // datacore.dm:73
 rt.def("/datum/datacore/proc/addMajorCrime", function addMajorCrime(f: Frame, id: Value, crime: Value) {
-	let R: Value = null, crimes: Value = null;
+	let R: Value = null;
+	let crimes: Value = null;
 	id ??= "";
 	for (R of each(this.security, T("/datum/data/record"))) {
 		if (rt.index(R.fields, "id") == id) {
@@ -160,8 +166,11 @@ rt.def("/datum/datacore/proc/manifest_modify", function manifest_modify(f: Frame
 
 // datacore.dm:91
 rt.def("/datum/datacore/proc/get_manifest", function get_manifest(f: Frame, monochrome: Value, OOC: Value) {
-	let t: Value = null, name: Value = null, rank: Value = null, department: Value = null, name_11: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let t: Value = null;
+	let name: Value = null;
+	let rank: Value = null;
+	let department: Value = null;
+	let name_11: Value = null;
 	let heads: Value = list();
 	let sec: Value = list();
 	let eng: Value = list();
@@ -171,27 +180,7 @@ rt.def("/datum/datacore/proc/get_manifest", function get_manifest(f: Frame, mono
 	let civ: Value = list();
 	let bot: Value = list();
 	let misc: Value = list();
-	if (monochrome) {
-		$0 = "black";
-	} else {
-		$0 = "#DEF; background-color:white; color:black";
-	}
-	if (monochrome) {
-		$1 = "border-top-width: 3px";
-	} else {
-		$1 = "background-color: #48C; color:white";
-	}
-	if (monochrome) {
-		$2 = "border-top-width: 1px";
-	} else {
-		$2 = "background-color: #488;";
-	}
-	if (monochrome) {
-		$3 = "border-top-width: 2px";
-	} else {
-		$3 = "background-color: #DEF";
-	}
-	let dat: Value = `\n\t<head><style>\n\t\t.manifest {border-collapse:collapse;}\n\t\t.manifest td, th {border:1px solid ${$0}; padding:.25em}\n\t\t.manifest th {height: 2em; ${$1}}\n\t\t.manifest tr.head th { ${$2} }\n\t\t.manifest td:first-child {text-align:right}\n\t\t.manifest tr.alt td {${$3}}\n\t</style></head>\n\t<table class="manifest" width='350px'>\n\t<tr class='head'><th>Name</th><th>Rank</th></tr>\n\t`;
+	let dat: Value = `\n\t<head><style>\n\t\t.manifest {border-collapse:collapse;}\n\t\t.manifest td, th {border:1px solid ${monochrome ? "black" : "#DEF; background-color:white; color:black"}; padding:.25em}\n\t\t.manifest th {height: 2em; ${monochrome ? "border-top-width: 3px" : "background-color: #48C; color:white"}}\n\t\t.manifest tr.head th { ${monochrome ? "border-top-width: 1px" : "background-color: #488;"} }\n\t\t.manifest td:first-child {text-align:right}\n\t\t.manifest tr.alt td {${monochrome ? "border-top-width: 2px" : "background-color: #DEF"}}\n\t</style></head>\n\t<table class="manifest" width='350px'>\n\t<tr class='head'><th>Name</th><th>Rank</th></tr>\n\t`;
 	let even: Value = 0;
 	for (t of each(GLOB.data_core.general, T("/datum/data/record"))) {
 		name = rt.index(t.fields, "name");
@@ -309,7 +298,15 @@ rt.def("/datum/datacore/proc/get_manifest", function get_manifest(f: Frame, mono
 
 // datacore.dm:199
 rt.def("/datum/datacore/proc/manifest_inject", function* manifest_inject(f: Frame, H: Value, C: Value) {
-	let assignment: Value = null, id: Value = null, image: Value = null, photo_front: Value = null, photo_side: Value = null, G: Value = null, M: Value = null, S: Value = null, L: Value = null;
+	let assignment: Value = null;
+	let id: Value = null;
+	let image: Value = null;
+	let photo_front: Value = null;
+	let photo_side: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let L: Value = null;
 	if (H.mind && H.mind.assigned_role != H.mind.special_role) {
 		if (H.mind.assigned_role) {
 			assignment = H.mind.assigned_role;

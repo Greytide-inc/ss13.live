@@ -199,7 +199,8 @@ rt.def("/datum/reagent/consumable/frostoil/proc/on_mob_life", function* on_mob_l
 
 // food_reagents.dm:197
 rt.def("/datum/reagent/consumable/frostoil/proc/reaction_turf", function* reaction_turf(f: Frame, _T: Value, reac_volume: Value) {
-	let M: Value = null, OT: Value = null;
+	let M: Value = null;
+	let OT: Value = null;
 	if (reac_volume >= 5) {
 		for (M of each(_T, T("/mob/living/simple_animal/slime"))) {
 			yield* M.adjustToxLoss(rand(15, 30));
@@ -222,7 +223,8 @@ rt.type(3497, "/datum/reagent/consumable/condensedcapsaicin", "/datum/reagent/co
 
 // food_reagents.dm:214
 rt.def("/datum/reagent/consumable/condensedcapsaicin/proc/reaction_mob", function* reaction_mob(f: Frame, M: Value, method: Value, reac_volume: Value) {
-	let safe_thing: Value = null, H: Value = null;
+	let safe_thing: Value = null;
+	let H: Value = null;
 	method ??= TOUCH;
 	if (!rt.istype(M, T("/mob/living/carbon/human")) && !rt.istype(M, T("/mob/living/carbon/monkey"))) {
 		return f.dot;
@@ -421,7 +423,8 @@ rt.type(3503, "/datum/reagent/consumable/cornoil", "/datum/reagent/consumable", 
 
 // food_reagents.dm:388
 rt.def("/datum/reagent/consumable/cornoil/proc/reaction_turf", function* reaction_turf(f: Frame, _T: Value, reac_volume: Value) {
-	let hotspot: Value = null, lowertemp: Value = null;
+	let hotspot: Value = null;
+	let lowertemp: Value = null;
 	if (!rt.istype(_T, T("/turf/open"))) {
 		return f.dot;
 	}

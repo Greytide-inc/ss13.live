@@ -216,9 +216,7 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/ui_data", function ui_data(f:
 	rt.setAt((data = list()), "on", this.on);
 	rt.setAt(data, "locked", this.locked);
 	rt.setAt(data, "siliconUser", user.has_unlimited_silicon_privilege);
-	let $0: any = data;
-	let $1: any = "mode";
-	rt.setAt($0, $1, this.mode ? rt.index(this.mode_name, this.mode) : "Ready");
+	rt.setAt(data, "mode", this.mode ? rt.index(this.mode_name, this.mode) : "Ready");
 	rt.setAt(data, "modeStatus", "");
 	if (this.mode === BOT_IDLE || this.mode === BOT_DELIVER || this.mode === BOT_GO_HOME) {
 		rt.setAt(data, "modeStatus", "good");
@@ -267,7 +265,9 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/ui_act", function* ui_act(f: 
 
 // mulebot.dm:218
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/bot_control", function* bot_control(f: Frame, command: Value, user: Value, pda: Value) {
-	let new_dest: Value = null, new_id: Value = null, new_home: Value = null;
+	let new_dest: Value = null;
+	let new_id: Value = null;
+	let new_home: Value = null;
 	pda ??= 0;
 	if (pda && this.wires.is_cut("Recieve")) {
 		return f.dot;
@@ -319,7 +319,6 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/bot_control", function* bot_c
 // mulebot.dm:260
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/get_controls", function get_controls(f: Frame, user: Value) {
 	let dat: Value = null;
-	let $0: any, $1: any;
 	let ai: Value = (rt.istype(user, T("/mob/living/silicon")) ? 1 : 0);
 	dat += "<h3>Multiple Utility Load Effector Mk. V</h3>";
 	dat += `<b>ID:</b> ${this.suffix}<BR>`;
@@ -354,27 +353,9 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/get_controls", function get_c
 		dat += fmt("<A href='byond://?src=＃;op=destination'>Set Destination</A><BR>", [this]);
 		dat += fmt("<A href='byond://?src=＃;op=setid'>Set Bot ID</A><BR>", [this]);
 		dat += fmt("<A href='byond://?src=＃;op=sethome'>Set Home</A><BR>", [this]);
-		$0 = this;
-		if (this.auto_return) {
-			$1 = "On";
-		} else {
-			$1 = "Off";
-		}
-		dat += fmt("<A href='byond://?src=＃;op=autoret'>Toggle Auto Return Home</A> (＀)<BR>", [$0, $1]);
-		$0 = this;
-		if (this.auto_pickup) {
-			$1 = "On";
-		} else {
-			$1 = "Off";
-		}
-		dat += fmt("<A href='byond://?src=＃;op=autopick'>Toggle Auto Pickup Crate</A> (＀)<BR>", [$0, $1]);
-		$0 = this;
-		if (this.report_delivery) {
-			$1 = "On";
-		} else {
-			$1 = "Off";
-		}
-		dat += fmt("<A href='byond://?src=＃;op=report'>Toggle Delivery Reporting</A> (＀)<BR>", [$0, $1]);
+		dat += fmt("<A href='byond://?src=＃;op=autoret'>Toggle Auto Return Home</A> (＀)<BR>", [this, this.auto_return ? "On" : "Off"]);
+		dat += fmt("<A href='byond://?src=＃;op=autopick'>Toggle Auto Pickup Crate</A> (＀)<BR>", [this, this.auto_pickup ? "On" : "Off"]);
+		dat += fmt("<A href='byond://?src=＃;op=report'>Toggle Delivery Reporting</A> (＀)<BR>", [this, this.report_delivery ? "On" : "Off"]);
 		if (this.load) {
 			dat += fmt("<A href='byond://?src=＃;op=unload'>Unload Now</A><BR>", [this]);
 		}
@@ -417,7 +398,8 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/MouseDrop_T", function* Mouse
 
 // mulebot.dm:339
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/load", function* load(f: Frame, AM: Value) {
-	let CRATE: Value = null, O: Value = null;
+	let CRATE: Value = null;
+	let O: Value = null;
 	if (this.load || AM.anchored) {
 		return f.dot;
 	}
@@ -481,7 +463,8 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/post_buckle_mob", function po
 
 // mulebot.dm:396
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/unload", function* unload(f: Frame, dirn: Value) {
-	let _T: Value = null, newT: Value = null;
+	let _T: Value = null;
+	let newT: Value = null;
 	if (!this.load) {
 		return f.dot;
 	}
@@ -556,7 +539,11 @@ rt.tail("/mob/living/simple_animal/bot/mulebot/proc/handle_automated_action: spa
 
 // mulebot.dm:457
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/process_bot", function* process_bot(f: Frame) {
-	let next: Value = null, B: Value = null, newdir: Value = null, oldloc: Value = null, moved: Value = null;
+	let next: Value = null;
+	let B: Value = null;
+	let newdir: Value = null;
+	let oldloc: Value = null;
+	let moved: Value = null;
 	if (!this.on || this.client) {
 		return f.dot;
 	}
@@ -707,7 +694,8 @@ rt.tail("/mob/living/simple_animal/bot/mulebot/proc/start_home: spawn at modules
 
 // mulebot.dm:590
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/at_target", function* at_target(f: Frame) {
-	let AM: Value = null, A: Value = null;
+	let AM: Value = null;
+	let A: Value = null;
 	if (!this.reached_target) {
 		this.radio_channel = "Supply";
 		this.audible_message(`${this} makes a chiming sound!`, "<span class='italics'>You hear a chime.</span>");
@@ -774,7 +762,8 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/Bump", function* Bump(f: Fram
 
 // mulebot.dm:651
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/RunOver", function* RunOver(f: Frame, H: Value) {
-	let _T: Value = null, blood_dna: Value = null;
+	let _T: Value = null;
+	let blood_dna: Value = null;
 	add_logs(this, H, "run over", null, `(DAMTYPE: ${uppertext("brute")})`);
 	H.visible_message(`<span class='danger'>${this} drives over ${H}!</span>`, `<span class='userdanger'>${this} drives over you!<span>`);
 	playsound(this.loc, rt.rsc("sound/effects/splat.ogg"), 50, 1);
@@ -805,7 +794,8 @@ rt.def("/mob/living/simple_animal/bot/mulebot/proc/relaymove", function* relaymo
 
 // mulebot.dm:682
 rt.def("/mob/living/simple_animal/bot/mulebot/proc/get_nav", function* get_nav(f: Frame) {
-	let NB: Value = null, direction: Value = null;
+	let NB: Value = null;
+	let direction: Value = null;
 	if (!this.on || this.wires.is_cut("Beacon")) {
 		return f.dot;
 	}

@@ -7,7 +7,6 @@ const { fmt } = rt;
 rt.type(4201, "/datum/station_goal", "/datum", {
 	name: "Generic Goal",
 	weight: 1,
-	required_crew: 10,
 	gamemode_blacklist: null,
 	completed: 0,
 	report_message: "Complete this goal.",

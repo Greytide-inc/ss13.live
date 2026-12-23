@@ -77,7 +77,9 @@ rt.def("/obj/structure/destructible/clockwork/cache/proc/process", function* pro
 
 // tinkerers_cache.dm:57
 rt.def("/obj/structure/destructible/clockwork/cache/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let C: Value = null, S: Value = null, i: Value = null;
+	let C: Value = null;
+	let S: Value = null;
+	let i: Value = null;
 	if (!is_servant_of_ratvar(user)) {
 		return (yield* parent_proc());
 	}
@@ -125,21 +127,12 @@ rt.def("/obj/structure/destructible/clockwork/cache/proc/update_anchored", funct
 // tinkerers_cache.dm:92
 rt.def("/obj/structure/destructible/clockwork/cache/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
 	let temp_time: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
 	yield* parent_proc();
 	if (!is_servant_of_ratvar(user)) return f.dot;
 	if (this.linkedwall) {
 		if (this.wall_generation_cooldown > rt.worldTime(f)) {
 			temp_time = (this.wall_generation_cooldown - rt.worldTime(f)) * 0.1;
-			$0 = user;
-			$1 = this;
-			$2 = temp_time;
-			if (temp_time == 1) {
-				$3 = "";
-			} else {
-				$3 = "s";
-			}
-			to_chat($0, `<span class='alloy'>${$1} will produce a component in <b>${$2}</b> second${$3}.</span>`);
+			to_chat(user, `<span class='alloy'>${this} will produce a component in <b>${temp_time}</b> second${(temp_time == 1) ? "" : "s"}.</span>`);
 		} else {
 			to_chat(user, `<span class='brass'>${this} is about to produce a component!</span>`);
 		}
@@ -154,7 +147,8 @@ rt.def("/obj/structure/destructible/clockwork/cache/proc/attack_hand", function*
 // tinkerers_cache.dm:106
 rt.def("/obj/structure/destructible/clockwork/cache/proc/examine", function examine(f: Frame, user: Value) {
 	let i: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let component_span: Value = null;
+	let component_name: Value = null;
 	parent_proc();
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
 	if (this.linkedwall) {
@@ -164,15 +158,9 @@ rt.def("/obj/structure/destructible/clockwork/cache/proc/examine", function exam
 	}
 	to_chat(user, "<b>Stored components:</b>");
 	for (i of each(GLOB.clockwork_component_cache)) {
-		$0 = user;
-		$1 = get_component_span(i);
-		$2 = get_component_name(i);
-		if (i != "replicant_alloy") {
-			$3 = "s";
-		} else {
-			$3 = "";
-		}
-		to_chat($0, `<span class='${$1}_small'><i>${$2}${$3}:</i> <b>${rt.index(GLOB.clockwork_component_cache, i)}</b></span>`);
+		component_span = get_component_span(i);
+		component_name = get_component_name(i);
+		to_chat(user, `<span class='${component_span}_small'><i>${component_name}${(i != "replicant_alloy") ? "s" : ""}:</i> <b>${rt.index(GLOB.clockwork_component_cache, i)}</b></span>`);
 	}
 	return f.dot;
 }, false);

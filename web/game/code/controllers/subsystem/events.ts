@@ -44,7 +44,8 @@ rt.def("/datum/controller/subsystem/events/proc/<init>", function _init_(f: Fram
 
 // events.dm:18
 rt.def("/datum/controller/subsystem/events/proc/Initialize", function* Initialize(f: Frame, time: Value, zlevel: Value) {
-	let type: Value = null, E: Value = null;
+	let type: Value = null;
+	let E: Value = null;
 	for (type of each(typesof(T("/datum/round_event_control")))) {
 		if (!(E = (yield* new_(type))).typepath) {
 			continue;
@@ -97,7 +98,8 @@ rt.def("/datum/controller/subsystem/events/proc/reschedule", function reschedule
 
 // events.dm:59
 rt.def("/datum/controller/subsystem/events/proc/spawnEvent", function* spawnEvent(f: Frame) {
-	let E: Value = null, res: Value = null;
+	let E: Value = null;
+	let res: Value = null;
 	if (!GLOB.config.allow_random_events) {
 		return f.dot;
 	}
@@ -164,7 +166,8 @@ rt.def("/client/proc/forceEvent", function* forceEvent(f: Frame) {
 
 // events.dm:129
 rt.def("/datum/admins/proc/forceEvent", function* forceEvent(f: Frame) {
-	let E: Value = null, popup: Value = null;
+	let E: Value = null;
+	let popup: Value = null;
 	let dat: Value = "";
 	let normal: Value = "";
 	let magic: Value = "";
@@ -187,7 +190,8 @@ rt.def("/datum/admins/proc/forceEvent", function* forceEvent(f: Frame) {
 
 // events.dm:172
 rt.def("/datum/controller/subsystem/events/proc/getHoliday", function* getHoliday(f: Frame) {
-	let H: Value = null, holiday: Value = null;
+	let H: Value = null;
+	let holiday: Value = null;
 	if (!GLOB.config.allow_holidays) {
 		return f.dot;
 	}
@@ -216,14 +220,8 @@ rt.def("/datum/controller/subsystem/events/proc/getHoliday", function* getHolida
 
 // events.dm:198
 rt.def("/datum/controller/subsystem/events/proc/toggleWizardmode", function toggleWizardmode(f: Frame) {
-	let $0: any;
 	this.wizardmode = (!this.wizardmode ? 1 : 0);
-	if (this.wizardmode) {
-		$0 = `enabled, events will occur every ${GLOB.SSevents.frequency_lower / 600} to ${GLOB.SSevents.frequency_upper / 600} minutes`;
-	} else {
-		$0 = "disabled";
-	}
-	message_admins(`Summon Events has been ${$0}!`);
+	message_admins(`Summon Events has been ${this.wizardmode ? `enabled, events will occur every ${GLOB.SSevents.frequency_lower / 600} to ${GLOB.SSevents.frequency_upper / 600} minutes` : "disabled"}!`);
 	log_game(`Summon Events was ${this.wizardmode ? "enabled" : "disabled"}!`);
 	return f.dot;
 });

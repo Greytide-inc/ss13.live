@@ -20,7 +20,6 @@ rt.type(10209, "/obj/machinery/door", "/obj/machinery", {
 	safe: 1,
 	locked: 0,
 	assemblytype: null,
-	auto_close: null,
 	spark_system: null,
 	damage_deflection: 10,
 	real_explosion_block: null,
@@ -81,7 +80,9 @@ rt.def("/obj/machinery/door/proc/Destroy", function* Destroy(f: Frame) {
 
 // door.dm:67
 rt.def("/obj/machinery/door/proc/Bumped", function* Bumped(f: Frame, AM: Value) {
-	let B: Value = null, M: Value = null, mecha: Value = null;
+	let B: Value = null;
+	let M: Value = null;
+	let mecha: Value = null;
 	if (this.operating || this.emagged) {
 		return f.dot;
 	}
@@ -410,7 +411,9 @@ rt.def("/obj/machinery/door/proc/CheckForMobs", function* CheckForMobs(f: Frame)
 
 // door.dm:296
 rt.def("/obj/machinery/door/proc/crush", function* crush(f: Frame) {
-	let L: Value = null, location: Value = null, M: Value = null;
+	let L: Value = null;
+	let location: Value = null;
+	let M: Value = null;
 	for (L of each(rt.getStep(f, this, 0), T("/mob/living"))) {
 		L.visible_message(`<span class='warning'>${this} closes on ${L}, crushing them!</span>`, `<span class='userdanger'>${this} closes on you and crushes you!</span>`);
 		if (rt.istype(L, T("/mob/living/carbon/alien"))) {

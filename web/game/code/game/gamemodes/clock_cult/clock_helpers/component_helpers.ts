@@ -21,7 +21,9 @@ rt.def("/proc/generate_cache_component", function* generate_cache_component(f: F
 
 // component_helpers.dm:14
 rt.def("/proc/get_weighted_component_id", function get_weighted_component_id(f: Frame, storage_slab: Value) {
-	let i: Value = null, G: Value = null, i_1: Value = null;
+	let i: Value = null;
+	let G: Value = null;
+	let i_1: Value = null;
 	let $e: any;
 	f.dot = list();
 	if (storage_slab) {

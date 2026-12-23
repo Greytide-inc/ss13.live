@@ -14,12 +14,10 @@ rt.type(9389, "/obj/item/device/flightpack", "/obj/item/device", {
 	wearer: null,
 	slowdown_ground: 1,
 	slowdown_air: 0,
-	slowdown_brake: 1,
 	flight: 0,
 	flight_passflags: 1,
 	powersetting: 1,
 	powersetting_high: 3,
-	powersetting_low: 1,
 	override_safe: 0,
 	boost: 0,
 	boost_maxcharge: 30,
@@ -32,7 +30,6 @@ rt.type(9389, "/obj/item/device/flightpack", "/obj/item/device", {
 	momentum_y: 0,
 	momentum_max: 500,
 	momentum_impact_coeff: 0.5,
-	momentum_impact_loss: 50,
 	momentum_crash_coeff: 0.8,
 	momentum_drift_coeff: 0.04,
 	momentum_speed: 0,
@@ -61,7 +58,6 @@ rt.type(9389, "/obj/item/device/flightpack", "/obj/item/device", {
 	emp_disable_threshold: 3,
 	emp_disabled: 0,
 	crash_damage: 0,
-	crash_damage_low: 1,
 	crash_damage_high: 2.5,
 	crash_disable_threshold: 5,
 	crash_heal_amount: 0.06,
@@ -301,9 +297,10 @@ rt.def("/obj/item/device/flightpack/proc/wearer_movement", function wearer_movem
 
 // flightsuit.dm:263
 rt.def("/obj/item/device/flightpack/proc/momentum_drift", function* momentum_drift(f: Frame) {
-	let i: Value = null, oldturf: Value = null;
+	let i: Value = null;
+	let oldturf: Value = null;
 	let $e: any;
-	if (!this.flight) {
+	if (!this.flight || !this.wearer) { // tg_js: no wearer read null.pulling
 		return 0;
 	}
 	if (this.wearer.pulling) {
@@ -374,7 +371,9 @@ rt.def("/obj/item/device/flightpack/proc/momentum_decay", function momentum_deca
 
 // flightsuit.dm:313
 rt.def("/obj/item/device/flightpack/proc/check_conditions", function* check_conditions(f: Frame) {
-	let _T: Value = null, gas: Value = null, envpressure: Value = null;
+	let _T: Value = null;
+	let gas: Value = null;
+	let envpressure: Value = null;
 	if (this.suit) {
 		if (this.wearer) {
 			if (this.wearer.has_gravity()) {
@@ -416,9 +415,10 @@ rt.def("/obj/item/device/flightpack/proc/check_conditions", function* check_cond
 
 // flightsuit.dm:341
 rt.def("/obj/item/device/flightpack/proc/update_slowdown", function update_slowdown(f: Frame) {
-	if (!this.flight) {
+	if (!this.suit) {
+		// tg_js: no suit linked (also at start with flight processing off) was a runtime
+	} else if (!this.flight) {
 		this.suit.slowdown = this.slowdown_ground;
-		return f.dot;
 	} else {
 		this.suit.slowdown = this.slowdown_air;
 	}
@@ -567,7 +567,10 @@ rt.def("/obj/item/device/flightpack/proc/userknockback", function* userknockback
 
 // flightsuit.dm:450
 rt.def("/obj/item/device/flightpack/proc/flight_impact", function* flight_impact(f: Frame, unmovablevictim: Value, crashdir: Value) {
-	let L: Value = null, S: Value = null, D: Value = null, victim: Value = null;
+	let L: Value = null;
+	let S: Value = null;
+	let D: Value = null;
+	let victim: Value = null;
 	if (unmovablevictim == this.wearer || this.crashing || this.processing_mode == 0) {
 		return 0;
 	}
@@ -653,7 +656,7 @@ rt.def("/obj/item/device/flightpack/proc/flight_impact", function* flight_impact
 	}
 	if (damage) {
 		yield* this.crash_damage(density, anchored, this.momentum_speed, unmovablevictim.name);
-		yield* this.userknockback(density, anchored, this.momentum_speed, this.dir);
+		yield* this.userknockback(density, anchored, this.momentum_speed, crashdir); // tg_js: tg used the pack's own facing (tg's own)
 		yield* this.losecontrol({ knockdown: 0, move: 0 });
 	}
 	this.crashing = 0;
@@ -738,14 +741,15 @@ rt.def("/obj/item/device/flightpack/proc/mobknockback", function* mobknockback(f
 
 // flightsuit.dm:579
 rt.def("/obj/item/device/flightpack/proc/victimknockback", function* victimknockback(f: Frame, victim: Value, power: Value, direction: Value) {
-	let i: Value = null, O: Value = null;
+	let i: Value = null;
+	let O: Value = null;
 	let $e: any;
 	if (!victim) {
 		return 0;
 	}
 	let knockback: Value = 0;
 	let damage: Value = 0;
-	knockback -= this.density * 2;
+	knockback -= victim.density * 2; // tg_js: tg read the pack's own density (always 0), so dense things flew twice as far (tg's own)
 	knockback += power;
 	knockback += this.part_manip.rating / 2;
 	knockback += this.part_bin.rating / 2;
@@ -794,8 +798,8 @@ rt.def("/obj/item/device/flightpack/proc/losecontrol", function* losecontrol(f: 
 		this.calculate_momentum_speed();
 	}
 	this.usermessage("Warning: Control system not responding. Deactivating!", 3);
-	this.wearer.visible_message(`<span class='warning'>${this.wearer}'s flight suit abruptly shuts off and they lose control!</span>`);
-	if (this.wearer) {
+	if (this.wearer) { // tg_js: tg read the wearer before this check
+		this.wearer.visible_message(`<span class='warning'>${this.wearer}'s flight suit abruptly shuts off and they lose control!</span>`);
 		if (move) {
 			while (this.momentum_x != 0 || this.momentum_y != 0) {
 				yield* sleep(2);
@@ -821,10 +825,13 @@ rt.def("/obj/item/device/flightpack/proc/enable_flight", function* enable_flight
 	forced ??= 0;
 	if (!this.suit) {
 		this.usermessage("Warning: Flightpack not linked to compatible flight-suit mount!", 2);
+		return 0; // tg_js: tg warned and went on (callers ignore the return)
 	}
 	if (this.disabled) {
 		this.usermessage("Internal systems recalibrating. Unable to safely proceed.", 2);
+		return 0;
 	}
+	if (!this.wearer) return 0;
 	(rt.modField(f, this.wearer, "movement_type", 2, rt.bitOr));
 	(rt.modField(f, this.wearer, "pass_flags", this.flight_passflags, rt.bitOr));
 	this.usermessage("ENGAGING FLIGHT ENGINES.");
@@ -1257,32 +1264,9 @@ rt.def("/obj/item/clothing/suit/space/hardsuit/flightsuit/proc/usermessage", fun
 
 // flightsuit.dm:945
 rt.def("/obj/item/clothing/suit/space/hardsuit/flightsuit/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any, $2: any, $3: any;
 	parent_proc();
-	let $0: any = user;
-	if (this.locked) {
-		$1 = "LOCKED";
-	} else {
-		$1 = "UNLOCKED";
-	}
-	to_chat($0, `<span class='boldnotice'>SUIT: ${$1}</span>`);
-	$0 = user;
-	if (this.deployedpack) {
-		$1 = "ENGAGED";
-	} else {
-		$1 = "DISENGAGED";
-	}
-	if (this.deployedshoes) {
-		$2 = "ENGAGED";
-	} else {
-		$2 = "DISENGAGED";
-	}
-	if (this.suittoggled) {
-		$3 = "ENGAGED";
-	} else {
-		$3 = "DISENGAGED";
-	}
-	to_chat($0, `<span class='boldnotice'>FLIGHTPACK: ${$1} FLIGHTSHOES : ${$2} HELMET : ${$3}</span>`);
+	to_chat(user, `<span class='boldnotice'>SUIT: ${this.locked ? "LOCKED" : "UNLOCKED"}</span>`);
+	to_chat(user, `<span class='boldnotice'>FLIGHTPACK: ${this.deployedpack ? "ENGAGED" : "DISENGAGED"} FLIGHTSHOES : ${this.deployedshoes ? "ENGAGED" : "DISENGAGED"} HELMET : ${this.suittoggled ? "ENGAGED" : "DISENGAGED"}</span>`);
 	to_chat(user, `<span class='boldnotice'>Its maintainence panel is ${this.maint_panel ? "OPEN" : "CLOSED"}</span>`);
 	return f.dot;
 }, false);
@@ -1613,7 +1597,12 @@ rt.def("/obj/item/clothing/suit/space/hardsuit/flightsuit/proc/attach_shoes", fu
 
 // flightsuit.dm:1168
 rt.def("/obj/item/clothing/suit/space/hardsuit/flightsuit/proc/attackby", function* attackby(f: Frame, I: Value, wearer: Value, params: Value) {
-	let inputlist: Value = null, input: Value = null, F: Value = null, addmsg: Value = null, addmsglist: Value = null, S: Value = null;
+	let inputlist: Value = null;
+	let input: Value = null;
+	let F: Value = null;
+	let addmsg: Value = null;
+	let addmsglist: Value = null;
+	let S: Value = null;
 	this.user = wearer;
 	if (this == this.user.get_item_by_slot(slot_wear_suit)) {
 		this.usermessage("You can not perform any service without taking the suit off!", 1);
@@ -1741,7 +1730,8 @@ rt.def("/obj/item/clothing/head/helmet/space/hardsuit/flightsuit/proc/<init>", f
 
 // flightsuit.dm:1257
 rt.def("/obj/item/clothing/head/helmet/space/hardsuit/flightsuit/proc/equipped", function* equipped(f: Frame, wearer: Value, slot: Value) {
-	let hudtype: Value = null, H: Value = null;
+	let hudtype: Value = null;
+	let H: Value = null;
 	yield* parent_proc();
 	for (hudtype of each(this.datahuds)) {
 		(H = rt.index(GLOB.huds, hudtype)).add_hud_to(wearer);
@@ -1751,7 +1741,8 @@ rt.def("/obj/item/clothing/head/helmet/space/hardsuit/flightsuit/proc/equipped",
 
 // flightsuit.dm:1263
 rt.def("/obj/item/clothing/head/helmet/space/hardsuit/flightsuit/proc/dropped", function* dropped(f: Frame, wearer: Value) {
-	let hudtype: Value = null, H: Value = null;
+	let hudtype: Value = null;
+	let H: Value = null;
 	yield* parent_proc();
 	for (hudtype of each(this.datahuds)) {
 		(H = rt.index(GLOB.huds, hudtype)).remove_hud_from(wearer);

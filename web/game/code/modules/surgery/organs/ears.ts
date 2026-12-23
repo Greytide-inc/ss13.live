@@ -19,22 +19,22 @@ rt.type(9516, "/obj/item/organ/ears", "/obj/item/organ", {
 // ears.dm:21
 rt.def("/obj/item/organ/ears/proc/on_life", function on_life(f: Frame) {
 	let C: Value = null;
-	let $0: any;
+	let ears: Value;
 	if (!rt.istype(this.owner, T("/mob/living/carbon"))) {
 		return f.dot;
 	}
 	if (rt.bitAnd((C = this.owner).disabilities, 4)) {
 		this.deaf = max(this.deaf, 1);
 	} else {
-		$0 = C.ears;
-		if ($0) {
+		ears = C.ears;
+		if (ears) {
 			if (C.ears.secondary_flags) {
-				$0 = rt.index(C.ears.secondary_flags, "heals_ears");
+				ears = rt.index(C.ears.secondary_flags, "heals_ears");
 			} else {
-				$0 = 0;
+				ears = 0;
 			}
 		}
-		if ($0) {
+		if (ears) {
 			this.deaf = max(this.deaf - 1, 1);
 			this.ear_damage = max(this.ear_damage - 0.1, 0);
 		}

@@ -125,7 +125,10 @@ rt.def("/turf/open/proc/update_visuals", function update_visuals(f: Frame) {
 
 // LINDA_turf_tile.dm:115
 rt.def("/turf/open/proc/tile_graphic", function tile_graphic(f: Frame) {
-	let id: Value = null, gas: Value = null, gas_meta: Value = null, gas_overlay: Value = null;
+	let id: Value = null;
+	let gas: Value = null;
+	let gas_meta: Value = null;
+	let gas_overlay: Value = null;
 	f.dot = new_(T("/list"));
 	if (!this.air) return f.dot;
 	let gases: Value = this.air.gases;
@@ -147,7 +150,19 @@ rt.def("/turf/proc/process_cell", function process_cell(f: Frame, fire_count: Va
 
 // LINDA_turf_tile.dm:141
 rt.def("/turf/open/proc/process_cell", function* process_cell(f: Frame, fire_count: Value) {
-	let planet_atmos: Value = null, t: Value = null, enemy_tile: Value = null, should_share_air: Value = null, enemy_air: Value = null, enemy_excited_group: Value = null, EG: Value = null, EG_10: Value = null, difference: Value = null, last_share: Value = null, G: Value = null, EG_7: Value = null, last_share_7: Value = null;
+	let planet_atmos: Value = null;
+	let t: Value = null;
+	let enemy_tile: Value = null;
+	let should_share_air: Value = null;
+	let enemy_air: Value = null;
+	let enemy_excited_group: Value = null;
+	let EG: Value = null;
+	let EG_10: Value = null;
+	let difference: Value = null;
+	let last_share: Value = null;
+	let G: Value = null;
+	let EG_7: Value = null;
+	let last_share_7: Value = null;
 	if (this.archived_cycle < fire_count) {
 		this.archive();
 	}
@@ -333,7 +348,8 @@ rt.def("/datum/excited_group/proc/add_turf", function add_turf(f: Frame, _T: Val
 
 // LINDA_turf_tile.dm:294
 rt.def("/datum/excited_group/proc/merge_groups", function merge_groups(f: Frame, E: Value) {
-	let t: Value = null, _T: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	if (rt.len(f, this.turf_list) > rt.len(f, E.turf_list)) {
 		GLOB.SSair.excited_groups -= E;
 		for (t of each(E.turf_list)) {
@@ -355,7 +371,9 @@ rt.def("/datum/excited_group/proc/merge_groups", function merge_groups(f: Frame,
 
 // LINDA_turf_tile.dm:315
 rt.def("/datum/excited_group/proc/self_breakdown", function* self_breakdown(f: Frame, space_is_all_consuming: Value) {
-	let t: Value = null, _T: Value = null, id: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let id: Value = null;
 	space_is_all_consuming ??= 0;
 	let A: Value = (yield* new_(T("/datum/gas_mixture")));
 	let A_gases: Value = A.gases;
@@ -386,7 +404,8 @@ rt.def("/datum/excited_group/proc/self_breakdown", function* self_breakdown(f: F
 
 // LINDA_turf_tile.dm:343
 rt.def("/datum/excited_group/proc/dismantle", function dismantle(f: Frame) {
-	let t: Value = null, _T: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	for (t of each(this.turf_list)) {
 		(_T = t).excited = 0;
 		_T.recently_active = 0;
@@ -399,7 +418,8 @@ rt.def("/datum/excited_group/proc/dismantle", function dismantle(f: Frame) {
 
 // LINDA_turf_tile.dm:352
 rt.def("/datum/excited_group/proc/garbage_collect", function garbage_collect(f: Frame) {
-	let t: Value = null, _T: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	for (t of each(this.turf_list)) {
 		(_T = t).excited_group = null;
 	}
@@ -418,7 +438,8 @@ rt.def("/turf/proc/conductivity_directions", function conductivity_directions(f:
 
 // LINDA_turf_tile.dm:366
 rt.def("/turf/open/proc/conductivity_directions", function conductivity_directions(f: Frame) {
-	let direction: Value = null, _T: Value = null;
+	let direction: Value = null;
+	let _T: Value = null;
 	if (this.blocks_air) {
 		return parent_proc();
 	}
@@ -459,7 +480,9 @@ rt.def("/turf/open/proc/neighbor_conduct_with_src", function* neighbor_conduct_w
 
 // LINDA_turf_tile.dm:392
 rt.def("/turf/proc/super_conduct", function* super_conduct(f: Frame) {
-	let conductivity_directions: Value = null, direction: Value = null, neighbor: Value = null;
+	let conductivity_directions: Value = null;
+	let direction: Value = null;
+	let neighbor: Value = null;
 	if (conductivity_directions = this.conductivity_directions()) {
 		for (direction of each(GLOB.cardinal)) {
 			if (rt.bitAnd(conductivity_directions, direction)) {
@@ -507,15 +530,7 @@ rt.def("/turf/proc/consider_superconductivity", function consider_superconductiv
 
 // LINDA_turf_tile.dm:434
 rt.def("/turf/open/proc/consider_superconductivity", function consider_superconductivity(f: Frame, starting: Value) {
-	let $1: any;
-	let $0: any = this.air.temperature;
-	if (starting) {
-
-		$1 = 493.15;
-	} else {
-		$1 = 303.15;
-	}
-	if ($0 < $1) {
+	if (this.air.temperature < (starting ? 493.15 : 303.15)) {
 		return 0;
 	}
 	if (this.air.heat_capacity() < 0.519919) {
@@ -535,8 +550,7 @@ rt.type(4413, "/turf/closed", "/turf", {
 
 // LINDA_turf_tile.dm:441
 rt.def("/turf/closed/proc/consider_superconductivity", function consider_superconductivity(f: Frame, starting: Value) {
-	let $0: any = this.temperature;
-	if ($0 < (starting ? 493.15 : 303.15)) {
+	if (this.temperature < (starting ? 493.15 : 303.15)) {
 		return 0;
 	}
 	return parent_proc();
@@ -560,7 +574,8 @@ rt.def("/turf/open/proc/temperature_share_open_to_solid", function temperature_s
 
 // LINDA_turf_tile.dm:458
 rt.def("/turf/proc/share_temperature_mutual_solid", function share_temperature_mutual_solid(f: Frame, sharer: Value, conduction_coefficient: Value) {
-	let delta_temperature: Value = null, heat: Value = null;
+	let delta_temperature: Value = null;
+	let heat: Value = null;
 	if (!(rt.op(f, "Abs", [], [(delta_temperature = this.temperature_archived - sharer.temperature_archived)]) > MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER && this.heat_capacity && sharer.heat_capacity)) return f.dot;
 	this.temperature -= (heat = conduction_coefficient * delta_temperature * (this.heat_capacity * sharer.heat_capacity / (this.heat_capacity + sharer.heat_capacity))) / this.heat_capacity;
 	sharer.temperature += heat / sharer.heat_capacity;

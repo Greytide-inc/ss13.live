@@ -62,7 +62,8 @@ rt.def("/obj/structure/spirit_board/proc/spirit_board_pick_letter", function* sp
 
 // spirit_board.dm:48
 rt.def("/obj/structure/spirit_board/proc/spirit_board_checks", function spirit_board_checks(f: Frame, M: Value) {
-	let _T: Value = null, L: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
 	let bonus: Value = 0;
 	if (M.ckey == this.lastuser) {
 		bonus = 10;

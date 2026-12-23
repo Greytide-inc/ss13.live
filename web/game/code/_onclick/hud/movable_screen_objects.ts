@@ -11,7 +11,9 @@ rt.type(11001, "/obj/screen/movable", "/obj/screen", {
 
 // movable_screen_objects.dm:23
 rt.def("/obj/screen/movable/proc/MouseDrop", function MouseDrop(f: Frame, over_object: Value, src_location: Value, over_location: Value, src_control: Value, over_control: Value, params: Value) {
-	let PM: Value = null, pix_X: Value = null, pix_Y: Value = null;
+	let PM: Value = null;
+	let pix_X: Value = null;
+	let pix_Y: Value = null;
 	if (!(PM = params2list(params)) || !rt.at(PM, "screen-loc")) {
 		return f.dot;
 	}
@@ -31,7 +33,8 @@ rt.def("/obj/screen/movable/proc/MouseDrop", function MouseDrop(f: Frame, over_o
 
 // movable_screen_objects.dm:54
 rt.def("/client/proc/test_movable_UI", function* test_movable_UI(f: Frame) {
-	let M: Value = null, screen_l: Value = null;
+	let M: Value = null;
+	let screen_l: Value = null;
 	(M = (yield* new_(T("/obj/screen/movable")))).name = "Movable UI Object";
 	M.icon_state = "block";
 	M.maptext = "Movable";
@@ -46,7 +49,8 @@ rt.def("/client/proc/test_movable_UI", function* test_movable_UI(f: Frame) {
 
 // movable_screen_objects.dm:73
 rt.def("/client/proc/test_snap_UI", function* test_snap_UI(f: Frame) {
-	let S: Value = null, screen_l: Value = null;
+	let S: Value = null;
+	let screen_l: Value = null;
 	(S = (yield* new_(T("/obj/screen/movable/snap")))).name = "Snap UI Object";
 	S.icon_state = "block";
 	S.maptext = "Snap";

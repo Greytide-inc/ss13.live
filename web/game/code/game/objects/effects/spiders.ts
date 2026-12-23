@@ -175,7 +175,16 @@ rt.def("/obj/structure/spider/spiderling/proc/Bump", function* Bump(f: Frame, us
 
 // spiders.dm:115
 rt.def("/obj/structure/spider/spiderling/proc/process", function* process(f: Frame) {
-	let vents: Value = null, entry_vent_parent: Value = null, temp_vent: Value = null, exit_vent: Value = null, travel_time: Value = null, new_area: Value = null, nearby: Value = null, target_atom: Value = null, v: Value = null, S: Value = null;
+	let vents: Value = null;
+	let entry_vent_parent: Value = null;
+	let temp_vent: Value = null;
+	let exit_vent: Value = null;
+	let travel_time: Value = null;
+	let new_area: Value = null;
+	let nearby: Value = null;
+	let target_atom: Value = null;
+	let v: Value = null;
+	let S: Value = null;
 	if (this.travelling_in_vent) {
 		if (isturf(this.loc)) {
 			this.travelling_in_vent = 0;

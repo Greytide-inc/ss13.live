@@ -14,7 +14,6 @@ rt.type(2660, "/datum/debugFileOutput", "/datum", {
 // jsErrorHandler.dm:24
 rt.def("/datum/debugFileOutput/proc/error", function error(f: Frame, fileName: Value, message: Value, C: Value) {
 	let fileSize: Value = null;
-	let $1: any;
 	if (!fileName || !message) {
 		return 0;
 	}
@@ -28,12 +27,7 @@ rt.def("/datum/debugFileOutput/proc/error", function error(f: Frame, fileName: V
 		return 0; // tg_js: full: stop quietly (CRASH was a runtime per report once a player had filled it)
 	}
 	let $0: any = time2text(rt.world().realtime, "YYYY-MM-DD hh:mm:ss");
-	if (C && C.key) {
-		$1 = C.key;
-	} else {
-		$1 = "Unknown Client";
-	}
-	rt.op(f, "Output", [], [logFile, (message = `[${$0}] Client: [${$1}] triggered: ${message}`)], false);
+	rt.op(f, "Output", [], [logFile, (message = `[${$0}] Client: [${(C && C.key) ? C.key : "Unknown Client"}] triggered: ${message}`)], false);
 	return 1;
 });
 

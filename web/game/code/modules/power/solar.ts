@@ -10,7 +10,6 @@ rt.type(10320, "/obj/machinery/power/solar", "/obj/machinery/power", {
 	sunfrac: 0,
 	adir: 2,
 	ndir: 2,
-	turn_angle: 0,
 	control: null,
 	anchored: 1,
 	name: "solar panel",
@@ -196,7 +195,8 @@ rt.def("/obj/machinery/power/solar/fake/proc/New", function* New(f: Frame, loc: 
 
 // solar.dm:154
 rt.def("/obj/machinery/power/solar/proc/occlusion", function occlusion(f: Frame) {
-	let _T: Value = null, i: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
 	let $e: any;
 	let ax: Value = this.x;
 	let ay: Value = this.y;
@@ -383,7 +383,9 @@ rt.def("/obj/machinery/power/solar_control/proc/connect_to_network", function* c
 
 // solar.dm:310
 rt.def("/obj/machinery/power/solar_control/proc/search_for_connected", function search_for_connected(f: Frame) {
-	let M: Value = null, S: Value = null, _T: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
 	if (!this.powernet) return f.dot;
 	for (M of each(this.powernet.nodes, T("/obj/machinery/power"))) {
 		if (rt.istype(M, T("/obj/machinery/power/solar"))) {
@@ -457,9 +459,7 @@ rt.def("/obj/machinery/power/solar_control/proc/ui_data", function ui_data(f: Fr
 	rt.setAt(data, "direction", angle2text(this.currentdir));
 	rt.setAt(data, "tracking_state", this.track);
 	rt.setAt(data, "tracking_rate", this.trackrate);
-	let $0: any = data;
-	let $1: any = "rotating_way";
-	rt.setAt($0, $1, this.trackrate < 0 ? "CCW" : "CW");
+	rt.setAt(data, "rotating_way", this.trackrate < 0 ? "CCW" : "CW");
 	rt.setAt(data, "connected_panels", rt.len(f, this.connected_panels));
 	rt.setAt(data, "connected_tracker", this.connected_tracker ? 1 : 0);
 	return data;
@@ -467,7 +467,8 @@ rt.def("/obj/machinery/power/solar_control/proc/ui_data", function ui_data(f: Fr
 
 // solar.dm:374
 rt.def("/obj/machinery/power/solar_control/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let adjust: Value = null, mode: Value = null;
+	let adjust: Value = null;
+	let mode: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -514,7 +515,9 @@ rt.def("/obj/machinery/power/solar_control/proc/ui_act", function* ui_act(f: Fra
 
 // solar.dm:412
 rt.def("/obj/machinery/power/solar_control/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let A: Value = null, M: Value = null, C: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let C: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		playsound(this.loc, I.usesound, 50, 1);
 		if (yield* do_after(user, 20 * I.toolspeed, { target: this })) {

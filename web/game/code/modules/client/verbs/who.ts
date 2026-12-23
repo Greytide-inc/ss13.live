@@ -6,8 +6,13 @@ const { T, fmt } = rt;
 
 // who.dm:5
 rt.def("/client/verb/who", function* who(f: Frame) {
-	let G: Value = null, C: Value = null, entry: Value = null, O: Value = null, C_2: Value = null, entry_3: Value = null, line: Value = null;
-	let $e: any;
+	let G: Value = null;
+	let C: Value = null;
+	let entry: Value = null;
+	let O: Value = null;
+	let C_2: Value = null;
+	let entry_3: Value = null;
+	let line: Value = null;
 	let msg: Value = "<b>Current Players:</b>\n";
 	let Lines: Value = list();
 	if (this.holder) {

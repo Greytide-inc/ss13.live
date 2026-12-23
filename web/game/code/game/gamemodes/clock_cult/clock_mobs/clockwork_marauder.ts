@@ -127,8 +127,7 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/Stat", functio
 	yield* parent_proc();
 	if (!statpanel("Status")) return f.dot;
 	stat(null, `Current True Name: ${this.true_name}`);
-	let $0: any = null;
-	stat($0, `Host: ${this.host ? this.host : "NONE"}`);
+	stat(null, `Host: ${this.host ? this.host : "NONE"}`);
 	if (this.host) {
 		resulthealth = round(this.host.health / this.host.maxHealth * 100, 0.5);
 		if (rt.istype(this.host, T("/mob/living/carbon"))) {
@@ -149,7 +148,8 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/Stat", functio
 
 // clockwork_marauder.dm:124
 rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/bind_to_host", function* bind_to_host(f: Frame, new_host: Value) {
-	let SM: Value = null, LM: Value = null;
+	let SM: Value = null;
+	let LM: Value = null;
 	if (!new_host) {
 		return 0;
 	}
@@ -163,7 +163,8 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/bind_to_host",
 
 // clockwork_marauder.dm:137
 rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/unbind_from_host", function* unbind_from_host(f: Frame) {
-	let SM: Value = null, LM: Value = null;
+	let SM: Value = null;
+	let LM: Value = null;
 	if (this.host) {
 		for (SM of each(this.host.actions, T("/datum/action/innate/summon_marauder"))) {
 			yield* qdel(SM);
@@ -219,7 +220,8 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/adjustHealth",
 
 // clockwork_marauder.dm:169
 rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/update_health_hud", function update_health_hud(f: Frame) {
-	let M: Value = null, resulthealth: Value = null;
+	let M: Value = null;
+	let resulthealth: Value = null;
 	if (!(this.hud_used && this.hud_used.healths)) return f.dot;
 	if (rt.istype(this.hud_used, T("/datum/hud/marauder"))) {
 		M = this.hud_used;
@@ -346,7 +348,7 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/attackby", fun
 // clockwork_marauder.dm:268
 rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/blockOrCounter", function* blockOrCounter(f: Frame, target: Value, textobject: Value) {
 	let previousattacktext: Value = null;
-	let $0: any, $1: any;
+	let $0: any;
 	if (GLOB.ratvar_awakens) {
 		this.blockchance = 90;
 		this.counterchance = 90;
@@ -360,18 +362,8 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/blockOrCounter
 		this.blockchance = rt.initial(f, this, "blockchance");
 		playsound(this, rt.rsc("sound/magic/clockwork/fellowship_armory.ogg"), 30, 1, 0, 1);
 		$0 = this;
-		if (target && rt.istype(textobject, T("/obj/item"))) {
-			$1 = `${target}'s ${textobject.name}`;
-		} else {
-			$1 = fmt("％！", [textobject]);
-		}
-		$0 = `<span class='boldannounce'>${$0} blocks ${$1}!</span>`;
-		if (target && rt.istype(textobject, T("/obj/item"))) {
-			$1 = `${target}'s ${textobject.name}`;
-		} else {
-			$1 = fmt("％！", [textobject]);
-		}
-		this.visible_message($0, `<span class='userdanger'>You block ${$1}!</span>`);
+		$0 = `<span class='boldannounce'>${$0} blocks ${(target && rt.istype(textobject, T("/obj/item"))) ? `${target}'s ${textobject.name}` : fmt("％！", [textobject])}!</span>`;
+		this.visible_message($0, `<span class='userdanger'>You block ${(target && rt.istype(textobject, T("/obj/item"))) ? `${target}'s ${textobject.name}` : fmt("％！", [textobject])}!</span>`);
 		if (target && this.Adjacent(target)) {
 			if (prob(this.counterchance)) {
 				this.counterchance = rt.initial(f, this, "counterchance");
@@ -403,8 +395,9 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/handle_inheren
 
 // clockwork_marauder.dm:301
 rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/marauder_comms", function marauder_comms(f: Frame, message: Value) {
-	let M: Value = null, link: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let M: Value = null;
+	let link: Value = null;
+	let $3: any;
 	let name_part: Value = `<span class='sevtug'>${this} (${this.true_name})</span>`;
 	message = `<span class='sevtug_small'>"${message}"</span>`;
 	to_chat(this, `${name_part}<span class='sevtug_small'>:</span> ${message}`);
@@ -412,15 +405,12 @@ rt.def("/mob/living/simple_animal/hostile/clockwork/marauder/proc/marauder_comms
 	for (M of each(GLOB.mob_list)) {
 		if (rt.istype(M, T("/mob/dead/observer"))) {
 			link = fmt("<a href=?src=＃;follow=＃>(F)</a>", [M, this]);
-			$0 = M;
-			$1 = link;
-			$2 = name_part;
 			if (findtextEx(this.host.name, this.host.real_name)) {
 				$3 = `${this.host.name}`;
 			} else {
 				$3 = `${this.host.real_name} (as ${this.host.name})`;
 			}
-			to_chat($0, `${$1} ${$2} <span class='sevtug_small'>(to</span> <span class='sevtug'>${$3}</span><span class='sevtug_small'>):</span> ${message} `);
+			to_chat(M, `${link} ${name_part} <span class='sevtug_small'>(to</span> <span class='sevtug'>${$3}</span><span class='sevtug_small'>):</span> ${message} `);
 		}
 	}
 	return 1;
@@ -562,8 +552,9 @@ rt.def("/datum/action/innate/linked_minds/proc/IsAvailable", function IsAvailabl
 
 // clockwork_marauder.dm:415
 rt.def("/datum/action/innate/linked_minds/proc/Activate", function* Activate(f: Frame) {
-	let M: Value = null, link: Value = null;
-	let $0: any, $e: any;
+	let M: Value = null;
+	let link: Value = null;
+	let $0: any;
 	let message: Value = (yield* stripped_input(this.owner, "Enter a message to tell your marauder.", "Telepathy"));
 	if (!this.owner || !message) {
 		return 0;

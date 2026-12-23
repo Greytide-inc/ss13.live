@@ -35,8 +35,9 @@ rt.def("/proc/get_area_by_name", function get_area_by_name(f: Frame, N: Value) {
 
 // game.dm:28
 rt.def("/proc/get_areas_in_range", function get_areas_in_range(f: Frame, dist: Value, center: Value) {
-	let _T: Value = null, V: Value = null, _T_3: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let V: Value = null;
+	let _T_3: Value = null;
 	dist ??= 0;
 	center ??= f.usr;
 	if (!dist) {
@@ -113,7 +114,9 @@ rt.def("/proc/cheap_hypotenuse", function cheap_hypotenuse(f: Frame, Ax: Value, 
 
 // game.dm:96
 rt.def("/proc/circlerange", function circlerange(f: Frame, center: Value, radius: Value) {
-	let _T: Value = null, dx: Value = null, dy: Value = null;
+	let _T: Value = null;
+	let dx: Value = null;
+	let dy: Value = null;
 	center ??= f.usr;
 	radius ??= 3;
 	let centerturf: Value = rt.getStep(f, center, 0);
@@ -139,7 +142,9 @@ rt.def("/proc/get_dist_euclidian", function get_dist_euclidian(f: Frame, Loc1: V
 
 // game.dm:134
 rt.def("/proc/circlerangeturfs", function circlerangeturfs(f: Frame, center: Value, radius: Value) {
-	let _T: Value = null, dx: Value = null, dy: Value = null;
+	let _T: Value = null;
+	let dx: Value = null;
+	let dy: Value = null;
 	center ??= f.usr;
 	radius ??= 3;
 	let centerturf: Value = rt.getStep(f, center, 0);
@@ -157,7 +162,9 @@ rt.def("/proc/circlerangeturfs", function circlerangeturfs(f: Frame, center: Val
 
 // game.dm:147
 rt.def("/proc/circleviewturfs", function circleviewturfs(f: Frame, center: Value, radius: Value) {
-	let _T: Value = null, dx: Value = null, dy: Value = null;
+	let _T: Value = null;
+	let dx: Value = null;
+	let dy: Value = null;
 	center ??= f.usr;
 	radius ??= 3;
 	let centerturf: Value = rt.getStep(f, center, 0);
@@ -191,7 +198,10 @@ rt.def("/proc/recursive_hear_check", function recursive_hear_check(f: Frame, O: 
 
 // game.dm:177
 rt.def("/proc/recursive_mob_check", function recursive_mob_check(f: Frame, O: Value, client_check: Value, sight_check: Value, include_radio: Value) {
-	let A: Value = null, passed: Value = null, A_tmp: Value = null, B: Value = null;
+	let A: Value = null;
+	let passed: Value = null;
+	let A_tmp: Value = null;
+	let B: Value = null;
 	client_check ??= 1;
 	sight_check ??= 1;
 	include_radio ??= 1;
@@ -267,7 +277,12 @@ rt.def("/proc/get_mobs_in_radio_ranges", function get_mobs_in_radio_ranges(f: Fr
 
 // game.dm:245
 rt.def("/proc/inLineOfSight", function inLineOfSight(f: Frame, X1: Value, Y1: Value, X2: Value, Y2: Value, Z: Value, PX1: Value, PY1: Value, PX2: Value, PY2: Value) {
-	let _T: Value = null, s: Value = null, m: Value = null, b: Value = null, signX: Value = null, signY: Value = null;
+	let _T: Value = null;
+	let s: Value = null;
+	let m: Value = null;
+	let b: Value = null;
+	let signX: Value = null;
+	let signY: Value = null;
 	Z ??= 1;
 	PX1 ??= 16.5;
 	PY1 ??= 16.5;
@@ -392,7 +407,8 @@ rt.def("/proc/flick_overlay", function* flick_overlay(f: Frame, I: Value, show_t
 
 // game.dm:353
 rt.def("/proc/flick_overlay_view", function* flick_overlay_view(f: Frame, I: Value, target: Value, duration: Value) {
-	let m: Value = null, M: Value = null;
+	let m: Value = null;
+	let M: Value = null;
 	let viewing: Value = list();
 	for (m of each(viewers(target))) {
 		if ((M = m).client) {
@@ -405,7 +421,8 @@ rt.def("/proc/flick_overlay_view", function* flick_overlay_view(f: Frame, I: Val
 
 // game.dm:363
 rt.def("/proc/get_active_player_count", function get_active_player_count(f: Frame, alive_check: Value, afk_check: Value, human_check: Value) {
-	let M: Value = null, O: Value = null;
+	let M: Value = null;
+	let O: Value = null;
 	alive_check ??= 0;
 	afk_check ??= 0;
 	human_check ??= 0;
@@ -489,7 +506,9 @@ rt.def("/proc/pollGhostCandidates", function* pollGhostCandidates(f: Frame, Ques
 
 // game.dm:457
 rt.def("/proc/pollCandidates", function* pollCandidates(f: Frame, Question: Value, jobbanType: Value, gametypeCheck: Value, be_special_flag: Value, poll_time: Value, ignore_category: Value, flashwindow: Value, group: Value) {
-	let m: Value = null, M: Value = null, M_2: Value = null;
+	let m: Value = null;
+	let M: Value = null;
+	let M_2: Value = null;
 	be_special_flag ??= 0;
 	poll_time ??= 300;
 	flashwindow ??= 1;
@@ -539,7 +558,8 @@ rt.def("/proc/pollCandidatesForMob", function* pollCandidatesForMob(f: Frame, Qu
 
 // game.dm:493
 rt.def("/proc/pollCandidatesForMobs", function* pollCandidatesForMobs(f: Frame, Question: Value, jobbanType: Value, gametypeCheck: Value, be_special_flag: Value, poll_time: Value, mobs: Value, ignore_category: Value) {
-	let v: Value = null, A: Value = null;
+	let v: Value = null;
+	let A: Value = null;
 	be_special_flag ??= 0;
 	poll_time ??= 300;
 	let L: Value = (yield* pollGhostCandidates(Question, jobbanType, gametypeCheck, be_special_flag, poll_time, ignore_category));

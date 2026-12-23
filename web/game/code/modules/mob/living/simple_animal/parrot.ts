@@ -173,8 +173,12 @@ rt.def("/mob/living/simple_animal/parrot/proc/show_inv", function* show_inv(f: F
 
 // parrot.dm:198
 rt.def("/mob/living/simple_animal/parrot/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let remove_from: Value = null, possible_phrase: Value = null, add_to: Value = null, item_to_add: Value = null, headset_to_add: Value = null, ch: Value = null;
-	let $e: any;
+	let remove_from: Value = null;
+	let possible_phrase: Value = null;
+	let add_to: Value = null;
+	let item_to_add: Value = null;
+	let headset_to_add: Value = null;
+	let ch: Value = null;
 	if (f.usr.incapacitated() || !f.usr.Adjacent(this.loc)) {
 		return f.dot;
 	}
@@ -377,8 +381,12 @@ rt.def("/mob/living/simple_animal/parrot/proc/handle_automated_speech", function
 
 // parrot.dm:392
 rt.def("/mob/living/simple_animal/parrot/proc/handle_automated_movement", function* handle_automated_movement(f: Frame) {
-	let newspeak: Value = null, possible_phrase: Value = null, useradio: Value = null, AM: Value = null, L: Value = null;
-	let $0: any, $e: any;
+	let newspeak: Value = null;
+	let possible_phrase: Value = null;
+	let useradio: Value = null;
+	let AM: Value = null;
+	let L: Value = null;
+	let $0: any;
 	if (!isturf(this.loc) || !this.canmove || this.buckled) {
 		return f.dot;
 	}
@@ -610,7 +618,11 @@ rt.def("/mob/living/simple_animal/parrot/proc/isStuck", function isStuck(f: Fram
 
 // parrot.dm:626
 rt.def("/mob/living/simple_animal/parrot/proc/search_for_item", function* search_for_item(f: Frame) {
-	let item: Value = null, AM: Value = null, I: Value = null, C: Value = null, I_3: Value = null;
+	let item: Value = null;
+	let AM: Value = null;
+	let I: Value = null;
+	let C: Value = null;
+	let I_3: Value = null;
 	for (AM of each(view(this), T("/atom/movable"))) {
 		if (this.parrot_perch && AM.loc == this.parrot_perch.loc || AM.loc == this) {
 			continue;
@@ -642,7 +654,8 @@ rt.def("/mob/living/simple_animal/parrot/proc/search_for_item", function* search
 
 // parrot.dm:649
 rt.def("/mob/living/simple_animal/parrot/proc/search_for_perch", function search_for_perch(f: Frame) {
-	let O: Value = null, path: Value = null;
+	let O: Value = null;
+	let path: Value = null;
 	for (O of each(view(this), T("/obj"))) {
 		path = null;
 		for (path of each(this.desired_perches)) {
@@ -656,7 +669,11 @@ rt.def("/mob/living/simple_animal/parrot/proc/search_for_perch", function search
 
 // parrot.dm:657
 rt.def("/mob/living/simple_animal/parrot/proc/search_for_perch_and_item", function search_for_perch_and_item(f: Frame) {
-	let AM: Value = null, perch_path: Value = null, I: Value = null, C: Value = null, I_2: Value = null;
+	let AM: Value = null;
+	let perch_path: Value = null;
+	let I: Value = null;
+	let C: Value = null;
+	let I_2: Value = null;
 	for (AM of each(view(this), T("/atom/movable"))) {
 		perch_path = null;
 		for (perch_path of each(this.desired_perches)) {
@@ -712,7 +729,9 @@ rt.def("/mob/living/simple_animal/parrot/proc/steal_from_ground", function steal
 
 // parrot.dm:719
 rt.def("/mob/living/simple_animal/parrot/proc/steal_from_mob", function* steal_from_mob(f: Frame) {
-	let stolen_item: Value = null, C: Value = null, I: Value = null;
+	let stolen_item: Value = null;
+	let C: Value = null;
+	let I: Value = null;
 	if (this.stat) {
 		return -1;
 	}
@@ -787,7 +806,8 @@ rt.def("/mob/living/simple_animal/parrot/proc/drop_held_item", function* drop_he
 
 // parrot.dm:795
 rt.def("/mob/living/simple_animal/parrot/proc/perch_player", function perch_player(f: Frame) {
-	let AM: Value = null, perch_path: Value = null;
+	let AM: Value = null;
+	let perch_path: Value = null;
 	if (this.stat || !this.client) {
 		return f.dot;
 	}
@@ -918,7 +938,8 @@ rt.def("/mob/living/simple_animal/parrot/Poly/proc/Life", function Life(f: Frame
 
 // parrot.dm:909
 rt.def("/mob/living/simple_animal/parrot/Poly/proc/death", function* death(f: Frame, gibbed: Value) {
-	let go_ghost: Value = null, G: Value = null;
+	let go_ghost: Value = null;
+	let G: Value = null;
 	if (!this.memory_saved) {
 		go_ghost = 0;
 		if (this.rounds_survived == this.longest_survival || this.rounds_survived == this.longest_deathstreak || prob(0.666)) {

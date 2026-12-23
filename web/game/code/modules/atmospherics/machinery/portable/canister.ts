@@ -266,9 +266,8 @@ rt.def("/obj/machinery/portable_atmospherics/canister/proc/process_atmos", funct
 	}
 	let _T: Value = rt.getStep(f, this, 0);
 	rt.setAt(this.pump.airs, 1, this.air_contents);
-	let $0: any = this.pump.airs;
-	let $1: any = 2;
-	rt.setAt($0, $1, this.holding ? this.holding.air_contents : _T.return_air());
+	let airs: any = this.pump.airs;
+	rt.setAt(airs, 2, this.holding ? this.holding.air_contents : _T.return_air());
 	this.pump.target_pressure = this.release_pressure;
 	yield* this.pump.process_atmos();
 	if (!this.holding) {
@@ -292,8 +291,7 @@ rt.def("/obj/machinery/portable_atmospherics/canister/proc/ui_interact", functio
 rt.def("/obj/machinery/portable_atmospherics/canister/proc/ui_data", function ui_data(f: Frame) {
 	let data: Value = null;
 	let $0: any = (data = list());
-	let $1: any = "portConnected";
-	rt.setAt($0, $1, this.connected_port ? 1 : 0);
+	rt.setAt($0, "portConnected", this.connected_port ? 1 : 0);
 	rt.setAt(data, "tankPressure", round(this.air_contents.return_pressure() ? this.air_contents.return_pressure() : 0));
 	rt.setAt(data, "releasePressure", round(this.release_pressure ? this.release_pressure : 0));
 	rt.setAt(data, "defaultReleasePressure", round(101.325));
@@ -321,8 +319,19 @@ rt.def("/obj/machinery/portable_atmospherics/canister/proc/ui_data", function ui
 
 // canister.dm:352
 rt.def("/obj/machinery/portable_atmospherics/canister/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let label: Value = null, newtype: Value = null, replacement: Value = null, pressure: Value = null, logmsg: Value = null, danger: Value = null, id: Value = null, gas: Value = null, name: Value = null, msg: Value = null, change: Value = null, user_input: Value = null, N: Value = null;
-	let $e: any;
+	let label: Value = null;
+	let newtype: Value = null;
+	let replacement: Value = null;
+	let pressure: Value = null;
+	let logmsg: Value = null;
+	let danger: Value = null;
+	let id: Value = null;
+	let gas: Value = null;
+	let name: Value = null;
+	let msg: Value = null;
+	let change: Value = null;
+	let user_input: Value = null;
+	let N: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

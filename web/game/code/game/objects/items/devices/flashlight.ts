@@ -54,7 +54,8 @@ rt.def("/obj/item/device/flashlight/proc/update_brightness", function update_bri
 
 // flashlight.dm:32
 rt.def("/obj/item/device/flashlight/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	this.on = (!this.on ? 1 : 0);
 	this.update_brightness(user);
 	for (X of each(this.actions)) {
@@ -71,8 +72,19 @@ rt.def("/obj/item/device/flashlight/proc/suicide_act", function suicide_act(f: F
 
 // flashlight.dm:46
 rt.def("/obj/item/device/flashlight/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let E: Value = null, their: Value = null, mouth_organs: Value = null, O: Value = null, organ_list: Value = null, organ_count: Value = null, I: Value = null, O_5: Value = null, pill_count: Value = null, AP: Value = null, can_use_mirror: Value = null, mirror: Value = null;
-	let $0: any, $1: any, $e: any;
+	let E: Value = null;
+	let their: Value = null;
+	let mouth_organs: Value = null;
+	let O: Value = null;
+	let organ_list: Value = null;
+	let organ_count: Value = null;
+	let I: Value = null;
+	let O_5: Value = null;
+	let pill_count: Value = null;
+	let AP: Value = null;
+	let can_use_mirror: Value = null;
+	let mirror: Value = null;
+	let $e: any;
 	yield* this.add_fingerprint(user);
 	if (rt.isIn(f, (((rt.istype(M, T("/mob/living/carbon")) ? 1 : 0) && this.on) && user.zone_selected), list("eyes", "mouth"))) {
 		if ((rt.bitAnd(user.disabilities, 256) || user.getBrainLoss() >= 60) && prob(50)) {
@@ -92,15 +104,7 @@ rt.def("/obj/item/device/flashlight/proc/attack", function* attack(f: Frame, M: 
 		}
 		if (user.zone_selected === "eyes") {
 			if (M.head && rt.bitAnd(M.head.flags_cover, HEADCOVERSEYES) || M.wear_mask && rt.bitAnd(M.wear_mask.flags_cover, MASKCOVERSEYES) || M.glasses && rt.bitAnd(M.glasses.flags_cover, GLASSESCOVERSEYES)) {
-				$0 = user;
-				if (M.head && rt.bitAnd(M.head.flags_cover, HEADCOVERSEYES)) {
-					$1 = "helmet";
-				} else if (M.wear_mask && rt.bitAnd(M.wear_mask.flags_cover, MASKCOVERSEYES)) {
-					$1 = "mask";
-				} else {
-					$1 = "glasses";
-				}
-				to_chat($0, `<span class='notice'>You're going to need to remove that ${$1} first.</span>`);
+				to_chat(user, `<span class='notice'>You're going to need to remove that ${(M.head && rt.bitAnd(M.head.flags_cover, HEADCOVERSEYES)) ? "helmet" : ((M.wear_mask && rt.bitAnd(M.wear_mask.flags_cover, MASKCOVERSEYES)) ? "mask" : "glasses")} first.</span>`);
 				return f.dot;
 			}
 			if (!(E = M.getorganslot("eye_sight"))) {
@@ -125,13 +129,7 @@ rt.def("/obj/item/device/flashlight/proc/attack", function* attack(f: Frame, M: 
 			}
 		} else if (user.zone_selected === "mouth") {
 			if (M.head && rt.bitAnd(M.head.flags_cover, HEADCOVERSMOUTH) || M.wear_mask && rt.bitAnd(M.wear_mask.flags_cover, MASKCOVERSMOUTH)) {
-				$0 = user;
-				if (M.head && rt.bitAnd(M.head.flags_cover, HEADCOVERSMOUTH)) {
-					$1 = "helmet";
-				} else {
-					$1 = "mask";
-				}
-				to_chat($0, `<span class='notice'>You're going to need to remove that ${$1} first.</span>`);
+				to_chat(user, `<span class='notice'>You're going to need to remove that ${(M.head && rt.bitAnd(M.head.flags_cover, HEADCOVERSMOUTH)) ? "helmet" : "mask"} first.</span>`);
 				return f.dot;
 			}
 			their = M.p_their();

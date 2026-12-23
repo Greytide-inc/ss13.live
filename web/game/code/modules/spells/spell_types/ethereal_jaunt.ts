@@ -36,7 +36,8 @@ rt.def("/obj/effect/proc_holder/spell/targeted/ethereal_jaunt/proc/cast", functi
 
 // ethereal_jaunt.dm:26
 rt.def("/obj/effect/proc_holder/spell/targeted/ethereal_jaunt/proc/do_jaunt", function* do_jaunt(f: Frame, target: Value) {
-	let direction: Value = null, _T: Value = null;
+	let direction: Value = null;
+	let _T: Value = null;
 	target.notransform = 1;
 	let mobloc: Value = rt.getStep(f, target, 0);
 	let holder: Value = (yield* new_(T("/obj/effect/dummy/spell_jaunt"), mobloc));

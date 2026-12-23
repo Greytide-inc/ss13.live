@@ -36,7 +36,10 @@ rt.def("/obj/machinery/power/smes/proc/examine", function examine(f: Frame, user
 
 // smes.dm:47
 rt.def("/obj/machinery/power/smes/proc/New", function* New(f: Frame) {
-	let B: Value = null, d: Value = null, _T: Value = null, term: Value = null;
+	let B: Value = null;
+	let d: Value = null;
+	let _T: Value = null;
+	let term: Value = null;
 	yield* parent_proc();
 	yield* (B = (yield* new_(T("/obj/item/weapon/circuitboard/machine/smes"), null))).apply_default_parts(this);
 	rt.spawnTail(f, 5, "/obj/machinery/power/smes/proc/New: spawn at modules/power/smes.dm:51", B, d, _T, term);
@@ -90,7 +93,9 @@ rt.def("/obj/item/weapon/circuitboard/machine/smes/proc/<init>", function _init_
 
 // smes.dm:81
 rt.def("/obj/machinery/power/smes/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let C: Value = null, CP: Value = null, PC: Value = null;
+	let C: Value = null;
+	let CP: Value = null;
+	let PC: Value = null;
 	let IO: Value = 0;
 	let MC: Value = 0;
 	for (CP of each(this.component_parts, T("/obj/item/weapon/stock_parts/capacitor"))) {
@@ -110,8 +115,13 @@ rt.def("/obj/machinery/power/smes/proc/RefreshParts", function RefreshParts(f: F
 
 // smes.dm:94
 rt.def("/obj/machinery/power/smes/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let _T: Value = null, term: Value = null, dir: Value = null, _T_1: Value = null, C: Value = null, N: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let _T: Value = null;
+	let term: Value = null;
+	let dir: Value = null;
+	let _T_1: Value = null;
+	let C: Value = null;
+	let N: Value = null;
+	let $1: any;
 	if (this.default_deconstruction_screwdriver(user, `${rt.initial(f, this, "icon_state")}-o`, rt.initial(f, this, "icon_state"), I)) {
 		yield* this.update_icon();
 		return f.dot;
@@ -182,14 +192,8 @@ rt.def("/obj/machinery/power/smes/proc/attackby", function* attackby(f: Frame, I
 	}
 	_T = rt.getStep(f, this, 0);
 	if (yield* this.default_deconstruction_crowbar(I)) {
-		$0 = this;
 		$1 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (_T) {
-			$2 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$2 = "nonexistent location";
-		}
-		message_admins(`${$0} has been deconstructed by ${$1} in ${`${$2}`}`, 0, 1);
+		message_admins(`${this} has been deconstructed by ${$1} in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 		log_game(`${this} has been deconstructed by ${key_name(user)}`);
 		this.investigate_log(`SMES deconstructed by ${key_name(user)}`, "singulo");
 		return f.dot;
@@ -219,7 +223,8 @@ rt.def("/obj/machinery/power/smes/proc/on_deconstruction", function on_deconstru
 
 // smes.dm:194
 rt.def("/obj/machinery/power/smes/proc/Destroy", function* Destroy(f: Frame) {
-	let A: Value = null, _T: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	if (GLOB.SSticker && GLOB.SSticker.IsRoundInProgress()) {
 		A = get_area(this);
 		_T = rt.getStep(f, this, 0);
@@ -374,7 +379,8 @@ rt.def("/obj/machinery/power/smes/proc/ui_data", function ui_data(f: Frame) {
 
 // smes.dm:364
 rt.def("/obj/machinery/power/smes/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let target: Value = null, adjust: Value = null;
+	let target: Value = null;
+	let adjust: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -441,27 +447,8 @@ rt.def("/obj/machinery/power/smes/proc/ui_act", function* ui_act(f: Frame, actio
 
 // smes.dm:423
 rt.def("/obj/machinery/power/smes/proc/log_smes", function log_smes(f: Frame, user: Value) {
-	let $0: any, $4: any, $5: any;
 	user ??= "";
-	if (this.input_level > this.output_level) {
-		$0 = "<font color='green'>";
-	} else {
-		$0 = "<font color='red'>";
-	}
-	let $1: any = this.input_level;
-	let $2: any = this.output_level;
-	let $3: any = this.charge;
-	if (this.output_attempt) {
-		$4 = "<font color='green'>on</font>";
-	} else {
-		$4 = "<font color='red'>off</font>";
-	}
-	if (this.input_attempt) {
-		$5 = "<font color='green'>auto</font>";
-	} else {
-		$5 = "<font color='red'>off</font>";
-	}
-	this.investigate_log(`input/output; ${$0}${$1}/${$2}</font> | Charge: ${$3} | Output-mode: ${$4} | Input-mode: ${$5} by ${user}`, "singulo");
+	this.investigate_log(`input/output; ${(this.input_level > this.output_level) ? "<font color='green'>" : "<font color='red'>"}${this.input_level}/${this.output_level}</font> | Charge: ${this.charge} | Output-mode: ${this.output_attempt ? "<font color='green'>on</font>" : "<font color='red'>off</font>"} | Input-mode: ${this.input_attempt ? "<font color='green'>auto</font>" : "<font color='red'>off</font>"} by ${user}`, "singulo");
 	return f.dot;
 });
 

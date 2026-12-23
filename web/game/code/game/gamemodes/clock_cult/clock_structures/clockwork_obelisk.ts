@@ -70,7 +70,8 @@ rt.def("/obj/structure/destructible/clockwork/powered/clockwork_obelisk/proc/for
 
 // clockwork_obelisk.dm:46
 rt.def("/obj/structure/destructible/clockwork/powered/clockwork_obelisk/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let choice: Value = null, input: Value = null;
+	let choice: Value = null;
+	let input: Value = null;
 	if (!is_servant_of_ratvar(user) || this.total_accessable_power() < this.hierophant_cost || !this.anchored) {
 		to_chat(user, `<span class='warning'>You place your hand on ${this}, but it doesn't react.</span>`);
 		return f.dot;

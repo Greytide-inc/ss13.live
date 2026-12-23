@@ -14,7 +14,8 @@ rt.type(11237, "/obj/effect/proc_holder/changeling/linglink", "/obj/effect/proc_
 
 // linglink.dm:9
 rt.def("/obj/effect/proc_holder/changeling/linglink/proc/can_sting", function can_sting(f: Frame, user: Value) {
-	let changeling: Value = null, target: Value = null;
+	let changeling: Value = null;
+	let target: Value = null;
 	if (!parent_proc()) {
 		return f.dot;
 	}
@@ -51,7 +52,8 @@ rt.def("/obj/effect/proc_holder/changeling/linglink/proc/can_sting", function ca
 
 // linglink.dm:37
 rt.def("/obj/effect/proc_holder/changeling/linglink/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let i: Value = null, M: Value = null;
+	let i: Value = null;
+	let M: Value = null;
 	let $e: any;
 	let changeling: Value = user.mind.changeling;
 	let target: Value = user.pulling;

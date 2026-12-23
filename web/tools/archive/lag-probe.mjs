@@ -1,6 +1,6 @@
 // lag-probe - One raw WebSocket player that walks back and forth and reports what the network does to it: key -> own move latency, gaps between views, bytes/s.
-//   node tools/lag-probe.mjs PORT [SECONDS=40] [NAME=Probe] [--record FILE]      (point PORT at netem-proxy or straight at server.mjs)
-// --record FILE: every view it gets, one per line as "ms<TAB>json", for tools/lag-replay.mjs.
+//   node tools/archive/lag-probe.mjs PORT [SECONDS=40] [NAME=Probe] [--record FILE]      (point PORT at netem-proxy or straight at server.mjs)
+// --record FILE: every view it gets, one per line as "ms<TAB>json", for tools/archive/lag-replay.mjs.
 import { WebSocket } from "ws";
 import fs from "node:fs";
 const port = Number(process.argv[2] ?? "8780"), secs = Number(process.argv[3] ?? "40"), name = process.argv[4] ?? "Probe";

@@ -55,7 +55,8 @@ rt.def("/obj/structure/falsewall/proc/ratvar_act", function* ratvar_act(f: Frame
 
 // false_walls.dm:52
 rt.def("/obj/structure/falsewall/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let srcturf: Value = null, obstacle: Value = null;
+	let srcturf: Value = null;
+	let obstacle: Value = null;
 	if (this.opening) {
 		return f.dot;
 	}
@@ -124,7 +125,9 @@ rt.def("/obj/structure/falsewall/proc/ChangeToWall", function* ChangeToWall(f: F
 
 // false_walls.dm:97
 rt.def("/obj/structure/falsewall/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, WT: Value = null, D: Value = null;
+	let _T: Value = null;
+	let WT: Value = null;
+	let D: Value = null;
 	if (this.opening) {
 		to_chat(user, "<span class='warning'>You must wait until the door has stopped moving!</span>");
 		return f.dot;
@@ -318,16 +321,11 @@ rt.def("/obj/structure/falsewall/plasma/proc/<init>", function _init_(f: Frame) 
 // false_walls.dm:236
 rt.def("/obj/structure/falsewall/plasma/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
 	let _T: Value = null;
-	let $0: any, $1: any;
+	let $0: any;
 	if (W.is_hot() > 300) {
 		_T = rt.getStep(f, this, 0);
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (_T) {
-			$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$1 = "nonexistent location";
-		}
-		message_admins(`Plasma falsewall ignited by ${$0} in ${`${$1}`}`, 0, 1);
+		message_admins(`Plasma falsewall ignited by ${$0} in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 		log_game(`Plasma falsewall ignited by ${key_name(user)} in ${`(${_T.x},${_T.y},${_T.z})`}`);
 		yield* this.burnbabyburn();
 	} else {

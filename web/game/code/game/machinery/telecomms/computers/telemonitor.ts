@@ -25,7 +25,6 @@ rt.def("/obj/machinery/computer/telecomms/monitor/proc/<init>", function _init_(
 // telemonitor.dm:22
 rt.def("/obj/machinery/computer/telecomms/monitor/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
 	let _T: Value = null;
-	let $e: any;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -66,8 +65,8 @@ rt.def("/obj/machinery/computer/telecomms/monitor/proc/attack_hand", function* a
 
 // telemonitor.dm:68
 rt.def("/obj/machinery/computer/telecomms/monitor/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let _T: Value = null, newnet: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let newnet: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

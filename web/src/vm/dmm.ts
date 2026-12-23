@@ -32,8 +32,10 @@ export interface CompiledCell {
 }
 
 /** OpenDream's string markers for \proper and \improper (vm/markers.ts byondMarkers turns them into the VM's). */
-const PROPER = "\uFF10", IMPROPER = "\uFF11";
-const NUMBER = /-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/iy, INTEGER = /\d+/y;
+const PROPER = "\uFF10",
+	IMPROPER = "\uFF11";
+const NUMBER = /-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/iy,
+	INTEGER = /\d+/y;
 
 /**
  * Parses one .dmm file. `typeOf` finds a type by path; `turf`/`area` are /turf and /area (a cell's turf or area is
@@ -50,7 +52,8 @@ export function parseDmm(text: string, file: string, zOffset: number, typeOf: (p
 		for (;;) {
 			const c = text.charCodeAt(i);
 			if (c === 32 || c === 9 || c === 10 || c === 13) i++;
-			else if (c === 47 && text.charCodeAt(i + 1) === 47) { // comment to end of line
+			else if (c === 47 && text.charCodeAt(i + 1) === 47) {
+				// comment to end of line
 				while (i < n && text.charCodeAt(i) !== 10) i++;
 			} else if (c === 47 && text.charCodeAt(i + 1) === 42) {
 				const e = text.indexOf("*/", i + 2);
@@ -176,7 +179,8 @@ export function parseDmm(text: string, file: string, zOffset: number, typeOf: (p
 	for (;;) {
 		ws();
 		if (i >= n) break;
-		if (text[i] === '"') { // "aa" = (/obj/x{var = 1; ...}, /turf/y, /area/z)
+		if (text[i] === '"') {
+			// "aa" = (/obj/x{var = 1; ...}, /turf/y, /area/z)
 			const name = str();
 			expect("=");
 			expect("(");
@@ -218,7 +222,8 @@ export function parseDmm(text: string, file: string, zOffset: number, typeOf: (p
 			if (nameLen === -1) nameLen = name.length;
 			if (name.length !== nameLen) fail(`cell name "${name}" isn't ${nameLen} characters long`);
 			map.CellDefinitions[name] = cell;
-		} else if (text[i] === "(") { // (x,y,z) = {"\nrows\n"}
+		} else if (text[i] === "(") {
+			// (x,y,z) = {"\nrows\n"}
 			i++;
 			const xyz = [0, 0, 0];
 			for (let k = 0; k < 3; k++) {
@@ -257,11 +262,13 @@ export function parseDmm(text: string, file: string, zOffset: number, typeOf: (p
  * inside parseDmm took ~3x longer.
  */
 function readRows(text: string, i: number, e: number, nameLen: number, cells: string[]): [number, number] {
-	let width = 0, height = 0;
+	let width = 0,
+		height = 0;
 	while (i < e) {
 		let le = text.indexOf("\n", i);
 		if (le < 0 || le > e) le = e;
-		let a = i, b = le;
+		let a = i,
+			b = le;
 		while (a < b && text.charCodeAt(a) <= 32) a++;
 		while (b > a && text.charCodeAt(b - 1) <= 32) b--;
 		i = le + 1;
@@ -277,7 +284,8 @@ function readRows(text: string, i: number, e: number, nameLen: number, cells: st
 
 /** Parses the listed .dmm files in order, each starting on the z-level after the last one's (as DMCompiler does). */
 export function parseDmms(files: string[], read: (file: string) => string | null, typeOf: (path: string) => DMType | undefined): CompiledMap[] {
-	const turf = typeOf("/turf"), area = typeOf("/area");
+	const turf = typeOf("/turf"),
+		area = typeOf("/area");
 	if (!turf || !area) throw new Error("no /turf or /area type");
 	let zOffset = 0;
 	return files.map((f) => {

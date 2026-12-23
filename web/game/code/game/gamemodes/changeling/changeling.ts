@@ -63,7 +63,8 @@ rt.type(1083, "/datum/game_mode/changeling", "/datum/game_mode", {
 
 // changeling.dm:54
 rt.def("/datum/game_mode/changeling/proc/pre_setup", function pre_setup(f: Frame) {
-	let i: Value = null, changeling: Value = null;
+	let i: Value = null;
+	let changeling: Value = null;
 	if (GLOB.config.protect_roles_from_antagonist) {
 		this.restricted_jobs += this.protected_jobs;
 	}
@@ -96,7 +97,9 @@ rt.def("/datum/game_mode/changeling/proc/pre_setup", function pre_setup(f: Frame
 
 // changeling.dm:83
 rt.def("/datum/game_mode/changeling/proc/post_setup", function* post_setup(f: Frame) {
-	let _T: Value = null, CTO: Value = null, changeling: Value = null;
+	let _T: Value = null;
+	let CTO: Value = null;
+	let changeling: Value = null;
 	let team_objectives: Value = typesof(T("/datum/objective/changeling_team_objective")) - T("/datum/objective/changeling_team_objective");
 	let possible_team_objectives: Value = list();
 	for (_T of each(team_objectives)) {
@@ -136,7 +139,16 @@ rt.def("/datum/game_mode/changeling/proc/make_antag_chance", function* make_anta
 
 // changeling.dm:122
 rt.def("/datum/game_mode/proc/forge_changeling_objectives", function* forge_changeling_objectives(f: Frame, changeling: Value, team_mode: Value) {
-	let CTO: Value = null, absorb_objective: Value = null, steal_objective: Value = null, active_ais: Value = null, destroy_objective: Value = null, kill_objective: Value = null, maroon_objective: Value = null, identity_theft: Value = null, escape_objective: Value = null, identity_theft_3: Value = null;
+	let CTO: Value = null;
+	let absorb_objective: Value = null;
+	let steal_objective: Value = null;
+	let active_ais: Value = null;
+	let destroy_objective: Value = null;
+	let kill_objective: Value = null;
+	let maroon_objective: Value = null;
+	let identity_theft: Value = null;
+	let escape_objective: Value = null;
+	let identity_theft_3: Value = null;
 	team_mode ??= 0;
 	let escape_objective_possible: Value = 1;
 	for (CTO of each(changeling.objectives, T("/datum/objective/changeling_team_objective"))) {
@@ -213,7 +225,8 @@ rt.def("/datum/game_mode/changeling/proc/forge_changeling_objectives", function*
 
 // changeling.dm:200
 rt.def("/datum/game_mode/proc/greet_changeling", function* greet_changeling(f: Frame, changeling: Value, you_are: Value) {
-	let H: Value = null, objective: Value = null;
+	let H: Value = null;
+	let objective: Value = null;
 	you_are ??= 1;
 	if (you_are) {
 		to_chat(changeling.current, `<span class='boldannounce'>You are ${changeling.changeling.changelingID}, a changeling! You have absorbed and taken the form of a human.</span>`);
@@ -237,7 +250,11 @@ rt.def("/datum/game_mode/proc/greet_changeling", function* greet_changeling(f: F
 
 // changeling.dm:240
 rt.def("/datum/game_mode/proc/auto_declare_completion_changeling", function auto_declare_completion_changeling(f: Frame) {
-	let text: Value = null, changeling: Value = null, changelingwin: Value = null, count: Value = null, objective: Value = null;
+	let text: Value = null;
+	let changeling: Value = null;
+	let changelingwin: Value = null;
+	let count: Value = null;
+	let objective: Value = null;
 	if (rt.len(f, this.changelings)) {
 		text = "<br><font size=3><b>The changelings were:</b></font>";
 		for (changeling of each(this.changelings, T("/datum/mind"))) {
@@ -421,7 +438,8 @@ rt.def("/datum/changeling/proc/can_absorb_dna", function can_absorb_dna(f: Frame
 
 // changeling.dm:378
 rt.def("/datum/changeling/proc/create_profile", function* create_profile(f: Frame, H: Value, user: Value, protect: Value) {
-	let slot: Value = null, I: Value = null;
+	let slot: Value = null;
+	let I: Value = null;
 	protect ??= 0;
 	let prof: Value = (yield* new_(T("/datum/changelingprofile")));
 	H.dna.real_name = H.real_name;
@@ -495,7 +513,10 @@ rt.def("/datum/changeling/proc/push_out_profile", function push_out_profile(f: F
 
 // changeling.dm:443
 rt.def("/proc/changeling_transform", function* changeling_transform(f: Frame, user: Value, chosen_prof: Value) {
-	let slot: Value = null, C: Value = null, equip: Value = null, thetype: Value = null;
+	let slot: Value = null;
+	let C: Value = null;
+	let equip: Value = null;
+	let thetype: Value = null;
 	let chosen_dna: Value = chosen_prof.dna;
 	user.real_name = chosen_prof.name;
 	user.underwear = chosen_prof.underwear;

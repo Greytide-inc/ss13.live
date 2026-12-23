@@ -6,7 +6,10 @@ const { P } = rt;
 
 // type2type.dm:17
 rt.def("/proc/hex2num", function hex2num(f: Frame, hex: Value) {
-	let negative: Value = null, len: Value = null, i: Value = null, num: Value = null;
+	let negative: Value = null;
+	let len: Value = null;
+	let i: Value = null;
+	let num: Value = null;
 	f.dot = 0;
 	if (istext(hex)) {
 		negative = 0;
@@ -240,7 +243,9 @@ rt.def("/proc/ui_style2icon", function ui_style2icon(f: Frame, ui_style: Value) 
 
 // type2type.dm:234
 rt.def("/proc/rgb2hsl", function rgb2hsl(f: Frame, red: Value, green: Value, blue: Value) {
-	let dred: Value = null, dgreen: Value = null, dblue: Value = null;
+	let dred: Value = null;
+	let dgreen: Value = null;
+	let dblue: Value = null;
 	red /= 255;
 	green /= 255;
 	blue /= 255;
@@ -277,7 +282,11 @@ rt.def("/proc/rgb2hsl", function rgb2hsl(f: Frame, red: Value, green: Value, blu
 
 // type2type.dm:266
 rt.def("/proc/hsl2rgb", function hsl2rgb(f: Frame, hue: Value, saturation: Value, lightness: Value) {
-	let red: Value = null, green: Value = null, blue: Value = null, a: Value = null, b: Value = null;
+	let red: Value = null;
+	let green: Value = null;
+	let blue: Value = null;
+	let a: Value = null;
+	let b: Value = null;
 	if (saturation == 0) {
 		green = (red = lightness * 255);
 		blue = red;
@@ -397,7 +406,10 @@ rt.def("/proc/color2hex", function color2hex(f: Frame, color: Value) {
 
 // type2type.dm:485
 rt.def("/proc/string2listofvars", function string2listofvars(f: Frame, t_string: Value, var_source: Value) {
-	let var_found: Value = null, intermediate_stage: Value = null, value: Value = null, A: Value = null;
+	let var_found: Value = null;
+	let intermediate_stage: Value = null;
+	let value: Value = null;
+	let A: Value = null;
 	if (!t_string || !var_source) {
 		return list();
 	}

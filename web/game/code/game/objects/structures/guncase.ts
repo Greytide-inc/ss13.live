@@ -38,7 +38,8 @@ rt.def("/obj/structure/guncase/proc/Initialize", function* Initialize(f: Frame, 
 
 // guncase.dm:26
 rt.def("/obj/structure/guncase/proc/update_icon", function update_icon(f: Frame) {
-	let gun_overlay: Value = null, i: Value = null;
+	let gun_overlay: Value = null;
+	let i: Value = null;
 	let $e: any;
 	this.cut_overlays();
 	if (this.case_type && rt.length(this.contents)) {
@@ -101,7 +102,9 @@ rt.def("/obj/structure/guncase/proc/attack_hand", function* attack_hand(f: Frame
 
 // guncase.dm:67
 rt.def("/obj/structure/guncase/proc/ShowWindow", function* ShowWindow(f: Frame, user: Value) {
-	let i: Value = null, I: Value = null, popup: Value = null;
+	let i: Value = null;
+	let I: Value = null;
+	let popup: Value = null;
 	let $e: any;
 	let dat: Value = "<div class='block'>\n\t\t\t\t<h3>Stored Guns</h3>\n\t\t\t\t<table align='center'>";
 	if (rt.length(this.contents)) {
@@ -146,7 +149,8 @@ rt.def("/obj/structure/guncase/proc/handle_atom_del", function handle_atom_del(f
 // guncase.dm:96
 rt.def("/obj/structure/guncase/proc/contents_explosion", function* contents_explosion(f: Frame, severity: Value, target: Value) {
 	let A: Value = null;
-	let $e: any, $t: any;
+	let $e: any;
+	let $t: any;
 	for (A of each(this.contents, T("/atom"))) {
 		yield* A.ex_act(($t = severity, severity = rt.inc($t, 1), $t), target);
 		if (rt.tickUsage(f) > GLOB.current_ticklimit) {

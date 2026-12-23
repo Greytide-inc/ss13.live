@@ -40,7 +40,8 @@ rt.def("/obj/item/device/detective_scanner/proc/attack_self", function* attack_s
 
 // scanner.dm:32
 rt.def("/obj/item/device/detective_scanner/proc/PrintReport", function* PrintReport(f: Frame) {
-	let _P: Value = null, M: Value = null;
+	let _P: Value = null;
+	let M: Value = null;
 	(_P = (yield* new_(T("/obj/item/weapon/paper"), rt.getStep(f, this, 0)))).name = "paper- 'Scanner Report'";
 	_P.info = "<center><font size='6'><B>Scanner Report</B></font></center><HR><BR>";
 	_P.info += jointext(this.log, "<BR>");
@@ -63,7 +64,15 @@ rt.def("/obj/item/device/detective_scanner/proc/afterattack", function afteratta
 
 // scanner.dm:54
 rt.def("/obj/item/device/detective_scanner/proc/scan", function* scan(f: Frame, A: Value, user: Value) {
-	let H: Value = null, R: Value = null, blood_DNA: Value = null, blood_type: Value = null, finger: Value = null, B: Value = null, fiber: Value = null, R_6: Value = null, holder: Value = null;
+	let H: Value = null;
+	let R: Value = null;
+	let blood_DNA: Value = null;
+	let blood_type: Value = null;
+	let finger: Value = null;
+	let B: Value = null;
+	let fiber: Value = null;
+	let R_6: Value = null;
+	let holder: Value = null;
 	if (this.scanning) return f.dot;
 	if (get_dist(A, user) > this.range || !rt.isIn(f, A, view(this.range, user)) && this.view_check || this.loc != user) {
 		return f.dot;

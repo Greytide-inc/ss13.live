@@ -24,17 +24,10 @@ rt.def("/proc/scripture_unlock_check", function scripture_unlock_check(f: Frame)
 // scripture_checks.dm:22
 rt.def("/proc/scripture_unlock_alert", function* scripture_unlock_alert(f: Frame, previous_states: Value) {
 	let i: Value = null;
-	let $0: any, $1: any, $e: any;
 	f.dot = scripture_unlock_check();
 	for (i of each(f.dot)) {
 		if (rt.index(f.dot, i) != rt.index(previous_states, i)) {
-			$0 = i;
-			if (rt.index(f.dot, i)) {
-				$1 = "un";
-			} else {
-				$1 = "";
-			}
-			hierophant_message(`<span class='large_brass'><i>Hierophant Network:</i> <b>${$0} Scripture has been ${$1}locked.</b></span>`);
+			hierophant_message(`<span class='large_brass'><i>Hierophant Network:</i> <b>${i} Scripture has been ${rt.index(f.dot, i) ? "un" : ""}locked.</b></span>`);
 			yield* update_slab_info();
 		}
 	}
@@ -43,7 +36,8 @@ rt.def("/proc/scripture_unlock_alert", function* scripture_unlock_alert(f: Frame
 
 // scripture_checks.dm:30
 rt.def("/proc/get_unconverted_ais", function get_unconverted_ais(f: Frame) {
-	let ai: Value = null, AI: Value = null;
+	let ai: Value = null;
+	let AI: Value = null;
 	f.dot = 0;
 	for (ai of each(GLOB.ai_list)) {
 		if ((AI = ai).deployed_shell && is_servant_of_ratvar(AI.deployed_shell)) {
@@ -59,7 +53,9 @@ rt.def("/proc/get_unconverted_ais", function get_unconverted_ais(f: Frame) {
 
 // scripture_checks.dm:39
 rt.def("/proc/update_slab_info", function* update_slab_info(f: Frame, set_slab: Value) {
-	let s: Value = null, S: Value = null, S_1: Value = null;
+	let s: Value = null;
+	let S: Value = null;
+	let S_1: Value = null;
 	yield* generate_all_scripture();
 	let needs_update: Value = 0;
 	for (s of each(GLOB.all_scripture)) {
@@ -83,7 +79,8 @@ rt.def("/proc/update_slab_info", function* update_slab_info(f: Frame, set_slab: 
 
 // scripture_checks.dm:55
 rt.def("/proc/generate_all_scripture", function* generate_all_scripture(f: Frame) {
-	let V: Value = null, S: Value = null;
+	let V: Value = null;
+	let S: Value = null;
 	if (rt.len(f, GLOB.all_scripture)) return f.dot;
 	for (V of each((yield* sortList(typesof(T("/datum/clockwork_scripture")) - T("/datum/clockwork_scripture"), P("/proc/cmp_clockscripture_priority"))))) {
 		S = (yield* new_(V));

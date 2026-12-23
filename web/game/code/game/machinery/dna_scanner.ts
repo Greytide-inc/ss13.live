@@ -151,7 +151,8 @@ rt.def("/obj/machinery/dna_scannernew/proc/locate_computer", function locate_com
 
 // dna_scanner.dm:110
 rt.def("/obj/machinery/dna_scannernew/proc/close_machine", function* close_machine(f: Frame) {
-	let mob_occupant: Value = null, console: Value = null;
+	let mob_occupant: Value = null;
+	let console: Value = null;
 	if (!this.state_open) {
 		return 0;
 	}

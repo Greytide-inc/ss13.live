@@ -25,7 +25,8 @@ rt.def("/obj/structure/alien/resin/flower_bud_enemy/proc/<init>", function _init
 
 // venus_human_trap.dm:16
 rt.def("/obj/structure/alien/resin/flower_bud_enemy/proc/New", function* New(f: Frame) {
-	let _T: Value = null, B: Value = null;
+	let _T: Value = null;
+	let B: Value = null;
 	yield* parent_proc();
 	let anchors: Value = list();
 	anchors += rt.locate(this.x - 2, this.y + 2, this.z);
@@ -99,7 +100,8 @@ rt.def("/mob/living/simple_animal/hostile/venus_human_trap/proc/<init>", functio
 
 // venus_human_trap.dm:74
 rt.def("/mob/living/simple_animal/hostile/venus_human_trap/proc/Destroy", function* Destroy(f: Frame) {
-	let L: Value = null, B: Value = null;
+	let L: Value = null;
+	let B: Value = null;
 	for (L of each(this.grasping)) {
 		if (B = rt.index(this.grasping, L)) {
 			yield* qdel(B);
@@ -111,7 +113,11 @@ rt.def("/mob/living/simple_animal/hostile/venus_human_trap/proc/Destroy", functi
 
 // venus_human_trap.dm:82
 rt.def("/mob/living/simple_animal/hostile/venus_human_trap/proc/handle_automated_action", function* handle_automated_action(f: Frame) {
-	let L: Value = null, B: Value = null, t: Value = null, a: Value = null, A: Value = null;
+	let L: Value = null;
+	let B: Value = null;
+	let t: Value = null;
+	let a: Value = null;
+	let A: Value = null;
 	let $e: any;
 	if (!(yield* parent_proc())) return f.dot;
 	for (L of each(this.grasping, T("/mob/living"))) {

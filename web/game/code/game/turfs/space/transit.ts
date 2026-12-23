@@ -27,8 +27,9 @@ rt.def("/turf/open/space/transit/proc/Entered", function* Entered(f: Frame, AM: 
 
 // transit.dm:31
 rt.def("/turf/open/space/transit/proc/throw_atom", function* throw_atom(f: Frame, AM: Value) {
-	let a: Value = null, _x: Value = null, _y: Value = null;
-	let $e: any;
+	let a: Value = null;
+	let _x: Value = null;
+	let _y: Value = null;
 	if (!AM || rt.istype(AM, T("/obj/docking_port"))) {
 		return f.dot;
 	}

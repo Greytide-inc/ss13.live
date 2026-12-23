@@ -8,7 +8,7 @@ import { parseProcPath } from "./proc-path.js";
 import { JsonVarType, ProcAttr } from "./json.js";
 import { NATIVE_PROCS } from "./native-procs.js";
 import type { Value } from "./value.js";
-import type { Frame, GenRequest } from "./interpreter.js";
+import type { Frame, GenRequest } from "./frame.js";
 import { byondMarkers } from "./markers.js";
 import { procStart } from "./error-lines.js";
 
@@ -17,7 +17,8 @@ import { procStart } from "./error-lines.js";
  *  to a runtime file("path") value; file() accepts only the former (both measured). */
 export function fromBase64(s: string): Uint8Array {
 	if (typeof Buffer !== "undefined") return Buffer.from(s, "base64");
-	const bin = atob(s), out = new Uint8Array(bin.length);
+	const bin = atob(s),
+		out = new Uint8Array(bin.length);
 	for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
 	return out;
 }
@@ -26,12 +27,18 @@ export function fromBase64(s: string): Uint8Array {
 export const NOT_PLAIN: unique symbol = Symbol("not plain");
 
 export class Resource {
-	constructor(readonly path: string, readonly compiled = false) {}
+	constructor(
+		readonly path: string,
+		readonly compiled = false,
+	) {}
 }
 
 /** A list literal from a var initialiser, kept raw until lists exist in the VM. */
 export class ListLiteral {
-	constructor(readonly json: JsonValue, readonly assoc: boolean) {}
+	constructor(
+		readonly json: JsonValue,
+		readonly assoc: boolean,
+	) {}
 }
 
 export class DMType {
@@ -50,11 +57,14 @@ export class DMType {
 		return this._vars ?? this.buildVars();
 	}
 	private buildVars(): Map<string, Value> {
-		const tree = this.tree, m = new Map<string, Value>();
+		const tree = this.tree,
+			m = new Map<string, Value>();
 		if (tree === null) return (this._vars = m);
 		// The parent's map before fixups (keys a fixup added to it are left out, so the order is what a startup copy gave).
 		if (this.parent) {
-			const p = this.parent, pv = p.vars, add = p.fixAdded;
+			const p = this.parent,
+				pv = p.vars,
+				add = p.fixAdded;
 			for (const [k, v] of pv) if (add === null || !add.includes(k)) m.set(k, v);
 		}
 		for (const [k, v] of Object.entries(this.json.Variables ?? {})) m.set(k, tree.convertValue(v));
@@ -65,7 +75,8 @@ export class DMType {
 	/** Keys a fixup added to `vars` (they were not declared by this type or inherited). */
 	fixAdded: string[] | null = null;
 	applyFix(fix: (t: DMType) => void): void {
-		const m = this.vars, n = m.size;
+		const m = this.vars,
+			n = m.size;
 		fix(this);
 		if (m.size > n) {
 			let i = 0;
@@ -100,7 +111,12 @@ export class DMType {
 	writeCache: Map<string, boolean> | null = null;
 
 	/** `tree` null: a free-standing type whose `vars` starts empty (the VM fills it). */
-	constructor(readonly id: number, readonly path: string, readonly json: TypeJson, readonly tree: ObjectTree | null = null) {}
+	constructor(
+		readonly id: number,
+		readonly path: string,
+		readonly json: TypeJson,
+		readonly tree: ObjectTree | null = null,
+	) {}
 
 	private _listVars: string[] | null = null;
 
@@ -147,13 +163,20 @@ export class DMProc {
 	translated: ((f: Frame) => Generator<GenRequest, Value, Value>) | null = null;
 
 	/** a proc comes from its rt.def statement (`decl`, typedefs.gameProgram): it runs as its translation (or a native). */
-	constructor(readonly id: number, decl: ProcDecl) {
-		const { name, verb } = parseProcPath(decl.path), m = decl.meta;
+	constructor(
+		readonly id: number,
+		decl: ProcDecl,
+	) {
+		const { name, verb } = parseProcPath(decl.path),
+			m = decl.meta;
 		this.name = name;
 		this.isVerb = verb;
 		this.argNames = decl.args;
-		this.attributes = (verb && !/\/verb\/[^/]*$/.test(decl.path) ? ProcAttr.IsOverride : 0) | (m?.waitfor === false ? ProcAttr.DisableWaitfor : 0)
-			| (m?.hidden ? ProcAttr.Hidden : 0) | (m?.hidePopup ? ProcAttr.HidePopupMenu : 0);
+		this.attributes =
+			(verb && !/\/verb\/[^/]*$/.test(decl.path) ? ProcAttr.IsOverride : 0) |
+			(m?.waitfor === false ? ProcAttr.DisableWaitfor : 0) |
+			(m?.hidden ? ProcAttr.Hidden : 0) |
+			(m?.hidePopup ? ProcAttr.HidePopupMenu : 0);
 		this.verb = m?.verb ?? null;
 		const t = m?.argTypes;
 		this.argSpecs = decl.args.map((Name, i) => {
@@ -210,7 +233,8 @@ export class ObjectTree {
 		this.root = this.types[0];
 		// the program's procs are its rt.defs (ProcDecls, id = position).
 		this.procs = json.ProcDecls.map((d, i) => {
-			const p = new DMProc(i, d), owner = parseProcPath(d.path).owner;
+			const p = new DMProc(i, d),
+				owner = parseProcPath(d.path).owner;
 			const t = this.typesByPath.get(owner);
 			if (!t) throw new Error(`rt.def("${d.path}"): no type ${owner}`);
 			p.owner = t;

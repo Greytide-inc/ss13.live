@@ -22,7 +22,8 @@ rt.def("/datum/round_event/processor_overload/proc/announce", function* announce
 
 // processor_overload.dm:30
 rt.def("/datum/round_event/processor_overload/proc/start", function* start(f: Frame) {
-	let _T: Value = null, _P: Value = null;
+	let _T: Value = null;
+	let _P: Value = null;
 	for (_T of each(GLOB.telecomms_list, T("/obj/machinery/telecomms"))) {
 		if (rt.istype(_T, T("/obj/machinery/telecomms/processor"))) {
 			_P = _T;

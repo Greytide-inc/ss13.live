@@ -6,7 +6,8 @@ const { T } = rt;
 
 // blob_finish.dm:2
 rt.def("/datum/game_mode/blob/proc/check_finished", function* check_finished(f: Frame) {
-	let blob: Value = null, B: Value = null;
+	let blob: Value = null;
+	let B: Value = null;
 	if (this.blobwincount <= rt.len(f, GLOB.blobs_legit)) {
 		return 1;
 	}
@@ -59,7 +60,8 @@ rt.def("/datum/game_mode/blob/proc/declare_completion", function declare_complet
 
 // blob_finish.dm:50
 rt.def("/datum/game_mode/blob/proc/printplayer", function printplayer(f: Frame, ply: Value, fleecheck: Value) {
-	let text: Value = null, B: Value = null;
+	let text: Value = null;
+	let B: Value = null;
 	if (rt.isIn(f, ply, this.blob_overminds)) {
 		text = `<br><b>${ply.key}</b> was <b>${ply.name}</b>`;
 		if (rt.istype(ply.current, T("/mob/camera/blob"))) {
@@ -79,8 +81,9 @@ rt.def("/datum/game_mode/blob/proc/printplayer", function printplayer(f: Frame, 
 
 // blob_finish.dm:65
 rt.def("/datum/game_mode/proc/auto_declare_completion_blob", function auto_declare_completion_blob(f: Frame) {
-	let blob_mode: Value = null, text: Value = null, blob: Value = null;
-	let $e: any;
+	let blob_mode: Value = null;
+	let text: Value = null;
+	let blob: Value = null;
 	if (!rt.istype(GLOB.SSticker.mode, T("/datum/game_mode/blob"))) return f.dot;
 	if (rt.len(f, (blob_mode = this).blob_overminds)) {
 		text = `<FONT size = 2><B>The blob${rt.len(f, blob_mode.blob_overminds) > 1 ? "s were" : " was"}:</B></FONT>`;

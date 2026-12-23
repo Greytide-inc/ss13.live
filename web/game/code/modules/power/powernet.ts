@@ -27,7 +27,8 @@ rt.def("/datum/powernet/proc/<init>", function _init_(f: Frame) {
 
 // powernet.dm:22
 rt.def("/datum/powernet/proc/Destroy", function* Destroy(f: Frame) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	for (C of each(this.cables, T("/obj/structure/cable"))) {
 		this.cables -= C;
 		C.powernet = null;

@@ -100,7 +100,9 @@ rt.def("/obj/machinery/deepfryer/proc/process", function process(f: Frame) {
 
 // deep_fryer.dm:88
 rt.def("/obj/machinery/deepfryer/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let S: Value = null, food: Value = null, C: Value = null;
+	let S: Value = null;
+	let food: Value = null;
+	let C: Value = null;
 	if (this.frying) {
 		if (this.frying.loc == this) {
 			to_chat(user, `<span class='notice'>You eject ${this.frying} from ${this}.</span>`);

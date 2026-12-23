@@ -2,7 +2,33 @@
 // vars read as properties, fields and indexes, modify and increment, and the for-loop `next`. Split out of
 // runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { Frame, formatString, cmpGe, cmpGt, cmpLe, cmpLt, type VM, DMList, DMObject, FieldIC, listAndInPlace, listAssignFrom, listOr, listXor, live, add, bitAnd, bitOr, bitXor, subtract, type Value, DMType, Resource, GCNode, heap } from "../vm/index.js";
+import {
+	Frame,
+	formatString,
+	cmpGe,
+	cmpGt,
+	cmpLe,
+	cmpLt,
+	type VM,
+	DMList,
+	DMObject,
+	FieldIC,
+	listAndInPlace,
+	listAssignFrom,
+	listOr,
+	listXor,
+	live,
+	add,
+	bitAnd,
+	bitOr,
+	bitXor,
+	subtract,
+	type Value,
+	DMType,
+	Resource,
+	GCNode,
+	heap,
+} from "../vm/index.js";
 import { vm } from "./runtime-state.js";
 
 // ---- values ---------------------------------------------------------------------------------------
@@ -94,9 +120,33 @@ export function inRange(v: Value, lo: Value, hi: Value): boolean {
  * that this covers every clash.
  */
 export const NOT_PROPS: ReadonlySet<string> = new Set([
-	"length", "size", "next", "value", "message", "stack", "caller", "arguments", "prototype",
-	"type", "loc", "x", "y", "z", "contents", "key", // DMObject, DMAtom, DMAppearance
-	"len", "items", "index", "contains", "copy", "cut", "drop", "range", "map", "owner", "sync", // DMList and its views
+	"length",
+	"size",
+	"next",
+	"value",
+	"message",
+	"stack",
+	"caller",
+	"arguments",
+	"prototype",
+	"type",
+	"loc",
+	"x",
+	"y",
+	"z",
+	"contents",
+	"key", // DMObject, DMAtom, DMAppearance
+	"len",
+	"items",
+	"index",
+	"contains",
+	"copy",
+	"cut",
+	"drop",
+	"range",
+	"map",
+	"owner",
+	"sync", // DMList and its views
 ]);
 /** the names that have a property already (a second VM in one process: tests). */
 const propNames = new Set<string>();
@@ -110,14 +160,23 @@ const propNames = new Set<string>();
  */
 export function installVarProps(v: VM): void {
 	const fresh: string[] = [];
-	for (const t of v.tree.types) for (const k of t.vars.keys()) if (!NOT_PROPS.has(k) && !propNames.has(k)) { propNames.add(k); fresh.push(k); }
+	for (const t of v.tree.types)
+		for (const k of t.vars.keys())
+			if (!NOT_PROPS.has(k) && !propNames.has(k)) {
+				propNames.add(k);
+				fresh.push(k);
+			}
 	for (let i = 0; i < fresh.length; i += 900) {
 		const holder = Object.create(Object.getPrototypeOf(GCNode.prototype)) as object;
 		for (const name of fresh.slice(i, i + 900)) {
 			const ic = new FieldIC(name);
 			Object.defineProperty(holder, name, {
-				get(this: Value): Value { return vm.readIC(this, ic); },
-				set(this: Value, val: Value): void { vm.writeIC(this, ic, val); },
+				get(this: Value): Value {
+					return vm.readIC(this, ic);
+				},
+				set(this: Value, val: Value): void {
+					vm.writeIC(this, ic, val);
+				},
 				configurable: true,
 			});
 		}
@@ -251,15 +310,24 @@ export function modify(cur: Value, rhs: Value, op: (a: Value, b: Value) => Value
 	inPlace = false;
 	if (cur instanceof DMList) {
 		switch (op) {
-			case add: cur.add(rhs); break;
-			case subtract: cur.remove(rhs); break;
+			case add:
+				cur.add(rhs);
+				break;
+			case subtract:
+				cur.remove(rhs);
+				break;
 			case bitOr:
 				if (rhs instanceof DMList) listAssignFrom(cur, listOr(cur, rhs));
 				else if (!cur.contains(rhs)) cur.push(rhs);
 				break;
-			case bitAnd: listAndInPlace(cur, rhs); break;
-			case bitXor: listAssignFrom(cur, listXor(cur, rhs)); break;
-			default: op(cur, rhs);
+			case bitAnd:
+				listAndInPlace(cur, rhs);
+				break;
+			case bitXor:
+				listAssignFrom(cur, listXor(cur, rhs));
+				break;
+			default:
+				op(cur, rhs);
 		}
 		inPlace = true;
 		return cur;
@@ -275,7 +343,10 @@ export function modify(cur: Value, rhs: Value, op: (a: Value, b: Value) => Value
 export function modField(f: Frame, o: Value, name: string, rhs: Value, op: (a: Value, b: Value) => Value): Value {
 	f.lastDeref = o;
 	const v = modify(vm.getField(o, name), rhs, op);
-	if (!inPlace) { f.lastDeref = o; vm.setField(o, name, v); }
+	if (!inPlace) {
+		f.lastDeref = o;
+		vm.setField(o, name, v);
+	}
 	return v;
 }
 export function modSrcVar(f: Frame, name: string, rhs: Value, op: (a: Value, b: Value) => Value): Value {
@@ -296,23 +367,27 @@ export function modGlob(i: number, rhs: Value, op: (a: Value, b: Value) => Value
 /** ++/-- on a var of `o`: returns the old value (post) or the new one. */
 export function incField(f: Frame, o: Value, name: string, d: number, post: boolean): Value {
 	f.lastDeref = o;
-	const old = vm.getField(o, name), nv = inc(old, d);
+	const old = vm.getField(o, name),
+		nv = inc(old, d);
 	f.lastDeref = o;
 	vm.setField(o, name, nv);
 	return post ? old : nv;
 }
 export function incSrcVar(f: Frame, name: string, d: number, post: boolean): Value {
-	const old = vm.getField(f.fieldSrc(), name), nv = inc(old, d);
+	const old = vm.getField(f.fieldSrc(), name),
+		nv = inc(old, d);
 	vm.setField(f.fieldSrc(), name, nv);
 	return post ? old : nv;
 }
 export function incAt(l: Value, i: Value, d: number, post: boolean): Value {
-	const old = vm.getIndex(l, i), nv = inc(old, d);
+	const old = vm.getIndex(l, i),
+		nv = inc(old, d);
 	vm.setIndex(l, i, nv);
 	return post ? old : nv;
 }
 export function incGlob(i: number, d: number, post: boolean): Value {
-	const old = live(vm.globals[i]), nv = inc(old, d);
+	const old = live(vm.globals[i]),
+		nv = inc(old, d);
 	vm.setGlobal(i, nv);
 	return post ? old : nv;
 }

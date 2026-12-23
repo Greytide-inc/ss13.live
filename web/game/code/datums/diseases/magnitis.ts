@@ -29,8 +29,10 @@ rt.def("/datum/disease/magnitis/proc/<init>", function _init_(f: Frame) {
 
 // magnitis.dm:15
 rt.def("/datum/disease/magnitis/proc/stage_act", function* stage_act(f: Frame) {
-	let M: Value = null, S: Value = null, i: Value = null, iter: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let S: Value = null;
+	let i: Value = null;
+	let iter: Value = null;
 	yield* parent_proc();
 	if (this.stage === 2) {
 		if (prob(2)) {

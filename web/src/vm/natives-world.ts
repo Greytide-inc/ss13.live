@@ -2,7 +2,8 @@
 // the built-in /world/Error. BYOND 511 behaviour measured in web/tests/dm/world.dm unless marked
 // "unverified". Natives get exactly the arguments passed (no DMStandard defaults).
 
-import type { NativeProc, VM } from "./interpreter.js";
+import type { NativeProc } from "./frame.js";
+import type { VM } from "./interpreter.js";
 import { ANIM_LOG_MAX } from "./animate.js";
 import { DMList, DMObject, live } from "./objects.js";
 import { output } from "./natives-io.js";
@@ -52,7 +53,11 @@ function mobsInView(exclusive: boolean, ignoreLight = false): NativeProc {
 		const res = vm.map.rangeList(dx, center, exclusive, true, ignoreLight, dy, isMob);
 		if (CHECK_RANGE) {
 			const all = vm.map.rangeList(dx, center, exclusive, true, ignoreLight, dy);
-			checkSame("mobsInView", res, all.items.filter((x) => x instanceof DMAtom && x.kind === Kind.Mob));
+			checkSame(
+				"mobsInView",
+				res,
+				all.items.filter((x) => x instanceof DMAtom && x.kind === Kind.Mob),
+			);
 		}
 		return res;
 	};
@@ -82,11 +87,18 @@ function rangeTypecache(): NativeProc {
 		const [dx, dy, center] = spatialArgs(vm, [args[0] ?? null, args[1] ?? null], usr);
 		if (!center) return new DMList();
 		if (!(typecache instanceof DMList)) return new DMList();
-		const pick = (a: DMAtom): boolean => { const v = typecache.get(a.getVar("type")); return v !== null && v !== 0 && v !== ""; };
+		const pick = (a: DMAtom): boolean => {
+			const v = typecache.get(a.getVar("type"));
+			return v !== null && v !== 0 && v !== "";
+		};
 		const res = vm.map.rangeList(dx, center, false, false, false, dy, pick);
 		if (CHECK_RANGE) {
 			const all = vm.map.rangeList(dx, center, false, false, false, dy);
-			checkSame("rangeTypecache", res, all.items.filter((x) => x instanceof DMAtom && pick(x)));
+			checkSame(
+				"rangeTypecache",
+				res,
+				all.items.filter((x) => x instanceof DMAtom && pick(x)),
+			);
 		}
 		return res;
 	};
@@ -125,17 +137,51 @@ export function installWorldNatives(vm: VM): void {
 	});
 
 	// Built-in hooks with no default behaviour (Move() calls them; tg overrides them).
-	for (const name of ["Entered", "Exited", "Crossed", "Uncrossed", "Click", "DblClick", "MouseDown", "MouseDrag", "MouseDrop", "MouseEntered", "MouseExited", "MouseMove", "MouseUp", "MouseWheel", "Stat"]) {
+	for (const name of [
+		"Entered",
+		"Exited",
+		"Crossed",
+		"Uncrossed",
+		"Click",
+		"DblClick",
+		"MouseDown",
+		"MouseDrag",
+		"MouseDrop",
+		"MouseEntered",
+		"MouseExited",
+		"MouseMove",
+		"MouseUp",
+		"MouseWheel",
+		"Stat",
+	]) {
 		def(`/atom/proc/${name}`, () => null);
 	}
 	def("/atom/movable/proc/Bump", () => null);
 
-	def("/proc/isturf", kindCheck((a) => a.kind === Kind.Turf));
-	def("/proc/isarea", kindCheck((a) => a.kind === Kind.Area));
-	def("/proc/ismob", kindCheck((a) => a.kind === Kind.Mob));
-	def("/proc/isobj", kindCheck((a) => a.kind === Kind.Obj));
-	def("/proc/isloc", kindCheck((a) => a.kind !== Kind.Atom && a.kind !== Kind.Movable));
-	def("/proc/ismovable", kindCheck((a) => a.isMovable)); // not in BYOND 511 (tg has its own macro)
+	def(
+		"/proc/isturf",
+		kindCheck((a) => a.kind === Kind.Turf),
+	);
+	def(
+		"/proc/isarea",
+		kindCheck((a) => a.kind === Kind.Area),
+	);
+	def(
+		"/proc/ismob",
+		kindCheck((a) => a.kind === Kind.Mob),
+	);
+	def(
+		"/proc/isobj",
+		kindCheck((a) => a.kind === Kind.Obj),
+	);
+	def(
+		"/proc/isloc",
+		kindCheck((a) => a.kind !== Kind.Atom && a.kind !== Kind.Movable),
+	);
+	def(
+		"/proc/ismovable",
+		kindCheck((a) => a.isMovable),
+	); // not in BYOND 511 (tg has its own macro)
 
 	def("/proc/block", (vm, [start = null, end = null]) => vm.map.block(start, end));
 	def("/proc/range", rangeNative(false, false));
@@ -179,14 +225,24 @@ export function installWorldNatives(vm: VM): void {
 	// loop in /turf/Enter), 5 CanPass. TG_CHECK_HOOKS=1: hook_list gives everything (every hook is called, as before) and
 	// hook_check counts the calls hook_skips would have dropped whose result says they mattered.
 	const HOOK_NAMES = ["", "Uncross", "Uncrossed", "Crossed", "CheckExit", "CanPass"];
-	const HOOK_BASES = [new Set<string>(), new Set(["/atom"]), new Set(["/atom"]), new Set(["/atom", "/atom/movable"]), new Set(["/atom"]), new Set(["/atom", "/atom/movable"])];
+	const HOOK_BASES = [
+		new Set<string>(),
+		new Set(["/atom"]),
+		new Set(["/atom"]),
+		new Set(["/atom", "/atom/movable"]),
+		new Set(["/atom"]),
+		new Set(["/atom", "/atom/movable"]),
+	];
 	/** per type: bit h set = the type overrides hook h; bit 0 = the type is an /obj */
 	const hookBits = new Map<unknown, number>();
 	const hookBitsOf = (vm: VM, a: DMAtom): number => {
 		let b = hookBits.get(a.type);
 		if (b === undefined) {
 			b = a.kind === Kind.Obj ? 1 : 0;
-			for (let h = 1; h <= 5; h++) { const p = a.type.procs.get(HOOK_NAMES[h]); if (p && !HOOK_BASES[h].has(p.owner.path)) b |= 1 << h; }
+			for (let h = 1; h <= 5; h++) {
+				const p = a.type.procs.get(HOOK_NAMES[h]);
+				if (p && !HOOK_BASES[h].has(p.owner.path)) b |= 1 << h;
+			}
 			hookBits.set(a.type, b);
 		}
 		return b;
@@ -195,12 +251,20 @@ export function installWorldNatives(vm: VM): void {
 		const b = hookBitsOf(vm, a);
 		if (h === 4 && (b & 1) === 0) return false; // not an obj: the CheckExit loop never saw it
 		if ((b & (1 << h)) !== 0) return true;
-		if (h === 5) { const d = a.getVar("density"); return d !== 0 && d !== null && d !== ""; } // base CanPass: !density (|| the mover is buckled to it)
+		if (h === 5) {
+			const d = a.getVar("density");
+			return d !== 0 && d !== null && d !== "";
+		} // base CanPass: !density (|| the mover is buckled to it)
 		return false;
 	};
 	const CHECK_HOOKS = typeof process !== "undefined" && !!process.env?.TG_CHECK_HOOKS;
 	const hookStats = { compared: 0, skipped: 0, differences: 0 };
-	if (CHECK_HOOKS) process.on("exit", () => console.error(`[check-hooks] hook calls compared ${hookStats.compared}, of them skipped by hook_list ${hookStats.skipped}, differences ${hookStats.differences}`));
+	if (CHECK_HOOKS)
+		process.on("exit", () =>
+			console.error(
+				`[check-hooks] hook calls compared ${hookStats.compared}, of them skipped by hook_list ${hookStats.skipped}, differences ${hookStats.differences}`,
+			),
+		);
 	def("/proc/hook_check_mode", () => (CHECK_HOOKS ? 1 : 0));
 	def("/proc/hook_list", (vm, [loc = null, hook = null]) => {
 		if (!(loc instanceof DMAtom) || loc.deleted || typeof hook !== "number") return null;
@@ -230,9 +294,14 @@ export function installWorldNatives(vm: VM): void {
 	// hearer scan found (compared) and those found when the pre-check had said none (differences).
 	const CHECK_VISMSG = typeof process !== "undefined" && !!process.env?.TG_CHECK_VISMSG;
 	const visStats = { compared: 0, differences: 0 };
-	if (CHECK_VISMSG) process.on("exit", () => console.error(`[check-vismsg] client hearers compared ${visStats.compared}, differences ${visStats.differences}`));
+	if (CHECK_VISMSG)
+		process.on("exit", () => console.error(`[check-vismsg] client hearers compared ${visStats.compared}, differences ${visStats.differences}`));
 	def("/proc/vismsg_check_mode", () => (CHECK_VISMSG ? 1 : 0));
-	def("/proc/vismsg_check", (_vm, [near = null]) => { visStats.compared++; if (near !== 1) visStats.differences++; return null; });
+	def("/proc/vismsg_check", (_vm, [near = null]) => {
+		visStats.compared++;
+		if (near !== 1) visStats.differences++;
+		return null;
+	});
 	// TG_PIPE_BATCH=0 turns the batched pipe rebuilds (singularity eat, explosions) off (the old rebuild after every ripped pipe).
 	const PIPE_BATCH = !(typeof process !== "undefined" && process.env?.TG_PIPE_BATCH === "0");
 	def("/proc/pipe_batch_on", () => (PIPE_BATCH ? 1 : 0));
@@ -243,13 +312,29 @@ export function installWorldNatives(vm: VM): void {
 	// pipelines and their gas), to compare a run before and after a change. stress_count(key, n) adds, stress_set(key, v) keeps the last.
 	const STRESS_COUNTS = typeof process !== "undefined" && !!process.env?.TG_STRESS_COUNTS;
 	const counts = new Map<string, number>();
-	if (STRESS_COUNTS) process.on("exit", () => console.error(`[stress-counts] ${[...counts].sort().map(([k, v]) => `${k}=${Number.isInteger(v) ? v : v.toFixed(3)}`).join(" ")}`));
+	if (STRESS_COUNTS)
+		process.on("exit", () =>
+			console.error(
+				`[stress-counts] ${[...counts]
+					.sort()
+					.map(([k, v]) => `${k}=${Number.isInteger(v) ? v : v.toFixed(3)}`)
+					.join(" ")}`,
+			),
+		);
 	def("/proc/stress_counts_on", () => (STRESS_COUNTS ? 1 : 0));
-	def("/proc/stress_count", (_vm, args) => { const k = String(args[0]); counts.set(k, (counts.get(k) ?? 0) + (typeof args[1] === "number" ? args[1] : 1)); return null; });
-	def("/proc/stress_set", (_vm, args) => { counts.set(String(args[0]), typeof args[1] === "number" ? args[1] : 0); return null; });
+	def("/proc/stress_count", (_vm, args) => {
+		const k = String(args[0]);
+		counts.set(k, (counts.get(k) ?? 0) + (typeof args[1] === "number" ? args[1] : 1));
+		return null;
+	});
+	def("/proc/stress_set", (_vm, args) => {
+		counts.set(String(args[0]), typeof args[1] === "number" ? args[1] : 0);
+		return null;
+	});
 	def("/proc/hear_check_compare", (_vm, [got = null, want = null]) => {
 		hearStats.compared++;
-		const g = got instanceof DMList ? got.items : [], w = want instanceof DMList ? want.items : [];
+		const g = got instanceof DMList ? got.items : [],
+			w = want instanceof DMList ? want.items : [];
 		let same = g.length === w.length;
 		for (let i = 0; same && i < g.length; i++) if (g[i] !== w[i]) same = false;
 		if (!same) {
@@ -267,7 +352,8 @@ export function installWorldNatives(vm: VM): void {
 	// change. recorded for the live page (vm.animLog), which plays the state's frames once.
 	def("/proc/flick", (vm, [state = null, obj = null]) => {
 		const o = live(obj as never);
-		if (vm.animLog && typeof state === "string" && o instanceof DMObject && !o.deleted && vm.animLog.length < ANIM_LOG_MAX) vm.animLog.push({ o, flick: state });
+		if (vm.animLog && typeof state === "string" && o instanceof DMObject && !o.deleted && vm.animLog.length < ANIM_LOG_MAX)
+			vm.animLog.push({ o, flick: state });
 		return null;
 	});
 

@@ -91,7 +91,8 @@ rt.def("/obj/item/device/assembly/infra/proc/update_icon", function* update_icon
 
 // infrared.dm:57
 rt.def("/obj/item/device/assembly/infra/proc/process", function* process(f: Frame) {
-	let _T: Value = null, I: Value = null;
+	let _T: Value = null;
+	let I: Value = null;
 	if (!this.on) {
 		if (this.first) {
 			yield* qdel(this.first);
@@ -157,20 +158,9 @@ rt.def("/obj/item/device/assembly/infra/proc/trigger_beam", function* trigger_be
 
 // infrared.dm:106
 rt.def("/obj/item/device/assembly/infra/proc/interact", function* interact(f: Frame, user: Value) {
-	let $0: any, $1: any;
 	if (!this.is_secured(user)) return f.dot;
 	yield* user.set_machine(this);
-	if (this.on) {
-		$0 = fmt("<A href='?src=＃;state=0'>On</A>", [this]);
-	} else {
-		$0 = fmt("<A href='?src=＃;state=1'>Off</A>", [this]);
-	}
-	if (this.visible) {
-		$1 = fmt("<A href='?src=＃;visible=0'>Visible</A>", [this]);
-	} else {
-		$1 = fmt("<A href='?src=＃;visible=1'>Invisible</A>", [this]);
-	}
-	let dat: Value = `<TT><B>Infrared Laser</B>\n<B>Status</B>: ${$0}<BR>\n<B>Visibility</B>: ${$1}<BR>\n</TT>`;
+	let dat: Value = `<TT><B>Infrared Laser</B>\n<B>Status</B>: ${this.on ? fmt("<A href='?src=＃;state=0'>On</A>", [this]) : fmt("<A href='?src=＃;state=1'>Off</A>", [this])}<BR>\n<B>Visibility</B>: ${this.visible ? fmt("<A href='?src=＃;visible=0'>Visible</A>", [this]) : fmt("<A href='?src=＃;visible=1'>Invisible</A>", [this])}<BR>\n</TT>`;
 	dat += fmt("<BR><BR><A href='?src=＃;refresh=1'>Refresh</A>", [this]);
 	dat += fmt("<BR><BR><A href='?src=＃;close=1'>Close</A>", [this]);
 	rt.op(f, "Browse", [], [user, dat, "window=infra"], false);

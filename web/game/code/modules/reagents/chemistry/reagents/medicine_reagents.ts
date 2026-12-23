@@ -376,7 +376,8 @@ rt.type(3562, "/datum/reagent/medicine/salglu_solution", "/datum/reagent/medicin
 
 // medicine_reagents.dm:302
 rt.def("/datum/reagent/medicine/salglu_solution/proc/on_mob_life", function* on_mob_life(f: Frame, M: Value) {
-	let amount_to_add: Value = null, new_blood_level: Value = null;
+	let amount_to_add: Value = null;
+	let new_blood_level: Value = null;
 	if (this.last_added) {
 		M.blood_volume -= this.last_added;
 		this.last_added = 0;
@@ -439,7 +440,9 @@ rt.def("/datum/reagent/medicine/mine_salve/proc/on_mob_life", function* on_mob_l
 
 // medicine_reagents.dm:348
 rt.def("/datum/reagent/medicine/mine_salve/proc/reaction_mob", function* reaction_mob(f: Frame) {
-	let C: Value = null, s: Value = null, S: Value = null;
+	let C: Value = null;
+	let s: Value = null;
+	let S: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = TOUCH;
 	}

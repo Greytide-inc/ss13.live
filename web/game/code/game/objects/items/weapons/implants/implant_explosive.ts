@@ -74,7 +74,8 @@ rt.def("/obj/item/weapon/implant/explosive/proc/activate", function* activate(f:
 
 // implant_explosive.dm:58
 rt.def("/obj/item/weapon/implant/explosive/proc/implant", function* implant(f: Frame, target: Value) {
-	let X: Value = null, imp_e: Value = null;
+	let X: Value = null;
+	let imp_e: Value = null;
 	for (X of each(target.implants)) {
 		if (rt.op(f, "IsType", [], [X, this.type])) {
 			(imp_e = X).heavy += this.heavy;
@@ -124,7 +125,9 @@ rt.type(7405, "/obj/item/weapon/implant/explosive/macro", "/obj/item/weapon/impl
 
 // implant_explosive.dm:99
 rt.def("/obj/item/weapon/implant/explosive/macro/proc/implant", function* implant(f: Frame, target: Value) {
-	let X: Value = null, Y: Value = null, imp_e: Value = null;
+	let X: Value = null;
+	let Y: Value = null;
+	let imp_e: Value = null;
 	for (X of each(target.implants)) {
 		if (rt.op(f, "IsType", [], [X, this.type])) {
 			return 0;

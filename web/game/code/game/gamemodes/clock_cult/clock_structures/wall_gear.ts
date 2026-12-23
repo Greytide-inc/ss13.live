@@ -34,7 +34,9 @@ rt.def("/obj/structure/destructible/clockwork/wall_gear/proc/Initialize", functi
 
 // wall_gear.dm:28
 rt.def("/obj/structure/destructible/clockwork/wall_gear/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let W: Value = null, _T: Value = null, brass_floor: Value = null;
+	let W: Value = null;
+	let _T: Value = null;
+	let brass_floor: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/wrench"))) {
 		yield* this.default_unfasten_wrench(user, I, 10);
 		return 1;

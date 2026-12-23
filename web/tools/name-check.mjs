@@ -18,26 +18,49 @@ import { procFunction, procNameSets, scopeNames, varNameSet, jsMethodNames, JS_V
 import { readDefines } from "./define-names.mjs";
 import { globalKeys } from "./globals-table.mjs";
 
-const web = resolve(import.meta.dirname, ".."), game = resolve(web, "game");
-const { procNames, globalProcs } = procNameSets(game), varNames = varNameSet(game);
+const web = resolve(import.meta.dirname, ".."),
+	game = resolve(web, "game");
+const { procNames, globalProcs } = procNameSets(game),
+	varNames = varNameSet(game);
 const members = new Set([...procNames, ...varNames, ...JS_VARS, ...SRC_FIELDS, ...jsMethodNames()]);
 const vars = new Set([...varNames, ...JS_VARS, ...SRC_FIELDS]);
-const globals = new Set(globalKeys().index.keys()), defines = readDefines(), jsGlobals = new Set(Object.getOwnPropertyNames(globalThis));
+const globals = new Set(globalKeys().index.keys()),
+	defines = readDefines(),
+	jsGlobals = new Set(Object.getOwnPropertyNames(globalThis));
 const LOWERED = new Set(["GLOB", "new_", "list", "each", "prob", "pick", "parent_proc", "undefined", "arguments"]);
 const VAR_CALLS = new Set(["fv", "setFv", "sv", "setSv"]);
 
 /** the root identifier under a chain of property reads, element reads, calls and parentheses (`a.b[c].d()` -> a) */
-const rootOf = (x) => { while (ts.isPropertyAccessExpression(x) || ts.isElementAccessExpression(x) || ts.isCallExpression(x) || ts.isParenthesizedExpression(x) || ts.isNonNullExpression(x)) x = x.expression; return x; };
+const rootOf = (x) => {
+	while (
+		ts.isPropertyAccessExpression(x) ||
+		ts.isElementAccessExpression(x) ||
+		ts.isCallExpression(x) ||
+		ts.isParenthesizedExpression(x) ||
+		ts.isNonNullExpression(x)
+	)
+		x = x.expression;
+	return x;
+};
 /** whether identifier n is a name being declared, a label, a property key or part of a type: not a use */
 const notUse = (n) => {
 	const p = n.parent;
-	return (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isLabeledStatement(p) || ts.isBreakOrContinueStatement(p)
-		|| ((ts.isVariableDeclaration(p) || ts.isParameter(p) || ts.isFunctionLike(p) || ts.isBindingElement(p)) && p.name === n) || ts.isTypeNode(p) || ts.isQualifiedName(p);
+	return (
+		(ts.isPropertyAccessExpression(p) && p.name === n) ||
+		(ts.isPropertyAssignment(p) && p.name === n) ||
+		ts.isLabeledStatement(p) ||
+		ts.isBreakOrContinueStatement(p) ||
+		((ts.isVariableDeclaration(p) || ts.isParameter(p) || ts.isFunctionLike(p) || ts.isBindingElement(p)) && p.name === n) ||
+		ts.isTypeNode(p) ||
+		ts.isQualifiedName(p)
+	);
 };
 
 /** [{ line, name, why }] for one file's text (rel = its path, for scope only) */
 export function checkText(rel, text) {
-	const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS), scope = scopeNames(sf), out = [];
+	const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS),
+		scope = scopeNames(sf),
+		out = [];
 	const add = (node, name, why) => out.push({ line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1, name, why });
 	// each proc (procFunction's rt.def/rt.tail at the file's top level) walked with its names looked up once, not per node
 	let own, all;
@@ -47,7 +70,8 @@ export function checkText(rel, text) {
 			if (!(ts.isIdentifier(r) && (r.text === "f" || r.text === "GLOB" || !own.has(r.text)))) add(n.name, n.name.text, "unknown var or proc");
 		}
 		if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) {
-			const m = n.expression.name.text, at = VAR_CALLS.has(m) || m === "callSrc" ? 1 : m === "callName" ? 2 : m === "gl" || m === "setGl" ? 0 : -1;
+			const m = n.expression.name.text,
+				at = VAR_CALLS.has(m) || m === "callSrc" ? 1 : m === "callName" ? 2 : m === "gl" || m === "setGl" ? 0 : -1;
 			const s = at >= 0 && n.arguments[at] && ts.isStringLiteral(n.arguments[at]) ? n.arguments[at] : null;
 			if (s && !(VAR_CALLS.has(m) ? vars : m === "gl" || m === "setGl" ? globals : procNames).has(s.text)) add(s, s.text, `unknown name in rt.${m}`);
 		}
@@ -60,7 +84,8 @@ export function checkText(rel, text) {
 	for (const st of sf.statements) {
 		const fn = ts.isExpressionStatement(st) && ts.isCallExpression(st.expression) ? st.expression.arguments[1] : null;
 		if (!fn || !procFunction(fn)) continue;
-		own = scope.own(fn); all = scope.all(fn);
+		own = scope.own(fn);
+		all = scope.all(fn);
 		visit(fn);
 	}
 	return out;
@@ -68,7 +93,13 @@ export function checkText(rel, text) {
 
 export const gameFiles = () => {
 	const out = [];
-	const walk = (d) => { for (const e of readdirSync(d)) { const p = resolve(d, e); if (statSync(p).isDirectory()) walk(p); else if (e.endsWith(".ts") && !e.endsWith(".d.ts")) out.push(p); } };
+	const walk = (d) => {
+		for (const e of readdirSync(d)) {
+			const p = resolve(d, e);
+			if (statSync(p).isDirectory()) walk(p);
+			else if (e.endsWith(".ts") && !e.endsWith(".d.ts")) out.push(p);
+		}
+	};
 	walk(game);
 	return out;
 };
@@ -76,7 +107,11 @@ export const gameFiles = () => {
 /** checks each file, reports each finding with say(text), returns how many */
 export function checkFiles(files, say) {
 	let n = 0;
-	for (const p of files) for (const h of checkText(relative(web, p), readFileSync(p, "utf8"))) { n++; say(`${relative(web, p)}:${h.line}: ${h.why}: ${h.name}`); }
+	for (const p of files)
+		for (const h of checkText(relative(web, p), readFileSync(p, "utf8"))) {
+			n++;
+			say(`${relative(web, p)}:${h.line}: ${h.why}: ${h.name}`);
+		}
 	return n;
 }
 

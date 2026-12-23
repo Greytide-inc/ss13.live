@@ -18,7 +18,8 @@ rt.def("/mob/proc/add_client_colour", function* add_client_colour(f: Frame, colo
 
 // client_colour.dm:44
 rt.def("/mob/proc/remove_client_colour", function* remove_client_colour(f: Frame, colour_type: Value) {
-	let cc: Value = null, CC: Value = null;
+	let cc: Value = null;
+	let CC: Value = null;
 	if (!ispath(colour_type, T("/datum/client_colour"))) {
 		return f.dot;
 	}

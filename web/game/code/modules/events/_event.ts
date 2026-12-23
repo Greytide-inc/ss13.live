@@ -66,7 +66,8 @@ rt.def("/datum/round_event_control/proc/canSpawnEvent", function canSpawnEvent(f
 
 // _event.dm:59
 rt.def("/datum/round_event_control/proc/preRunEvent", function* preRunEvent(f: Frame) {
-	let gamemode: Value = null, players_amt: Value = null;
+	let gamemode: Value = null;
+	let players_amt: Value = null;
 	if (!ispath(this.typepath, T("/datum/round_event"))) {
 		return EVENT_CANT_RUN;
 	}

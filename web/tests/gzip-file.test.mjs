@@ -6,10 +6,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipFile } from "../tools/gzip-file.mjs";
 
-const dir = mkdtempSync(join(tmpdir(), "gzip-file-")), src = join(dir, "a.snap"), dst = join(dir, "a.snap.gz");
+const dir = mkdtempSync(join(tmpdir(), "gzip-file-")),
+	src = join(dir, "a.snap"),
+	dst = join(dir, "a.snap.gz");
 try {
 	const parts = [];
-	for (let i = 0; i < 200000; i++) parts.push(`{"t":"/turf/open/floor/plasteel${i % 7 ? "" : "/dark"}","x":${i % 255},"y":${(i / 255) | 0},"z":${2 + (i % 3)},"air":[${(i * 2654435761) % 997},21.8,82.1],"c":[]}`);
+	for (let i = 0; i < 200000; i++)
+		parts.push(
+			`{"t":"/turf/open/floor/plasteel${i % 7 ? "" : "/dark"}","x":${i % 255},"y":${(i / 255) | 0},"z":${2 + (i % 3)},"air":[${(i * 2654435761) % 997},21.8,82.1],"c":[]}`,
+		);
 	const data = Buffer.from(parts.join("\n"));
 	writeFileSync(src, data);
 	gzipFile(src, dst);

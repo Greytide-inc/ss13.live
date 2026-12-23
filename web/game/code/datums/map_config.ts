@@ -39,7 +39,9 @@ rt.def("/datum/map_config/proc/New", function New(f: Frame, filename: Value, def
 
 // map_config.dm:39
 rt.def("/datum/map_config/proc/LoadConfig", function LoadConfig(f: Frame, filename: Value) {
-	let json: Value = null, jtcl: Value = null, I: Value = null;
+	let json: Value = null;
+	let jtcl: Value = null;
+	let I: Value = null;
 	if (!fexists(filename)) {
 		log_world(`map_config not found: ${filename}`);
 		return f.dot;
@@ -78,7 +80,9 @@ rt.def("/datum/map_config/proc/LoadConfig", function LoadConfig(f: Frame, filena
 
 // map_config.dm:82
 rt.def("/datum/map_config/proc/ValidateJSON", function ValidateJSON(f: Frame, json: Value) {
-	let path: Value = null, jtcl: Value = null, I: Value = null;
+	let path: Value = null;
+	let jtcl: Value = null;
+	let I: Value = null;
 	if (!istext(rt.at(json, "map_name"))) {
 		log_world("map_namemissing from json!");
 		return f.dot;

@@ -361,7 +361,8 @@ rt.type(5357, "/obj/item/weapon/storage/box/wall_flash", "/obj/item/weapon/stora
 
 // boxes.dm:220
 rt.def("/obj/item/weapon/storage/box/wall_flash/proc/PopulateContents", function* PopulateContents(f: Frame) {
-	let remote: Value = null, frame: Value = null;
+	let remote: Value = null;
+	let frame: Value = null;
 	let id: Value = rand(1000, 9999);
 	yield* new_(T("/obj/item/wallframe/button"), this);
 	yield* new_(T("/obj/item/weapon/electronics/airlock"), this);
@@ -1175,7 +1176,8 @@ rt.type(5399, "/obj/item/weapon/storage/box/actionfigure", "/obj/item/weapon/sto
 
 // boxes.dm:645
 rt.def("/obj/item/weapon/storage/box/actionfigure/proc/PopulateContents", function* PopulateContents(f: Frame) {
-	let i: Value = null, randomFigure: Value = null;
+	let i: Value = null;
+	let randomFigure: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, 4, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {
@@ -1209,7 +1211,9 @@ rt.def("/obj/item/weapon/storage/box/papersack/proc/update_icon", function updat
 
 // boxes.dm:670
 rt.def("/obj/item/weapon/storage/box/papersack/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let designs: Value = null, switchDesign: Value = null, choice: Value = null;
+	let designs: Value = null;
+	let switchDesign: Value = null;
+	let choice: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/pen"))) {
 		if (rt.len(f, this.contents)) {
 			to_chat(user, `<span class='warning'>You can't modify this ${this} with items still inside!</span>`);
@@ -1281,7 +1285,8 @@ rt.type(5402, "/obj/item/weapon/storage/box/ingredients/wildcard", "/obj/item/we
 
 // boxes.dm:734
 rt.def("/obj/item/weapon/storage/box/ingredients/wildcard/proc/PopulateContents", function* PopulateContents(f: Frame) {
-	let i: Value = null, randomFood: Value = null;
+	let i: Value = null;
+	let randomFood: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, 7, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {

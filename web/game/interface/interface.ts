@@ -72,7 +72,17 @@ rt.def("/client/verb/_swinset", function _swinset(f: Frame, x: Value) {
 
 // /client/verb/showrevinfo  (tg_js: moved here from the removed revision datum)
 rt.def("/client/verb/showrevinfo", function showrevinfo(f: Frame) {
-	let prob_sum: Value = null, current_odds_differ: Value = null, probs: Value = null, modes: Value = null, mode: Value = null, M: Value = null, ctag: Value = null, ctag_4: Value = null, percentage: Value = null, ctag_1: Value = null, percentage_2: Value = null;
+	let prob_sum: Value = null;
+	let current_odds_differ: Value = null;
+	let probs: Value = null;
+	let modes: Value = null;
+	let mode: Value = null;
+	let M: Value = null;
+	let ctag: Value = null;
+	let ctag_4: Value = null;
+	let percentage: Value = null;
+	let ctag_1: Value = null;
+	let percentage_2: Value = null;
 	if (GLOB.config.githuburl) to_chat(this, `Source: <a href="${GLOB.config.githuburl}">${GLOB.config.githuburl}</a>`);
 	to_chat(this, "<b>Current Infomational Settings:</b>");
 	to_chat(this, `Protect Authority Roles From Traitor: ${GLOB.config.protect_roles_from_antagonist}`);

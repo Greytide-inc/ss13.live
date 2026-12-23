@@ -39,7 +39,9 @@ rt.def("/obj/machinery/artillerycontrol/proc/attack_hand", function* attack_hand
 
 // bluespaceartillery.dm:40
 rt.def("/obj/machinery/artillerycontrol/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let A: Value = null, _T: Value = null, loc: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let loc: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

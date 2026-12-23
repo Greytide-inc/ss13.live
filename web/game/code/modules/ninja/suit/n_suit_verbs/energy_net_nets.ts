@@ -34,7 +34,8 @@ rt.def("/obj/structure/energy_net/proc/play_attack_sound", function play_attack_
 
 // energy_net_nets.dm:33
 rt.def("/obj/structure/energy_net/proc/Destroy", function* Destroy(f: Frame) {
-	let M: Value = null, O: Value = null;
+	let M: Value = null;
+	let O: Value = null;
 	if (this.affecting) {
 		(M = this.affecting).anchored = 0;
 		for (O of each(viewers(this, 3), T("/mob"))) {
@@ -49,7 +50,9 @@ rt.def("/obj/structure/energy_net/proc/Destroy", function* Destroy(f: Frame) {
 
 // energy_net_nets.dm:46
 rt.def("/obj/structure/energy_net/proc/process", function* process(f: Frame, M: Value) {
-	let W: Value = null, H: Value = null, spark_system: Value = null;
+	let W: Value = null;
+	let H: Value = null;
+	let spark_system: Value = null;
 	let check: Value = 30;
 	let mob_name: Value = this.affecting.name;
 	M.notransform = 1;

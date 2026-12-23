@@ -20,7 +20,8 @@ rt.type(12246, "/obj/structure/bed/nest", "/obj/structure/bed", {
 
 // alien_nest.dm:18
 rt.def("/obj/structure/bed/nest/proc/user_unbuckle_mob", function* user_unbuckle_mob(f: Frame, buckled_mob: Value, user: Value) {
-	let buck: Value = null, M: Value = null;
+	let buck: Value = null;
+	let M: Value = null;
 	if (!this.has_buckled_mobs()) return f.dot;
 	for (buck of each(this.buckled_mobs)) {
 		M = buck;

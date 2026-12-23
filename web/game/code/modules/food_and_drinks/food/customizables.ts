@@ -25,7 +25,6 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/<init>
 // customizables.dm:26
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/examine", function examine(f: Frame, user: Value) {
 	let ING: Value = null;
-	let $1: any, $e: any;
 	parent_proc();
 	let ingredients_listed: Value = "";
 	for (ING of each(this.ingredients, T("/obj/item/weapon/reagent_containers/food/snacks"))) {
@@ -41,13 +40,7 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/examin
 	if (rt.len(f, this.ingredients) > 8) {
 		size = "monster";
 	}
-	let $0: any = user;
-	if (rt.len(f, this.ingredients)) {
-		$1 = `${ingredients_listed}`;
-	} else {
-		$1 = "no ingredient, ";
-	}
-	to_chat($0, `It contains ${$1}making a ${size}-sized ${rt.initial(f, this, "name")}.`);
+	to_chat(user, `It contains ${rt.len(f, this.ingredients) ? `${ingredients_listed}` : "no ingredient, "}making a ${size}-sized ${rt.initial(f, this, "name")}.`);
 	return f.dot;
 }, false);
 
@@ -84,7 +77,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/attack
 
 // customizables.dm:63
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/update_name", function update_name(f: Frame, S: Value) {
-	let I: Value = null, M: Value = null;
+	let I: Value = null;
+	let M: Value = null;
 	for (I of each(this.ingredients, T("/obj/item"))) {
 		if (!rt.op(f, "IsType", [], [S, I.type])) {
 			this.customname = "custom";
@@ -110,7 +104,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/update
 
 // customizables.dm:81
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/initialize_custom_food", function* initialize_custom_food(f: Frame, BASE: Value, I: Value, user: Value) {
-	let RC: Value = null, O: Value = null;
+	let RC: Value = null;
+	let O: Value = null;
 	if (rt.istype(BASE, T("/obj/item/weapon/reagent_containers"))) {
 		yield* (RC = BASE).reagents.trans_to(this, RC.reagents.total_volume);
 	}
@@ -126,7 +121,9 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/initia
 
 // customizables.dm:91
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/proc/mix_filling_color", function mix_filling_color(f: Frame, S: Value) {
-	let rgbcolor: Value = null, customcolor: Value = null, ingcolor: Value = null;
+	let rgbcolor: Value = null;
+	let customcolor: Value = null;
+	let ingcolor: Value = null;
 	if (rt.len(f, this.ingredients) == 1) {
 		this.filling_color = S.filling_color;
 	} else {
@@ -232,7 +229,9 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/sandwich/pr
 
 // customizables.dm:240
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/customizable/sandwich/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let BS: Value = null, TOP: Value = null, filling: Value = null;
+	let BS: Value = null;
+	let TOP: Value = null;
+	let filling: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/reagent_containers/food/snacks/breadslice"))) {
 		BS = I;
 		if (this.finished) {
@@ -293,7 +292,8 @@ rt.def("/obj/item/weapon/reagent_containers/glass/bowl/proc/<init>", function _i
 
 // customizables.dm:291
 rt.def("/obj/item/weapon/reagent_containers/glass/bowl/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let S: Value = null, A: Value = null;
+	let S: Value = null;
+	let A: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/reagent_containers/food/snacks"))) {
 		S = I;
 		if (I.w_class > WEIGHT_CLASS_SMALL) {

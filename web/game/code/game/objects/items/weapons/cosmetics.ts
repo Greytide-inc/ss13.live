@@ -30,17 +30,8 @@ rt.type(7144, "/obj/item/weapon/lipstick", "/obj/item/weapon", {
 // cosmetics.dm:37
 rt.def("/obj/item/weapon/lipstick/proc/attack_self", function attack_self(f: Frame, user: Value) {
 	let colored_overlay: Value = null;
-	let $2: any;
 	this.cut_overlays();
-	let $0: any = user;
-	let $1: any = this;
-	if (this.open) {
-
-		$2 = "closed";
-	} else {
-		$2 = "open";
-	}
-	to_chat($0, fmt("<span class='notice'>You twist ％！ ＀.</span>", [$1, $2]));
+	to_chat(user, fmt("<span class='notice'>You twist ％！ ＀.</span>", [this, this.open ? "closed" : "open"]));
 	this.open = (!this.open ? 1 : 0);
 	if (this.open) {
 		(colored_overlay = mutable_appearance(this.icon, "lipstick_uncap_color")).color = this.colour;
@@ -141,7 +132,9 @@ rt.def("/obj/item/weapon/razor/proc/shave", function* shave(f: Frame, H: Value, 
 
 // cosmetics.dm:125
 rt.def("/obj/item/weapon/razor/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let H: Value = null, location: Value = null, H_loc: Value = null;
+	let H: Value = null;
+	let location: Value = null;
+	let H_loc: Value = null;
 	if (rt.istype(M, T("/mob/living/carbon/human"))) {
 		H = M;
 		if ((location = user.zone_selected) == "mouth") {

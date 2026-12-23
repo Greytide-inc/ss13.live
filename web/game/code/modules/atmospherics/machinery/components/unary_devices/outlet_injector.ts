@@ -54,7 +54,9 @@ rt.def("/obj/machinery/atmospherics/components/unary/outlet_injector/proc/power_
 
 // outlet_injector.dm:48
 rt.def("/obj/machinery/atmospherics/components/unary/outlet_injector/proc/process_atmos", function* process_atmos(f: Frame) {
-	let air_contents: Value = null, transfer_moles: Value = null, removed: Value = null;
+	let air_contents: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
 	yield* parent_proc();
 	this.injecting = 0;
 	if (!this.on || rt.bitAnd(this.stat, 3)) {
@@ -72,7 +74,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/outlet_injector/proc/proces
 
 // outlet_injector.dm:69
 rt.def("/obj/machinery/atmospherics/components/unary/outlet_injector/proc/inject", function* inject(f: Frame) {
-	let transfer_moles: Value = null, removed: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
 	if (this.on || this.injecting || rt.bitAnd(this.stat, 3)) {
 		return 0;
 	}
@@ -120,7 +123,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/outlet_injector/proc/atmosi
 
 // outlet_injector.dm:120
 rt.def("/obj/machinery/atmospherics/components/unary/outlet_injector/proc/receive_signal", function receive_signal(f: Frame, signal: Value) {
-	let number: Value = null, air_contents: Value = null;
+	let number: Value = null;
+	let air_contents: Value = null;
 	if (!rt.index(signal.data, "tag") || rt.index(signal.data, "tag") != this.id || rt.index(signal.data, "sigtype") != "command") {
 		return 0;
 	}
@@ -191,17 +195,11 @@ rt.def("/obj/machinery/atmospherics/components/unary/outlet_injector/proc/ui_act
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "power") {
+	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
-		if (this.on) {
-			$0 = "on";
-		} else {
-			$0 = "off";
-		}
-		this.investigate_log(`was turned ${$0} by ${key_name(f.usr)}`, "atmos");
+		this.investigate_log(`was turned ${this.on ? "on" : "off"} by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "rate") {
+	} else if (action === "rate") {
 		if ((rate = rt.at(params, "rate")) == "max") {
 			rate = MAX_TRANSFER_RATE;
 			f.dot = 1;

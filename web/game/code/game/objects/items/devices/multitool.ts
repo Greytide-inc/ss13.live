@@ -66,7 +66,10 @@ rt.def("/obj/item/device/multitool/ai_detect/proc/process", function process(f: 
 
 // multitool.dm:55
 rt.def("/obj/item/device/multitool/ai_detect/proc/multitool_detect", function multitool_detect(f: Frame) {
-	let AI: Value = null, chunk: Value = null, A: Value = null, detect_turf: Value = null;
+	let AI: Value = null;
+	let chunk: Value = null;
+	let A: Value = null;
+	let detect_turf: Value = null;
 	let our_turf: Value = rt.getStep(f, this, 0);
 	for (AI of each(GLOB.ai_list, T("/mob/living/silicon/ai"))) {
 		if (AI.cameraFollow == this) {
@@ -98,7 +101,8 @@ rt.type(9270, "/obj/item/device/multitool/ai_detect/admin", "/obj/item/device/mu
 
 // multitool.dm:79
 rt.def("/obj/item/device/multitool/ai_detect/admin/proc/multitool_detect", function multitool_detect(f: Frame) {
-	let J: Value = null, detect_turf: Value = null;
+	let J: Value = null;
+	let detect_turf: Value = null;
 	let our_turf: Value = rt.getStep(f, this, 0);
 	for (J of each(urange(this.rangewarning, our_turf), T("/mob"))) {
 		if (rt.index(GLOB.admin_datums, J.ckey)) {

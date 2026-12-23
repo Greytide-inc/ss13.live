@@ -38,7 +38,19 @@ rt.def("/obj/structure/girder/proc/examine", function examine(f: Frame, user: Va
 
 // girders.dm:29
 rt.def("/obj/structure/girder/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let M: Value = null, G: Value = null, D: Value = null, S: Value = null, FW: Value = null, _T: Value = null, F: Value = null, R: Value = null, M_1: Value = null, F_2: Value = null, FW_3: Value = null, _T_2: Value = null, _P: Value = null;
+	let M: Value = null;
+	let G: Value = null;
+	let D: Value = null;
+	let S: Value = null;
+	let FW: Value = null;
+	let _T: Value = null;
+	let F: Value = null;
+	let R: Value = null;
+	let M_1: Value = null;
+	let F_2: Value = null;
+	let FW_3: Value = null;
+	let _T_2: Value = null;
+	let _P: Value = null;
 	yield* this.add_fingerprint(user);
 	if (rt.istype(W, T("/obj/item/weapon/screwdriver"))) {
 		if (this.state == GIRDER_DISPLACED) {
@@ -370,7 +382,11 @@ rt.type(12243, "/obj/structure/girder/cult", "/obj/structure/girder", {
 
 // girders.dm:332
 rt.def("/obj/structure/girder/cult/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let R: Value = null, WT: Value = null, R_1: Value = null, D: Value = null, _T: Value = null;
+	let R: Value = null;
+	let WT: Value = null;
+	let R_1: Value = null;
+	let D: Value = null;
+	let _T: Value = null;
 	yield* this.add_fingerprint(user);
 	if (rt.istype(W, T("/obj/item/weapon/tome")) && iscultist(user)) {
 		user.visible_message(`<span class='warning'>${user} strikes ${this} with ${W}!</span>`, `<span class='notice'>You demolish ${this}.</span>`);

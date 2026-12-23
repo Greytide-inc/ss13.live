@@ -1,6 +1,6 @@
 // snap-byz - A world snapshot's size by z-level and atom type: each atom claims the plain objects it reaches first (its vars,
 // lists, datums), atoms go to their turf's z. Shared things land on the first atom that reaches them (a few odd big entries).
-// Usage (from web/, after npm run build): node --max-old-space-size=8000 tools/snap-byz.mjs build/snapshot-cache/world-creative.snap.gz
+// Usage (from web/, after npm run build): node --max-old-space-size=8000 tools/archive/snap-byz.mjs build/snapshot-cache/world-creative.snap.gz
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { pathToFileURL } from "node:url";

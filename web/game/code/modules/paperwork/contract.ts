@@ -309,7 +309,9 @@ rt.def("/obj/item/weapon/paper/contract/infernal/proc/attempt_signature", functi
 
 // contract.dm:226
 rt.def("/obj/item/weapon/paper/contract/infernal/revive/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let H: Value = null, ghost: Value = null, response: Value = null;
+	let H: Value = null;
+	let ghost: Value = null;
+	let response: Value = null;
 	if (this.target == M.mind && M.stat == 2 && M.mind.soulOwner == M.mind) {
 		if (this.cooldown) {
 			to_chat(user, `<span class='notice'>Give ${M} a chance to think through the contract, don't rush them.</span>`);
@@ -345,7 +347,8 @@ rt.def("/obj/item/weapon/paper/contract/infernal/revive/proc/attack", function* 
 
 // contract.dm:258
 rt.def("/obj/item/weapon/paper/contract/infernal/proc/fulfillContract", function* fulfillContract(f: Frame, user: Value, blood: Value) {
-	let ownerDevilInfo: Value = null, devilInfo: Value = null;
+	let ownerDevilInfo: Value = null;
+	let devilInfo: Value = null;
 	user ??= this.target.current;
 	blood ??= 0;
 	this.signed = 1;
@@ -405,7 +408,10 @@ rt.def("/obj/item/weapon/paper/contract/infernal/wealth/proc/fulfillContract", f
 
 // contract.dm:294
 rt.def("/obj/item/weapon/paper/contract/infernal/prestige/proc/fulfillContract", function* fulfillContract(f: Frame) {
-	let id: Value = null, PDA: Value = null, W: Value = null, ion: Value = null;
+	let id: Value = null;
+	let PDA: Value = null;
+	let W: Value = null;
+	let ion: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = this.target.current;
 	}

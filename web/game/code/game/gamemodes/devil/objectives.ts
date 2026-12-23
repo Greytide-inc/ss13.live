@@ -24,7 +24,8 @@ rt.def("/datum/objective/devil/soulquantity/proc/update_explanation_text", funct
 
 // objectives.dm:17
 rt.def("/datum/objective/devil/soulquantity/proc/check_completion", function check_completion(f: Frame) {
-	let S: Value = null, L: Value = null;
+	let S: Value = null;
+	let L: Value = null;
 	let count: Value = 0;
 	let devilDatum: Value = this.owner.has_antag_datum(T("/datum/antagonist/devil"));
 	let souls: Value = devilDatum.soulsOwned;
@@ -71,7 +72,8 @@ rt.def("/datum/objective/devil/soulquality/proc/update_explanation_text", functi
 
 // objectives.dm:57
 rt.def("/datum/objective/devil/soulquality/proc/check_completion", function check_completion(f: Frame) {
-	let S: Value = null, L: Value = null;
+	let S: Value = null;
+	let L: Value = null;
 	let count: Value = 0;
 	let devilDatum: Value = this.owner.has_antag_datum(T("/datum/antagonist/devil"));
 	let souls: Value = devilDatum.soulsOwned;
@@ -134,7 +136,10 @@ rt.def("/datum/objective/devil/outsell/proc/update_explanation_text", function u
 
 // objectives.dm:103
 rt.def("/datum/objective/devil/outsell/proc/check_completion", function check_completion(f: Frame) {
-	let S: Value = null, L: Value = null, S_4: Value = null, L_5: Value = null;
+	let S: Value = null;
+	let L: Value = null;
+	let S_4: Value = null;
+	let L_5: Value = null;
 	let selfcount: Value = 0;
 	let devilDatum: Value = this.owner.has_antag_datum(T("/datum/antagonist/devil"));
 	let souls: Value = devilDatum.soulsOwned;

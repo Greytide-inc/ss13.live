@@ -7,7 +7,6 @@ const { T, add } = rt;
 rt.type(10727, "/obj/machinery/telecomms/processor", "/obj/machinery/telecomms", {
 	process_mode: 1,
 	anchored: 1,
-	machinetype: 3,
 	name: "processor unit",
 	icon_state: "processor",
 	desc: "This machine is used to process large quantities of information.",

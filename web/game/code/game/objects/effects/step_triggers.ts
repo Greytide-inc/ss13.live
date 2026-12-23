@@ -62,7 +62,9 @@ rt.def("/obj/effect/step_trigger/thrower/proc/<init>", function _init_(f: Frame)
 
 // step_triggers.dm:48
 rt.def("/obj/effect/step_trigger/thrower/proc/Trigger", function* Trigger(f: Frame, A: Value) {
-	let _T: Value = null, M: Value = null, predir: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
+	let predir: Value = null;
 	if (!A || !rt.istype(A, T("/atom/movable"))) {
 		return f.dot;
 	}
@@ -202,7 +204,8 @@ rt.type(11901, "/obj/effect/step_trigger/sound_effect", "/obj/effect/step_trigge
 
 // step_triggers.dm:181
 rt.def("/obj/effect/step_trigger/sound_effect/proc/Trigger", function* Trigger(f: Frame, A: Value) {
-	let _T: Value = null, B: Value = null;
+	let _T: Value = null;
+	let B: Value = null;
 	if (!(_T = rt.getStep(f, A, 0))) {
 		return f.dot;
 	}

@@ -58,8 +58,8 @@ rt.def("/datum/computer_file/program/ntnet_dos/proc/kill_program", function kill
 
 // dos.dm:45
 rt.def("/datum/computer_file/program/ntnet_dos/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let R: Value = null, network_card: Value = null;
-	let $e: any;
+	let R: Value = null;
+	let network_card: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -95,8 +95,11 @@ rt.def("/datum/computer_file/program/ntnet_dos/proc/ui_act", function* ui_act(f:
 
 // dos.dm:71
 rt.def("/datum/computer_file/program/ntnet_dos/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let percentage: Value = null, j: Value = null, string: Value = null, i: Value = null, R: Value = null;
-	let $e: any;
+	let percentage: Value = null;
+	let j: Value = null;
+	let string: Value = null;
+	let i: Value = null;
+	let R: Value = null;
 	if (!GLOB.ntnet_global) {
 		return f.dot;
 	}

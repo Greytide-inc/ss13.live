@@ -41,7 +41,13 @@ rt.type(11263, "/obj/effect/proc_holder/slab/geis", "/obj/effect/proc_holder/sla
 
 // slab_abilities.dm:29
 rt.def("/obj/effect/proc_holder/slab/geis/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let _T: Value = null, target_is_binding: Value = null, GB: Value = null, m: Value = null, L: Value = null, GB_3: Value = null, conversion: Value = null;
+	let _T: Value = null;
+	let target_is_binding: Value = null;
+	let GB: Value = null;
+	let m: Value = null;
+	let L: Value = null;
+	let GB_3: Value = null;
+	let conversion: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -111,8 +117,20 @@ rt.type(11264, "/obj/effect/proc_holder/slab/compromise", "/obj/effect/proc_hold
 
 // slab_abilities.dm:93
 rt.def("/obj/effect/proc_holder/slab/compromise/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let _T: Value = null, L: Value = null, brutedamage: Value = null, burndamage: Value = null, oxydamage: Value = null, totaldamage: Value = null, targetturf: Value = null, has_holy_water: Value = null, healseverity: Value = null, i: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let _T: Value = null;
+	let L: Value = null;
+	let brutedamage: Value = null;
+	let burndamage: Value = null;
+	let oxydamage: Value = null;
+	let totaldamage: Value = null;
+	let targetturf: Value = null;
+	let has_holy_water: Value = null;
+	let healseverity: Value = null;
+	let i: Value = null;
+	let ranged_ability_user: Value = null;
+	let $1: any;
+	let $2: any;
+	let $e: any;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -136,13 +154,12 @@ rt.def("/obj/effect/proc_holder/slab/compromise/proc/InterceptClickOn", function
 			return 1;
 		}
 		this.successful = 1;
-		$0 = this.ranged_ability_user;
 		if (L == this.ranged_ability_user) {
 			$1 = "yourself";
 		} else {
 			$1 = `${L}`;
 		}
-		to_chat($0, `<span class='brass'>You bathe ${$1} in Inath-neq's power!</span>`);
+		to_chat(this.ranged_ability_user, `<span class='brass'>You bathe ${$1} in Inath-neq's power!</span>`);
 		targetturf = rt.getStep(f, L, 0);
 		has_holy_water = (L.reagents && L.reagents.has_reagent("holywater"));
 		healseverity = max(round(totaldamage * 0.05, 1), 1);
@@ -157,15 +174,14 @@ rt.def("/obj/effect/proc_holder/slab/compromise/proc/InterceptClickOn", function
 			yield* L.adjustFireLoss(-burndamage);
 			yield* L.adjustOxyLoss(-oxydamage);
 			yield* L.adjustToxLoss(totaldamage * 0.5, 1, 1);
-			$0 = this.ranged_ability_user;
+			ranged_ability_user = this.ranged_ability_user;
 			if (has_holy_water) {
 				$1 = "Heal tainted";
 			} else {
 				$1 = "Mend wounded";
 			}
-			yield* clockwork_say($0, text2ratvar(`${$1} flesh!`));
+			yield* clockwork_say(ranged_ability_user, text2ratvar(`${$1} flesh!`));
 			add_logs(this.ranged_ability_user, L, "healed with Sentinel's Compromise");
-			$0 = L;
 			$1 = L;
 			if (has_holy_water) {
 
@@ -174,12 +190,7 @@ rt.def("/obj/effect/proc_holder/slab/compromise/proc/InterceptClickOn", function
 				$2 = " mending";
 			}
 			$1 = `<span class='warning'>A blue light washes over ${$1}, ${$2} ${L.p_their()} bruises and burns!</span>`;
-			if (has_holy_water) {
-				$2 = " and purging the darkness within you";
-			} else {
-				$2 = "";
-			}
-			$0.visible_message($1, `<span class='heavy_brass'>You feel Inath-neq's power healing your wounds${$2}, but a deep nausea overcomes you!</span>`);
+			L.visible_message($1, `<span class='heavy_brass'>You feel Inath-neq's power healing your wounds${has_holy_water ? " and purging the darkness within you" : ""}, but a deep nausea overcomes you!</span>`);
 		} else {
 			yield* clockwork_say(this.ranged_ability_user, text2ratvar("Purge foul darkness!"));
 			add_logs(this.ranged_ability_user, L, "purged of holy water with Sentinel's Compromise");
@@ -224,7 +235,9 @@ rt.type(11266, "/obj/effect/proc_holder/slab/vanguard", "/obj/effect/proc_holder
 
 // slab_abilities.dm:176
 rt.def("/obj/effect/proc_holder/slab/vanguard/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let _T: Value = null, L: Value = null, LT: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
+	let LT: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -268,7 +281,8 @@ rt.type(11267, "/obj/effect/proc_holder/slab/judicial", "/obj/effect/proc_holder
 
 // slab_abilities.dm:219
 rt.def("/obj/effect/proc_holder/slab/judicial/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let _T: Value = null, targetturf: Value = null;
+	let _T: Value = null;
+	let targetturf: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}

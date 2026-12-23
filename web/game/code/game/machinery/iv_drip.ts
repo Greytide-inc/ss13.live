@@ -137,7 +137,9 @@ rt.def("/obj/machinery/iv_drip/proc/deconstruct", function* deconstruct(f: Frame
 
 // iv_drip.dm:107
 rt.def("/obj/machinery/iv_drip/proc/process", function* process(f: Frame) {
-	let transfer_amount: Value = null, fraction: Value = null, amount: Value = null;
+	let transfer_amount: Value = null;
+	let fraction: Value = null;
+	let amount: Value = null;
 	if (!this.attached) {
 		return PROCESS_KILL;
 	}
@@ -221,8 +223,7 @@ rt.def("/obj/machinery/iv_drip/verb/toggle_mode", function toggle_mode(f: Frame)
 		return f.dot;
 	}
 	this.mode = (!this.mode ? 1 : 0);
-	let $0: any = f.usr;
-	to_chat($0, `The IV drip is now ${this.mode ? "injecting" : "taking blood"}.`);
+	to_chat(f.usr, `The IV drip is now ${this.mode ? "injecting" : "taking blood"}.`);
 	this.update_icon();
 	return f.dot;
 }, false, { verb: { name: "Toggle Mode", category: "Object", src: 1, range: 1 } });
@@ -233,8 +234,7 @@ rt.def("/obj/machinery/iv_drip/proc/examine", function examine(f: Frame) {
 	if (!rt.isIn(f, f.usr, view(2)) && f.usr != this.loc) {
 		return f.dot;
 	}
-	let $0: any = f.usr;
-	to_chat($0, `The IV drip is ${this.mode ? "injecting" : "taking blood"}.`);
+	to_chat(f.usr, `The IV drip is ${this.mode ? "injecting" : "taking blood"}.`);
 	if (this.beaker) {
 		if (this.beaker.reagents && rt.len(f, this.beaker.reagents.reagent_list)) {
 			to_chat(f.usr, fmt("<span class='notice'>Attached is ＇！ with ＀ units of liquid.</span>", [this.beaker, this.beaker.reagents.total_volume]));

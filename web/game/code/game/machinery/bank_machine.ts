@@ -53,7 +53,8 @@ rt.def("/obj/machinery/computer/bank_machine/proc/attackby", function* attackby(
 
 // bank_machine.dm:37
 rt.def("/obj/machinery/computer/bank_machine/proc/process", function* process(f: Frame) {
-	let A: Value = null, message: Value = null;
+	let A: Value = null;
+	let message: Value = null;
 	yield* parent_proc();
 	if (!this.siphoning) return f.dot;
 	if (rt.bitAnd(this.stat, 3)) {

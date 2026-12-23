@@ -16,7 +16,8 @@ rt.type(982, "/datum/symptom/beard", "/datum/symptom", {
 
 // beard.dm:28
 rt.def("/datum/symptom/beard/proc/Activate", function* Activate(f: Frame, A: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	yield* parent_proc();
 	if (prob(GLOB.SYMPTOM_ACTIVATION_PROB)) {
 		if (rt.istype((M = A.affected_mob), T("/mob/living/carbon/human"))) {

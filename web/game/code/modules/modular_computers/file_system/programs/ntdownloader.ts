@@ -58,16 +58,10 @@ rt.def("/datum/computer_file/program/ntnetdownload/proc/begin_file_download", fu
 
 // ntdownloader.dm:55
 rt.def("/datum/computer_file/program/ntnetdownload/proc/abort_file_download", function abort_file_download(f: Frame) {
-	let $0: any;
 	if (!this.downloaded_file) {
 		return f.dot;
 	}
-	if (this.hacked_download) {
-		$0 = "**ENCRYPTED**";
-	} else {
-		$0 = `${this.downloaded_file.filename}.${this.downloaded_file.filetype}`;
-	}
-	this.generate_network_log(`Aborted download of file ${$0}.`);
+	this.generate_network_log(`Aborted download of file ${this.hacked_download ? "**ENCRYPTED**" : `${this.downloaded_file.filename}.${this.downloaded_file.filetype}`}.`);
 	this.downloaded_file = null;
 	this.download_completion = 0;
 	this.ui_header = "downloader_finished.gif";
@@ -76,16 +70,10 @@ rt.def("/datum/computer_file/program/ntnetdownload/proc/abort_file_download", fu
 
 // ntdownloader.dm:63
 rt.def("/datum/computer_file/program/ntnetdownload/proc/complete_file_download", function complete_file_download(f: Frame) {
-	let $0: any;
 	if (!this.downloaded_file) {
 		return f.dot;
 	}
-	if (this.hacked_download) {
-		$0 = "**ENCRYPTED**";
-	} else {
-		$0 = `${this.downloaded_file.filename}.${this.downloaded_file.filetype}`;
-	}
-	this.generate_network_log(`Completed download of file ${$0}.`);
+	this.generate_network_log(`Completed download of file ${this.hacked_download ? "**ENCRYPTED**" : `${this.downloaded_file.filename}.${this.downloaded_file.filetype}`}.`);
 	let hard_drive: Value = rt.index(this.computer.all_components, "HDD");
 	if (!this.computer || !hard_drive || !hard_drive.store_file(this.downloaded_file)) {
 		this.downloaderror = "I/O ERROR - Unable to save file. Check whether you have enough free space on your hard drive and whether your hard drive is properly connected. If the issue persists contact your system administrator for assistance.";
@@ -140,7 +128,13 @@ rt.def("/datum/computer_file/program/ntnetdownload/proc/ui_act", function* ui_ac
 
 // ntdownloader.dm:109
 rt.def("/datum/computer_file/program/ntnetdownload/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let hard_drive: Value = null, all_entries: Value = null, A: Value = null, _P: Value = null, hacked_programs: Value = null, S: Value = null, _P_5: Value = null;
+	let hard_drive: Value = null;
+	let all_entries: Value = null;
+	let A: Value = null;
+	let _P: Value = null;
+	let hacked_programs: Value = null;
+	let S: Value = null;
+	let _P_5: Value = null;
 	this.my_computer = this.computer;
 	if (!rt.istype(this.my_computer, T("/obj/item/device/modular_computer"))) {
 		return f.dot;

@@ -6,11 +6,28 @@ import assert from "node:assert";
 (globalThis as Record<string, unknown>).window = globalThis;
 const { buildPrepared, viewHalf } = await import("../../src/render/client-scene.js");
 
-const app = (o: Record<string, unknown> = {}) => ({ icon: "i.dmi", iconState: "s", dir: 2, alpha: 255, color: null, transform: null, pixelX: 0, pixelY: 0, layer: 2, plane: 0, overlays: [], mouseOpacity: 1, invisibility: 0, ...o }) as never as any;
+const app = (o: Record<string, unknown> = {}) =>
+	({
+		icon: "i.dmi",
+		iconState: "s",
+		dir: 2,
+		alpha: 255,
+		color: null,
+		transform: null,
+		pixelX: 0,
+		pixelY: 0,
+		layer: 2,
+		plane: 0,
+		overlays: [],
+		mouseOpacity: 1,
+		invisibility: 0,
+		...o,
+	}) as never as any;
 const eye = { x: 100, y: 50, z: 2 };
 const tiles = (hx: number, hy: number) => {
 	const out = [];
-	for (let dx = -hx - 1; dx <= hx + 1; dx++) for (let dy = -hy - 1; dy <= hy + 1; dy++) out.push({ x: eye.x + dx, y: eye.y + dy, appearances: [app({ iconState: `${dx},${dy}` })] });
+	for (let dx = -hx - 1; dx <= hx + 1; dx++)
+		for (let dy = -hy - 1; dy <= hy + 1; dy++) out.push({ x: eye.x + dx, y: eye.y + dy, appearances: [app({ iconState: `${dx},${dy}` })] });
 	return out;
 };
 const screen = [

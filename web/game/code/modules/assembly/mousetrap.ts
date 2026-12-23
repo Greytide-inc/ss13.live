@@ -70,7 +70,9 @@ rt.def("/obj/item/device/assembly/mousetrap/proc/update_icon", function* update_
 
 // mousetrap.dm:43
 rt.def("/obj/item/device/assembly/mousetrap/proc/triggered", function* triggered(f: Frame, target: Value, type: Value) {
-	let affecting: Value = null, H: Value = null, M: Value = null;
+	let affecting: Value = null;
+	let H: Value = null;
+	let M: Value = null;
 	type ??= "feet";
 	if (!this.armed) {
 		return f.dot;
@@ -155,7 +157,8 @@ rt.def("/obj/item/device/assembly/mousetrap/proc/attack_hand", function* attack_
 
 // mousetrap.dm:109
 rt.def("/obj/item/device/assembly/mousetrap/proc/Crossed", function* Crossed(f: Frame, AM: Value) {
-	let MM: Value = null, H: Value = null;
+	let MM: Value = null;
+	let H: Value = null;
 	if (this.armed) {
 		if (ismob(AM)) {
 			if (!rt.bitAnd((MM = AM).movement_type, 2)) {
@@ -178,16 +181,9 @@ rt.def("/obj/item/device/assembly/mousetrap/proc/Crossed", function* Crossed(f: 
 
 // mousetrap.dm:127
 rt.def("/obj/item/device/assembly/mousetrap/proc/on_found", function* on_found(f: Frame, finder: Value) {
-	let $0: any, $1: any;
 	if (this.armed) {
 		finder.visible_message(`<span class='warning'>${finder} accidentally sets off ${this}, breaking their fingers.</span>`, `<span class='warning'>You accidentally trigger ${this}!</span>`);
-		$0 = finder;
-		if (finder.active_hand_index % 2 == 0) {
-			$1 = "r_hand";
-		} else {
-			$1 = "l_hand";
-		}
-		yield* this.triggered($0, $1);
+		yield* this.triggered(finder, (finder.active_hand_index % 2 == 0) ? "r_hand" : "l_hand");
 		return 1;
 	}
 	return 0;

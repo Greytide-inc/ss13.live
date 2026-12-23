@@ -81,7 +81,9 @@ rt.def("/obj/machinery/reagentgrinder/proc/update_icon", function update_icon(f:
 
 // reagentgrinder.dm:116
 rt.def("/obj/machinery/reagentgrinder/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let G: Value = null, B: Value = null, G_1: Value = null;
+	let G: Value = null;
+	let B: Value = null;
+	let G_1: Value = null;
 	if (yield* this.default_unfasten_wrench(user, I)) {
 		return f.dot;
 	}
@@ -154,7 +156,10 @@ rt.def("/obj/machinery/reagentgrinder/proc/attack_hand", function* attack_hand(f
 
 // reagentgrinder.dm:184
 rt.def("/obj/machinery/reagentgrinder/proc/interact", function* interact(f: Frame, user: Value) {
-	let O: Value = null, anything: Value = null, R: Value = null, popup: Value = null;
+	let O: Value = null;
+	let anything: Value = null;
+	let R: Value = null;
+	let popup: Value = null;
 	let is_chamber_empty: Value = 0;
 	let is_beaker_ready: Value = 0;
 	let processing_chamber: Value = "";
@@ -317,8 +322,11 @@ rt.def("/obj/machinery/reagentgrinder/proc/remove_object", function* remove_obje
 
 // reagentgrinder.dm:317
 rt.def("/obj/machinery/reagentgrinder/proc/juice", function* juice(f: Frame) {
-	let O: Value = null, allowed: Value = null, r_id: Value = null, space: Value = null, amount: Value = null;
-	let $e: any;
+	let O: Value = null;
+	let allowed: Value = null;
+	let r_id: Value = null;
+	let space: Value = null;
+	let amount: Value = null;
 	yield* this.power_change();
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
@@ -363,8 +371,20 @@ rt.tail("/obj/machinery/reagentgrinder/proc/juice: spawn at modules/reagents/che
 
 // reagentgrinder.dm:355
 rt.def("/obj/machinery/reagentgrinder/proc/grind", function* grind(f: Frame) {
-	let O: Value = null, allowed: Value = null, r_id: Value = null, space: Value = null, amount: Value = null, i: Value = null, r_id_4: Value = null, space_5: Value = null, amount_6: Value = null, space_2: Value = null, amount_3: Value = null, amount_2: Value = null, r_id_2: Value = null, space_3: Value = null;
-	let $e: any;
+	let O: Value = null;
+	let allowed: Value = null;
+	let r_id: Value = null;
+	let space: Value = null;
+	let amount: Value = null;
+	let i: Value = null;
+	let r_id_4: Value = null;
+	let space_5: Value = null;
+	let amount_6: Value = null;
+	let space_2: Value = null;
+	let amount_3: Value = null;
+	let amount_2: Value = null;
+	let r_id_2: Value = null;
+	let space_3: Value = null;
 	yield* this.power_change();
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;

@@ -16,8 +16,7 @@ rt.type(12730, "/obj/structure/dresser", "/obj/structure", {
 // dresser.dm:10
 rt.def("/obj/structure/dresser/proc/attackby", function* attackby(f: Frame, _P: Value, user: Value, params: Value) {
 	if (!rt.istype(_P, T("/obj/item/weapon/wrench"))) return f.dot;
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You begin to ${this.anchored ? "unwrench" : "wrench"} ${this}.</span>`);
+	to_chat(user, `<span class='notice'>You begin to ${this.anchored ? "unwrench" : "wrench"} ${this}.</span>`);
 	playsound(this, _P.usesound, 50, 1);
 	if (!(yield* do_after(user, 20, { target: this }))) return f.dot;
 	to_chat(user, `<span class='notice'>You successfully ${this.anchored ? "unwrench" : "wrench"} ${this}.</span>`);
@@ -35,7 +34,10 @@ rt.def("/obj/structure/dresser/proc/deconstruct", function* deconstruct(f: Frame
 
 // dresser.dm:22
 rt.def("/obj/structure/dresser/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let H: Value = null, new_undies: Value = null, new_undershirt: Value = null, new_socks: Value = null;
+	let H: Value = null;
+	let new_undies: Value = null;
+	let new_undershirt: Value = null;
+	let new_socks: Value = null;
 	if (!this.Adjacent(user)) {
 		return f.dot;
 	}

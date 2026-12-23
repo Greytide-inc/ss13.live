@@ -51,7 +51,8 @@ rt.def("/obj/item/device/unactivated_swarmer/proc/attackby", function* attackby(
 
 // swarmer.dm:34
 rt.def("/obj/item/device/unactivated_swarmer/proc/attack_ghost", function* attack_ghost(f: Frame, user: Value) {
-	let be_swarmer: Value = null, S: Value = null;
+	let be_swarmer: Value = null;
+	let S: Value = null;
 	if (this.crit_fail) {
 		to_chat(user, "This swarmer shell is completely depowered. You cannot activate it.");
 		return f.dot;
@@ -550,7 +551,8 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/swa
 
 // swarmer.dm:397
 rt.def("/obj/structure/lattice/catwalk/proc/swarmer_act", function* swarmer_act(f: Frame, S: Value) {
-	let A: Value = null, C: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	f.dot = (yield* parent_proc());
 	let here: Value = rt.getStep(f, this, 0);
 	for (A of each(here.contents)) {
@@ -600,7 +602,8 @@ rt.def("/mob/living/simple_animal/hostile/swarmer/proc/Fabricate", function* Fab
 
 // swarmer.dm:430
 rt.def("/mob/living/simple_animal/hostile/swarmer/proc/Integrate", function* Integrate(f: Frame, target: Value) {
-	let I: Value = null, S: Value = null;
+	let I: Value = null;
+	let S: Value = null;
 	let resource_gain: Value = target.IntegrateAmount();
 	if (this.resources + resource_gain > this.max_resources) {
 		to_chat(this, "<span class='warning'>We cannot hold more materials!</span>");
@@ -638,7 +641,8 @@ rt.def("/mob/living/simple_animal/hostile/swarmer/proc/DisIntegrate", function* 
 
 // swarmer.dm:462
 rt.def("/mob/living/simple_animal/hostile/swarmer/proc/DisperseTarget", function* DisperseTarget(f: Frame, target: Value) {
-	let F: Value = null, S: Value = null;
+	let F: Value = null;
+	let S: Value = null;
 	if (target == this) {
 		return f.dot;
 	}
@@ -673,7 +677,11 @@ rt.def("/mob/living/simple_animal/hostile/swarmer/proc/DisperseTarget", function
 
 // swarmer.dm:498
 rt.def("/mob/living/simple_animal/hostile/swarmer/proc/DismantleMachine", function* DismantleMachine(f: Frame, target: Value) {
-	let D: Value = null, M: Value = null, I: Value = null, N: Value = null, C: Value = null;
+	let D: Value = null;
+	let M: Value = null;
+	let I: Value = null;
+	let N: Value = null;
+	let C: Value = null;
 	yield* this.do_attack_animation(target);
 	to_chat(this, "<span class='info'>We begin to dismantle this machine. We will need to be uninterrupted.</span>");
 	(D = (yield* new_(T("/obj/effect/temp_visual/swarmer/dismantle"), rt.getStep(f, target, 0)))).pixel_x = target.pixel_x;
@@ -851,7 +859,8 @@ rt.def("/mob/living/simple_animal/hostile/swarmer/proc/ToggleLight", function To
 
 // swarmer.dm:666
 rt.def("/mob/living/simple_animal/hostile/swarmer/proc/swarmer_chat", function swarmer_chat(f: Frame, msg: Value) {
-	let M: Value = null, link: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	let rendered: Value = `<B>Swarm communication - ${this}</b> ${this.say_quote(msg, this.get_spans())}`;
 	for (M of each(GLOB.mob_list, T("/mob"))) {
 		if (rt.istype(M, T("/mob/living/simple_animal/hostile/swarmer"))) {

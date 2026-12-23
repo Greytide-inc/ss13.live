@@ -15,8 +15,9 @@ rt.type(12158, "/obj/structure/destructible/clockwork/shell", "/obj/structure/de
 
 // clock_shells.dm:11
 rt.def("/obj/structure/destructible/clockwork/shell/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let S: Value = null, A: Value = null;
-	let $0: any, $1: any, $2: any;
+	let S: Value = null;
+	let A: Value = null;
+	let $2: any;
 	if (rt.istype(I, T("/obj/item/device/mmi/posibrain/soul_vessel"))) {
 		if (!is_servant_of_ratvar(user)) {
 			yield* parent_proc();
@@ -33,14 +34,12 @@ rt.def("/obj/structure/destructible/clockwork/shell/proc/attackby", function* at
 		user.visible_message(`<span class='notice'>${user} places ${S} in ${this}, where it fuses to the shell.</span>`, `<span class='brass'>You place ${S} in ${this}, fusing it to the shell.</span>`);
 		(A = (yield* new_(this.mobtype, rt.getStep(f, this, 0)))).visible_message(`<span class='brass'>${this}${this.spawn_message}</span>`);
 		yield* S.brainmob.mind.transfer_to(A);
-		$0 = A;
-		$1 = null;
 		if (findtext(A.name, rt.initial(f, A, "name"))) {
 			$2 = `${rt.initial(f, A, "name")}`;
 		} else {
 			$2 = `${A.name}`;
 		}
-		yield* $0.fully_replace_character_name($1, `${$2} (${S.brainmob.name})`);
+		yield* A.fully_replace_character_name(null, `${$2} (${S.brainmob.name})`);
 		yield* user.drop_item();
 		yield* qdel(S);
 		yield* qdel(this);

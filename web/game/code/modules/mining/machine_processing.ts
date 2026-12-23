@@ -123,7 +123,10 @@ rt.def("/obj/machinery/mineral/processing_unit/proc/process_ore", function* proc
 
 // machine_processing.dm:102
 rt.def("/obj/machinery/mineral/processing_unit/proc/get_machine_data", function get_machine_data(f: Frame) {
-	let mat_id: Value = null, M: Value = null, v: Value = null, D: Value = null;
+	let mat_id: Value = null;
+	let M: Value = null;
+	let v: Value = null;
+	let D: Value = null;
 	let dat: Value = "<b>Smelter control console</b><br><br>";
 	for (mat_id of each(this.materials.materials)) {
 		dat += `<span class="res_name">${(M = rt.index(this.materials.materials, mat_id)).name}: </span>${M.amount} cm&sup3;`;
@@ -170,7 +173,9 @@ rt.def("/obj/machinery/mineral/processing_unit/proc/process", function* process(
 
 // machine_processing.dm:168
 rt.def("/obj/machinery/mineral/processing_unit/proc/smelt_ore", function* smelt_ore(f: Frame) {
-	let mat: Value = null, sheets_to_remove: Value = null, out: Value = null;
+	let mat: Value = null;
+	let sheets_to_remove: Value = null;
+	let out: Value = null;
 	if (!(mat = rt.index(this.materials.materials, this.selected_material))) return f.dot;
 	if (!(sheets_to_remove = mat.amount >= 20000 ? 10 : round(mat.amount / MINERAL_MATERIAL_AMOUNT))) {
 		this.on = 0;
@@ -183,7 +188,8 @@ rt.def("/obj/machinery/mineral/processing_unit/proc/smelt_ore", function* smelt_
 
 // machine_processing.dm:179
 rt.def("/obj/machinery/mineral/processing_unit/proc/smelt_alloy", function* smelt_alloy(f: Frame) {
-	let alloy: Value = null, amount: Value = null;
+	let alloy: Value = null;
+	let amount: Value = null;
 	if (!(alloy = this.files.FindDesignByID(this.selected_alloy))) {
 		this.on = 0;
 		return f.dot;
@@ -199,7 +205,9 @@ rt.def("/obj/machinery/mineral/processing_unit/proc/smelt_alloy", function* smel
 
 // machine_processing.dm:195
 rt.def("/obj/machinery/mineral/processing_unit/proc/can_smelt", function can_smelt(f: Frame, D: Value) {
-	let mat_id: Value = null, M: Value = null, smelter_mat: Value = null;
+	let mat_id: Value = null;
+	let M: Value = null;
+	let smelter_mat: Value = null;
 	if (rt.len(f, D.make_reagents)) {
 		return 0;
 	}

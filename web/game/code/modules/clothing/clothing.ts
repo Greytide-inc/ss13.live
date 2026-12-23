@@ -104,7 +104,8 @@ rt.def("/obj/item/clothing/proc/attack_hand", function* attack_hand(f: Frame, us
 
 // clothing.dm:81
 rt.def("/obj/item/clothing/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let C: Value = null, i: Value = null;
+	let C: Value = null;
+	let i: Value = null;
 	if (this.damaged_clothes && rt.istype(W, T("/obj/item/stack/sheet/cloth"))) {
 		yield* (C = W).use(1);
 		yield* this.update_clothes_damaged_state(0);
@@ -198,9 +199,7 @@ rt.def("/obj/item/clothing/proc/examine", function examine(f: Frame, user: Value
 	} else {
 		how_cool_are_your_threads += `Your ${this}'s storage opens when dragged to yourself.\n`;
 	}
-	let $0: any = this;
-	let $1: any = this.pockets.storage_slots;
-	how_cool_are_your_threads += `Your ${$0} can store ${$1} item${this.pockets.storage_slots > 1 ? "s" : ""}.\n`;
+	how_cool_are_your_threads += `Your ${this} can store ${this.pockets.storage_slots} item${this.pockets.storage_slots > 1 ? "s" : ""}.\n`;
 	how_cool_are_your_threads += `Your ${this} can store items that are ${weightclass2text(this.pockets.max_w_class)} or smaller.\n`;
 	if (this.pockets.quickdraw) {
 		how_cool_are_your_threads += `You can quickly remove an item from your ${this} using Alt-Click.\n`;
@@ -616,7 +615,9 @@ rt.def("/obj/item/clothing/suit/proc/<init>", function _init_(f: Frame) {
 
 // clothing.dm:474
 rt.def("/obj/item/clothing/suit/proc/worn_overlays", function worn_overlays(f: Frame, isinhands: Value) {
-	let M: Value = null, U: Value = null, A: Value = null;
+	let M: Value = null;
+	let U: Value = null;
+	let A: Value = null;
 	isinhands ??= 0;
 	f.dot = list();
 	if (isinhands) return f.dot;
@@ -831,7 +832,8 @@ rt.def("/obj/item/clothing/under/proc/attackby", function* attackby(f: Frame, I:
 
 // clothing.dm:628
 rt.def("/obj/item/clothing/under/proc/attach_accessory", function* attach_accessory(f: Frame, I: Value, user: Value, notifyAttach: Value) {
-	let accessory_color: Value = null, H: Value = null;
+	let accessory_color: Value = null;
+	let H: Value = null;
 	notifyAttach ??= 1;
 	f.dot = 0;
 	if (!rt.istype(I, T("/obj/item/clothing/accessory"))) return f.dot;
@@ -918,17 +920,9 @@ rt.def("/obj/item/clothing/under/proc/examine", function examine(f: Frame, user:
 
 // clothing.dm:700
 rt.def("/proc/generate_female_clothing", function generate_female_clothing(f: Frame, index: Value, t_color: Value, icon: Value, type: Value) {
-	let $3: any;
 	let female_clothing_icon: Value = rt.call(f, P("/proc/icon"), null, ["icon", icon, "icon_state", t_color], rt.Args.Named);
-	let $0: any = "icon";
 	let $1: any = rt.rsc("icons/mob/uniform.dmi");
-	let $2: any = "icon_state";
-	if (type == FEMALE_UNIFORM_FULL) {
-		$3 = "female_full";
-	} else {
-		$3 = "female_top";
-	}
-	let female_s: Value = rt.call(f, P("/proc/icon"), null, [$0, $1, $2, `${$3}`], rt.Args.Named);
+	let female_s: Value = rt.call(f, P("/proc/icon"), null, ["icon", $1, "icon_state", `${(type == FEMALE_UNIFORM_FULL) ? "female_full" : "female_top"}`], rt.Args.Named);
 	female_clothing_icon.Blend(female_s, 2);
 	female_clothing_icon = fcopy_rsc(female_clothing_icon);
 	rt.setAt(GLOB.female_clothing_icons, index, female_clothing_icon);
@@ -937,7 +931,8 @@ rt.def("/proc/generate_female_clothing", function generate_female_clothing(f: Fr
 
 // clothing.dm:710
 rt.def("/obj/item/clothing/under/verb/toggle", function* toggle(f: Frame) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	if (rt.istype((M = f.usr), T("/mob/dead"))) {
 		return f.dot;
 	}
@@ -1050,21 +1045,14 @@ rt.def("/obj/item/clothing/under/proc/toggle_jumpsuit_adjust", function toggle_j
 
 // clothing.dm:800
 rt.def("/obj/item/clothing/proc/weldingvisortoggle", function* weldingvisortoggle(f: Frame, user: Value) {
-	let C: Value = null, X: Value = null, A: Value = null;
-	let $2: any, $e: any;
+	let C: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (!this.can_use(user)) {
 		return 0;
 	}
 	yield* this.visor_toggling();
-	let $0: any = user;
-	let $1: any = this;
-	if (this.up) {
-
-		$2 = "up";
-	} else {
-		$2 = "down";
-	}
-	to_chat($0, fmt("<span class='notice'>You adjust ％！ ＀.</span>", [$1, $2]));
+	to_chat(user, fmt("<span class='notice'>You adjust ％！ ＀.</span>", [this, this.up ? "up" : "down"]));
 	if (rt.istype(user, T("/mob/living/carbon"))) {
 		yield* (C = user).head_update(this, { forced: 1 });
 	}
@@ -1102,7 +1090,8 @@ rt.def("/obj/item/clothing/proc/can_use", function can_use(f: Frame, user: Value
 
 // clothing.dm:835
 rt.def("/obj/item/clothing/proc/obj_destruction", function* obj_destruction(f: Frame, damage_flag: Value) {
-	let _T: Value = null, Shreds: Value = null;
+	let _T: Value = null;
+	let Shreds: Value = null;
 	if (damage_flag == "bomb" || damage_flag == "melee") {
 		_T = rt.getStep(f, this, 0);
 		rt.spawnTail(f, 1, "/obj/item/clothing/proc/obj_destruction: spawn at modules/clothing/clothing.dm:837", _T, Shreds);

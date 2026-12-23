@@ -54,8 +54,10 @@ rt.def("/obj/machinery/computer/robotics/proc/attack_hand", function* attack_han
 
 // robot.dm:34
 rt.def("/obj/machinery/computer/robotics/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, R: Value = null, D: Value = null, popup: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let dat: Value = null;
+	let R: Value = null;
+	let D: Value = null;
+	let popup: Value = null;
 	if (this.z > 6) {
 		to_chat(user, "<span class='boldannounce'>Unable to establish a connection</span>:  You're too far away from the station!");
 		return f.dot;
@@ -99,14 +101,7 @@ rt.def("/obj/machinery/computer/robotics/proc/interact", function* interact(f: F
 				dat += fmt("<A href='?src=＃;magbot=＃'>(<font color=blue><i>Hack</i></font>)</A> ", [this, R]);
 			}
 		}
-		$0 = this;
-		$1 = R;
-		if (R.canmove) {
-			$2 = "Lockdown";
-		} else {
-			$2 = "Release";
-		}
-		dat += fmt("<A href='?src=＃;stopbot=＃'>(<font color=green><i>＀</i></font>)</A> ", [$0, $1, $2]);
+		dat += fmt("<A href='?src=＃;stopbot=＃'>(<font color=green><i>＀</i></font>)</A> ", [this, R, R.canmove ? "Lockdown" : "Release"]);
 		dat += fmt("<A href='?src=＃;killbot=＃'>(<font color=red><i>Destroy</i></font>)</A>", [this, R]);
 		dat += "<BR>";
 	}
@@ -138,8 +133,12 @@ rt.def("/obj/machinery/computer/robotics/proc/interact", function* interact(f: F
 
 // robot.dm:98
 rt.def("/obj/machinery/computer/robotics/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let R: Value = null, choice: Value = null, _T: Value = null, D: Value = null, s: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let R: Value = null;
+	let choice: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
+	let s: Value = null;
+	let $0: any;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -174,45 +173,16 @@ rt.def("/obj/machinery/computer/robotics/proc/Topic", function* Topic(f: Frame, 
 		if (yield* this.allowed(f.usr)) {
 			R = rt.locateIn(f, rt.at(href_list, "stopbot"), GLOB.silicon_mobs);
 			if (this.can_control(f.usr, R)) {
-				$0 = null;
-				$1 = null;
-				$2 = null;
-				if (R.canmove) {
-					$3 = "lock down";
-				} else {
-					$3 = "release";
-				}
-				if ((choice = (yield* g.op(f, "Prompt", [0], [$0, $1, $2, `Are you certain you wish to ${$3} ${R.name}?`, list("Confirm", "Abort")]))) == "Confirm" && this.can_control(f.usr, R) && !(yield* parent_proc())) {
+				if ((choice = (yield* g.op(f, "Prompt", [0], [null, null, null, `Are you certain you wish to ${R.canmove ? "lock down" : "release"} ${R.name}?`, list("Confirm", "Abort")]))) == "Confirm" && this.can_control(f.usr, R) && !(yield* parent_proc())) {
 					$0 = `${key_name_admin(f.usr)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [f.usr])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [f.usr])}`;
-					if (R.canmove) {
-						$1 = "locked down";
-					} else {
-						$1 = "released";
-					}
-					message_admins(`<span class='notice'>${$0} ${$1} ${key_name(R, R.client)}${`${key_name_admin(R)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [R])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [R])}`}!</span>`);
+					message_admins(`<span class='notice'>${$0} ${R.canmove ? "locked down" : "released"} ${key_name(R, R.client)}${`${key_name_admin(R)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [R])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [R])}`}!</span>`);
 					$0 = key_name(f.usr);
-					if (R.canmove) {
-						$1 = "locked down";
-					} else {
-						$1 = "released";
-					}
-					log_game(`${$0} ${$1} ${key_name(R)}!`);
+					log_game(`${$0} ${R.canmove ? "locked down" : "released"} ${key_name(R)}!`);
 					yield* R.SetLockdown((!R.lockcharge ? 1 : 0));
-					$0 = R;
-					if (!R.lockcharge) {
-						$1 = "<span class='notice'>Your lockdown has been lifted!";
-					} else {
-						$1 = "<span class='alert'>You have been locked down!";
-					}
-					to_chat($0, `${$1}</span>`);
+					to_chat(R, `${(!R.lockcharge) ? "<span class='notice'>Your lockdown has been lifted!" : "<span class='alert'>You have been locked down!"}</span>`);
 					if (R.connected_ai) {
 						$0 = R.connected_ai;
-						if (!R.lockcharge) {
-							$1 = "<span class='notice'>NOTICE - Cyborg lockdown lifted";
-						} else {
-							$1 = "<span class='alert'>ALERT - Cyborg lockdown detected";
-						}
-						to_chat($0, fmt("＀: <a href='?src=＃;track=＀'>＀</a></span><br>", [$1, R.connected_ai, html_encode(R.name), R.name]));
+						to_chat($0, fmt("＀: <a href='?src=＃;track=＀'>＀</a></span><br>", [(!R.lockcharge) ? "<span class='notice'>NOTICE - Cyborg lockdown lifted" : "<span class='alert'>ALERT - Cyborg lockdown detected", R.connected_ai, html_encode(R.name), R.name]));
 					}
 				}
 			}

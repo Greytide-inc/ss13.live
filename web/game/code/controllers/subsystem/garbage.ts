@@ -125,7 +125,10 @@ rt.def("/datum/controller/subsystem/garbage/proc/HandleToBeQueued", function Han
 
 // garbage.dm:90
 rt.def("/datum/controller/subsystem/garbage/proc/HandleQueue", function HandleQueue(f: Frame) {
-	let refID: Value = null, GCd_at_time: Value = null, A: Value = null, type: Value = null;
+	let refID: Value = null;
+	let GCd_at_time: Value = null;
+	let A: Value = null;
+	let type: Value = null;
 	this.delslasttick = 0;
 	this.gcedlasttick = 0;
 	let time_to_kill: Value = rt.worldTime(f) - this.collection_timeout;
@@ -230,7 +233,8 @@ rt.def("/datum/controller/subsystem/garbage/proc/Recover", function Recover(f: F
 
 // garbage.dm:185
 rt.def("/proc/qdel", function* qdel(f: Frame, D: Value, force: Value) {
-	let start_time: Value = null, hint: Value = null;
+	let start_time: Value = null;
+	let hint: Value = null;
 	force ??= QDEL_HINT_QUEUE;
 	if (!rt.istype(D, T("/datum"))) {
 		yield* g.del(f, D);
@@ -281,7 +285,8 @@ rt.def("/proc/qdel", function* qdel(f: Frame, D: Value, force: Value) {
 
 // garbage.dm:241
 rt.def("/datum/proc/Destroy", function* Destroy(f: Frame, force: Value) {
-	let thing: Value = null, timer: Value = null;
+	let thing: Value = null;
+	let timer: Value = null;
 	force ??= 0;
 	this.tag = null;
 	let timers: Value = this.active_timers;

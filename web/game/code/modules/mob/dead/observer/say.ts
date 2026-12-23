@@ -16,7 +16,8 @@ rt.def("/mob/dead/observer/proc/say", function* say(f: Frame, message: Value) {
 
 // say.dm:12
 rt.def("/mob/dead/observer/proc/Hear", function* Hear(f: Frame, message: Value, speaker: Value, message_language: Value, raw_message: Value, radio_freq: Value, spans: Value, message_mode: Value) {
-	let V: Value = null, S: Value = null;
+	let V: Value = null;
+	let S: Value = null;
 	let to_follow: Value = speaker;
 	if (radio_freq) {
 		if (rt.istype((V = speaker).source, T("/mob/living/silicon/ai"))) {

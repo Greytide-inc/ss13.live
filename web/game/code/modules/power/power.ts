@@ -98,7 +98,8 @@ rt.def("/obj/machinery/proc/power_change", function power_change(f: Frame) {
 
 // power.dm:97
 rt.def("/obj/machinery/power/proc/connect_to_network", function* connect_to_network(f: Frame) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	if (!(_T = this.loc) || !rt.istype(_T, T("/turf"))) {
 		return 0;
 	}
@@ -120,7 +121,8 @@ rt.def("/obj/machinery/power/proc/disconnect_from_network", function* disconnect
 
 // power.dm:117
 rt.def("/obj/machinery/power/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let coil: Value = null, _T: Value = null;
+	let coil: Value = null;
+	let _T: Value = null;
 	if (rt.istype(W, T("/obj/item/stack/cable_coil"))) {
 		coil = W;
 		if ((_T = user.loc).intact || !rt.istype(_T, T("/turf/open/floor"))) {
@@ -138,7 +140,10 @@ rt.def("/obj/machinery/power/proc/attackby", function* attackby(f: Frame, W: Val
 
 // power.dm:137
 rt.def("/obj/machinery/power/proc/get_connections", function get_connections(f: Frame) {
-	let cdir: Value = null, _T: Value = null, card: Value = null, C: Value = null;
+	let cdir: Value = null;
+	let _T: Value = null;
+	let card: Value = null;
+	let C: Value = null;
 	f.dot = list();
 	for (card of each(GLOB.cardinal)) {
 		cdir = rt.getDir(f, (_T = rt.getStep(f, this.loc, card)), this.loc);
@@ -157,7 +162,9 @@ rt.def("/obj/machinery/power/proc/get_connections", function get_connections(f: 
 
 // power.dm:190
 rt.def("/proc/power_list", function power_list(f: Frame, _T: Value, source: Value, d: Value, unmarked: Value, cable_only: Value) {
-	let AM: Value = null, _P: Value = null, C: Value = null;
+	let AM: Value = null;
+	let _P: Value = null;
+	let C: Value = null;
 	unmarked ??= 0;
 	cable_only ??= 0;
 	f.dot = list();
@@ -188,7 +195,11 @@ rt.def("/proc/power_list", function power_list(f: Frame, _T: Value, source: Valu
 
 // power.dm:220
 rt.def("/proc/propagate_network", function* propagate_network(f: Frame, O: Value, PN: Value) {
-	let _P: Value = null, C: Value = null, A: Value = null, M: Value = null, PM: Value = null;
+	let _P: Value = null;
+	let C: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let PM: Value = null;
 	let worklist: Value = list();
 	let found_machines: Value = list();
 	let visited: Value = list();
@@ -225,7 +236,9 @@ rt.def("/proc/propagate_network", function* propagate_network(f: Frame, O: Value
 
 // power.dm:257
 rt.def("/proc/merge_powernets", function* merge_powernets(f: Frame, net1: Value, net2: Value) {
-	let temp: Value = null, Cable: Value = null, Node: Value = null;
+	let temp: Value = null;
+	let Cable: Value = null;
+	let Node: Value = null;
 	if (!net1 || !net2) {
 		return f.dot;
 	}
@@ -250,7 +263,14 @@ rt.def("/proc/merge_powernets", function* merge_powernets(f: Frame, net1: Value,
 
 // power.dm:287
 rt.def("/proc/electrocute_mob", function* electrocute_mob(f: Frame, M: Value, power_source: Value, source: Value, siemens_coeff: Value, dist_check: Value) {
-	let H: Value = null, G: Value = null, source_area: Value = null, Cable: Value = null, PN: Value = null, cell: Value = null, apc: Value = null, drained_power: Value = null;
+	let H: Value = null;
+	let G: Value = null;
+	let source_area: Value = null;
+	let Cable: Value = null;
+	let PN: Value = null;
+	let cell: Value = null;
+	let apc: Value = null;
+	let drained_power: Value = null;
 	siemens_coeff ??= 1;
 	dist_check ??= 0;
 	if (rt.istype(M.loc, T("/obj/mecha"))) {

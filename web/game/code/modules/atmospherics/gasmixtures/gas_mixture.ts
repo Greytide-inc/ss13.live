@@ -20,7 +20,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalgaslist_cache", function In
 
 // gas_mixture.dm:14
 rt.def("/proc/init_gaslist_cache", function init_gaslist_cache(f: Frame) {
-	let id: Value = null, cached_gas: Value = null;
+	let id: Value = null;
+	let cached_gas: Value = null;
 	f.dot = list();
 	for (id of each(GLOB.meta_gas_info)) {
 		cached_gas = new_(T("/list"), 3);
@@ -82,7 +83,8 @@ rt.def("/datum/gas_mixture/proc/add_gas", function add_gas(f: Frame, gas_id: Val
 
 // gas_mixture.dm:67
 rt.def("/datum/gas_mixture/proc/add_gases", function add_gases(f: Frame) {
-	let id: Value = null, tmp_gaslist: Value = null;
+	let id: Value = null;
+	let tmp_gaslist: Value = null;
 	let cached_gases: Value = this.gases;
 	for (id of each(f.argsList)) {
 		tmp_gaslist = rt.index(GLOB.gaslist_cache, id);
@@ -105,7 +107,8 @@ rt.def("/datum/gas_mixture/proc/garbage_collect", function garbage_collect(f: Fr
 
 // gas_mixture.dm:84
 rt.def("/datum/gas_mixture/proc/heat_capacity", function heat_capacity(f: Frame) {
-	let id: Value = null, gas_data: Value = null;
+	let id: Value = null;
+	let gas_data: Value = null;
 	let cached_gases: Value = this.gases;
 	f.dot = 0;
 	for (id of each(cached_gases)) {
@@ -116,7 +119,8 @@ rt.def("/datum/gas_mixture/proc/heat_capacity", function heat_capacity(f: Frame)
 
 // gas_mixture.dm:91
 rt.def("/datum/gas_mixture/proc/heat_capacity_archived", function heat_capacity_archived(f: Frame) {
-	let id: Value = null, gas_data: Value = null;
+	let id: Value = null;
+	let gas_data: Value = null;
 	let cached_gases: Value = this.gases;
 	f.dot = 0;
 	for (id of each(cached_gases)) {
@@ -138,7 +142,8 @@ rt.def("/datum/gas_mixture/proc/total_moles", function total_moles(f: Frame) {
 
 // gas_mixture.dm:109
 rt.def("/datum/gas_mixture/proc/return_pressure", function return_pressure(f: Frame) {
-	let cached_gases: Value = null, total_moles_id: Value = null;
+	let cached_gases: Value = null;
+	let total_moles_id: Value = null;
 	if (this.volume > 0) {
 		cached_gases = this.gases;
 		f.dot = 0;
@@ -180,7 +185,10 @@ rt.def("/datum/gas_mixture/proc/merge", undefined, false, { args: ["giver"] });
 
 // gas_mixture.dm:186
 rt.def("/datum/gas_mixture/proc/merge", function merge(f: Frame, giver: Value) {
-	let self_heat_capacity: Value = null, giver_heat_capacity: Value = null, combined_heat_capacity: Value = null, giver_id: Value = null;
+	let self_heat_capacity: Value = null;
+	let giver_heat_capacity: Value = null;
+	let combined_heat_capacity: Value = null;
+	let giver_id: Value = null;
 	if (!giver) {
 		return 0;
 	}
@@ -205,7 +213,8 @@ rt.def("/datum/gas_mixture/proc/remove", undefined, false, { args: ["amount"] })
 
 // gas_mixture.dm:208
 rt.def("/datum/gas_mixture/proc/remove", function remove(f: Frame, amount: Value) {
-	let total_moles_id: Value = null, id: Value = null;
+	let total_moles_id: Value = null;
+	let id: Value = null;
 	let cached_gases: Value = this.gases;
 	let sum: Value = 0;
 	for (total_moles_id of each(cached_gases)) {
@@ -302,7 +311,8 @@ rt.def("/datum/gas_mixture/proc/copy_from_scaled", function copy_from_scaled(f: 
 // /datum/gas_mixture/proc/reconcile_from  (speed-gas addition): the two loops of /datum/pipeline/proc/reconcile_air (datum_pipeline.dm:207) as
 // one proc on the pipeline's new total mixture, so src/translate/fast-air.ts can stand in for it. GL = the mixtures to reconcile.
 rt.def("/datum/gas_mixture/proc/reconcile_from", function reconcile_from(f: Frame, GL: Value) {
-	let i: Value = null, G: Value = null;
+	let i: Value = null;
+	let G: Value = null;
 	let total_thermal_energy: Value = 0;
 	let total_heat_capacity: Value = 0;
 	for (i of each(GL)) {
@@ -339,7 +349,8 @@ rt.def("/datum/gas_mixture/proc/parse_gas_string", undefined, false, { args: ["g
 
 // gas_mixture.dm:282
 rt.def("/datum/gas_mixture/proc/parse_gas_string", function parse_gas_string(f: Frame, gas_string: Value) {
-	let gas: Value = null, id: Value = null;
+	let gas: Value = null;
+	let id: Value = null;
 	let gases: Value = this.gases;
 	if (rt.index((gas = params2list(gas_string)), "TEMP")) {
 		this.temperature = text2num(rt.at(gas, "TEMP"));
@@ -358,7 +369,17 @@ rt.def("/datum/gas_mixture/proc/share", undefined, false, { args: ["sharer"] });
 
 // gas_mixture.dm:293
 rt.def("/datum/gas_mixture/proc/share", function share(f: Frame, sharer: Value, atmos_adjacent_turfs: Value) {
-	let id: Value = null, gas: Value = null, sharergas: Value = null, delta: Value = null, gas_heat_capacity: Value = null, new_self_heat_capacity: Value = null, new_sharer_heat_capacity: Value = null, unique_gases: Value = null, total_moles_id: Value = null, total_moles_id_13: Value = null, delta_pressure: Value = null;
+	let id: Value = null;
+	let gas: Value = null;
+	let sharergas: Value = null;
+	let delta: Value = null;
+	let gas_heat_capacity: Value = null;
+	let new_self_heat_capacity: Value = null;
+	let new_sharer_heat_capacity: Value = null;
+	let unique_gases: Value = null;
+	let total_moles_id: Value = null;
+	let total_moles_id_13: Value = null;
+	let delta_pressure: Value = null;
 	atmos_adjacent_turfs ??= 4;
 	if (!sharer) {
 		return 0;
@@ -438,7 +459,9 @@ rt.def("/datum/gas_mixture/proc/temperature_share", undefined, false, { args: ["
 
 // gas_mixture.dm:377
 rt.def("/datum/gas_mixture/proc/temperature_share", function temperature_share(f: Frame, sharer: Value, conduction_coefficient: Value, sharer_temperature: Value, sharer_heat_capacity: Value) {
-	let temperature_delta: Value = null, self_heat_capacity: Value = null, heat: Value = null;
+	let temperature_delta: Value = null;
+	let self_heat_capacity: Value = null;
+	let heat: Value = null;
 	if (sharer) {
 		sharer_temperature = sharer.temperature_archived;
 	}
@@ -461,8 +484,15 @@ rt.def("/datum/gas_mixture/proc/compare", undefined, false, { args: ["sample"] }
 
 // gas_mixture.dm:395
 rt.def("/datum/gas_mixture/proc/compare", function compare(f: Frame, sample: Value) {
-	let id: Value = null, gas_moles: Value = null, sample_moles: Value = null, delta: Value = null, total_moles_id: Value = null, temp: Value = null, sample_temp: Value = null, temperature_delta: Value = null;
-	let $0: any, $e: any;
+	let id: Value = null;
+	let gas_moles: Value = null;
+	let sample_moles: Value = null;
+	let delta: Value = null;
+	let total_moles_id: Value = null;
+	let temp: Value = null;
+	let sample_temp: Value = null;
+	let temperature_delta: Value = null;
+	let $0: any;
 	let sample_gases: Value = sample.gases;
 	let cached_gases: Value = this.gases;
 	for (id of each(rt.bitOr(cached_gases, sample_gases))) {
@@ -501,7 +531,10 @@ rt.def("/datum/gas_mixture/proc/react", undefined, false, { args: ["dump_locatio
 
 // gas_mixture.dm:421
 rt.def("/datum/gas_mixture/proc/react", function* react(f: Frame, dump_location: Value) {
-	let r: Value = null, reaction: Value = null, min_reqs: Value = null, id: Value = null;
+	let r: Value = null;
+	let reaction: Value = null;
+	let min_reqs: Value = null;
+	let id: Value = null;
 	let $e: any;
 	f.dot = 0;
 	if (this.temperature < 2.7) {

@@ -37,13 +37,7 @@ export function buildAnimationSteps(frames: number, delay: readonly number[], re
 
 /** Which sheet-frame index (0-based, matches DmiState.cells[dir][frame]) is showing at
  *  `elapsedDeciseconds` since the animation started. Callers feed it `(now - animationStartMs) / 100`. */
-export function frameAtTime(
-	frames: number,
-	delay: readonly number[],
-	loop: number,
-	rewind: boolean,
-	elapsedDeciseconds: number,
-): number {
+export function frameAtTime(frames: number, delay: readonly number[], loop: number, rewind: boolean, elapsedDeciseconds: number): number {
 	const steps = buildAnimationSteps(frames, delay, rewind);
 	if (steps.length <= 1) return steps[0]?.frame ?? 0;
 	const total = steps.reduce((sum, s) => sum + s.delay, 0);

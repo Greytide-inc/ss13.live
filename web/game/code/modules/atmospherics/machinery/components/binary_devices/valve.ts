@@ -22,8 +22,7 @@ rt.def("/obj/machinery/atmospherics/components/binary/valve/proc/update_icon_nop
 	if (animation) {
 		flick(`${this.valve_type}valve_${this.open}${(!this.open ? 1 : 0)}`, this);
 	}
-	let $0: any = this.valve_type;
-	this.icon_state = `${$0}valve_${this.open ? "on" : "off"}`;
+	this.icon_state = `${this.valve_type}valve_${this.open ? "on" : "off"}`;
 	return f.dot;
 });
 

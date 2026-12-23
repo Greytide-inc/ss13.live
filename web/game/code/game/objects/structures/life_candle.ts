@@ -80,7 +80,8 @@ rt.def("/obj/structure/life_candle/proc/examine", function examine(f: Frame, use
 
 // life_candle.dm:60
 rt.def("/obj/structure/life_candle/proc/process", function* process(f: Frame) {
-	let m: Value = null, mind: Value = null;
+	let m: Value = null;
+	let mind: Value = null;
 	if (!rt.len(f, this.linked_minds)) {
 		this.isprocessing = 0;
 		GLOB.SSobj.processing -= this;
@@ -96,7 +97,8 @@ rt.def("/obj/structure/life_candle/proc/process", function* process(f: Frame) {
 
 // life_candle.dm:70
 rt.def("/obj/structure/life_candle/proc/respawn", function* respawn(f: Frame, mind: Value) {
-	let body: Value = null, ghostie: Value = null;
+	let body: Value = null;
+	let ghostie: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	if (mind.current) {
 		if (mind.current.stat != 2) {

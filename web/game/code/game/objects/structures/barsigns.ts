@@ -9,7 +9,6 @@ rt.type(12658, "/obj/structure/sign/barsign", "/obj/structure/sign", {
 	hiddensigns: null,
 	emagged: 0,
 	state: 0,
-	prev_sign: "",
 	panel_open: 0,
 	name: "Bar Sign",
 	desc: "A bar sign with no writing on it",
@@ -35,7 +34,8 @@ rt.def("/obj/structure/sign/barsign/proc/<init>", function _init_(f: Frame) {
 
 // barsigns.dm:23
 rt.def("/obj/structure/sign/barsign/proc/New", function* New(f: Frame) {
-	let bartype: Value = null, signinfo: Value = null;
+	let bartype: Value = null;
+	let signinfo: Value = null;
 	yield* parent_proc();
 	for (bartype of each(typesof(T("/datum/barsign")) - T("/datum/barsign"))) {
 		if (!(signinfo = (yield* new_(bartype))).hidden) {

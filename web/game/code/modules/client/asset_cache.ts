@@ -51,7 +51,9 @@ rt.def("/proc/send_asset", function* send_asset(f: Frame, client: Value, asset_n
 
 // asset_cache.dm:76
 rt.def("/proc/send_asset_list", function* send_asset_list(f: Frame, client: Value, asset_list: Value, verify: Value) {
-	let M: Value = null, unreceived: Value = null, asset: Value = null;
+	let M: Value = null;
+	let unreceived: Value = null;
+	let asset: Value = null;
 	verify ??= 1;
 	if (!rt.istype(client, T("/client"))) {
 		if (ismob(client)) {
@@ -243,7 +245,8 @@ rt.type(2276, "/datum/asset/HTML_interface", "/datum/asset", {});
 
 // asset_cache.dm:306
 rt.def("/datum/asset/HTML_interface/proc/register", function* register(f: Frame) {
-	let path: Value = null, hi: Value = null;
+	let path: Value = null;
+	let hi: Value = null;
 	for (path of each(typesof(T("/datum/html_interface")))) {
 		(hi = (yield* new_(path))).registerResources();
 	}

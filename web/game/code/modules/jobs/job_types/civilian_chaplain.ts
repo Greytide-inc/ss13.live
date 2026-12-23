@@ -30,7 +30,8 @@ rt.def("/datum/job/chaplain/proc/<init>", function _init_(f: Frame) {
 
 // civilian_chaplain.dm:22
 rt.def("/datum/job/chaplain/proc/after_spawn", function* after_spawn(f: Frame, H: Value, M: Value) {
-	let nrt: Value = null, N: Value = null;
+	let nrt: Value = null;
+	let N: Value = null;
 	if (H.mind) {
 		H.mind.isholy = 1;
 	}
@@ -56,29 +57,29 @@ rt.def("/datum/job/chaplain/proc/after_spawn", function* after_spawn(f: Frame, H
 		new_deity = rt.index(M.client.prefs.custom_names, "deity");
 	}
 	B.deity_name = new_deity;
-	const lowertext_2 = lowertext(new_religion);
-	if (lowertext_2 === "christianity") {
+	const lowered = lowertext(new_religion);
+	if (lowered === "christianity") {
 		B.name = pick("The Holy Bible", "The Dead Sea Scrolls");
-	} else if (lowertext_2 === "satanism") {
+	} else if (lowered === "satanism") {
 		B.name = "The Unholy Bible";
-	} else if (lowertext_2 === "cthulu") {
+	} else if (lowered === "cthulu") {
 		B.name = "The Necronomicon";
-	} else if (lowertext_2 === "islam") {
+	} else if (lowered === "islam") {
 		B.name = "Quran";
-	} else if (lowertext_2 === "scientology") {
+	} else if (lowered === "scientology") {
 		B.name = pick("The Biography of L. Ron Hubbard", "Dianetics");
-	} else if (lowertext_2 === "chaos") {
+	} else if (lowered === "chaos") {
 		B.name = "The Book of Lorgar";
-	} else if (lowertext_2 === "imperium") {
+	} else if (lowered === "imperium") {
 		B.name = "Uplifting Primer";
-	} else if (lowertext_2 === "toolboxia") {
+	} else if (lowered === "toolboxia") {
 		B.name = "Toolbox Manifesto";
-	} else if (lowertext_2 === "homosexuality") {
+	} else if (lowered === "homosexuality") {
 		B.name = "Guys Gone Wild";
-	} else if (lowertext_2 === "lol" || lowertext_2 === "wtf" || lowertext_2 === "gay" || lowertext_2 === "penis" || lowertext_2 === "ass" || lowertext_2 === "poo" || lowertext_2 === "badmin" || lowertext_2 === "shitmin" || lowertext_2 === "deadmin" || lowertext_2 === "cock" || lowertext_2 === "cocks" || lowertext_2 === "meme" || lowertext_2 === "memes") {
+	} else if (lowered === "lol" || lowered === "wtf" || lowered === "gay" || lowered === "penis" || lowered === "ass" || lowered === "poo" || lowered === "badmin" || lowered === "shitmin" || lowered === "deadmin" || lowered === "cock" || lowered === "cocks" || lowered === "meme" || lowered === "memes") {
 		B.name = pick("Woodys Got Wood: The Aftermath", "War of the Cocks", "Sweet Bro and Hella Jef: Expanded Edition");
 		H.setBrainLoss(100);
-	} else if (lowertext_2 === "science") {
+	} else if (lowered === "science") {
 		B.name = pick("Principle of Relativity", "Quantum Enigma: Physics Encounters Consciousness", "Programming the Universe", "Quantum Physics and Theology", "String Theory for Dummies", "How To: Build Your Own Warp Drive", "The Mysteries of Bluespace", "Playing God: Collector's Edition");
 	} else {
 		B.name = `The Holy Book of ${new_religion}`;

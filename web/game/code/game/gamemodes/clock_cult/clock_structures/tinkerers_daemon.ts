@@ -38,37 +38,28 @@ rt.def("/obj/structure/destructible/clockwork/powered/tinkerers_daemon/proc/Dest
 // tinkerers_daemon.dm:28
 rt.def("/obj/structure/destructible/clockwork/powered/tinkerers_daemon/proc/examine", function examine(f: Frame, user: Value) {
 	let i: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $e: any;
+	let component_span: Value = null;
+	let component_name: Value = null;
+	let component_cost: Value = null;
+	let $4: any;
 	parent_proc();
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
 	if (this.active) {
 		if (this.component_id_to_produce) {
-			$0 = user;
-			$1 = get_component_span(this.component_id_to_produce);
-			$2 = get_component_name(this.component_id_to_produce);
-			if (this.component_id_to_produce != "replicant_alloy") {
-				$3 = "s";
-			} else {
-				$3 = "";
-			}
-			to_chat($0, `<span class='${$1}_small'>It is currently producing ${$2}${$3}.</span>`);
+			component_span = get_component_span(this.component_id_to_produce);
+			component_name = get_component_name(this.component_id_to_produce);
+			to_chat(user, `<span class='${component_span}_small'>It is currently producing ${component_name}${(this.component_id_to_produce != "replicant_alloy") ? "s" : ""}.</span>`);
 		} else {
 			to_chat(user, "<span class='brass'>It is currently producing random components.</span>");
 		}
 	}
 	to_chat(user, `<span class='nezbere_small'>It will produce a component every <b>${round(this.production_cooldown * 0.1 * this.get_efficiency_mod(1), 0.1)}</b> seconds and requires at least the following power for each component type:</span>`);
 	for (i of each(GLOB.clockwork_component_cache)) {
-		$0 = user;
-		$1 = get_component_span(i);
-		$2 = get_component_name(i);
-		$3 = this.get_component_cost(i);
+		component_span = get_component_span(i);
+		component_name = get_component_name(i);
+		component_cost = this.get_component_cost(i);
 		$4 = rt.index(GLOB.clockwork_component_cache, i);
-		if (rt.index(GLOB.clockwork_component_cache, i) == 1) {
-			$5 = "s";
-		} else {
-			$5 = "";
-		}
-		to_chat($0, `<span class='${$1}_small'><i>${$2}:</i> <b>${$3}W</b> <i>(${$4} exist${$5})</i></span>`);
+		to_chat(user, `<span class='${component_span}_small'><i>${component_name}:</i> <b>${component_cost}W</b> <i>(${$4} exist${(rt.index(GLOB.clockwork_component_cache, i) == 1) ? "s" : ""})</i></span>`);
 	}
 	return f.dot;
 }, false);
@@ -89,8 +80,16 @@ rt.def("/obj/structure/destructible/clockwork/powered/tinkerers_daemon/proc/forc
 
 // tinkerers_daemon.dm:51
 rt.def("/obj/structure/destructible/clockwork/powered/tinkerers_daemon/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let min_power_usable: Value = null, i: Value = null, servants: Value = null, L: Value = null, choice: Value = null, components: Value = null, i_4: Value = null, input_component: Value = null, L_5: Value = null, L_3: Value = null;
-	let $e: any;
+	let min_power_usable: Value = null;
+	let i: Value = null;
+	let servants: Value = null;
+	let L: Value = null;
+	let choice: Value = null;
+	let components: Value = null;
+	let i_4: Value = null;
+	let input_component: Value = null;
+	let L_5: Value = null;
+	let L_3: Value = null;
 	if (!is_servant_of_ratvar(user)) {
 		to_chat(user, "<span class='warning'>You place your hand on the daemon, but nothing happens.</span>");
 		return f.dot;
@@ -200,7 +199,11 @@ rt.def("/obj/structure/destructible/clockwork/powered/tinkerers_daemon/proc/get_
 
 // tinkerers_daemon.dm:132
 rt.def("/obj/structure/destructible/clockwork/powered/tinkerers_daemon/proc/process", function* process(f: Frame) {
-	let L: Value = null, D: Value = null, i: Value = null, component_to_generate: Value = null, i_3: Value = null;
+	let L: Value = null;
+	let D: Value = null;
+	let i: Value = null;
+	let component_to_generate: Value = null;
+	let i_3: Value = null;
 	let servants: Value = 0;
 	for (L of each(GLOB.living_mob_list, T("/mob/living"))) {
 		if (is_servant_of_ratvar(L)) {

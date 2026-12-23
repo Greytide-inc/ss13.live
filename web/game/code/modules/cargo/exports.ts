@@ -6,7 +6,9 @@ const { T } = rt;
 
 // exports.dm:30
 rt.def("/proc/export_item_and_contents", function* export_item_and_contents(f: Frame, AM: Value, contraband: Value, emagged: Value, dry_run: Value) {
-	let i: Value = null, thing: Value = null, E: Value = null;
+	let i: Value = null;
+	let thing: Value = null;
+	let E: Value = null;
 	dry_run ??= 0;
 	if (!rt.len(f, GLOB.exports_list)) {
 		yield* setupExports();
@@ -178,7 +180,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalexports_list", function Ini
 
 // exports.dm:169
 rt.def("/proc/setupExports", function* setupExports(f: Frame) {
-	let subtype: Value = null, E: Value = null;
+	let subtype: Value = null;
+	let E: Value = null;
 	for (subtype of each(typesof(T("/datum/export")) - T("/datum/export"))) {
 		if ((E = (yield* new_(subtype))).export_types && rt.len(f, E.export_types)) {
 			GLOB.exports_list += E;

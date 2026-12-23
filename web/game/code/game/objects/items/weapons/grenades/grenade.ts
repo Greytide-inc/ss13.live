@@ -85,7 +85,7 @@ rt.def("/obj/item/weapon/grenade/proc/attack_self", function* attack_self(f: Fra
 // grenade.dm:58
 rt.def("/obj/item/weapon/grenade/proc/preprime", function* preprime(f: Frame, user: Value) {
 	let message: Value = null;
-	let $0: any, $1: any, $2: any;
+	let $0: any;
 	if (user) {
 		to_chat(user, `<span class='warning'>You prime the ${this.name}! ${this.det_time / 10} seconds!</span>`);
 	}
@@ -97,13 +97,7 @@ rt.def("/obj/item/weapon/grenade/proc/preprime", function* preprime(f: Frame, us
 	let A: Value = get_area(bombturf);
 	if (user) {
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		$1 = this.name;
-		if (bombturf) {
-			$2 = `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}`;
-		} else {
-			$2 = "nonexistent location";
-		}
-		GLOB.bombers += (message = `${$0}) has primed a ${$1} for detonation at ${`${$2}`}`);
+		GLOB.bombers += (message = `${$0}) has primed a ${this.name} for detonation at ${`${bombturf ? `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 		message_admins(message);
 		log_game(`${key_name(f.usr)} has primed a ${this.name} for detonation at ${A.name} ${`(${bombturf.x},${bombturf.y},${bombturf.z})`}.`);
 	}

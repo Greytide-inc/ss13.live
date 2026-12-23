@@ -34,14 +34,30 @@ export function newLosBox(w: number, h: number): LosBox {
 }
 
 /** view() runs thousands of times a second: its boxes and work arrays are kept per box size (they never leave one call). */
-interface Scratch { box: LosBox; vis: Int32Array; vis2: Int32Array; lamp: Int32Array; src: Uint8Array; litO: Uint8Array; los: Int32Array }
+interface Scratch {
+	box: LosBox;
+	vis: Int32Array;
+	vis2: Int32Array;
+	lamp: Int32Array;
+	src: Uint8Array;
+	litO: Uint8Array;
+	los: Int32Array;
+}
 const scratchBySize = new Map<number, Scratch>();
 function scratchFor(w: number, h: number): Scratch {
 	const key = w * 65536 + h;
 	let s = scratchBySize.get(key);
 	if (s === undefined) {
 		const n = w * h;
-		s = { box: newLosBox(w, h), vis: new Int32Array(n), vis2: new Int32Array(n), lamp: new Int32Array(n), src: new Uint8Array(n), litO: new Uint8Array(n), los: new Int32Array(n) };
+		s = {
+			box: newLosBox(w, h),
+			vis: new Int32Array(n),
+			vis2: new Int32Array(n),
+			lamp: new Int32Array(n),
+			src: new Uint8Array(n),
+			litO: new Uint8Array(n),
+			los: new Int32Array(n),
+		};
 		scratchBySize.set(key, s);
 	}
 	return s;
@@ -67,17 +83,23 @@ export function computeLos(b: LosBox, seeInDark: number, ignoreLight: boolean, r
 	const vis = reuse ? sc.vis.fill(0) : new Int32Array(n);
 	const vis2 = sc.vis2.fill(0);
 	const nb = (arr: Int32Array, x: number, y: number, d: number): boolean => {
-		const x0 = x > 0 ? x - 1 : 0, x1 = x < W - 1 ? x + 1 : W - 1, y0 = y > 0 ? y - 1 : 0, y1 = y < H - 1 ? y + 1 : H - 1;
-		for (let ny = y0; ny <= y1; ny++) for (let nx = x0; nx <= x1; nx++) {
-			const k = nx + ny * W;
-			if (arr[k] === d && (nx !== x || ny !== y)) return true;
-		}
+		const x0 = x > 0 ? x - 1 : 0,
+			x1 = x < W - 1 ? x + 1 : W - 1,
+			y0 = y > 0 ? y - 1 : 0,
+			y1 = y < H - 1 ? y + 1 : H - 1;
+		for (let ny = y0; ny <= y1; ny++)
+			for (let nx = x0; nx <= x1; nx++) {
+				const k = nx + ny * W;
+				if (arr[k] === d && (nx !== x || ny !== y)) return true;
+			}
 		return false;
 	};
 	// Diagonal shadow loop: rings of max(|dx|,|dy|) = d+1.
 	const maxDepth = Math.max(W - ex, H - ey);
 	for (let d = 0; d < maxDepth; d++) {
-		const lx = ex - d - 1, ux = ex + d + 1, uy = ey + d + 1;
+		const lx = ex - d - 1,
+			ux = ex + d + 1,
+			uy = ey + d + 1;
 		for (let x = Math.max(lx, 0); x <= Math.min(ux, W - 1); x++) {
 			const skip = x !== lx && x !== ux;
 			let y = ey - d - 1;
@@ -91,9 +113,10 @@ export function computeLos(b: LosBox, seeInDark: number, ignoreLight: boolean, r
 		}
 	}
 	// Straight shadow loop: diamonds of |dx|+|dy| = d+1.
-	const sumDepth = (W - ex) + (H - ey);
+	const sumDepth = W - ex + (H - ey);
 	for (let d = 0; d < sumDepth; d++) {
-		const lx = Math.max(ex - d - 1, 0), ux = Math.min(ex + d + 1, W - 1);
+		const lx = Math.max(ex - d - 1, 0),
+			ux = Math.min(ex + d + 1, W - 1);
 		for (let x = lx; x <= ux; x++) {
 			const oy = d + 1 - Math.abs(ex - x);
 			for (let s = 0; s < (oy !== 0 ? 2 : 1); s++) {
@@ -113,22 +136,37 @@ export function computeLos(b: LosBox, seeInDark: number, ignoreLight: boolean, r
 	for (let k = 0; k < n && allLit; k++) if (!b.areaLit[k]) allLit = false;
 	if (!ignoreLight && !allLit) {
 		// Light: lamp values spread one step less per tile through clear tiles (see the header).
-		const lamp = sc.lamp, src = sc.src.fill(0), litO = sc.litO.fill(0);
+		const lamp = sc.lamp,
+			src = sc.src.fill(0),
+			litO = sc.litO.fill(0);
 		lamp.set(b.lamp);
 		const cap = W + H + 2;
 		let maxL = 0;
-		for (let k = 0; k < n; k++) if (lamp[k] > 0) { if (lamp[k] > cap) lamp[k] = cap; src[k] = 1; if (lamp[k] > maxL) maxL = lamp[k]; }
-		if (seeInDark > 0) { const s = Math.min(seeInDark, cap); if (s > lamp[e]) lamp[e] = s; src[e] = 1; if (s > maxL) maxL = s; }
+		for (let k = 0; k < n; k++)
+			if (lamp[k] > 0) {
+				if (lamp[k] > cap) lamp[k] = cap;
+				src[k] = 1;
+				if (lamp[k] > maxL) maxL = lamp[k];
+			}
+		if (seeInDark > 0) {
+			const s = Math.min(seeInDark, cap);
+			if (s > lamp[e]) lamp[e] = s;
+			src[e] = 1;
+			if (s > maxL) maxL = s;
+		}
 		for (let L = maxL; L >= 2; L--) {
 			for (let k = 0; k < n; k++) {
 				if (lamp[k] !== L || (O[k] && !src[k])) continue;
-				const x = k % W, y = (k - x) / W;
-				for (let ny = Math.max(y - 1, 0); ny <= Math.min(y + 1, H - 1); ny++) for (let nx = Math.max(x - 1, 0); nx <= Math.min(x + 1, W - 1); nx++) {
-					const m = nx + ny * W;
-					if (m === k) continue;
-					if (O[m]) { if (vis[k] !== 0) litO[m] = 1; }
-					else if (lamp[m] < L - 1) lamp[m] = L - 1;
-				}
+				const x = k % W,
+					y = (k - x) / W;
+				for (let ny = Math.max(y - 1, 0); ny <= Math.min(y + 1, H - 1); ny++)
+					for (let nx = Math.max(x - 1, 0); nx <= Math.min(x + 1, W - 1); nx++) {
+						const m = nx + ny * W;
+						if (m === k) continue;
+						if (O[m]) {
+							if (vis[k] !== 0) litO[m] = 1;
+						} else if (lamp[m] < L - 1) lamp[m] = L - 1;
+					}
 			}
 		}
 		for (let k = 0; k < n; k++) if (!b.areaLit[k] && lamp[k] === 0 && !litO[k]) vis[k] = 0;
@@ -138,16 +176,25 @@ export function computeLos(b: LosBox, seeInDark: number, ignoreLight: boolean, r
 	const los = sc.los;
 	los.set(vis);
 	const corner = (x: number, y: number, dx: number, dy: number): boolean => {
-		const X = x + dx, Y = y + dy;
+		const X = x + dx,
+			Y = y + dy;
 		if (X < 0 || Y < 0 || X >= W || Y >= H) return false;
 		return vis[X + Y * W] !== 0 && vis[x + Y * W] !== 0 && vis[X + y * W] !== 0 && O[x + Y * W] === 1 && O[X + y * W] === 1 && O[X + Y * W] === 0;
 	};
-	for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) {
-		const k = x + y * W;
-		if (!O[k] || vis[k] !== 0) continue;
-		if ((x !== 0 && x !== W - 1 && los[k - 1] !== 0 && los[k + 1] !== 0) || (y !== 0 && y !== H - 1 && los[k - W] !== 0 && los[k + W] !== 0)
-			|| corner(x, y, 1, 1) || corner(x, y, 1, -1) || corner(x, y, -1, -1) || corner(x, y, -1, 1)) vis[k] = -1;
-	}
+	for (let y = H - 1; y >= 0; y--)
+		for (let x = 0; x < W; x++) {
+			const k = x + y * W;
+			if (!O[k] || vis[k] !== 0) continue;
+			if (
+				(x !== 0 && x !== W - 1 && los[k - 1] !== 0 && los[k + 1] !== 0) ||
+				(y !== 0 && y !== H - 1 && los[k - W] !== 0 && los[k + W] !== 0) ||
+				corner(x, y, 1, 1) ||
+				corner(x, y, 1, -1) ||
+				corner(x, y, -1, -1) ||
+				corner(x, y, -1, 1)
+			)
+				vis[k] = -1;
+		}
 	return vis;
 }
 
@@ -159,15 +206,25 @@ export function cropLosBox(b: LosBox, m: number): LosBox {
 /** The box of half-size rx, ry centred on cell (cx, cy) of b (the eye in its middle); cells past b's edge are clear and lit, as past the map edge.
  *  reuse: the scratch box of that size (scratchLosBox), overwritten by the next such call. */
 export function subLosBox(b: LosBox, cx: number, cy: number, rx: number, ry: number, reuse = false): LosBox {
-	const w = 2 * rx + 1, h = 2 * ry + 1, c = reuse ? scratchLosBox(w, h) : newLosBox(w, h), x0 = cx - rx, y0 = cy - ry;
-	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-		const k = x + y * w, bx = x + x0, by = y + y0;
-		if (bx < 0 || by < 0 || bx >= b.w || by >= b.h) { c.areaLit[k] = 1; continue; }
-		const s = bx + by * b.w;
-		c.opaque[k] = b.opaque[s];
-		c.lamp[k] = b.lamp[s];
-		c.areaLit[k] = b.areaLit[s];
-	}
+	const w = 2 * rx + 1,
+		h = 2 * ry + 1,
+		c = reuse ? scratchLosBox(w, h) : newLosBox(w, h),
+		x0 = cx - rx,
+		y0 = cy - ry;
+	for (let y = 0; y < h; y++)
+		for (let x = 0; x < w; x++) {
+			const k = x + y * w,
+				bx = x + x0,
+				by = y + y0;
+			if (bx < 0 || by < 0 || bx >= b.w || by >= b.h) {
+				c.areaLit[k] = 1;
+				continue;
+			}
+			const s = bx + by * b.w;
+			c.opaque[k] = b.opaque[s];
+			c.lamp[k] = b.lamp[s];
+			c.areaLit[k] = b.areaLit[s];
+		}
 	return c;
 }
 
@@ -175,13 +232,17 @@ export function subLosBox(b: LosBox, cx: number, cy: number, rx: number, ry: num
  *  1 = shown. The view (half-size rx, ry) is view() from the eye; the outer ring (sent ahead for a camera glide) is from the ring-bigger box.
  *  Used by the server for the eye's own tile (worker/client-view.ts clientSight) and by the page for the tile it has stepped to (sight-pop-in). */
 export function viewSight(b: LosBox, cx: number, cy: number, rx: number, ry: number, ring: number, seeInDark: number): Uint8Array {
-	const W = 2 * (rx + ring) + 1, H = 2 * (ry + ring) + 1, IW = 2 * rx + 1;
+	const W = 2 * (rx + ring) + 1,
+		H = 2 * (ry + ring) + 1,
+		IW = 2 * rx + 1;
 	const big = cx === b.ex && cy === b.ey && W === b.w && H === b.h ? b : subLosBox(b, cx, cy, rx + ring, ry + ring);
-	const outer = computeLos(big, seeInDark, false), inner = computeLos(subLosBox(big, big.ex, big.ey, rx, ry), seeInDark, false);
+	const outer = computeLos(big, seeInDark, false),
+		inner = computeLos(subLosBox(big, big.ex, big.ey, rx, ry), seeInDark, false);
 	const vis = new Uint8Array(W * H);
-	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-		const out = x < ring || y < ring || x >= W - ring || y >= H - ring;
-		vis[x + y * W] = (out ? outer[x + y * W] : inner[x - ring + (y - ring) * IW]) !== 0 ? 1 : 0;
-	}
+	for (let y = 0; y < H; y++)
+		for (let x = 0; x < W; x++) {
+			const out = x < ring || y < ring || x >= W - ring || y >= H - ring;
+			vis[x + y * W] = (out ? outer[x + y * W] : inner[x - ring + (y - ring) * IW]) !== 0 ? 1 : 0;
+		}
 	return vis;
 }

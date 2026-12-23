@@ -72,7 +72,9 @@ rt.def("/obj/machinery/mineral/equipment_vendor/proc/attack_hand", function* att
 
 // machine_vending.dm:101
 rt.def("/obj/machinery/mineral/equipment_vendor/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, prize: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let prize: Value = null;
+	let popup: Value = null;
 	dat += "<div class='statusDisplay'>";
 	if (rt.istype(this.inserted_id, T("/obj/item/weapon/card/id"))) {
 		dat += fmt("You have ＀ mining points collected. <A href='?src=＃;choice=eject'>Eject ID.</A><br>", [this.inserted_id.mining_points, this]);
@@ -92,7 +94,8 @@ rt.def("/obj/machinery/mineral/equipment_vendor/proc/interact", function* intera
 
 // machine_vending.dm:118
 rt.def("/obj/machinery/mineral/equipment_vendor/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let I: Value = null, prize: Value = null;
+	let I: Value = null;
+	let prize: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

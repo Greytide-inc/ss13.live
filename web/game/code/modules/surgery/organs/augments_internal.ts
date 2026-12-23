@@ -70,7 +70,9 @@ rt.def("/obj/item/organ/cyberimp/brain/anti_drop/proc/<init>", function _init_(f
 
 // augments_internal.dm:51
 rt.def("/obj/item/organ/cyberimp/brain/anti_drop/proc/ui_action_click", function ui_action_click(f: Frame) {
-	let I: Value = null, L: Value = null, I_1: Value = null;
+	let I: Value = null;
+	let L: Value = null;
+	let I_1: Value = null;
 	this.active = (!this.active ? 1 : 0);
 	if (this.active) {
 		for (I of each(this.owner.held_items, T("/obj/item"))) {
@@ -97,8 +99,8 @@ rt.def("/obj/item/organ/cyberimp/brain/anti_drop/proc/ui_action_click", function
 
 // augments_internal.dm:73
 rt.def("/obj/item/organ/cyberimp/brain/anti_drop/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
-	let A: Value = null, I: Value = null;
-	let $e: any;
+	let A: Value = null;
+	let I: Value = null;
 	if (!this.owner) {
 		return f.dot;
 	}

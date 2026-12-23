@@ -41,7 +41,10 @@ rt.type(11003, "/obj/screen/movable/action_button/hide_toggle", "/obj/screen/mov
 
 // action_button.dm:35
 rt.def("/obj/screen/movable/action_button/hide_toggle/proc/Click", function* Click(f: Frame, location: Value, control: Value, params: Value) {
-	let modifiers: Value = null, V: Value = null, A: Value = null, B: Value = null;
+	let modifiers: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	if (rt.index((modifiers = params2list(params)), "shift")) {
 		this.moved = 0;
 		yield* f.usr.update_action_buttons(1);
@@ -71,7 +74,9 @@ rt.def("/obj/screen/movable/action_button/hide_toggle/proc/Click", function* Cli
 
 // action_button.dm:60
 rt.def("/obj/screen/movable/action_button/hide_toggle/proc/AltClick", function* AltClick(f: Frame, user: Value) {
-	let V: Value = null, A: Value = null, B: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	for (V of each(user.actions)) {
 		A = V;
 		(B = A.button).moved = 0;
@@ -99,8 +104,7 @@ rt.def("/obj/screen/movable/action_button/hide_toggle/proc/InitialiseIcon", func
 // action_button.dm:80
 rt.def("/obj/screen/movable/action_button/hide_toggle/proc/UpdateIcon", function UpdateIcon(f: Frame) {
 	this.cut_overlays();
-	let $0: any = this.hide_icon;
-	this.add_overlay(mutable_appearance($0, this.hidden ? this.show_state : this.hide_state));
+	this.add_overlay(mutable_appearance(this.hide_icon, this.hidden ? this.show_state : this.hide_state));
 	return f.dot;
 });
 
@@ -129,7 +133,8 @@ rt.def("/datum/hud/proc/get_action_buttons_icons", function get_action_buttons_i
 
 // action_button.dm:104
 rt.def("/mob/proc/update_action_buttons_icon", function* update_action_buttons_icon(f: Frame, status_only: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	status_only ??= 0;
 	for (X of each(this.actions)) {
 		yield* (A = X).UpdateButtonIcon(status_only);
@@ -139,7 +144,8 @@ rt.def("/mob/proc/update_action_buttons_icon", function* update_action_buttons_i
 
 // action_button.dm:110
 rt.def("/mob/proc/update_action_buttons", function* update_action_buttons(f: Frame, reload_screen: Value) {
-	let A: Value = null, B: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	if (!this.hud_used || !this.client) {
 		return f.dot;
 	}

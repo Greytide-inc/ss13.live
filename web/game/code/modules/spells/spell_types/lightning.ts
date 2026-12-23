@@ -95,7 +95,9 @@ rt.def("/obj/effect/proc_holder/spell/targeted/tesla/proc/cast", function* cast(
 
 // lightning.dm:66
 rt.def("/obj/effect/proc_holder/spell/targeted/tesla/proc/Bolt", function* Bolt(f: Frame, origin: Value, target: Value, bolt_energy: Value, bounces: Value, user: Value) {
-	let possible_targets: Value = null, M: Value = null, next: Value = null;
+	let possible_targets: Value = null;
+	let M: Value = null;
+	let next: Value = null;
 	user ??= f.usr;
 	yield* origin.Beam(target, { icon_state: `lightning${rand(1, 12)}`, time: 5 });
 	let current: Value = target;

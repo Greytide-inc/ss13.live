@@ -40,7 +40,8 @@ rt.def("/datum/species/synth/proc/handle_chemicals", function* handle_chemicals(
 
 // synths.dm:39
 rt.def("/datum/species/synth/proc/assume_disguise", function* assume_disguise(f: Frame, S: Value, H: Value) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	if (S && !rt.op(f, "IsType", [], [S, this.type])) {
 		this.name = S.name;
 		this.say_mod = S.say_mod;

@@ -6,7 +6,8 @@ import type { Frame, Value } from "#runtime";
 
 // overmind.dm:5
 rt.def("/mob/camera/blob/proc/ClickOn", function* ClickOn(f: Frame, A: Value, params: Value) {
-	let modifiers: Value = null, _T: Value = null;
+	let modifiers: Value = null;
+	let _T: Value = null;
 	if (rt.index((modifiers = params2list(params)), "middle")) {
 		yield* this.MiddleClickOn(A);
 		return f.dot;

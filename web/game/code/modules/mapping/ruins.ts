@@ -6,7 +6,18 @@ const { T } = rt;
 
 // ruins.dm:4
 rt.def("/proc/seedRuins", function* seedRuins(f: Frame, z_levels: Value, budget: Value, whitelist: Value, potentialRuins: Value) {
-	let zl: Value = null, _T: Value = null, ruin: Value = null, sanity: Value = null, width_border: Value = null, height_border: Value = null, z_level: Value = null, _T_7: Value = null, valid: Value = null, check: Value = null, new_area: Value = null, R: Value = null;
+	let zl: Value = null;
+	let _T: Value = null;
+	let ruin: Value = null;
+	let sanity: Value = null;
+	let width_border: Value = null;
+	let height_border: Value = null;
+	let z_level: Value = null;
+	let _T_7: Value = null;
+	let valid: Value = null;
+	let check: Value = null;
+	let new_area: Value = null;
+	let R: Value = null;
 	budget ??= 0;
 	whitelist ??= T("/area/space");
 	if (!z_levels || !rt.len(f, z_levels)) {
@@ -73,7 +84,13 @@ rt.type(12079, "/obj/effect/ruin_loader", "/obj/effect", {
 
 // ruins.dm:70
 rt.def("/obj/effect/ruin_loader/proc/Load", function* Load(f: Frame, potentialRuins: Value, template: Value) {
-	let A: Value = null, _T: Value = null, i: Value = null, _T_3: Value = null, monster: Value = null, plant: Value = null, ruin: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
+	let _T_3: Value = null;
+	let monster: Value = null;
+	let plant: Value = null;
+	let ruin: Value = null;
 	let possible_ruins: Value = list();
 	for (A of each(potentialRuins)) {
 		if (!(_T = rt.index(potentialRuins, A)).loaded) {

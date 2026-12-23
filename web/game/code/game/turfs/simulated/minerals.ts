@@ -30,7 +30,8 @@ rt.type(4466, "/turf/closed/mineral", "/turf/closed", {
 
 // minerals.dm:28
 rt.def("/turf/closed/mineral/proc/Initialize", function* Initialize(f: Frame) {
-	let dir: Value = null, _T: Value = null;
+	let dir: Value = null;
+	let _T: Value = null;
 	if (!this.canSmoothWith) {
 		this.canSmoothWith = list(T("/turf/closed/mineral"), T("/turf/closed/indestructible"));
 	}
@@ -97,7 +98,8 @@ rt.def("/turf/closed/mineral/proc/attackby", function* attackby(f: Frame, _P: Va
 
 // minerals.dm:78
 rt.def("/turf/closed/mineral/proc/gets_drilled", function* gets_drilled(f: Frame) {
-	let i: Value = null, M: Value = null;
+	let i: Value = null;
+	let M: Value = null;
 	let $e: any;
 	if (this.mineralType && f.src.mineralAmt > 0 && f.src.mineralAmt < 11) {
 		rt.forRange(f, 0, 1, this.mineralAmt, 1);
@@ -137,7 +139,9 @@ rt.def("/turf/closed/mineral/proc/attack_alien", function* attack_alien(f: Frame
 
 // minerals.dm:102
 rt.def("/turf/closed/mineral/proc/Bumped", function* Bumped(f: Frame, AM: Value) {
-	let H: Value = null, I: Value = null, R: Value = null;
+	let H: Value = null;
+	let I: Value = null;
+	let R: Value = null;
 	yield* parent_proc();
 	if (rt.istype(AM, T("/mob/living/carbon/human"))) {
 		H = AM;
@@ -193,7 +197,8 @@ rt.type(4468, "/turf/closed/mineral/random", "/turf/closed/mineral", {
 
 // minerals.dm:149
 rt.def("/turf/closed/mineral/random/proc/Initialize", function* Initialize(f: Frame) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	if (!rt.sv(f, "mineralSpawnChanceList")) {
 		rt.setSv(f, "mineralSpawnChanceList", rt.alist(f, [T("/turf/closed/mineral/uranium"), 5, T("/turf/closed/mineral/diamond"), 1, T("/turf/closed/mineral/gold"), 10, T("/turf/closed/mineral/silver"), 12, T("/turf/closed/mineral/plasma"), 20, T("/turf/closed/mineral/iron"), 40, T("/turf/closed/mineral/titanium"), 11, T("/turf/closed/mineral/gibtonite"), 4, T("/turf/open/floor/plating/asteroid/airless/cave"), 2, T("/turf/closed/mineral/bscrystal"), 1]));
 	}
@@ -324,8 +329,6 @@ rt.def("/turf/closed/mineral/ash_rock/proc/<init>", function _init_(f: Frame) {
 rt.type(4495, "/turf/closed/mineral/gibtonite", "/turf/closed/mineral", {
 	det_time: 8,
 	stage: 0,
-	activated_ckey: null,
-	activated_name: null,
 	activated_overlay: null,
 	mineralAmt: 1,
 	spreadChance: 0,
@@ -413,7 +416,8 @@ rt.def("/turf/closed/mineral/gibtonite/proc/defuse", function defuse(f: Frame) {
 
 // minerals.dm:454
 rt.def("/turf/closed/mineral/gibtonite/proc/gets_drilled", function* gets_drilled(f: Frame, user: Value, triggered_by_explosion: Value) {
-	let bombturf: Value = null, G: Value = null;
+	let bombturf: Value = null;
+	let G: Value = null;
 	triggered_by_explosion ??= 0;
 	if (this.stage == GIBTONITE_UNSTRUCK && this.mineralAmt >= 1) {
 		playsound(f.src, rt.rsc("sound/effects/hit_on_shattered_glass.ogg"), 50, 1);

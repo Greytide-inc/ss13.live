@@ -43,7 +43,8 @@ rt.type(11402, "/obj/effect/proc_holder/alien/evolve", "/obj/effect/proc_holder/
 
 // drone.dm:31
 rt.def("/obj/effect/proc_holder/alien/evolve/proc/fire", function* fire(f: Frame, user: Value) {
-	let node: Value = null, new_xeno: Value = null;
+	let node: Value = null;
+	let new_xeno: Value = null;
 	if (!(node = user.getorgan(T("/obj/item/organ/alien/hivenode")))) {
 		to_chat(user, "<span class='danger'>Without the hivemind, you can't possibly hold the responsibility of leadership!</span>");
 		return 0;

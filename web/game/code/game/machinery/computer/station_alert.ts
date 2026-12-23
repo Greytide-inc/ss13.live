@@ -33,7 +33,9 @@ rt.def("/obj/machinery/computer/station_alert/proc/ui_interact", function* ui_in
 
 // station_alert.dm:19
 rt.def("/obj/machinery/computer/station_alert/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, _class: Value = null, area: Value = null;
+	let data: Value = null;
+	let _class: Value = null;
+	let area: Value = null;
 	rt.setAt((data = list()), "alarms", list());
 	for (_class of each(this.alarms)) {
 		rt.setAt(rt.at(data, "alarms"), _class, list());
@@ -47,8 +49,11 @@ rt.def("/obj/machinery/computer/station_alert/proc/ui_data", function ui_data(f:
 
 // station_alert.dm:30
 rt.def("/obj/machinery/computer/station_alert/proc/triggerAlarm", function triggerAlarm(f: Frame, _class: Value, A: Value, O: Value, source: Value) {
-	let I: Value = null, alarm: Value = null, sources: Value = null, C: Value = null, CL: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let alarm: Value = null;
+	let sources: Value = null;
+	let C: Value = null;
+	let CL: Value = null;
 	if (source.z != this.z) {
 		return f.dot;
 	}
@@ -73,16 +78,16 @@ rt.def("/obj/machinery/computer/station_alert/proc/triggerAlarm", function trigg
 	} else if (O && rt.istype(O, T("/obj/machinery/camera"))) {
 		C = O;
 	}
-	let $0: any = L;
-	let $1: any = A.name;
-	let $2: any = A;
-	rt.setAt($0, $1, list($2, C ? C : O, list(source)));
+	let name_value: any = A.name;
+	rt.setAt(L, name_value, list(A, C ? C : O, list(source)));
 	return 1;
 });
 
 // station_alert.dm:56
 rt.def("/obj/machinery/computer/station_alert/proc/cancelAlarm", function cancelAlarm(f: Frame, _class: Value, A: Value, origin: Value) {
-	let I: Value = null, alarm: Value = null, srcs: Value = null;
+	let I: Value = null;
+	let alarm: Value = null;
+	let srcs: Value = null;
 	if (rt.bitAnd(this.stat, 1)) {
 		return f.dot;
 	}
@@ -112,7 +117,8 @@ rt.def("/obj/machinery/computer/station_alert/proc/process", function process(f:
 
 // station_alert.dm:76
 rt.def("/obj/machinery/computer/station_alert/proc/update_icon", function update_icon(f: Frame) {
-	let cat: Value = null, L: Value = null;
+	let cat: Value = null;
+	let L: Value = null;
 	parent_proc();
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;

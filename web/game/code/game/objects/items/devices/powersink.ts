@@ -105,18 +105,13 @@ rt.def("/obj/item/device/powersink/proc/attackby", function* attackby(f: Frame, 
 
 // powersink.dm:89
 rt.def("/obj/item/device/powersink/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let $0: any, $1: any;
+	let $0: any;
 	if (this.mode === 0) {
 		yield* parent_proc();
 	} else if (this.mode === 1) {
 		user.visible_message(fmt("＀ activates ％！!", [user, this]), fmt("<span class='notice'>You activate ％！.</span>", [this]), "<span class='italics'>You hear a click.</span>");
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (this) {
-			$1 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-		} else {
-			$1 = "nonexistent location";
-		}
-		message_admins(`Power sink activated by ${$0} at ${`${$1}`}`);
+		message_admins(`Power sink activated by ${$0} at ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 		log_game(`Power sink activated by ${key_name(user)} at ${`(${this.x},${this.y},${this.z})`}`);
 		this.set_mode(2);
 	} else if (this.mode === 2) {
@@ -128,7 +123,10 @@ rt.def("/obj/item/device/powersink/proc/attack_hand", function* attack_hand(f: F
 
 // powersink.dm:110
 rt.def("/obj/item/device/powersink/proc/process", function* process(f: Frame) {
-	let PN: Value = null, drained: Value = null, _T: Value = null, A: Value = null;
+	let PN: Value = null;
+	let drained: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
 	if (!this.attached) {
 		this.set_mode(0);
 		return f.dot;

@@ -333,7 +333,8 @@ rt.def("/obj/machinery/shieldwallgen/proc/Destroy", function* Destroy(f: Frame) 
 
 // shieldgen.dm:247
 rt.def("/obj/machinery/shieldwallgen/proc/power", function power(f: Frame) {
-	let PN: Value = null, avail_power: Value = null;
+	let PN: Value = null;
+	let avail_power: Value = null;
 	if (!this.anchored) {
 		this.power = 0;
 		return f.dot;
@@ -369,7 +370,9 @@ rt.def("/obj/machinery/shieldwallgen/proc/use_stored_power", function* use_store
 
 // shieldgen.dm:276
 rt.def("/obj/machinery/shieldwallgen/proc/update_activity", function* update_activity(f: Frame) {
-	let fields: Value = null, d: Value = null, d_0: Value = null;
+	let fields: Value = null;
+	let d: Value = null;
+	let d_0: Value = null;
 	if (this.active) {
 		this.icon_state = "Shield_Gen +a";
 		if (this.active == ACTIVE_SETUPFIELDS) {
@@ -403,7 +406,8 @@ rt.def("/obj/machinery/shieldwallgen/proc/update_activity", function* update_act
 
 // shieldgen.dm:297
 rt.def("/obj/machinery/shieldwallgen/proc/setup_field", function* setup_field(f: Frame, direction: Value) {
-	let G: Value = null, i: Value = null;
+	let G: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (!direction) {
 		return f.dot;
@@ -440,7 +444,9 @@ rt.def("/obj/machinery/shieldwallgen/proc/setup_field", function* setup_field(f:
 
 // shieldgen.dm:327
 rt.def("/obj/machinery/shieldwallgen/proc/cleanup_field", function* cleanup_field(f: Frame, direction: Value) {
-	let F: Value = null, G: Value = null, i: Value = null;
+	let F: Value = null;
+	let G: Value = null;
+	let i: Value = null;
 	let $e: any;
 	let _T: Value = this.loc;
 	rt.forRange(f, 0, 1, this.shield_range, 1);

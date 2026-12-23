@@ -20,28 +20,11 @@ rt.type(12748, "/obj/structure/extinguisher_cabinet", "/obj/structure", {
 
 // extinguisher.dm:15
 rt.def("/obj/structure/extinguisher_cabinet/proc/New", function* New(f: Frame, loc: Value, ndir: Value, building: Value) {
-	let $0: any;
 	yield* parent_proc();
 	if (building) {
 		yield* this.setDir(ndir);
-		if (rt.bitAnd(this.dir, 3)) {
-			$0 = 0;
-		} else if (this.dir == 4) {
-			$0 = -27;
-		} else {
-			$0 = 27;
-		}
-		this.pixel_x = $0;
-		if (rt.bitAnd(this.dir, 3)) {
-			if (this.dir == 1) {
-				$0 = -30;
-			} else {
-				$0 = 30;
-			}
-		} else {
-			$0 = 0;
-		}
-		this.pixel_y = $0;
+		this.pixel_x = rt.bitAnd(this.dir, 3) ? 0 : ((this.dir == 4) ? (-27) : 27);
+		this.pixel_y = rt.bitAnd(this.dir, 3) ? ((this.dir == 1) ? (-30) : 30) : 0;
 		this.opened = 1;
 		this.icon_state = "extinguisher_empty";
 	} else {

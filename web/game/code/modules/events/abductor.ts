@@ -11,7 +11,8 @@ rt.type(278, "/datum/round_event/ghost_role/abductor", "/datum/round_event/ghost
 
 // abductor.dm:16
 rt.def("/datum/round_event/ghost_role/abductor/proc/spawn_role", function* spawn_role(f: Frame) {
-	let candidates: Value = null, temp: Value = null;
+	let candidates: Value = null;
+	let temp: Value = null;
 	if (rt.len(f, (candidates = (yield* this.get_candidates("abductor", null, "abductor")))) < 2) {
 		return NOT_ENOUGH_PLAYERS;
 	}

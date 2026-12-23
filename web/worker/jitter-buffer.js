@@ -1,5 +1,5 @@
 // jitter-buffer - Holds views a little on the page so uneven arrivals play evenly (lag-smoothing step 3). Multiplayer only (worker/index.html
-// socketWorker); tools/lag-replay.mjs --jb measures it. Each view's "lateness" is its arrival minus its world.time; the earliest of the last
+// socketWorker); tools/archive/lag-replay.mjs --jb measures it. Each view's "lateness" is its arrival minus its world.time; the earliest of the last
 // WINDOW views is the on-time mark, and how far the 90th percentile sits above it is the jitter. A view is held until on-time + jitter (at most
 // MAX_MS), so a view that came early waits for the late ones' pace. Without jitter (a calm LAN) it holds ~0 ms. Other messages keep their
 // place behind held views, so a sound still plays with the view it belongs to.

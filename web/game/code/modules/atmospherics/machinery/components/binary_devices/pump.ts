@@ -39,7 +39,9 @@ rt.def("/obj/machinery/atmospherics/components/binary/pump/proc/update_icon_nopi
 
 // pump.dm:48
 rt.def("/obj/machinery/atmospherics/components/binary/pump/proc/process_atmos", function* process_atmos(f: Frame) {
-	let pressure_delta: Value = null, transfer_moles: Value = null, removed: Value = null;
+	let pressure_delta: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return 0;
 	}
@@ -109,17 +111,11 @@ rt.def("/obj/machinery/atmospherics/components/binary/pump/proc/ui_act", functio
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "power") {
+	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
-		if (this.on) {
-			$0 = "on";
-		} else {
-			$0 = "off";
-		}
-		this.investigate_log(`was turned ${$0} by ${key_name(f.usr)}`, "atmos");
+		this.investigate_log(`was turned ${this.on ? "on" : "off"} by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "pressure") {
+	} else if (action === "pressure") {
 		if ((pressure = rt.at(params, "pressure")) == "max") {
 			pressure = MAX_OUTPUT_PRESSURE;
 			f.dot = 1;

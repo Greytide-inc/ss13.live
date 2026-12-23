@@ -124,7 +124,8 @@ rt.def("/obj/machinery/power/tesla_coil/proc/tesla_act", function* tesla_act(f: 
 
 // coil.dm:90
 rt.def("/obj/machinery/power/tesla_coil/proc/zap", function* zap(f: Frame) {
-	let coeff: Value = null, power: Value = null;
+	let coeff: Value = null;
+	let power: Value = null;
 	if (this.last_zap + this.zap_cooldown > rt.worldTime(f) || !this.powernet) {
 		return 0;
 	}

@@ -245,7 +245,8 @@ rt.type(9451, "/obj/item/organ/heart/gland/bloody", "/obj/item/organ/heart/gland
 
 // gland.dm:183
 rt.def("/obj/item/organ/heart/gland/bloody/proc/activate", function* activate(f: Frame) {
-	let _T: Value = null, H: Value = null;
+	let _T: Value = null;
+	let H: Value = null;
 	this.owner.blood_volume -= 20;
 	this.owner.visible_message(`<span class='danger'>${this.owner}'s skin erupts with blood!</span>`, "<span class='userdanger'>Blood pours from your skin!</span>");
 	for (_T of each(oview(3, this.owner), T("/turf"))) {

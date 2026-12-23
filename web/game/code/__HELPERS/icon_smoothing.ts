@@ -6,7 +6,8 @@ const { T } = rt;
 
 // icon_smoothing.dm:58
 rt.def("/proc/calculate_adjacencies", function calculate_adjacencies(f: Frame, A: Value) {
-	let AM: Value = null, direction: Value = null;
+	let AM: Value = null;
+	let direction: Value = null;
 	if (!A.loc) {
 		return 0;
 	}
@@ -118,7 +119,8 @@ rt.def("/atom/proc/diagonal_smooth", function diagonal_smooth(f: Frame, adjacenc
 
 // icon_smoothing.dm:157
 rt.def("/turf/closed/wall/proc/diagonal_smooth", function diagonal_smooth(f: Frame) {
-	let turned_adjacency: Value = null, _T: Value = null;
+	let turned_adjacency: Value = null;
+	let _T: Value = null;
 	if (!(f.args[0] = reverse_ndir(parent_proc()))) return f.dot;
 	let underlay_appearance: Value = mutable_appearance({ layer: 2 });
 	let U: Value = list(underlay_appearance);
@@ -237,8 +239,9 @@ rt.def("/proc/cardinal_smooth", function cardinal_smooth(f: Frame, A: Value, adj
 
 // icon_smoothing.dm:262
 rt.def("/proc/find_type_in_direction", function find_type_in_direction(f: Frame, source: Value, direction: Value) {
-	let target_turf: Value = null, A: Value = null, a_type: Value = null;
-	let $e: any;
+	let target_turf: Value = null;
+	let A: Value = null;
+	let a_type: Value = null;
 	if (!(target_turf = rt.getStep(f, source, direction))) {
 		return 123456792;
 	}
@@ -274,7 +277,10 @@ rt.def("/proc/find_type_in_direction", function find_type_in_direction(f: Frame,
 
 // icon_smoothing.dm:292
 rt.def("/proc/smooth_zlevel", function smooth_zlevel(f: Frame, zlevel: Value, now: Value) {
-	let V: Value = null, _T: Value = null, R: Value = null, A: Value = null;
+	let V: Value = null;
+	let _T: Value = null;
+	let R: Value = null;
+	let A: Value = null;
 	now ??= 0;
 	let away_turfs: Value = block(rt.locate(1, 1, zlevel), rt.locate(rt.world().maxx, rt.world().maxy, zlevel));
 	for (V of each(away_turfs)) {
@@ -368,7 +374,8 @@ rt.def("/proc/reverse_ndir", function reverse_ndir(f: Frame, ndir: Value) {
 
 // icon_smoothing.dm:370
 rt.def("/proc/queue_smooth_neighbors", function queue_smooth_neighbors(f: Frame, A: Value) {
-	let V: Value = null, _T: Value = null;
+	let V: Value = null;
+	let _T: Value = null;
 	for (V of each(orange(1, A))) {
 		if ((_T = V).smooth) {
 			queue_smooth(_T);

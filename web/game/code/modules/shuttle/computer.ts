@@ -35,8 +35,9 @@ rt.def("/obj/machinery/computer/shuttle/proc/Initialize", function* Initialize(f
 
 // computer.dm:20
 rt.def("/obj/machinery/computer/shuttle/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let destination_found: Value = null, S: Value = null, popup: Value = null;
-	let $0: any, $2: any, $e: any;
+	let destination_found: Value = null;
+	let S: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc(user)) {
 		return f.dot;
 	}
@@ -64,14 +65,7 @@ rt.def("/obj/machinery/computer/shuttle/proc/attack_hand", function* attack_hand
 		}
 	}
 	dat += fmt("<a href='?src=＃;mach_close=computer'>Close</a>", [user]);
-	$0 = user;
-	let $1: any = "computer";
-	if (M) {
-		$2 = M.name;
-	} else {
-		$2 = "shuttle";
-	}
-	(popup = (yield* new_(T("/datum/browser"), $0, $1, $2, 300, 200))).set_content(`<center>${dat}</center>`);
+	(popup = (yield* new_(T("/datum/browser"), user, "computer", M ? M.name : "shuttle", 300, 200))).set_content(`<center>${dat}</center>`);
 	popup.set_title_image(f.usr.browse_rsc_icon(this.icon, this.icon_state));
 	yield* popup.open();
 	return f.dot;

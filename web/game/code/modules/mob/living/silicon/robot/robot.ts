@@ -65,7 +65,6 @@ rt.type(4835, "/mob/living/silicon/robot", "/mob/living/silicon", {
 	icon_state: "robot",
 	maxHealth: 100,
 	health: 100,
-	macro_default: "robot-default",
 	macro_hotkeys: "robot-hotkeys",
 	bubble_icon: "robot",
 	designation: "Default",
@@ -265,7 +264,12 @@ rt.def("/mob/living/silicon/robot/verb/cmd_unequip_module", function* cmd_unequi
 
 // robot.dm:262
 rt.def("/mob/living/silicon/robot/proc/robot_alerts", function* robot_alerts(f: Frame) {
-	let cat: Value = null, L: Value = null, alarm: Value = null, alm: Value = null, A: Value = null, alerts: Value = null;
+	let cat: Value = null;
+	let L: Value = null;
+	let alarm: Value = null;
+	let alm: Value = null;
+	let A: Value = null;
+	let alerts: Value = null;
 	let dat: Value = "";
 	for (cat of each(this.alarms)) {
 		dat += `<B>${cat}</B><BR>\n`;
@@ -312,8 +316,7 @@ rt.def("/mob/living/silicon/robot/proc/toggle_ionpulse", function* toggle_ionpul
 		yield* this.ion_trail.set_up(this);
 	}
 	this.ionpulse_on = (!this.ionpulse_on ? 1 : 0);
-	let $0: any = this;
-	to_chat($0, `<span class='notice'>You ${this.ionpulse_on ? null : "de"}activate your ion thrusters.</span>`);
+	to_chat(this, `<span class='notice'>You ${this.ionpulse_on ? null : "de"}activate your ion thrusters.</span>`);
 	if (this.ionpulse_on) {
 		yield* this.ion_trail.start();
 	} else {
@@ -346,8 +349,11 @@ rt.def("/mob/living/silicon/robot/proc/Stat", function* Stat(f: Frame) {
 
 // robot.dm:328
 rt.def("/mob/living/silicon/robot/proc/triggerAlarm", function triggerAlarm(f: Frame, _class: Value, A: Value, O: Value, alarmsource: Value) {
-	let I: Value = null, alarm: Value = null, sources: Value = null, C: Value = null, CL: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let alarm: Value = null;
+	let sources: Value = null;
+	let C: Value = null;
+	let CL: Value = null;
 	if (alarmsource.z != this.z) {
 		return f.dot;
 	}
@@ -372,17 +378,17 @@ rt.def("/mob/living/silicon/robot/proc/triggerAlarm", function triggerAlarm(f: F
 	} else if (O && rt.istype(O, T("/obj/machinery/camera"))) {
 		C = O;
 	}
-	let $0: any = L;
-	let $1: any = A.name;
-	let $2: any = A;
-	rt.setAt($0, $1, list($2, C ? C : O, list(alarmsource)));
+	let name_value: any = A.name;
+	rt.setAt(L, name_value, list(A, C ? C : O, list(alarmsource)));
 	this.queueAlarm(`--- ${_class} alarm detected in ${A.name}!`, _class);
 	return 1;
 });
 
 // robot.dm:353
 rt.def("/mob/living/silicon/robot/proc/cancelAlarm", function cancelAlarm(f: Frame, _class: Value, A: Value, origin: Value) {
-	let I: Value = null, alarm: Value = null, srcs: Value = null;
+	let I: Value = null;
+	let alarm: Value = null;
+	let srcs: Value = null;
 	let L: Value = rt.index(this.alarms, _class);
 	let cleared: Value = 0;
 	for (I of each(L)) {
@@ -406,7 +412,10 @@ rt.def("/mob/living/silicon/robot/proc/cancelAlarm", function cancelAlarm(f: Fra
 
 // robot.dm:369
 rt.def("/mob/living/silicon/robot/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let WT: Value = null, coil: Value = null, MOD: Value = null, U: Value = null;
+	let WT: Value = null;
+	let coil: Value = null;
+	let MOD: Value = null;
+	let U: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/weldingtool")) && (user.a_intent != "harm" || user == this)) {
 		user.changeNext_move(8);
 		WT = W;
@@ -613,7 +622,8 @@ rt.def("/mob/living/silicon/robot/verb/unlock_own_cover", function* unlock_own_c
 
 // robot.dm:556
 rt.def("/mob/living/silicon/robot/proc/allowed", function allowed(f: Frame, M: Value) {
-	let H: Value = null, george: Value = null;
+	let H: Value = null;
+	let george: Value = null;
 	if (this.check_access(null)) {
 		return 1;
 	}
@@ -631,7 +641,8 @@ rt.def("/mob/living/silicon/robot/proc/allowed", function allowed(f: Frame, M: V
 
 // robot.dm:571
 rt.def("/mob/living/silicon/robot/proc/check_access", function check_access(f: Frame, I: Value) {
-	let L: Value = null, req: Value = null;
+	let L: Value = null;
+	let req: Value = null;
 	if (!rt.istype(this.req_access, T("/list"))) {
 		return 1;
 	}
@@ -660,7 +671,7 @@ rt.def("/mob/living/silicon/robot/proc/regenerate_icons", function regenerate_ic
 // robot.dm:592
 rt.def("/mob/living/silicon/robot/proc/update_icons", function update_icons(f: Frame) {
 	let head_overlay: Value = null;
-	let $0: any, $1: any;
+	let eye_lights: Value = null;
 	this.cut_overlays();
 	this.icon_state = this.module.cyborg_base_icon;
 	if (this.stat != 2 && !(this.IsUnconscious() || this.IsStun() || this.IsKnockdown() || this.low_power_mode)) {
@@ -668,21 +679,10 @@ rt.def("/mob/living/silicon/robot/proc/update_icons", function update_icons(f: F
 			this.eye_lights = new_(T("/mutable_appearance"));
 		}
 		if (this.lamp_intensity > 2) {
-			$0 = this.eye_lights;
-			if (this.module.special_light_key) {
-				$1 = `${this.module.special_light_key}`;
-			} else {
-				$1 = `${this.module.cyborg_base_icon}`;
-			}
-			$0.icon_state = `${$1}_l`;
+			this.eye_lights.icon_state = `${this.module.special_light_key ? `${this.module.special_light_key}` : `${this.module.cyborg_base_icon}`}_l`;
 		} else {
-			$0 = this.eye_lights;
-			if (this.module.special_light_key) {
-				$1 = `${this.module.special_light_key}`;
-			} else {
-				$1 = `${this.module.cyborg_base_icon}`;
-			}
-			$0.icon_state = `${$1}_e${is_servant_of_ratvar(this) ? "_r" : ""}`;
+			eye_lights = this.eye_lights;
+			eye_lights.icon_state = `${this.module.special_light_key ? `${this.module.special_light_key}` : `${this.module.cyborg_base_icon}`}_e${is_servant_of_ratvar(this) ? "_r" : ""}`;
 		}
 		this.eye_lights.icon = this.icon;
 		this.add_overlay(this.eye_lights);
@@ -837,19 +837,12 @@ rt.def("/mob/living/silicon/robot/verb/set_automatic_say_channel", function* set
 
 // robot.dm:728
 rt.def("/mob/living/silicon/robot/proc/control_headlamp", function* control_headlamp(f: Frame) {
-	let $1: any;
 	if (this.stat || this.lamp_recharging || this.low_power_mode) {
 		to_chat(this, "<span class='danger'>This function is currently offline.</span>");
 		return f.dot;
 	}
 	this.lamp_intensity = (this.lamp_intensity + 2) % (this.lamp_max + 2);
-	let $0: any = this;
-	if (this.lamp_intensity) {
-		$1 = `Headlamp power set to Level ${this.lamp_intensity / 2}`;
-	} else {
-		$1 = "Headlamp disabled.";
-	}
-	to_chat($0, `${$1}`);
+	to_chat(this, `${this.lamp_intensity ? `Headlamp power set to Level ${this.lamp_intensity / 2}` : "Headlamp disabled."}`);
 	yield* this.update_headlamp();
 	return f.dot;
 }, true);
@@ -876,7 +869,8 @@ rt.def("/mob/living/silicon/robot/proc/update_headlamp", function* update_headla
 
 // robot.dm:757
 rt.def("/mob/living/silicon/robot/proc/deconstruct", function* deconstruct(f: Frame) {
-	let b: Value = null, F: Value = null;
+	let b: Value = null;
+	let F: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	if (this.robot_suit) {
 		this.robot_suit.loc = _T;

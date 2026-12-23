@@ -117,13 +117,11 @@ rt.def("/obj/machinery/chem_heater/proc/ui_interact", function* ui_interact(f: F
 
 // chem_heater.dm:83
 rt.def("/obj/machinery/chem_heater/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, R: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let R: Value = null;
 	rt.setAt((data = list()), "targetTemp", this.target_temperature);
 	rt.setAt(data, "isActive", this.on);
-	let $0: any = data;
-	let $1: any = "isBeakerLoaded";
-	rt.setAt($0, $1, this.beaker ? 1 : 0);
+	rt.setAt(data, "isBeakerLoaded", this.beaker ? 1 : 0);
 	rt.setAt(data, "currentTemp", this.beaker ? this.beaker.reagents.chem_temp : null);
 	rt.setAt(data, "beakerCurrentVolume", this.beaker ? this.beaker.reagents.total_volume : null);
 	rt.setAt(data, "beakerMaxVolume", this.beaker ? this.beaker.volume : null);
@@ -139,7 +137,8 @@ rt.def("/obj/machinery/chem_heater/proc/ui_data", function ui_data(f: Frame) {
 
 // chem_heater.dm:100
 rt.def("/obj/machinery/chem_heater/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let target: Value = null, adjust: Value = null;
+	let target: Value = null;
+	let adjust: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

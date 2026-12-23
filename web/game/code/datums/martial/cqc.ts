@@ -182,10 +182,7 @@ rt.def("/datum/martial_art/cqc/proc/disarm_act", function* disarm_act(f: Frame, 
 		D.visible_message(`<span class='danger'>${A} attempted to disarm ${D}!</span>`, `<span class='userdanger'>${A} attempted to disarm ${D}!</span>`);
 		playsound(D, rt.rsc("sound/weapons/punchmiss.ogg"), 25, 1, -1);
 	}
-	let $0: any = A;
-	let $1: any = D;
-	let $2: any = "disarmed with CQC";
-	add_logs($0, $1, $2, `${I ? fmt(" grabbing ％！", [I]) : ""}`);
+	add_logs(A, D, "disarmed with CQC", `${I ? fmt(" grabbing ％！", [I]) : ""}`);
 	if (this.restraining && A.pulling == D) {
 		D.visible_message(`<span class='danger'>${A} puts ${D} into a chokehold!</span>`, `<span class='userdanger'>${A} puts you into a chokehold!</span>`);
 		yield* D.SetSleeping(400);

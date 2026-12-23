@@ -9,7 +9,6 @@ rt.type(60, "/datum/hud", "/datum", {
 	hud_shown: 1,
 	hud_version: 1,
 	inventory_shown: 0,
-	show_intent_icons: 0,
 	hotkey_ui_hidden: 0,
 	lingchemdisplay: null,
 	lingstingdisplay: null,
@@ -63,7 +62,8 @@ rt.def("/datum/hud/proc/<init>", function _init_(f: Frame) {
 
 // hud.dm:56
 rt.def("/datum/hud/proc/New", function* New(f: Frame, owner: Value, ui_style: Value) {
-	let mytype: Value = null, instance: Value = null;
+	let mytype: Value = null;
+	let instance: Value = null;
 	ui_style ??= rt.rsc("icons/mob/screen_midnight.dmi");
 	this.mymob = owner;
 	this.ui_style_icon = ui_style;
@@ -163,8 +163,11 @@ rt.def("/mob/proc/create_mob_hud", function* create_mob_hud(f: Frame) {
 
 // hud.dm:144
 rt.def("/datum/hud/proc/show_hud", function* show_hud(f: Frame, version: Value, viewmob: Value) {
-	let screenmob: Value = null, display_hud_version: Value = null, h: Value = null, hand: Value = null, thing: Value = null;
-	let $e: any;
+	let screenmob: Value = null;
+	let display_hud_version: Value = null;
+	let h: Value = null;
+	let hand: Value = null;
+	let thing: Value = null;
 	version ??= 0;
 	if (!ismob(this.mymob)) {
 		return 0;
@@ -286,7 +289,12 @@ rt.def("/mob/verb/button_pressed_F12", function* button_pressed_F12(f: Frame) {
 
 // hud.dm:247
 rt.def("/datum/hud/proc/build_hand_slots", function* build_hand_slots(f: Frame, ui_style: Value) {
-	let h: Value = null, H: Value = null, hand_box: Value = null, i: Value = null, SH: Value = null, E: Value = null;
+	let h: Value = null;
+	let H: Value = null;
+	let hand_box: Value = null;
+	let i: Value = null;
+	let SH: Value = null;
+	let E: Value = null;
 	let $e: any;
 	ui_style ??= rt.rsc("icons/mob/screen_midnight.dmi");
 	for (h of each(this.hand_slots)) {

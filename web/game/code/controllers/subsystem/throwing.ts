@@ -44,7 +44,8 @@ rt.def("/datum/controller/subsystem/throwing/proc/stat_entry", function* stat_en
 
 // throwing.dm:19
 rt.def("/datum/controller/subsystem/throwing/proc/fire", function* fire(f: Frame, resumed: Value) {
-	let AM: Value = null, TT: Value = null;
+	let AM: Value = null;
+	let TT: Value = null;
 	let $0: any;
 	resumed ??= 0;
 	if (!resumed) {
@@ -105,8 +106,10 @@ rt.type(360, "/datum/thrownthing", "/datum", {
 
 // throwing.dm:62
 rt.def("/datum/thrownthing/proc/tick", function* tick(f: Frame) {
-	let AM: Value = null, step: Value = null;
-	let $1: any, $t: any;
+	let AM: Value = null;
+	let step: Value = null;
+	let $1: any;
+	let $t: any;
 	if (!isturf((AM = this.thrownthing).loc) || !AM.throwing) {
 		yield* this.finalize();
 		return f.dot;
@@ -158,7 +161,8 @@ rt.def("/datum/thrownthing/proc/tick", function* tick(f: Frame) {
 
 // throwing.dm:108
 rt.def("/datum/thrownthing/proc/finalize", function* finalize(f: Frame, hit: Value) {
-	let thing: Value = null, A: Value = null;
+	let thing: Value = null;
+	let A: Value = null;
 	hit ??= 0;
 	GLOB.SSthrowing.processing -= this.thrownthing;
 	this.thrownthing.throwing = null;
@@ -179,9 +183,11 @@ rt.def("/datum/thrownthing/proc/finalize", function* finalize(f: Frame, hit: Val
 				break;
 			}
 		}
-		if (!hit) {
+		// tg's own bug: a thing deleted mid-flight has no turf to land on; tg hit null ("Cannot execute null.hitby()")
+		const ground = rt.getStep(f, this.thrownthing, 0);
+		if (!hit && ground) {
 			impactCount(f);
-			yield* this.thrownthing.throw_impact(rt.getStep(f, this.thrownthing, 0), this);
+			yield* this.thrownthing.throw_impact(ground, this);
 			yield* this.thrownthing.newtonian_move(this.init_dir);
 		}
 	} else {
@@ -203,7 +209,8 @@ rt.def("/datum/thrownthing/proc/hit_atom", function* hit_atom(f: Frame, A: Value
 
 // throwing.dm:132
 rt.def("/datum/thrownthing/proc/hitcheck", function hitcheck(f: Frame) {
-	let thing: Value = null, AM: Value = null;
+	let thing: Value = null;
+	let AM: Value = null;
 	for (thing of each(rt.getStep(f, this.thrownthing, 0))) {
 		if ((AM = thing) == this.thrownthing) {
 			continue;

@@ -45,7 +45,8 @@ rt.def("/datum/clockwork_scripture/proc/New", function New(f: Frame) {
 
 // clock_scripture.dm:56
 rt.def("/datum/clockwork_scripture/proc/run_scripture", function* run_scripture(f: Frame) {
-	let i: Value = null, j: Value = null;
+	let i: Value = null;
+	let j: Value = null;
 	let $e: any;
 	let successful: Value = 0;
 	if (this.can_recite() && this.has_requirements()) {
@@ -120,8 +121,18 @@ rt.def("/datum/clockwork_scripture/proc/can_recite", function can_recite(f: Fram
 
 // clock_scripture.dm:105
 rt.def("/datum/clockwork_scripture/proc/has_requirements", function has_requirements(f: Frame) {
-	let component_printout: Value = null, failed: Value = null, i: Value = null, cache_components: Value = null, total_components: Value = null, nearby_servants: Value = null, L: Value = null, message: Value = null, ratvarian_prob: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $e: any;
+	let component_printout: Value = null;
+	let failed: Value = null;
+	let i: Value = null;
+	let cache_components: Value = null;
+	let total_components: Value = null;
+	let nearby_servants: Value = null;
+	let L: Value = null;
+	let message: Value = null;
+	let ratvarian_prob: Value = null;
+	let component_span: Value = null;
+	let component_name: Value = null;
+	let $2: any;
 	let checked_penalty: Value = 0;
 	if (!GLOB.ratvar_awakens && !this.slab.no_cost) {
 		checked_penalty = this.check_offstation_penalty();
@@ -131,16 +142,10 @@ rt.def("/datum/clockwork_scripture/proc/has_requirements", function has_requirem
 			cache_components = GLOB.clockwork_caches ? rt.index(GLOB.clockwork_component_cache, i) : 0;
 			total_components = rt.index(this.slab.stored_components, i) + cache_components;
 			if (rt.index(this.consumed_components, i) && total_components < rt.index(this.consumed_components, i)) {
-				$0 = get_component_span(i);
-				$1 = total_components;
+				component_span = get_component_span(i);
 				$2 = rt.index(this.consumed_components, i);
-				$3 = get_component_name(i);
-				if (i != "replicant_alloy") {
-					$4 = "s";
-				} else {
-					$4 = "";
-				}
-				component_printout += `\nYou have <span class='${$0}_small'><b>${$1}/${$2}</b> ${$3}${$4}.</span>`;
+				component_name = get_component_name(i);
+				component_printout += `\nYou have <span class='${component_span}_small'><b>${total_components}/${$2}</b> ${component_name}${(i != "replicant_alloy") ? "s" : ""}.</span>`;
 				failed = 1;
 			}
 		}
@@ -196,7 +201,8 @@ rt.def("/datum/clockwork_scripture/proc/has_requirements", function has_requirem
 
 // clock_scripture.dm:157
 rt.def("/datum/clockwork_scripture/proc/check_offstation_penalty", function check_offstation_penalty(f: Frame) {
-	let _T: Value = null, i: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
 	if (!(_T = rt.getStep(f, this.invoker, 0)) || _T.z != ZLEVEL_STATION && _T.z != ZLEVEL_CENTCOM && _T.z != ZLEVEL_MINING && _T.z != ZLEVEL_LAVALAND) {
 		this.channel_time *= 2;
 		for (i of each(this.consumed_components)) {
@@ -211,8 +217,10 @@ rt.def("/datum/clockwork_scripture/proc/check_offstation_penalty", function chec
 
 // clock_scripture.dm:170
 rt.def("/datum/clockwork_scripture/proc/recital", function* recital(f: Frame) {
-	let L: Value = null, invocation: Value = null, invocation_0: Value = null, L_1: Value = null;
-	let $1: any, $e: any;
+	let L: Value = null;
+	let invocation: Value = null;
+	let invocation_0: Value = null;
+	let L_1: Value = null;
 	if (!this.channel_time && rt.len(f, this.invocations)) {
 		if (this.multiple_invokers_used) {
 			for (L of each(range(1, this.invoker), T("/mob/living"))) {
@@ -229,13 +237,7 @@ rt.def("/datum/clockwork_scripture/proc/recital", function* recital(f: Frame) {
 			}
 		}
 	}
-	let $0: any = this.invoker;
-	if (this.channel_time <= 0) {
-		$1 = "recite";
-	} else {
-		$1 = "begin reciting";
-	}
-	to_chat($0, `<span class='brass'>You ${$1} a piece of scripture entitled "${this.name}".</span>`);
+	to_chat(this.invoker, `<span class='brass'>You ${(this.channel_time <= 0) ? "recite" : "begin reciting"} a piece of scripture entitled "${this.name}".</span>`);
 	if (!this.channel_time) {
 		return 1;
 	}

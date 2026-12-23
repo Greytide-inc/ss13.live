@@ -169,15 +169,19 @@ rt.def("/obj/machinery/requests_console/proc/Destroy", function* Destroy(f: Fram
 
 // requests_console.dm:137
 rt.def("/obj/machinery/requests_console/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let dpt: Value = null, Console: Value = null, messageComposite: Value = null, msg: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let dpt: Value = null;
+	let Console: Value = null;
+	let messageComposite: Value = null;
+	let msg: Value = null;
+	let popup: Value = null;
+	let $1: any;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
 	let dat: Value = "";
 	if (!this.open) {
-		$0 = this.screen;
-		if ($0 === 1) {
+		const screen = this.screen;
+		if (screen === 1) {
 			dat += "Which department do you need assistance from?<BR><BR>";
 			dat += "<table width='100%'>";
 			for (dpt of each(GLOB.req_console_assistance)) {
@@ -194,7 +198,7 @@ rt.def("/obj/machinery/requests_console/proc/attack_hand", function* attack_hand
 			}
 			dat += "</table>";
 			dat += fmt("<BR><A href='?src=＃;setScreen=0'><< Back</A><BR>", [this]);
-		} else if ($0 === 2) {
+		} else if (screen === 2) {
 			dat += "Which department do you need supplies from?<BR><BR>";
 			dat += "<table width='100%'>";
 			dpt = null;
@@ -212,7 +216,7 @@ rt.def("/obj/machinery/requests_console/proc/attack_hand", function* attack_hand
 			}
 			dat += "</table>";
 			dat += fmt("<BR><A href='?src=＃;setScreen=0'><< Back</A><BR>", [this]);
-		} else if ($0 === 3) {
+		} else if (screen === 3) {
 			dat += "Which department would you like to send information to?<BR><BR>";
 			dat += "<table width='100%'>";
 			dpt = null;
@@ -230,13 +234,13 @@ rt.def("/obj/machinery/requests_console/proc/attack_hand", function* attack_hand
 			}
 			dat += "</table>";
 			dat += fmt("<BR><A href='?src=＃;setScreen=0'><< Back</A><BR>", [this]);
-		} else if ($0 === 6) {
+		} else if (screen === 6) {
 			dat += "<span class='good'>Message sent.</span><BR><BR>";
 			dat += fmt("<A href='?src=＃;setScreen=0'>Continue</A><BR>", [this]);
-		} else if ($0 === 7) {
+		} else if (screen === 7) {
 			dat += "<span class='bad'>An error occurred.</span><BR><BR>";
 			dat += fmt("<A href='?src=＃;setScreen=0'>Continue</A><BR>", [this]);
-		} else if ($0 === 8) {
+		} else if (screen === 8) {
 			for (Console of each(GLOB.allConsoles, T("/obj/machinery/requests_console"))) {
 				if (Console.department == this.department) {
 					Console.newmessagepriority = 0;
@@ -251,25 +255,15 @@ rt.def("/obj/machinery/requests_console/proc/attack_hand", function* attack_hand
 			}
 			dat += messageComposite;
 			dat += fmt("<BR><A href='?src=＃;setScreen=0'><< Back to Main Menu</A><BR>", [this]);
-		} else if ($0 === 9) {
+		} else if (screen === 9) {
 			dat += "<B>Message Authentication</B><BR><BR>";
 			dat += `<b>Message for ${this.dpt}: </b>${rt.sv(f, "message")}<BR><BR>`;
 			dat += "<div class='notice'>You may authenticate your message now by scanning your ID or your stamp</div><BR>";
-			if (this.msgVerified) {
-				$0 = this.msgVerified;
-			} else {
-				$0 = "<i>Not Validated</i>";
-			}
-			dat += `<b>Validated by:</b> ${$0}<br>`;
-			if (this.msgStamped) {
-				$0 = this.msgStamped;
-			} else {
-				$0 = "<i>Not Stamped</i>";
-			}
-			dat += `<b>Stamped by:</b> ${$0}<br><br>`;
+			dat += `<b>Validated by:</b> ${this.msgVerified ? this.msgVerified : "<i>Not Validated</i>"}<br>`;
+			dat += `<b>Stamped by:</b> ${this.msgStamped ? this.msgStamped : "<i>Not Stamped</i>"}<br><br>`;
 			dat += fmt("<A href='?src=＃;department=＀'>Send Message</A><BR>", [this, this.dpt]);
 			dat += fmt("<BR><A href='?src=＃;setScreen=0'><< Discard Message</A><BR>", [this]);
-		} else if ($0 === 10) {
+		} else if (screen === 10) {
 			dat += "<h3>Station-wide Announcement</h3>";
 			if (this.announceAuth) {
 				dat += "<div class='notice'>Authentication accepted</div><BR>";
@@ -277,13 +271,12 @@ rt.def("/obj/machinery/requests_console/proc/attack_hand", function* attack_hand
 				dat += "<div class='notice'>Swipe your card to authenticate yourself</div><BR>";
 			}
 			dat += `<b>Message: </b>${rt.sv(f, "message") ? rt.sv(f, "message") : "<i>No Message</i>"}<BR>`;
-			$0 = this;
 			if (rt.sv(f, "message")) {
 				$1 = "Edit";
 			} else {
 				$1 = "Write";
 			}
-			dat += fmt("<A href='?src=＃;writeAnnouncement=1'>＀ Message</A><BR><BR>", [$0, $1]);
+			dat += fmt("<A href='?src=＃;writeAnnouncement=1'>＀ Message</A><BR><BR>", [this, $1]);
 			if ((this.announceAuth || IsAdminGhost(user)) && rt.sv(f, "message")) {
 				dat += fmt("<A href='?src=＃;sendAnnouncement=1'>Announce Message</A><BR>", [this]);
 			} else {
@@ -331,8 +324,16 @@ rt.def("/obj/machinery/requests_console/proc/attack_hand", function* attack_hand
 
 // requests_console.dm:267
 rt.def("/obj/machinery/requests_console/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let new_message: Value = null, radio_freq: Value = null, log_msg: Value = null, sending: Value = null, pass: Value = null, MS: Value = null, radio_freq_3: Value = null, authentic: Value = null, alert: Value = null, Console: Value = null;
-	let $e: any;
+	let new_message: Value = null;
+	let radio_freq: Value = null;
+	let log_msg: Value = null;
+	let sending: Value = null;
+	let pass: Value = null;
+	let MS: Value = null;
+	let radio_freq_3: Value = null;
+	let authentic: Value = null;
+	let alert: Value = null;
+	let Console: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -384,14 +385,14 @@ rt.def("/obj/machinery/requests_console/proc/Topic", function* Topic(f: Frame, h
 	}
 	if (rt.at(href_list, "emergency")) {
 		if (!this.emergency) {
-			const text2num_3 = text2num(rt.at(href_list, "emergency"));
-			if (text2num_3 === 1) {
+			const number = text2num(rt.at(href_list, "emergency"));
+			if (number === 1) {
 				radio_freq = 1359;
 				this.emergency = "Security";
-			} else if (text2num_3 === 2) {
+			} else if (number === 2) {
 				radio_freq = 1357;
 				this.emergency = "Engineering";
-			} else if (text2num_3 === 3) {
+			} else if (number === 3) {
 				radio_freq = 1355;
 				this.emergency = "Medical";
 			}
@@ -427,18 +428,18 @@ rt.def("/obj/machinery/requests_console/proc/Topic", function* Topic(f: Frame, h
 			}
 			if (pass) {
 				radio_freq_3 = 0;
-				const item_2 = rt.at(href_list, "department");
-				if (item_2 === "bridge") {
+				const department = rt.at(href_list, "department");
+				if (department === "bridge") {
 					radio_freq_3 = 1353;
-				} else if (item_2 === "medbay") {
+				} else if (department === "medbay") {
 					radio_freq_3 = 1355;
-				} else if (item_2 === "science") {
+				} else if (department === "science") {
 					radio_freq_3 = 1351;
-				} else if (item_2 === "engineering") {
+				} else if (department === "engineering") {
 					radio_freq_3 = 1357;
-				} else if (item_2 === "security") {
+				} else if (department === "security") {
 					radio_freq_3 = 1359;
-				} else if (item_2 === "cargobay") {
+				} else if (department === "cargobay") {
 					radio_freq_3 = 1347;
 				}
 				yield* this.Radio.set_frequency(radio_freq_3);
@@ -474,25 +475,25 @@ rt.def("/obj/machinery/requests_console/proc/Topic", function* Topic(f: Frame, h
 			}
 		}
 	}
-	const text2num_2 = text2num(rt.at(href_list, "setScreen"));
-	if (text2num_2 == null) {
-	} else if (text2num_2 === 1) {
+	const number_value = text2num(rt.at(href_list, "setScreen"));
+	if (number_value == null) {
+	} else if (number_value === 1) {
 		this.screen = 1;
-	} else if (text2num_2 === 2) {
+	} else if (number_value === 2) {
 		this.screen = 2;
-	} else if (text2num_2 === 3) {
+	} else if (number_value === 3) {
 		this.screen = 3;
-	} else if (text2num_2 === 5) {
+	} else if (number_value === 5) {
 		this.screen = 5;
-	} else if (text2num_2 === 6) {
+	} else if (number_value === 6) {
 		this.screen = 6;
-	} else if (text2num_2 === 7) {
+	} else if (number_value === 7) {
 		this.screen = 7;
-	} else if (text2num_2 === 8) {
+	} else if (number_value === 8) {
 		this.screen = 8;
-	} else if (text2num_2 === 9) {
+	} else if (number_value === 9) {
 		this.screen = 9;
-	} else if (text2num_2 === 10) {
+	} else if (number_value === 10) {
 		if (!this.announcementConsole) {
 			return f.dot;
 		}
@@ -536,7 +537,8 @@ rt.def("/obj/machinery/requests_console/proc/clear_emergency", function clear_em
 
 // requests_console.dm:455
 rt.def("/obj/machinery/requests_console/proc/createmessage", function* createmessage(f: Frame, source: Value, title: Value, message: Value, priority: Value) {
-	let linkedsender: Value = null, sender: Value = null;
+	let linkedsender: Value = null;
+	let sender: Value = null;
 	if (rt.istype(source, T("/obj/machinery/requests_console"))) {
 		sender = source;
 		linkedsender = fmt("<a href='?src=＃;write=＀'>＀</a>", [this, ckey(sender.department), sender.department]);
@@ -581,7 +583,8 @@ rt.def("/obj/machinery/requests_console/proc/createmessage", function* createmes
 
 // requests_console.dm:491
 rt.def("/obj/machinery/requests_console/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let ID: Value = null, _T: Value = null;
+	let ID: Value = null;
+	let _T: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/crowbar"))) {
 		if (this.open) {
 			to_chat(user, "<span class='notice'>You close the maintenance panel.</span>");

@@ -69,7 +69,8 @@ rt.def("/datum/game_mode/monkey/proc/greet_carrier", function greet_carrier(f: F
 
 // monkey.dm:57
 rt.def("/datum/game_mode/monkey/proc/post_setup", function* post_setup(f: Frame) {
-	let carriermind: Value = null, D: Value = null;
+	let carriermind: Value = null;
+	let D: Value = null;
 	for (carriermind of each(this.carriers, T("/datum/mind"))) {
 		this.greet_carrier(carriermind);
 		this.ape_infectees += carriermind;
@@ -84,7 +85,9 @@ rt.def("/datum/game_mode/monkey/proc/post_setup", function* post_setup(f: Frame)
 
 // monkey.dm:69
 rt.def("/datum/game_mode/monkey/proc/check_finished", function* check_finished(f: Frame) {
-	let monkey_mind: Value = null, D: Value = null, H: Value = null;
+	let monkey_mind: Value = null;
+	let D: Value = null;
+	let H: Value = null;
 	if (GLOB.SSshuttle.emergency.mode == "endgame: game over" || this.station_was_nuked) {
 		return 1;
 	}

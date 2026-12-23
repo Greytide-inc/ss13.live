@@ -119,7 +119,8 @@ rt.def("/obj/item/weapon/inducer/proc/attackby", function* attackby(f: Frame, W:
 
 // inducer.dm:98
 rt.def("/obj/item/weapon/inducer/proc/recharge", function* recharge(f: Frame, A: Value, user: Value) {
-	let E: Value = null, O: Value = null;
+	let E: Value = null;
+	let O: Value = null;
 	if (this.recharging) {
 		return 1;
 	} else {

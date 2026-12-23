@@ -81,7 +81,8 @@ rt.def("/obj/item/weapon/gun/ballistic/proc/can_shoot", function can_shoot(f: Fr
 
 // ballistic.dm:55
 rt.def("/obj/item/weapon/gun/ballistic/proc/attackby", function* attackby(f: Frame, A: Value, user: Value, params: Value) {
-	let AM: Value = null, S: Value = null;
+	let AM: Value = null;
+	let S: Value = null;
 	yield* parent_proc();
 	if (rt.istype(A, T("/obj/item/ammo_box/magazine"))) {
 		AM = A;

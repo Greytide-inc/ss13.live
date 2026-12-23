@@ -51,7 +51,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/New", fu
 
 // vent_scrubber.dm:48
 rt.def("/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/Destroy", function* Destroy(f: Frame) {
-	let A: Value = null, I: Value = null;
+	let A: Value = null;
+	let I: Value = null;
 	(A = get_area(this)).air_scrub_names -= this.id_tag;
 	A.air_scrub_info -= this.id_tag;
 	if (GLOB.SSradio) {
@@ -137,7 +138,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/set_freq
 
 // vent_scrubber.dm:116
 rt.def("/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/broadcast_status", function* broadcast_status(f: Frame) {
-	let signal: Value = null, A: Value = null;
+	let signal: Value = null;
+	let A: Value = null;
 	if (!this.radio_connection) {
 		return 0;
 	}
@@ -189,7 +191,15 @@ rt.def("/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/process_
 
 // vent_scrubber.dm:172
 rt.def("/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/scrub", function* scrub(f: Frame, tile: Value) {
-	let should_we_scrub: Value = null, id: Value = null, transfer_moles: Value = null, removed: Value = null, removed_gases: Value = null, filtered_out: Value = null, filtered_gases: Value = null, transfer_moles_3: Value = null, removed_4: Value = null;
+	let should_we_scrub: Value = null;
+	let id: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
+	let removed_gases: Value = null;
+	let filtered_out: Value = null;
+	let filtered_gases: Value = null;
+	let transfer_moles_3: Value = null;
+	let removed_4: Value = null;
 	if (!rt.istype(tile, T("/turf"))) {
 		return 0;
 	}

@@ -24,7 +24,10 @@ rt.def("/datum/round_event/spider_infestation/proc/announce", function* announce
 
 // spider_infestation.dm:23
 rt.def("/datum/round_event/spider_infestation/proc/start", function* start(f: Frame) {
-	let temp_vent: Value = null, temp_vent_parent: Value = null, vent: Value = null, spawn_type: Value = null;
+	let temp_vent: Value = null;
+	let temp_vent_parent: Value = null;
+	let vent: Value = null;
+	let spawn_type: Value = null;
 	let vents: Value = list();
 	for (temp_vent of each(rt.world(), T("/obj/machinery/atmospherics/components/unary/vent_pump"))) {
 		if (temp_vent.loc.z == ZLEVEL_STATION && !temp_vent.welded) {

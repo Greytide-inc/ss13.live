@@ -222,7 +222,10 @@ rt.type(7794, "/obj/item/clothing/suit/armor/reactive/teleport", "/obj/item/clot
 
 // armor.dm:207
 rt.def("/obj/item/clothing/suit/armor/reactive/teleport/proc/hit_reaction", function* hit_reaction(f: Frame, owner: Value, hitby: Value, attack_text: Value, final_block_chance: Value, damage: Value, attack_type: Value) {
-	let H: Value = null, turfs: Value = null, _T: Value = null, picked: Value = null;
+	let H: Value = null;
+	let turfs: Value = null;
+	let _T: Value = null;
+	let picked: Value = null;
 	attack_text ??= "the attack";
 	final_block_chance ??= 0;
 	damage ??= 0;
@@ -375,7 +378,10 @@ rt.type(7798, "/obj/item/clothing/suit/armor/reactive/table", "/obj/item/clothin
 
 // armor.dm:309
 rt.def("/obj/item/clothing/suit/armor/reactive/table/proc/hit_reaction", function* hit_reaction(f: Frame, owner: Value, hitby: Value, attack_text: Value, final_block_chance: Value, damage: Value, attack_type: Value) {
-	let H: Value = null, turfs: Value = null, _T: Value = null, picked: Value = null;
+	let H: Value = null;
+	let turfs: Value = null;
+	let _T: Value = null;
+	let picked: Value = null;
 	attack_text ??= "the attack";
 	final_block_chance ??= 0;
 	damage ??= 0;

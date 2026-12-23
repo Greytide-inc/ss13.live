@@ -15,7 +15,8 @@ rt.type(11227, "/obj/effect/proc_holder/changeling/chameleon_skin", "/obj/effect
 
 // chameleon_skin.dm:10
 rt.def("/obj/effect/proc_holder/changeling/chameleon_skin/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let H: Value = null, HM: Value = null;
+	let H: Value = null;
+	let HM: Value = null;
 	if (!rt.istype((H = user), T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}

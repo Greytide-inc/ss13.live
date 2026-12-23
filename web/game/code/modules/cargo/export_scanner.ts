@@ -25,8 +25,8 @@ rt.def("/obj/item/device/export_scanner/proc/examine", function examine(f: Frame
 
 // export_scanner.dm:17
 rt.def("/obj/item/device/export_scanner/proc/afterattack", function* afterattack(f: Frame, O: Value, user: Value, proximity: Value) {
-	let C: Value = null, price: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let C: Value = null;
+	let price: Value = null;
 	if (!rt.istype(O, T("/obj")) || !proximity) {
 		return f.dot;
 	}
@@ -38,15 +38,7 @@ rt.def("/obj/item/device/export_scanner/proc/afterattack", function* afterattack
 	} else if (!rt.istype(this.cargo_console, T("/obj/machinery/computer/cargo"))) {
 		to_chat(user, `<span class='warning'>You must link ${this} to a cargo console first!</span>`);
 	} else if (price = (yield* export_item_and_contents(O, this.cargo_console.contraband, this.cargo_console.emagged, { dry_run: 1 }))) {
-		$0 = user;
-		$1 = O;
-		$2 = price;
-		if (rt.len(f, O.contents)) {
-			$3 = " (contents included)";
-		} else {
-			$3 = "";
-		}
-		to_chat($0, `<span class='notice'>Scanned ${$1}, value: <b>${$2}</b> credits${$3}.</span>`);
+		to_chat(user, `<span class='notice'>Scanned ${O}, value: <b>${price}</b> credits${rt.len(f, O.contents) ? " (contents included)" : ""}.</span>`);
 	} else {
 		to_chat(user, `<span class='warning'>Scanned ${O}, no export value.</span>`);
 	}

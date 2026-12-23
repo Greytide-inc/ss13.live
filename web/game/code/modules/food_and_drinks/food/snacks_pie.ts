@@ -60,7 +60,9 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/pie/cream/proc/<init>", 
 
 // snacks_pie.dm:29
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/pie/cream/proc/throw_impact", function* throw_impact(f: Frame, hit_atom: Value) {
-	let _T: Value = null, H: Value = null, creamoverlay: Value = null;
+	let _T: Value = null;
+	let H: Value = null;
+	let creamoverlay: Value = null;
 	if (yield* parent_proc()) return f.dot;
 	yield* new_(T("/obj/effect/decal/cleanable/pie_smudge"), (_T = rt.getStep(f, hit_atom, 0)));
 	yield* this.reagents.reaction(hit_atom, TOUCH);

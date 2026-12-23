@@ -13,8 +13,10 @@ rt.type(2561, "/datum/chemical_reaction/reagent_explosion", "/datum/chemical_rea
 
 // pyrotechnics.dm:8
 rt.def("/datum/chemical_reaction/reagent_explosion/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let inside_msg: Value = null, M: Value = null, toucher: Value = null, e: Value = null;
-	let $1: any;
+	let inside_msg: Value = null;
+	let M: Value = null;
+	let toucher: Value = null;
+	let e: Value = null;
 	let _T: Value = rt.getStep(f, holder.my_atom, 0);
 	let A: Value = get_area(_T);
 	if (ismob(holder.my_atom)) {
@@ -25,13 +27,7 @@ rt.def("/datum/chemical_reaction/reagent_explosion/proc/on_reaction", function* 
 	if (lastkey) {
 		touch_msg = `${`${key_name_admin((toucher = get_mob_by_key(lastkey)))}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [toucher])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [toucher])}`}`;
 	}
-	let $0: any = A;
-	if (_T) {
-		$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-	} else {
-		$1 = "nonexistent location";
-	}
-	message_admins(`Reagent explosion reaction occurred at ${$0} ${`${$1}`}${inside_msg}. Last Fingerprint: ${touch_msg}.`);
+	message_admins(`Reagent explosion reaction occurred at ${A} ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}${inside_msg}. Last Fingerprint: ${touch_msg}.`);
 	log_game(`Reagent explosion reaction occurred at ${A} ${`(${_T.x},${_T.y},${_T.z})`}. Last Fingerprint: ${lastkey ? lastkey : "N/A"}.`);
 	yield* (e = (yield* new_(T("/datum/effect_system/reagents_explosion")))).set_up(this.modifier + round(created_volume / this.strengthdiv, 1), _T, 0, 0);
 	yield* e.start();
@@ -109,7 +105,9 @@ rt.def("/datum/chemical_reaction/reagent_explosion/potassium_explosion/holyboom/
 
 // pyrotechnics.dm:60
 rt.def("/datum/chemical_reaction/reagent_explosion/potassium_explosion/holyboom/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let R: Value = null, deity: Value = null, C: Value = null;
+	let R: Value = null;
+	let deity: Value = null;
+	let C: Value = null;
 	if (created_volume >= 150) {
 		playsound(rt.getStep(f, holder.my_atom, 0), rt.rsc("sound/effects/pray.ogg"), 80, 0, round(created_volume / 48));
 		this.strengthdiv = 8;
@@ -549,7 +547,8 @@ rt.def("/datum/chemical_reaction/sonic_powder/proc/<init>", function _init_(f: F
 
 // pyrotechnics.dm:293
 rt.def("/datum/chemical_reaction/sonic_powder/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let location: Value = null, C: Value = null;
+	let location: Value = null;
+	let C: Value = null;
 	if (holder.has_reagent("stabilizing_agent")) {
 		return f.dot;
 	}
@@ -577,7 +576,8 @@ rt.def("/datum/chemical_reaction/sonic_powder_deafen/proc/<init>", function _ini
 
 // pyrotechnics.dm:308
 rt.def("/datum/chemical_reaction/sonic_powder_deafen/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let location: Value = null, C: Value = null;
+	let location: Value = null;
+	let C: Value = null;
 	playsound((location = rt.getStep(f, holder.my_atom, 0)), rt.rsc("sound/effects/bang.ogg"), 25, 1);
 	for (C of each(get_hearers_in_view(created_volume / 10, location), T("/mob/living/carbon"))) {
 		yield* C.soundbang_act(1, 100, rand(0, 5));

@@ -71,8 +71,28 @@ rt.def("/obj/machinery/photocopier/proc/attack_hand", function* attack_hand(f: F
 
 // photocopier.dm:64
 rt.def("/obj/machinery/photocopier/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let i: Value = null, copy_as_paper: Value = null, E: Value = null, C: Value = null, c: Value = null, copied: Value = null, p: Value = null, I: Value = null, img: Value = null, temp_img: Value = null, p_2: Value = null, small_img: Value = null, ic: Value = null, nametemp: Value = null, find: Value = null, selection: Value = null, tempAI: Value = null, t: Value = null, p_4: Value = null, q: Value = null, I_5: Value = null, img_6: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let i: Value = null;
+	let copy_as_paper: Value = null;
+	let E: Value = null;
+	let C: Value = null;
+	let c: Value = null;
+	let copied: Value = null;
+	let p: Value = null;
+	let I: Value = null;
+	let img: Value = null;
+	let temp_img: Value = null;
+	let p_2: Value = null;
+	let small_img: Value = null;
+	let ic: Value = null;
+	let nametemp: Value = null;
+	let find: Value = null;
+	let selection: Value = null;
+	let tempAI: Value = null;
+	let t: Value = null;
+	let p_4: Value = null;
+	let q: Value = null;
+	let I_5: Value = null;
+	let img_6: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -181,23 +201,7 @@ rt.def("/obj/machinery/photocopier/proc/Topic", function* Topic(f: Frame, href: 
 			while (i < this.copies) {
 				temp_img = null;
 				if (rt.istype(this.ass, T("/mob/living/carbon/human")) && (this.ass.get_item_by_slot(slot_w_uniform) || this.ass.get_item_by_slot(slot_wear_suit))) {
-					$0 = f.usr;
-					if (this.ass == f.usr) {
-						$1 = "your";
-					} else {
-						$1 = this.ass;
-					}
-					if (this.ass == f.usr) {
-						$2 = "";
-					} else {
-						$2 = "'s";
-					}
-					if (this.ass == f.usr) {
-						$3 = "your";
-					} else {
-						$3 = "their";
-					}
-					to_chat($0, `<span class='notice'>You feel kind of silly, copying ${$1}${$2} ass with ${$3} clothes on.</span>`);
+					to_chat(f.usr, `<span class='notice'>You feel kind of silly, copying ${(this.ass == f.usr) ? "your" : this.ass}${(this.ass == f.usr) ? "" : "'s"} ass with ${(this.ass == f.usr) ? "your" : "their"} clothes on.</span>`);
 					break;
 				}
 				if (this.toner >= 5 && !this.busy && (yield* this.check_ass())) {

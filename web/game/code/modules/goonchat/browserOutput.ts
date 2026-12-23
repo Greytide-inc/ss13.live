@@ -62,8 +62,10 @@ rt.def("/datum/chatOutput/proc/load", function* load(f: Frame) {
 
 // browserOutput.dm:55
 rt.def("/datum/chatOutput/proc/Topic", function Topic(f: Frame, href: Value, href_list: Value) {
-	let key: Value = null, param_name: Value = null, item: Value = null, data: Value = null;
-	let $e: any;
+	let key: Value = null;
+	let param_name: Value = null;
+	let item: Value = null;
+	let data: Value = null;
 	if (f.usr.client != this.owner) {
 		return 1;
 	}
@@ -75,14 +77,14 @@ rt.def("/datum/chatOutput/proc/Topic", function Topic(f: Frame, href: Value, hre
 			rt.setAt(params, param_name, item);
 		}
 	}
-	const item_2 = rt.at(href_list, "proc");
-	if (item_2 === "doneLoading") {
+	const proc = rt.at(href_list, "proc");
+	if (proc === "doneLoading") {
 		data = rt.callSrc(f, "doneLoading", [params], rt.Args.List);
-	} else if (item_2 === "debug") {
+	} else if (proc === "debug") {
 		data = rt.callSrc(f, "debug", [params], rt.Args.List);
-	} else if (item_2 === "ping") {
+	} else if (proc === "ping") {
 		data = rt.callSrc(f, "ping", [params], rt.Args.List);
-	} else if (item_2 === "analyzeClientData") {
+	} else if (proc === "analyzeClientData") {
 		data = rt.callSrc(f, "analyzeClientData", [params], rt.Args.List);
 	}
 	if (!data) return f.dot;
@@ -117,15 +119,14 @@ rt.def("/datum/chatOutput/proc/showChat", function showChat(f: Frame) {
 
 // browserOutput.dm:115
 rt.def("/datum/chatOutput/proc/pingLoop", function* pingLoop(f: Frame) {
-	let $0: any, $1: any;
+	let $1: any;
 	while (this.owner) {
-		$0 = "data";
 		if (this.owner.is_afk(29)) {
 			$1 = "softPang";
 		} else {
 			$1 = "pang";
 		}
-		yield* g.callSrc(f, "ehjax_send", [$0, $1], rt.Args.Named);
+		yield* g.callSrc(f, "ehjax_send", ["data", $1], rt.Args.Named);
 		yield* sleep(30);
 	}
 	return f.dot;
@@ -155,7 +156,10 @@ rt.def("/datum/chatOutput/proc/sendClientData", function sendClientData(f: Frame
 
 // browserOutput.dm:135
 rt.def("/datum/chatOutput/proc/analyzeClientData", function analyzeClientData(f: Frame, cookie: Value) {
-	let connData: Value = null, found: Value = null, i: Value = null, row: Value = null;
+	let connData: Value = null;
+	let found: Value = null;
+	let i: Value = null;
+	let row: Value = null;
 	let $e: any;
 	cookie ??= "";
 	if (!cookie) {
@@ -213,7 +217,8 @@ rt.def("/proc/icon2base64", function icon2base64(f: Frame, icon: Value, iconKey:
 
 // browserOutput.dm:181
 rt.def("/proc/bicon", function bicon(f: Frame, thing: Value) {
-	let I: Value = null, temp: Value = null;
+	let I: Value = null;
+	let temp: Value = null;
 	if (!thing) {
 		return f.dot;
 	}
@@ -235,7 +240,9 @@ rt.def("/proc/bicon", function bicon(f: Frame, thing: Value) {
 
 // browserOutput.dm:218
 rt.def("/proc/to_chat", function to_chat(f: Frame, target: Value, message: Value) {
-	let targets: Value = null, I: Value = null, C: Value = null;
+	let targets: Value = null;
+	let I: Value = null;
+	let C: Value = null;
 	if (!target) {
 		return f.dot;
 	}

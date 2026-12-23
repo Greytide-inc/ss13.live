@@ -123,8 +123,7 @@ rt.def("/obj/item/device/assembly/health/proc/interact", function interact(f: Fr
 		user.show_message(`<span class='warning'>The ${this.name} is unsecured!</span>`);
 		return 0;
 	}
-	let $0: any = this;
-	let dat: Value = fmt("<TT><B>Health Sensor</B> <A href='?src=＃;scanning=1'>＀</A>", [$0, this.scanning ? "On" : "Off"]);
+	let dat: Value = fmt("<TT><B>Health Sensor</B> <A href='?src=＃;scanning=1'>＀</A>", [this, this.scanning ? "On" : "Off"]);
 	if (this.scanning && this.health_scan) {
 		dat += `<BR>Health: ${this.health_scan}`;
 	}

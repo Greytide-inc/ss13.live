@@ -73,7 +73,9 @@ rt.def("/mob/living/carbon/human/proc/breathe", function* breathe(f: Frame) {
 
 // life.dm:88
 rt.def("/mob/living/carbon/human/proc/check_breath", function* check_breath(f: Frame, breath: Value) {
-	let L: Value = null, S: Value = null, lun: Value = null;
+	let L: Value = null;
+	let S: Value = null;
+	let lun: Value = null;
 	if (!(L = this.getorganslot("lungs"))) {
 		if (this.health >= 0) {
 			yield* this.adjustOxyLoss(4);
@@ -351,7 +353,9 @@ rt.def("/mob/living/carbon/human/proc/has_smoke_protection", function has_smoke_
 
 // life.dm:303
 rt.def("/mob/living/carbon/human/proc/handle_embedded_objects", function* handle_embedded_objects(f: Frame) {
-	let X: Value = null, BP: Value = null, I: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let I: Value = null;
 	for (X of each(this.bodyparts)) {
 		BP = X;
 		I = null;

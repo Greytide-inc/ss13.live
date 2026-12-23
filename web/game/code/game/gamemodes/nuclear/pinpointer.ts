@@ -51,18 +51,10 @@ rt.def("/obj/item/weapon/pinpointer/proc/Destroy", function* Destroy(f: Frame) {
 
 // pinpointer.dm:34
 rt.def("/obj/item/weapon/pinpointer/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $2: any;
 	this.active = (!this.active ? 1 : 0);
-	let $0: any = user;
 	let $1: any = user;
-	if (this.active) {
-
-		$2 = "";
-	} else {
-		$2 = "de";
-	}
-	$1 = `<span class='notice'>${$1} ${$2}activates their pinpointer.</span>`;
-	$0.visible_message($1, `<span class='notice'>You ${this.active ? "" : "de"}activate your pinpointer.</span>`);
+	$1 = `<span class='notice'>${$1} ${this.active ? "" : "de"}activates their pinpointer.</span>`;
+	user.visible_message($1, `<span class='notice'>You ${this.active ? "" : "de"}activate your pinpointer.</span>`);
 	playsound(user, rt.rsc("sound/items/screwdriver2.ogg"), 50, 1);
 	this.icon_state = `pin${this.active ? "onnull" : "off"}`;
 	if (this.active) {
@@ -92,26 +84,20 @@ rt.def("/obj/item/weapon/pinpointer/proc/attackby", function* attackby(f: Frame,
 // pinpointer.dm:52
 rt.def("/obj/item/weapon/pinpointer/proc/examine", function examine(f: Frame, user: Value) {
 	let bomb: Value = null;
-	let $e: any;
 	parent_proc();
 	let msg: Value = "Its tracking indicator reads ";
-	let $0: any = this.mode;
-	if ($0 === TRACK_NUKE_DISK) {
+	let mode: any = this.mode;
+	if (mode === TRACK_NUKE_DISK) {
 		msg += "\"nuclear_disk\".";
-	} else if ($0 === TRACK_MALF_AI) {
+	} else if (mode === TRACK_MALF_AI) {
 		msg += "\"01000001 01001001\".";
-	} else if ($0 === TRACK_INFILTRATOR) {
+	} else if (mode === TRACK_INFILTRATOR) {
 		msg += "\"vasvygengbefuvc\".";
-	} else if ($0 === TRACK_OPERATIVES) {
-		if (this.target) {
-			$0 = `Operative ${this.target}`;
-		} else {
-			$0 = "friends";
-		}
-		msg += `"${$0}".`;
-	} else if ($0 === TRACK_ATOM) {
+	} else if (mode === TRACK_OPERATIVES) {
+		msg += `"${this.target ? `Operative ${this.target}` : "friends"}".`;
+	} else if (mode === TRACK_ATOM) {
 		msg += `"${rt.initial(f, this.constant_target, "name")}".`;
-	} else if ($0 === TRACK_COORDINATES) {
+	} else if (mode === TRACK_COORDINATES) {
 		msg += `"(${this.target_x}, ${this.target_y})".`;
 	} else {
 		msg = "Its tracking indicator is blank.";
@@ -141,8 +127,16 @@ rt.def("/obj/item/weapon/pinpointer/proc/process", function* process(f: Frame) {
 
 // pinpointer.dm:85
 rt.def("/obj/item/weapon/pinpointer/proc/scan_for_target", function scan_for_target(f: Frame) {
-	let L: Value = null, N: Value = null, V: Value = null, A: Value = null, possible_targets: Value = null, here: Value = null, V_2: Value = null, M: Value = null, closest_operative: Value = null, _T: Value = null;
-	let $e: any;
+	let L: Value = null;
+	let N: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let possible_targets: Value = null;
+	let here: Value = null;
+	let V_2: Value = null;
+	let M: Value = null;
+	let closest_operative: Value = null;
+	let _T: Value = null;
 	if (this.target) {
 		if (rt.istype(this.target, T("/mob/living"))) {
 			if ((L = this.target).stat == 2) {
@@ -191,7 +185,7 @@ rt.def("/obj/item/weapon/pinpointer/proc/scan_for_target", function scan_for_tar
 
 // pinpointer.dm:123
 rt.def("/obj/item/weapon/pinpointer/proc/point_to_target", function point_to_target(f: Frame) {
-	let $0: any;
+	let dist: Value = null;
 	if (!this.active) {
 		return f.dot;
 	}
@@ -209,22 +203,12 @@ rt.def("/obj/item/weapon/pinpointer/proc/point_to_target", function point_to_tar
 		this.icon_state = `pinon${this.nuke_warning ? "alert" : ""}direct`;
 	} else {
 		this.setDir(rt.getDir(f, here, there));
-		$0 = get_dist(here, there);
-		if (rt.inRange($0, 1, 8)) {
-			if (this.nuke_warning) {
-				$0 = "alert";
-			} else {
-				$0 = "close";
-			}
-			this.icon_state = `pinon${$0}`;
-		} else if (rt.inRange($0, 9, 16)) {
-			if (this.nuke_warning) {
-				$0 = "alert";
-			} else {
-				$0 = "medium";
-			}
-			this.icon_state = `pinon${$0}`;
-		} else if (rt.inRange($0, 16, 1e+31)) {
+		dist = get_dist(here, there);
+		if (rt.inRange(dist, 1, 8)) {
+			this.icon_state = `pinon${this.nuke_warning ? "alert" : "close"}`;
+		} else if (rt.inRange(dist, 9, 16)) {
+			this.icon_state = `pinon${this.nuke_warning ? "alert" : "medium"}`;
+		} else if (rt.inRange(dist, 16, 1e+31)) {
 			this.icon_state = `pinon${this.nuke_warning ? "alert" : "far"}`;
 		}
 	}
@@ -233,7 +217,8 @@ rt.def("/obj/item/weapon/pinpointer/proc/point_to_target", function point_to_tar
 
 // pinpointer.dm:146
 rt.def("/obj/item/weapon/pinpointer/proc/my_god_jc_a_bomb", function my_god_jc_a_bomb(f: Frame) {
-	let bomb: Value = null, L: Value = null;
+	let bomb: Value = null;
+	let L: Value = null;
 	for (bomb of each(GLOB.nuke_list, T("/obj/machinery/nuclearbomb"))) {
 		if (bomb.timing) {
 			if (!this.nuke_warning) {

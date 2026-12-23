@@ -58,7 +58,8 @@ rt.def("/obj/item/ammo_casing/proc/ready_proj", function* ready_proj(f: Frame, t
 
 // firing.dm:39
 rt.def("/obj/item/ammo_casing/proc/throw_proj", function* throw_proj(f: Frame, target: Value, targloc: Value, user: Value, params: Value, spread: Value) {
-	let firing_dir: Value = null, direct_target: Value = null;
+	let firing_dir: Value = null;
+	let direct_target: Value = null;
 	let curloc: Value = rt.getStep(f, user, 0);
 	if (!rt.istype(targloc, T("/turf")) || !rt.istype(curloc, T("/turf")) || !this.BB) {
 		return 0;

@@ -14,7 +14,9 @@ rt.type(9215, "/obj/item/device/nuclear_challenge", "/obj/item/device", {
 
 // nuclear_challenge.dm:16
 rt.def("/obj/item/device/nuclear_challenge/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let V: Value = null, board: Value = null, U: Value = null;
+	let V: Value = null;
+	let board: Value = null;
+	let U: Value = null;
 	if (!this.check_allowed(user)) {
 		return f.dot;
 	}
@@ -58,7 +60,8 @@ rt.def("/obj/item/device/nuclear_challenge/proc/attack_self", function* attack_s
 
 // nuclear_challenge.dm:65
 rt.def("/obj/item/device/nuclear_challenge/proc/check_allowed", function check_allowed(f: Frame, user: Value) {
-	let V: Value = null, board: Value = null;
+	let V: Value = null;
+	let board: Value = null;
 	if (this.declaring_war) {
 		to_chat(user, "You are already in the process of declaring war! Make your mind up.");
 		return 0;

@@ -171,8 +171,11 @@ rt.def("/mob/living/simple_animal/pet/dog/corgi/proc/attackby", function* attack
 
 // dog.dm:125
 rt.def("/mob/living/simple_animal/pet/dog/corgi/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let remove_from: Value = null, add_to: Value = null, item_to_add: Value = null, allowed: Value = null, i: Value = null;
-	let $e: any;
+	let remove_from: Value = null;
+	let add_to: Value = null;
+	let item_to_add: Value = null;
+	let allowed: Value = null;
+	let i: Value = null;
 	// tg_js: incapacitated too (cuffed, stunned), as the other strip menus' canUseTopic does
 	if (f.usr.stat || f.usr.incapacitated()) {
 		return f.dot;
@@ -345,7 +348,8 @@ rt.type(5052, "/mob/living/simple_animal/pet/dog/corgi/Ian", "/mob/living/simple
 
 // dog.dm:298
 rt.def("/mob/living/simple_animal/pet/dog/corgi/Ian/proc/Initialize", function* Initialize(f: Frame) {
-	let target: Value = null, _P: Value = null;
+	let target: Value = null;
+	let _P: Value = null;
 	yield* parent_proc();
 	yield* this.Read_Memory();
 	if (this.age == 0) {
@@ -424,7 +428,8 @@ rt.def("/mob/living/simple_animal/pet/dog/corgi/Ian/proc/Write_Memory", function
 
 // dog.dm:358
 rt.def("/mob/living/simple_animal/pet/dog/corgi/Ian/proc/Life", function* Life(f: Frame) {
-	let S: Value = null, i: Value = null;
+	let S: Value = null;
+	let i: Value = null;
 	yield* parent_proc();
 	if (!(!this.stat && !this.resting && !this.buckled)) return f.dot;
 	this.turns_since_scan++;
@@ -494,7 +499,10 @@ rt.tail("/mob/living/simple_animal/pet/dog/corgi/Ian/proc/Life: spawn at modules
 
 // dog.dm:414
 rt.def("/mob/living/simple_animal/pet/dog/corgi/proc/regenerate_icons", function* regenerate_icons(f: Frame) {
-	let head_icon: Value = null, DF: Value = null, back_icon: Value = null, facehugger_overlay: Value = null;
+	let head_icon: Value = null;
+	let DF: Value = null;
+	let back_icon: Value = null;
+	let facehugger_overlay: Value = null;
 	this.cut_overlays();
 	if (this.inventory_head) {
 		if (!(DF = (yield* new_(this.inventory_head.dog_fashion, this))).obj_icon_state) {

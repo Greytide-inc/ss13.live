@@ -78,8 +78,14 @@ rt.def("/obj/item/weapon/reagent_containers/syringe/proc/attack_paw", function* 
 
 // syringes.dm:53
 rt.def("/obj/item/weapon/reagent_containers/syringe/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let L: Value = null, M: Value = null, drawn_amount: Value = null, trans: Value = null, rinject: Value = null, R: Value = null, contained: Value = null, fraction: Value = null;
-	let $e: any;
+	let L: Value = null;
+	let M: Value = null;
+	let drawn_amount: Value = null;
+	let trans: Value = null;
+	let rinject: Value = null;
+	let R: Value = null;
+	let contained: Value = null;
+	let fraction: Value = null;
 	if (this.busy) {
 		return f.dot;
 	}
@@ -189,7 +195,8 @@ rt.def("/obj/item/weapon/reagent_containers/syringe/proc/afterattack", function*
 
 // syringes.dm:156
 rt.def("/obj/item/weapon/reagent_containers/syringe/proc/update_icon", function update_icon(f: Frame) {
-	let injoverlay: Value = null, filling_overlay: Value = null;
+	let injoverlay: Value = null;
+	let filling_overlay: Value = null;
 	let rounded_vol: Value = max(0, min(round(this.reagents.total_volume / this.volume * 15, 5), 15));
 	this.cut_overlays();
 	if (ismob(this.loc)) {

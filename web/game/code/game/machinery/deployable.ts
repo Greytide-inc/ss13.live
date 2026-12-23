@@ -186,7 +186,8 @@ rt.def("/obj/item/weapon/grenade/barrier/proc/toggle_mode", function toggle_mode
 
 // deployable.dm:142
 rt.def("/obj/item/weapon/grenade/barrier/proc/prime", function* prime(f: Frame) {
-	let target_turf: Value = null, target_turf2: Value = null;
+	let target_turf: Value = null;
+	let target_turf2: Value = null;
 	yield* new_(T("/obj/structure/barricade/security"), rt.getStep(f, this.loc, 0));
 	if (this.mode === "vertical") {
 		if (!is_blocked_turf((target_turf = rt.getStep(f, this, 1)))) {

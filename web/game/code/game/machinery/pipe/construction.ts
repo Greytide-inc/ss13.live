@@ -29,7 +29,8 @@ rt.def("/obj/item/pipe/proc/examine", function examine(f: Frame, user: Value) {
 
 // construction.dm:55
 rt.def("/obj/item/pipe/proc/New", function* New(f: Frame, loc: Value, pipe_type: Value, dir: Value, make_from: Value) {
-	let _P: Value = null, triP: Value = null;
+	let _P: Value = null;
+	let triP: Value = null;
 	yield* parent_proc();
 	if (make_from) {
 		yield* this.setDir(make_from.dir);
@@ -73,8 +74,7 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalpipeID2State", function Ini
 rt.def("/obj/item/pipe/proc/update", function update(f: Frame) {
 	let nlist: Value = null;
 	let $0: any = (nlist = rt.alist(f, [`${T("/obj/machinery/atmospherics/pipe/simple")}`, "pipe", `${T("/obj/machinery/atmospherics/pipe/simple")}_b`, "bent pipe", `${T("/obj/machinery/atmospherics/pipe/manifold")}`, "manifold", `${T("/obj/machinery/atmospherics/pipe/manifold4w")}`, "4-way manifold", `${T("/obj/machinery/atmospherics/pipe/heat_exchanging/simple")}`, "h/e pipe", `${T("/obj/machinery/atmospherics/pipe/heat_exchanging/simple")}_b`, "bent h/e pipe", `${T("/obj/machinery/atmospherics/pipe/heat_exchanging/manifold")}`, "h/e manifold", `${T("/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w")}`, "h/e 4-way manifold", `${T("/obj/machinery/atmospherics/pipe/heat_exchanging/junction")}`, "junction", `${T("/obj/machinery/atmospherics/components/unary/portables_connector")}`, "connector", `${T("/obj/machinery/atmospherics/components/unary/vent_pump")}`, "vent", `${T("/obj/machinery/atmospherics/components/unary/vent_scrubber")}`, "scrubber", `${T("/obj/machinery/atmospherics/components/unary/outlet_injector")}`, "injector", `${T("/obj/machinery/atmospherics/components/unary/heat_exchanger")}`, "heat exchanger", `${T("/obj/machinery/atmospherics/components/binary/pump")}`, "pump", `${T("/obj/machinery/atmospherics/components/binary/passive_gate")}`, "passive gate", `${T("/obj/machinery/atmospherics/components/binary/volume_pump")}`, "volume pump", `${T("/obj/machinery/atmospherics/components/binary/valve")}`, "manual valve", `${T("/obj/machinery/atmospherics/components/binary/valve/digital")}`, "digital valve", `${T("/obj/machinery/atmospherics/components/trinary/filter")}`, "gas filter", `${T("/obj/machinery/atmospherics/components/trinary/mixer")}`, "gas mixer"]));
-	let $1: any = this.pipe_type;
-	this.name = rt.index($0, `${$1}${this.is_bent ? "_b" : ""}`) + " fitting";
+	this.name = rt.index($0, `${this.pipe_type}${this.is_bent ? "_b" : ""}`) + " fitting";
 	this.icon_state = rt.index(GLOB.pipeID2State, `${this.pipe_type}`);
 	return f.dot;
 });
@@ -154,7 +154,9 @@ rt.def("/obj/item/pipe/proc/attack_self", function attack_self(f: Frame, user: V
 
 // construction.dm:209
 rt.def("/obj/item/pipe/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let A: Value = null, M: Value = null, _T: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	if (!rt.istype(W, T("/obj/item/weapon/wrench"))) {
 		return (yield* parent_proc());
 	}
@@ -192,7 +194,8 @@ rt.def("/obj/item/pipe/proc/attackby", function* attackby(f: Frame, W: Value, us
 
 // construction.dm:248
 rt.def("/obj/item/pipe/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
-	let C: Value = null, i: Value = null;
+	let C: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (rt.isIn(f, this.pipe_type, list(T("/obj/machinery/atmospherics/components/binary/pump"), T("/obj/machinery/atmospherics/components/binary/passive_gate"), T("/obj/machinery/atmospherics/components/binary/volume_pump")))) {
 		user.visible_message(`<span class='suicide'>${user} shoves the ${this} in ${user.p_their()} mouth and turns it on!  It looks like ${user.p_theyre()} trying to commit suicide!</span>`);

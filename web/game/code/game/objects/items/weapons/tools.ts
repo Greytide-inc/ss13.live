@@ -306,7 +306,8 @@ rt.def("/obj/item/weapon/wirecutters/power/proc/<init>", function _init_(f: Fram
 
 // tools.dm:296
 rt.def("/obj/item/weapon/wirecutters/power/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
-	let C: Value = null, BP: Value = null;
+	let C: Value = null;
+	let BP: Value = null;
 	user.visible_message(fmt("<span class='suicide'>＀ is wrapping ％！ around ＀ neck. It looks like ＀ trying to rip ＀ head off!</span>", [user, this, user.p_their(), user.p_theyre(), user.p_their()]));
 	playsound(this.loc, rt.rsc("sound/items/jaws_cut.ogg"), 50, 1, -1);
 	if (rt.istype(user, T("/mob/living/carbon"))) {
@@ -471,7 +472,8 @@ rt.def("/obj/item/weapon/weldingtool/proc/attack", function* attack(f: Frame, H:
 
 // tools.dm:431
 rt.def("/obj/item/weapon/weldingtool/proc/afterattack", function* afterattack(f: Frame, O: Value, user: Value, proximity: Value) {
-	let location: Value = null, L: Value = null;
+	let location: Value = null;
+	let L: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}
@@ -617,7 +619,8 @@ rt.def("/obj/item/weapon/weldingtool/proc/flamethrower_screwdriver", function* f
 
 // tools.dm:553
 rt.def("/obj/item/weapon/weldingtool/proc/flamethrower_rods", function* flamethrower_rods(f: Frame, I: Value, user: Value) {
-	let R: Value = null, F: Value = null;
+	let R: Value = null;
+	let F: Value = null;
 	if (this.status) return f.dot;
 	if (yield* (R = I).use(1)) {
 		if (!(yield* this.remove_item_from_storage((F = (yield* new_(T("/obj/item/weapon/flamethrower"), user.loc)))))) {
@@ -714,7 +717,6 @@ rt.def("/obj/item/weapon/weldingtool/hugetank/proc/<init>", function _init_(f: F
 });
 
 rt.type(7364, "/obj/item/weapon/weldingtool/experimental", "/obj/item/weapon/weldingtool", {
-	last_gen: 0,
 	nextrefueltick: 0,
 	max_fuel: 40,
 	change_icons: 0,

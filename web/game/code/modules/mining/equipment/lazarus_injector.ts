@@ -22,7 +22,8 @@ rt.type(7528, "/obj/item/weapon/lazarus_injector", "/obj/item/weapon", {
 
 // lazarus_injector.dm:18
 rt.def("/obj/item/weapon/lazarus_injector/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity_flag: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	if (!this.loaded) {
 		return f.dot;
 	}

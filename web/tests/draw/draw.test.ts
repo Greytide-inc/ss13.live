@@ -51,14 +51,11 @@ function fail(msg: string): void {
 // corner cr=(1,0.2,0.2), green corner cg=(0.2,1,0.2), blue corner cb=(0.2,0.2,1) and alpha corner
 // ca=(0,0,0), that corner's output should equal cb's own color (0.2,0.2,1), forced fully opaque.
 {
-	const cr = [1, 0.2, 0.2], cg = [0.2, 1, 0.2], cb = [0.2, 0.2, 1], ca = [0, 0, 0];
-	const lightingMatrix = [
-		cr[0], cr[1], cr[2], 0,
-		cg[0], cg[1], cg[2], 0,
-		cb[0], cb[1], cb[2], 0,
-		ca[0], ca[1], ca[2], 0,
-		0, 0, 0, 1,
-	];
+	const cr = [1, 0.2, 0.2],
+		cg = [0.2, 1, 0.2],
+		cb = [0.2, 0.2, 1],
+		ca = [0, 0, 0];
+	const lightingMatrix = [cr[0], cr[1], cr[2], 0, cg[0], cg[1], cg[2], 0, cb[0], cb[1], cb[2], 0, ca[0], ca[1], ca[2], 0, 0, 0, 0, 1];
 	const topLeftCorner = new Uint8ClampedArray([0, 0, 255, 1]); // pure blue-channel input
 	applyColorMatrix(topLeftCorner, lightingMatrix);
 	const expected = [Math.round(cb[0] * 255), Math.round(cb[1] * 255), Math.round(cb[2] * 255), 255];
@@ -85,7 +82,8 @@ function fail(msg: string): void {
 		fail("lt1: lighting_object.dmi base state not found");
 	} else {
 		const cell = st.cells[0][0];
-		const cx = (cell % dmi.columns) * dmi.width, cy = Math.floor(cell / dmi.columns) * dmi.height;
+		const cx = (cell % dmi.columns) * dmi.width,
+			cy = Math.floor(cell / dmi.columns) * dmi.height;
 		const byondMatrix = [0.687, 0.687, 0.687, 0, 0.531, 0.531, 0.531, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
 		const at = (x: number, y: number): number[] => {
 			const i = ((cy + y) * png.width + cx + x) * 4;
@@ -93,8 +91,12 @@ function fail(msg: string): void {
 			applyColorMatrix(px, byondMatrix);
 			return [...px];
 		};
-		const w = dmi.width - 1, h = dmi.height - 1;
-		const nw = at(0, 0), ne = at(w, 0), sw = at(0, h), se = at(w, h);
+		const w = dmi.width - 1,
+			h = dmi.height - 1;
+		const nw = at(0, 0),
+			ne = at(w, 0),
+			sw = at(0, h),
+			se = at(w, h);
 		const near = (p: number[], v: number) => Math.abs(p[0] - v) <= 2 && Math.abs(p[1] - v) <= 2 && Math.abs(p[2] - v) <= 2;
 		if (!near(nw, 0) || !near(ne, 0) || !near(sw, Math.round(0.687 * 255)) || !near(se, Math.round(0.531 * 255))) {
 			fail(`lt1: BYOND's space-side wall lighting drew NW ${nw} NE ${ne} SW ${sw} SE ${se}, expected black top, lit bottom`);
@@ -144,7 +146,13 @@ if (!existsSync(dumpPath)) {
 			continue;
 		}
 		const found = dmi.states.some((s) => s.name === iconState);
-		if (!found) fail(`${icon}: no state named "${iconState}" (has: ${dmi.states.slice(0, 5).map((s) => s.name).join(", ")}${dmi.states.length > 5 ? ", ..." : ""})`);
+		if (!found)
+			fail(
+				`${icon}: no state named "${iconState}" (has: ${dmi.states
+					.slice(0, 5)
+					.map((s) => s.name)
+					.join(", ")}${dmi.states.length > 5 ? ", ..." : ""})`,
+			);
 		checked++;
 	}
 	console.log(`${checked} pairs resolved (icon_state set)`);

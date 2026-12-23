@@ -62,7 +62,8 @@ rt.def("/obj/item/weapon/implant/storage/proc/removed", function* removed(f: Fra
 
 // implant_storage.dm:33
 rt.def("/obj/item/weapon/implant/storage/proc/implant", function* implant(f: Frame) {
-	let X: Value = null, imp_e: Value = null;
+	let X: Value = null;
+	let imp_e: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 0;
 	}

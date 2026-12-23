@@ -17,7 +17,8 @@ rt.def("/datum/round_event/grid_check/proc/announce", function* announce(f: Fram
 
 // grid_check.dm:16
 rt.def("/datum/round_event/grid_check/proc/start", function start(f: Frame) {
-	let _P: Value = null, C: Value = null;
+	let _P: Value = null;
+	let C: Value = null;
 	for (_P of each(GLOB.apcs_list)) {
 		if ((C = _P).cell && C.z == ZLEVEL_STATION) {
 			C.energy_fail(rand(30, 120));

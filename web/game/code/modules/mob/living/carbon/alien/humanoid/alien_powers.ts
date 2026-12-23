@@ -90,7 +90,12 @@ rt.type(11389, "/obj/effect/proc_holder/alien/whisper", "/obj/effect/proc_holder
 
 // alien_powers.dm:79
 rt.def("/obj/effect/proc_holder/alien/whisper/proc/fire", function* fire(f: Frame, user: Value) {
-	let Ms: Value = null, M: Value = null, msg: Value = null, ded: Value = null, follow_link_user: Value = null, follow_link_whispee: Value = null;
+	let Ms: Value = null;
+	let M: Value = null;
+	let msg: Value = null;
+	let ded: Value = null;
+	let follow_link_user: Value = null;
+	let follow_link_whispee: Value = null;
 	let options: Value = list();
 	for (Ms of each(oview(user), T("/mob/living"))) {
 		options += Ms;
@@ -125,7 +130,9 @@ rt.type(11390, "/obj/effect/proc_holder/alien/transfer", "/obj/effect/proc_holde
 
 // alien_powers.dm:107
 rt.def("/obj/effect/proc_holder/alien/transfer/proc/fire", function* fire(f: Frame, user: Value) {
-	let A: Value = null, M: Value = null, amount: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let amount: Value = null;
 	let aliens_around: Value = list();
 	for (A of each(oview(user), T("/mob/living/carbon"))) {
 		if (A.getorgan(T("/obj/item/organ/alien/plasmavessel"))) {
@@ -239,7 +246,9 @@ rt.def("/obj/effect/proc_holder/alien/neurotoxin/proc/update_icon", function* up
 
 // alien_powers.dm:192
 rt.def("/obj/effect/proc_holder/alien/neurotoxin/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let user: Value = null, U: Value = null, A: Value = null;
+	let user: Value = null;
+	let U: Value = null;
+	let A: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -338,7 +347,8 @@ rt.type(11394, "/obj/effect/proc_holder/alien/regurgitate", "/obj/effect/proc_ho
 
 // alien_powers.dm:274
 rt.def("/obj/effect/proc_holder/alien/regurgitate/proc/fire", function* fire(f: Frame, user: Value) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	if (rt.len(f, user.stomach_contents)) {
 		for (A of each(user.stomach_contents, T("/atom/movable"))) {
 			yield* user.stomach_contents.Remove(A);
@@ -386,7 +396,9 @@ rt.def("/mob/living/carbon/proc/getPlasma", function getPlasma(f: Frame) {
 
 // alien_powers.dm:311
 rt.def("/mob/living/carbon/proc/adjustPlasma", function* adjustPlasma(f: Frame, amount: Value) {
-	let vessel: Value = null, X: Value = null, APH: Value = null;
+	let vessel: Value = null;
+	let X: Value = null;
+	let APH: Value = null;
 	if (!(vessel = this.getorgan(T("/obj/item/organ/alien/plasmavessel")))) {
 		return 0;
 	}

@@ -9,12 +9,7 @@ rt.type(4839, "/mob/living/silicon/pai", "/mob/living/silicon", {
 	current: null,
 	ram: 100,
 	software: null,
-	userDNA: null,
 	card: null,
-	speakStatement: "states",
-	speakExclamation: "declares",
-	speakDoubleExclamation: "alarms",
-	speakQuery: "queries",
 	cable: null,
 	master: null,
 	master_dna: null,
@@ -42,9 +37,6 @@ rt.type(4839, "/mob/living/silicon/pai", "/mob/living/silicon", {
 	emittercd: 50,
 	emitteroverloadcd: 100,
 	emittersemicd: 0,
-	overload_ventcrawl: 0,
-	overload_bulletblock: 0,
-	overload_maxhealth: 0,
 	silent: 0,
 	hit_slowdown: 0,
 	brightness_power: 5,
@@ -91,7 +83,12 @@ rt.def("/mob/living/silicon/pai/proc/Destroy", function* Destroy(f: Frame) {
 
 // pai.dm:85
 rt.def("/mob/living/silicon/pai/proc/Initialize", function* Initialize(f: Frame) {
-	let newcardloc: Value = null, AS: Value = null, AC: Value = null, AR: Value = null, AL: Value = null, ALM: Value = null;
+	let newcardloc: Value = null;
+	let AS: Value = null;
+	let AC: Value = null;
+	let AR: Value = null;
+	let AL: Value = null;
+	let ALM: Value = null;
 	let _P: Value = this.loc;
 	if (!this.isprocessing) {
 		this.isprocessing = 1;

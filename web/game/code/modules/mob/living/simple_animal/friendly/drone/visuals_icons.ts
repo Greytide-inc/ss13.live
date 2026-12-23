@@ -22,7 +22,10 @@ rt.def("/mob/living/simple_animal/drone/proc/remove_overlay", function remove_ov
 
 // visuals_icons.dm:22
 rt.def("/mob/living/simple_animal/drone/proc/update_inv_hands", function update_inv_hands(f: Frame) {
-	let r_state: Value = null, r_hand_overlay: Value = null, l_state: Value = null, l_hand_overlay: Value = null;
+	let r_state: Value = null;
+	let r_hand_overlay: Value = null;
+	let l_state: Value = null;
+	let l_hand_overlay: Value = null;
 	this.remove_overlay(DRONE_HANDS_LAYER);
 	let hands_overlays: Value = list();
 	let l_hand: Value = this.get_item_for_held_index(1);
@@ -77,7 +80,8 @@ rt.def("/mob/living/simple_animal/drone/proc/update_inv_internal_storage", funct
 
 // visuals_icons.dm:79
 rt.def("/mob/living/simple_animal/drone/proc/update_inv_head", function update_inv_head(f: Frame) {
-	let used_head_icon: Value = null, head_overlay: Value = null;
+	let used_head_icon: Value = null;
+	let head_overlay: Value = null;
 	this.remove_overlay(DRONE_HEAD_LAYER);
 	if (this.head) {
 		if (this.client && this.hud_used && this.hud_used.hud_shown) {
@@ -149,7 +153,9 @@ rt.def("/mob/living/simple_animal/drone/proc/getItemPixelShiftY", function getIt
 
 // visuals_icons.dm:144
 rt.def("/mob/living/simple_animal/drone/proc/updateSeeStaticMobs", function updateSeeStaticMobs(f: Frame) {
-	let i: Value = null, L: Value = null, chosen: Value = null;
+	let i: Value = null;
+	let L: Value = null;
+	let chosen: Value = null;
 	if (!this.client) {
 		return f.dot;
 	}

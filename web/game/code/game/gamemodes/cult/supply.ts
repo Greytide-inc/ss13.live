@@ -21,7 +21,9 @@ rt.def("/obj/item/weapon/paper/talisman/supply/proc/<init>", function _init_(f: 
 
 // supply.dm:19
 rt.def("/obj/item/weapon/paper/talisman/supply/proc/invoke", function* invoke(f: Frame, user: Value, successfuluse: Value) {
-	let s: Value = null, S: Value = null, popup: Value = null;
+	let s: Value = null;
+	let S: Value = null;
+	let popup: Value = null;
 	successfuluse ??= 1;
 	let dat: Value = list();
 	dat += `<B>There are ${this.uses} bloody runes on the parchment.</B><BR>`;
@@ -38,7 +40,10 @@ rt.def("/obj/item/weapon/paper/talisman/supply/proc/invoke", function* invoke(f:
 
 // supply.dm:32
 rt.def("/obj/item/weapon/paper/talisman/supply/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let match: Value = null, s: Value = null, S: Value = null, AM: Value = null;
+	let match: Value = null;
+	let s: Value = null;
+	let S: Value = null;
+	let AM: Value = null;
 	rt.op(f, "OutputReference", [rt.R.field("log")], [rt.world(), `${f.usr}, ${href}, ${href_list}`], false);
 	if (!this || this.gc_destroyed || f.usr.incapacitated() || !(get_dist(this, f.usr) <= 1)) {
 		return f.dot;

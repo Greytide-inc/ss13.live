@@ -16,7 +16,8 @@ rt.type(13039, "/obj/singularity/narsie/large", "/obj/singularity/narsie", {
 
 // narsie.dm:31
 rt.def("/obj/singularity/narsie/large/proc/Initialize", function* Initialize(f: Frame) {
-	let A: Value = null, alert_overlay: Value = null;
+	let A: Value = null;
+	let alert_overlay: Value = null;
 	f.dot = (yield* parent_proc());
 	send_to_playing_players("<span class='narsie'>NAR-SIE HAS RISEN</span>");
 	sound_to_playing_players("im_here");
@@ -52,7 +53,9 @@ rt.def("/obj/singularity/narsie/large/cult/proc/resize", function resize(f: Fram
 
 // narsie.dm:53
 rt.def("/obj/singularity/narsie/large/cult/proc/Initialize", function* Initialize(f: Frame) {
-	let cult_mind: Value = null, L: Value = null, player: Value = null;
+	let cult_mind: Value = null;
+	let L: Value = null;
+	let player: Value = null;
 	f.dot = (yield* parent_proc());
 	GLOB.cult_narsie = this;
 	yield* deltimer(GLOB.blood_target_reset_timer);
@@ -189,7 +192,10 @@ rt.def("/obj/singularity/narsie/proc/consume", function* consume(f: Frame, A: Va
 
 // narsie.dm:142
 rt.def("/obj/singularity/narsie/proc/pickcultist", function pickcultist(f: Frame) {
-	let enemy: Value = null, food: Value = null, pos: Value = null, ghost: Value = null;
+	let enemy: Value = null;
+	let food: Value = null;
+	let pos: Value = null;
+	let ghost: Value = null;
 	let cultists: Value = list();
 	let noncultists: Value = list();
 	for (enemy of each(GLOB.poi_list, T("/obj/structure/destructible/clockwork/massive/ratvar"))) {

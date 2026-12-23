@@ -48,7 +48,8 @@ rt.def("/datum/hud/proc/remove_parallax", function remove_parallax(f: Frame, vie
 
 // parallax.dm:57
 rt.def("/datum/hud/proc/apply_parallax_pref", function apply_parallax_pref(f: Frame, viewmob: Value) {
-	let C: Value = null, pref: Value = null;
+	let C: Value = null;
+	let pref: Value = null;
 	let screenmob: Value = (viewmob || this.mymob);
 	if ((C = screenmob.client).prefs) {
 		if ((pref = C.prefs.parallax) === null) {
@@ -87,8 +88,16 @@ rt.def("/datum/hud/proc/update_parallax_pref", function* update_parallax_pref(f:
 
 // parallax.dm:96
 rt.def("/datum/hud/proc/set_parallax_movedir", function* set_parallax_movedir(f: Frame, new_parallax_movedir: Value, skip_windups: Value) {
-	let animate_time: Value = null, thing: Value = null, L: Value = null, _T: Value = null, newtransform: Value = null, shortesttimer: Value = null, thing_4: Value = null, L_5: Value = null, _T_6: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $6: any, $7: any, $8: any, $e: any;
+	let animate_time: Value = null;
+	let thing: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
+	let newtransform: Value = null;
+	let shortesttimer: Value = null;
+	let thing_4: Value = null;
+	let L_5: Value = null;
+	let _T_6: Value = null;
+	let $3: any;
 	f.dot = 0;
 	let C: Value = this.mymob.client;
 	if (new_parallax_movedir == C.parallax_movedir) {
@@ -127,20 +136,8 @@ rt.def("/datum/hud/proc/set_parallax_movedir", function* set_parallax_movedir(f:
 				shortesttimer = _T_6;
 			}
 			L_5.transform = newtransform;
-			$0 = null;
-			$1 = L_5;
-			$2 = "transform";
 			$3 = matrix();
-			$4 = "time";
-			$5 = _T_6;
-			$6 = "easing";
-			$7 = 7;
-			if (new_parallax_movedir) {
-				$8 = 64;
-			} else {
-				$8 = 128;
-			}
-			rt.op(f, "Animate", [2, 10], [$0, $1, $2, $3, $4, $5, $6, rt.bitOr($7, $8), "flags", 1]);
+			rt.op(f, "Animate", [2, 10], [null, L_5, "transform", $3, "time", _T_6, "easing", rt.bitOr(7, new_parallax_movedir ? 64 : 128), "flags", 1]);
 			if (new_parallax_movedir) {
 				L_5.transform = newtransform;
 				rt.op(f, "Animate", [2, 4], ["transform", matrix(), "time", _T_6]);
@@ -162,7 +159,10 @@ rt.def("/datum/hud/proc/set_parallax_movedir", function* set_parallax_movedir(f:
 
 // parallax.dm:149
 rt.def("/datum/hud/proc/update_parallax_motionblur", function update_parallax_motionblur(f: Frame, C: Value, animatedir: Value, new_parallax_movedir: Value, newtransform: Value) {
-	let thing: Value = null, L: Value = null, newstate: Value = null, _T: Value = null;
+	let thing: Value = null;
+	let L: Value = null;
+	let newstate: Value = null;
+	let _T: Value = null;
 	C.parallax_animate_timer = 0;
 	for (thing of each(C.parallax_layers)) {
 		L = thing;
@@ -191,7 +191,13 @@ rt.def("/datum/hud/proc/update_parallax_motionblur", function update_parallax_mo
 
 // parallax.dm:175
 rt.def("/datum/hud/proc/update_parallax", function* update_parallax(f: Frame) {
-	let areaobj: Value = null, force: Value = null, last_delay: Value = null, thing: Value = null, L: Value = null, change_x: Value = null, change_y: Value = null;
+	let areaobj: Value = null;
+	let force: Value = null;
+	let last_delay: Value = null;
+	let thing: Value = null;
+	let L: Value = null;
+	let change_x: Value = null;
+	let change_y: Value = null;
 	let C: Value = this.mymob.client;
 	let posobj: Value = rt.getStep(f, C.eye, 0);
 	// The eye can be off the map for a moment (a brain's Login while its head is still being placed): 2017 tg read
@@ -246,7 +252,8 @@ rt.def("/datum/hud/proc/update_parallax", function* update_parallax(f: Frame) {
 
 // parallax.dm:226
 rt.def("/atom/movable/proc/update_parallax_contents", function* update_parallax_contents(f: Frame) {
-	let thing: Value = null, M: Value = null;
+	let thing: Value = null;
+	let M: Value = null;
 	if (!rt.length(this.client_mobs_in_contents)) return f.dot;
 	for (thing of each(this.client_mobs_in_contents)) {
 		if ((M = thing) && M.client && M.hud_used && rt.length(M.client.parallax_layers)) {
@@ -288,7 +295,9 @@ rt.def("/obj/screen/parallax_layer/proc/Initialize", function Initialize(f: Fram
 
 // parallax.dm:256
 rt.def("/obj/screen/parallax_layer/proc/update_o", function update_o(f: Frame, view: Value) {
-	let x: Value = null, y: Value = null, texture_overlay: Value = null;
+	let x: Value = null;
+	let y: Value = null;
+	let texture_overlay: Value = null;
 	let $e: any;
 	if (!view) {
 		view = rt.world().view;

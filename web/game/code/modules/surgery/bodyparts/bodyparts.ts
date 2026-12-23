@@ -246,7 +246,9 @@ rt.def("/obj/item/bodypart/proc/change_bodypart_status", function* change_bodypa
 
 // bodyparts.dm:210
 rt.def("/obj/item/bodypart/proc/update_limb", function update_limb(f: Frame, dropping_limb: Value, source: Value) {
-	let C: Value = null, H: Value = null, S: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let S: Value = null;
 	if (source) {
 		C = source;
 		if (!this.original_owner) {
@@ -310,7 +312,8 @@ rt.def("/obj/item/bodypart/proc/update_limb", function update_limb(f: Frame, dro
 
 // bodyparts.dm:273
 rt.def("/obj/item/bodypart/proc/update_icon_dropped", function update_icon_dropped(f: Frame) {
-	let standing: Value = null, I: Value = null;
+	let standing: Value = null;
+	let I: Value = null;
 	this.cut_overlays();
 	if (!rt.len(f, (standing = this.get_limb_icon(1)))) {
 		this.icon_state = rt.initial(f, this, "icon_state");
@@ -326,7 +329,8 @@ rt.def("/obj/item/bodypart/proc/update_icon_dropped", function update_icon_dropp
 
 // bodyparts.dm:285
 rt.def("/obj/item/bodypart/proc/get_limb_icon", function get_limb_icon(f: Frame, dropped: Value) {
-	let limb: Value = null, draw_color: Value = null;
+	let limb: Value = null;
+	let draw_color: Value = null;
 	this.icon_state = "";
 	f.dot = list();
 	let image_dir: Value = 0;

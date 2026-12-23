@@ -74,18 +74,9 @@ rt.def("/obj/item/clothing/accessory/proc/detach", function detach(f: Frame, U: 
 
 // accessories.dm:68
 rt.def("/obj/item/clothing/accessory/proc/AltClick", function AltClick(f: Frame) {
-	let $2: any;
 	if (!rt.initial(f, this, "above_suit")) return f.dot;
 	this.above_suit = (!this.above_suit ? 1 : 0);
-	let $0: any = f.usr;
-	let $1: any = this;
-	if (this.above_suit) {
-
-		$2 = "above";
-	} else {
-		$2 = "below";
-	}
-	to_chat($0, fmt("＄！ will be worn ＀ your suit.", [$1, $2]));
+	to_chat(f.usr, fmt("＄！ will be worn ＀ your suit.", [this, this.above_suit ? "above" : "below"]));
 	return f.dot;
 });
 
@@ -118,7 +109,9 @@ rt.def("/obj/item/clothing/accessory/medal/proc/<init>", function _init_(f: Fram
 
 // accessories.dm:110
 rt.def("/obj/item/clothing/accessory/medal/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let U: Value = null, delay: Value = null, input: Value = null;
+	let U: Value = null;
+	let delay: Value = null;
+	let input: Value = null;
 	if (rt.istype(M, T("/mob/living/carbon/human")) && user.a_intent == "help") {
 		if (M.wear_suit) {
 			if (rt.bitAnd(M.wear_suit.flags_inv, 4)) {

@@ -19,7 +19,9 @@ rt.type(7562, "/obj/item/weapon/bucket_sensor", "/obj/item/weapon", {
 
 // construction.dm:17
 rt.def("/obj/item/weapon/bucket_sensor/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, A: Value = null, t: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let t: Value = null;
 	yield* parent_proc();
 	if (rt.istype(W, T("/obj/item/bodypart/l_arm/robot")) || rt.istype(W, T("/obj/item/bodypart/r_arm/robot"))) {
 		if (!(yield* user.temporarilyRemoveItemFromInventory(W))) {
@@ -56,7 +58,12 @@ rt.type(7563, "/obj/item/weapon/ed209_assembly", "/obj/item/weapon", {
 
 // construction.dm:49
 rt.def("/obj/item/weapon/ed209_assembly/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let t: Value = null, newcolor: Value = null, WT: Value = null, coil: Value = null, newname: Value = null, _T: Value = null;
+	let t: Value = null;
+	let newcolor: Value = null;
+	let WT: Value = null;
+	let coil: Value = null;
+	let newname: Value = null;
+	let _T: Value = null;
 	yield* parent_proc();
 	if (rt.istype(W, T("/obj/item/weapon/pen"))) {
 		if (!(t = (yield* stripped_input(user, "Enter new robot name", this.name, this.created_name, 42)))) {
@@ -257,7 +264,8 @@ rt.type(7564, "/obj/item/weapon/toolbox_tiles", "/obj/item/weapon", {
 
 // construction.dm:238
 rt.def("/obj/item/weapon/toolbox_tiles/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let B: Value = null, t: Value = null;
+	let B: Value = null;
+	let t: Value = null;
 	yield* parent_proc();
 	if (rt.istype(W, T("/obj/item/device/assembly/prox_sensor"))) {
 		yield* qdel(W);
@@ -293,7 +301,9 @@ rt.type(7565, "/obj/item/weapon/toolbox_tiles_sensor", "/obj/item/weapon", {
 
 // construction.dm:257
 rt.def("/obj/item/weapon/toolbox_tiles_sensor/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, A: Value = null, t: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let t: Value = null;
 	yield* parent_proc();
 	if (rt.istype(W, T("/obj/item/bodypart/l_arm/robot")) || rt.istype(W, T("/obj/item/bodypart/r_arm/robot"))) {
 		yield* qdel(W);
@@ -377,7 +387,9 @@ rt.def("/obj/item/weapon/storage/firstaid/proc/attackby", function* attackby(f: 
 
 // construction.dm:318
 rt.def("/obj/item/weapon/firstaid_arm_assembly/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let t: Value = null, _T: Value = null, S: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	yield* parent_proc();
 	if (rt.istype(W, T("/obj/item/weapon/pen"))) {
 		if (!(t = (yield* stripped_input(user, "Enter new robot name", this.name, this.created_name, 42)))) {
@@ -453,7 +465,9 @@ rt.type(7567, "/obj/item/weapon/secbot_assembly", "/obj/item/weapon", {
 
 // construction.dm:384
 rt.def("/obj/item/weapon/secbot_assembly/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WT: Value = null, S: Value = null, t: Value = null;
+	let WT: Value = null;
+	let S: Value = null;
+	let t: Value = null;
 	yield* parent_proc();
 	if (rt.istype(I, T("/obj/item/weapon/weldingtool"))) {
 		if (!this.build_step) {

@@ -42,7 +42,8 @@ rt.def("/obj/effect/acid/proc/Destroy", function* Destroy(f: Frame) {
 
 // alien_acid.dm:45
 rt.def("/obj/effect/acid/proc/process", function* process(f: Frame) {
-	let O: Value = null, acid_used: Value = null;
+	let O: Value = null;
+	let acid_used: Value = null;
 	f.dot = 1;
 	if (!this.target) {
 		yield* qdel(this);

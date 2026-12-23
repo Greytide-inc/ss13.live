@@ -39,7 +39,9 @@ rt.def("/obj/structure/flora/ash/proc/New", function* New(f: Frame) {
 
 // ash_flora.dm:33
 rt.def("/obj/structure/flora/ash/proc/harvest", function* harvest(f: Frame, user: Value, no_drop: Value) {
-	let rand_harvested: Value = null, msg: Value = null, i: Value = null;
+	let rand_harvested: Value = null;
+	let msg: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (this.harvested) {
 		return 0;
@@ -125,7 +127,8 @@ rt.type(12516, "/obj/structure/flora/ash/cacti", "/obj/structure/flora/ash", {
 
 // ash_flora.dm:141
 rt.def("/obj/structure/flora/ash/cacti/proc/Crossed", function* Crossed(f: Frame, AM: Value) {
-	let H: Value = null, O: Value = null;
+	let H: Value = null;
+	let O: Value = null;
 	if (!(rt.istype(AM, T("/mob/living/carbon/human")) && this.has_gravity(this.loc) && prob(70))) return f.dot;
 	if (!(!(H = AM).shoes && !H.lying)) return f.dot;
 	let picked_def_zone: Value = pick("l_leg", "r_leg");

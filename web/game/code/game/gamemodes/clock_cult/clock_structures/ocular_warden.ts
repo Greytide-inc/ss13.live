@@ -50,15 +50,8 @@ rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/Destroy", funct
 
 // ocular_warden.dm:29
 rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any;
 	parent_proc();
-	let $0: any = user;
-	if (this.target) {
-		$1 = `<b>It's fixated on ${this.target}!</b>`;
-	} else {
-		$1 = "Its gaze is wandering aimlessly.";
-	}
-	to_chat($0, `<span class='brass'>${$1}</span>`);
+	to_chat(user, `<span class='brass'>${this.target ? `<b>It's fixated on ${this.target}!</b>` : "Its gaze is wandering aimlessly."}</span>`);
 	return f.dot;
 }, false);
 
@@ -98,8 +91,11 @@ rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/ratvar_act", fu
 
 // ocular_warden.dm:58
 rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/process", function* process(f: Frame) {
-	let L: Value = null, R: Value = null, M: Value = null;
-	let $0: any, $1: any, $2: any;
+	let L: Value = null;
+	let R: Value = null;
+	let M: Value = null;
+	let target: Value = null;
+	let $1: any;
 	if (!this.anchored) {
 		this.lose_target();
 		return f.dot;
@@ -123,13 +119,12 @@ rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/process", funct
 					} else {
 						L.playsound_local(null, rt.rsc("sound/machines/clockcult/ocularwarden-dot2.ogg"), 50, 1);
 					}
-					$0 = L;
 					if (!iscultist(L)) {
 						$1 = this.damage_per_tick;
 					} else {
 						$1 = this.damage_per_tick * 2;
 					}
-					yield* $0.adjustFireLoss($1 * this.get_efficiency_mod());
+					yield* L.adjustFireLoss($1 * this.get_efficiency_mod());
 					if (GLOB.ratvar_awakens && L) {
 						yield* L.adjust_fire_stacks(this.damage_per_tick);
 						yield* L.IgniteMob();
@@ -148,14 +143,8 @@ rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/process", funct
 		playsound(this, rt.rsc("sound/machines/clockcult/ocularwarden-target.ogg"), 50, 1);
 		this.visible_message(`<span class='warning'>${this} swivels to face ${this.target}!</span>`);
 		if (rt.istype(this.target, T("/mob/living"))) {
-			$0 = (L = this.target);
-			$1 = this;
-			if (GLOB.ratvar_awakens) {
-				$2 = "melts you alive";
-			} else {
-				$2 = "burns you";
-			}
-			to_chat($0, `<span class='heavy_brass'>"I SEE YOU!"</span>\n<span class='userdanger'>${$1}'s gaze ${$2}!</span>`);
+			target = (L = this.target);
+			to_chat(target, `<span class='heavy_brass'>"I SEE YOU!"</span>\n<span class='userdanger'>${this}'s gaze ${GLOB.ratvar_awakens ? "melts you alive" : "burns you"}!</span>`);
 		} else if (rt.istype(this.target, T("/obj/mecha"))) {
 			to_chat((M = this.target).occupant, "<span class='heavy_brass'>\"I SEE YOU!\"</span>");
 		}
@@ -172,7 +161,12 @@ rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/process", funct
 
 // ocular_warden.dm:108
 rt.def("/obj/structure/destructible/clockwork/ocular_warden/proc/acquire_nearby_targets", function* acquire_nearby_targets(f: Frame) {
-	let L: Value = null, B: Value = null, BI: Value = null, H: Value = null, N: Value = null, M: Value = null;
+	let L: Value = null;
+	let B: Value = null;
+	let BI: Value = null;
+	let H: Value = null;
+	let N: Value = null;
+	let M: Value = null;
 	f.dot = list();
 	for (L of each(viewers(this.sight_range, this), T("/mob/living"))) {
 		if (B = L.bible_check()) {

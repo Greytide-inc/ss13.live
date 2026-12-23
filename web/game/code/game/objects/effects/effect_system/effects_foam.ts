@@ -56,7 +56,9 @@ rt.def("/obj/effect/particle_effect/foam/proc/kill_foam", function* kill_foam(f:
 
 // effects_foam.dm:65
 rt.def("/obj/effect/particle_effect/foam/proc/process", function* process(f: Frame) {
-	let O: Value = null, _T: Value = null, L: Value = null;
+	let O: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
 	this.lifetime--;
 	if (this.lifetime < 1) {
 		yield* this.kill_foam();
@@ -120,7 +122,10 @@ rt.def("/obj/effect/particle_effect/foam/proc/Crossed", function* Crossed(f: Fra
 
 // effects_foam.dm:114
 rt.def("/obj/effect/particle_effect/foam/proc/spread_foam", function* spread_foam(f: Frame) {
-	let _T: Value = null, foundfoam: Value = null, L: Value = null, F: Value = null;
+	let _T: Value = null;
+	let foundfoam: Value = null;
+	let L: Value = null;
+	let F: Value = null;
 	let t_loc: Value = rt.getStep(f, this, 0);
 	for (_T of each(t_loc.GetAtmosAdjacentTurfs(), T("/turf"))) {
 		if (foundfoam = rt.locateIn(f, T("/obj/effect/particle_effect/foam"), _T)) {
@@ -204,7 +209,9 @@ rt.def("/datum/effect_system/foam_spread/metal/proc/set_up", function* set_up(f:
 
 // effects_foam.dm:180
 rt.def("/datum/effect_system/foam_spread/proc/start", function* start(f: Frame) {
-	let foundfoam: Value = null, F: Value = null, foamcolor: Value = null;
+	let foundfoam: Value = null;
+	let F: Value = null;
+	let foamcolor: Value = null;
 	if (foundfoam = rt.locateIn(f, T("/obj/effect/particle_effect/foam"), this.location)) {
 		foundfoam.amount += this.amount;
 	} else {
@@ -297,7 +304,14 @@ rt.type(12706, "/obj/structure/foamedmetal/resin", "/obj/structure/foamedmetal",
 
 // effects_foam.dm:255
 rt.def("/obj/structure/foamedmetal/resin/proc/Initialize", function* Initialize(f: Frame) {
-	let O: Value = null, G: Value = null, H: Value = null, G_gases: Value = null, I: Value = null, U: Value = null, L: Value = null, Item: Value = null;
+	let O: Value = null;
+	let G: Value = null;
+	let H: Value = null;
+	let G_gases: Value = null;
+	let I: Value = null;
+	let U: Value = null;
+	let L: Value = null;
+	let Item: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!rt.istype(this.loc, T("/turf/open"))) return f.dot;
 	if ((O = this.loc).air) {

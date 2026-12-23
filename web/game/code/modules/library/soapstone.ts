@@ -33,8 +33,8 @@ rt.def("/obj/item/soapstone/proc/examine", function examine(f: Frame, user: Valu
 
 // soapstone.dm:22
 rt.def("/obj/item/soapstone/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let message: Value = null, M: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let message: Value = null;
+	let M: Value = null;
 	let _T: Value = rt.getStep(f, target, 0);
 	if (!proximity) {
 		return f.dot;
@@ -52,15 +52,7 @@ rt.def("/obj/item/soapstone/proc/afterattack", function* afterattack(f: Frame, t
 		user.visible_message(`<span class='notice'>${user} starts erasing ${existing_message}.</span>`, `<span class='notice'>You start erasing ${existing_message}.</span>`, "<span class='italics'>You hear a chipping sound.</span>");
 		playsound(this.loc, rt.rsc("sound/items/gavel.ogg"), 50, 1, -1);
 		if (yield* do_after(user, this.tool_speed, { target: existing_message })) {
-			$0 = user;
-			$1 = `<span class='notice'>${user} erases ${existing_message}.</span>`;
-			$2 = existing_message;
-			if (existing_message.creator_key == user.ckey) {
-				$3 = ", refunding a use";
-			} else {
-				$3 = "";
-			}
-			$0.visible_message($1, `<span class='notice'>You erase ${$2}${$3}.</span>`);
+			user.visible_message(`<span class='notice'>${user} erases ${existing_message}.</span>`, `<span class='notice'>You erase ${existing_message}${(existing_message.creator_key == user.ckey) ? ", refunding a use" : ""}.</span>`);
 			existing_message.persists = 0;
 			yield* qdel(existing_message);
 			playsound(this.loc, rt.rsc("sound/items/gavel.ogg"), 50, 1, -1);

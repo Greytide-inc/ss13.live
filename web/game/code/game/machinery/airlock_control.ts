@@ -48,9 +48,7 @@ rt.def("/obj/machinery/door/airlock/proc/send_status", function* send_status(f: 
 	(signal = (yield* new_(T("/datum/signal")))).transmission_method = 1;
 	rt.setAt(signal.data, "tag", this.id_tag);
 	rt.setAt(signal.data, "timestamp", rt.worldTime(f));
-	let $0: any = signal.data;
-	let $1: any = "door_status";
-	rt.setAt($0, $1, this.density ? "closed" : "open");
+	rt.setAt(signal.data, "door_status", this.density ? "closed" : "open");
 	rt.setAt(signal.data, "lock_status", this.locked ? "locked" : "unlocked");
 	yield* this.radio_connection.post_signal(this, signal, { range: 5, filter: GLOB.RADIO_AIRLOCK });
 	return f.dot;
@@ -131,7 +129,9 @@ rt.def("/obj/machinery/airlock_sensor/proc/attack_hand", function* attack_hand(f
 
 // airlock_control.dm:124
 rt.def("/obj/machinery/airlock_sensor/proc/process", function* process(f: Frame) {
-	let signal: Value = null, air_sample: Value = null, pressure: Value = null;
+	let signal: Value = null;
+	let air_sample: Value = null;
+	let pressure: Value = null;
 	if (this.on) {
 		(signal = (yield* new_(T("/datum/signal")))).transmission_method = 1;
 		rt.setAt(signal.data, "tag", this.id_tag);

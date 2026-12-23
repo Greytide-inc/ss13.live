@@ -19,8 +19,29 @@ rt.def("/client/proc/cmd_mass_modify_object_variables", function* cmd_mass_modif
 
 // massmodvar.dm:18
 rt.def("/client/proc/massmodify_variables", function* massmodify_variables(f: Frame, O: Value, var_name: Value, method: Value) {
-	let names: Value = null, V: Value = null, _default: Value = null, prompt: Value = null, dir_text: Value = null, _class: Value = null, items: Value = null, thing: Value = null, D: Value = null, varsvars: Value = null, pre_processing: Value = null, unique: Value = null, V_12: Value = null, items_12: Value = null, thing_13: Value = null, D_14: Value = null, V_15: Value = null, many: Value = null, type: Value = null, items_11: Value = null, thing_12: Value = null, D_13: Value = null, count: Value = null;
-	let $e: any;
+	let names: Value = null;
+	let V: Value = null;
+	let _default: Value = null;
+	let prompt: Value = null;
+	let dir_text: Value = null;
+	let _class: Value = null;
+	let items: Value = null;
+	let thing: Value = null;
+	let D: Value = null;
+	let varsvars: Value = null;
+	let pre_processing: Value = null;
+	let unique: Value = null;
+	let V_12: Value = null;
+	let items_12: Value = null;
+	let thing_13: Value = null;
+	let D_14: Value = null;
+	let V_15: Value = null;
+	let many: Value = null;
+	let type: Value = null;
+	let items_11: Value = null;
+	let thing_12: Value = null;
+	let D_13: Value = null;
+	let count: Value = null;
 	var_name ??= "";
 	method ??= 0;
 	if (!check_rights(1024)) {
@@ -229,7 +250,8 @@ rt.def("/client/proc/massmodify_variables", function* massmodify_variables(f: Fr
 
 // massmodvar.dm:202
 rt.def("/proc/get_all_of_type", function* get_all_of_type(f: Frame, _T: Value, subtypes: Value) {
-	let typecache: Value = null, thing: Value = null;
+	let typecache: Value = null;
+	let thing: Value = null;
 	let $e: any;
 	subtypes ??= 1;
 	rt.setAt((typecache = list()), _T, 1);

@@ -6,7 +6,9 @@
 export const MOUSE_PROCS = new Set(["MouseDown", "MouseUp", "MouseDrop", "MouseDrag", "MouseMove", "MouseEntered", "MouseExited", "MouseWheel"]);
 /** The longest text a player sends in one go: tg's longest input is a book page (MAX_BOOK_MESSAGE_LEN, 9216). */
 export const MAX_TEXT = 16384;
-const MAX_NAME = 128, MAX_PARAMS = 1024, MAX_COORD = 100000;
+const MAX_NAME = 128,
+	MAX_PARAMS = 1024,
+	MAX_COORD = 100000;
 
 type Rec = Record<string, unknown>;
 const str = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
@@ -29,9 +31,26 @@ const CHECKS: Record<string, (m: Rec) => boolean> = {
 	topic: (m) => str(m.href, MAX_TEXT),
 	winclose: (m) => str(m.name, MAX_NAME),
 	click: clickOk,
-	menu: (m) => (m.one === undefined || id(m.one)) && coord(m.x) && coord(m.y) && coord(m.sx) && coord(m.sy) && typeof m.click === "object" && m.click !== null && !Array.isArray(m.click) && clickOk(m.click as Rec),
+	menu: (m) =>
+		(m.one === undefined || id(m.one)) &&
+		coord(m.x) &&
+		coord(m.y) &&
+		coord(m.sx) &&
+		coord(m.sy) &&
+		typeof m.click === "object" &&
+		m.click !== null &&
+		!Array.isArray(m.click) &&
+		clickOk(m.click as Rec),
 	menupick: (m) => id(m.id) && id(m.a) && id(m.v),
-	mouse: (m) => typeof m.proc === "string" && MOUSE_PROCS.has(m.proc) && clickOk(m) && (m.over === undefined || idOrNull(m.over)) && coord(m.ox) && coord(m.oy) && coord(m.dx) && coord(m.dy),
+	mouse: (m) =>
+		typeof m.proc === "string" &&
+		MOUSE_PROCS.has(m.proc) &&
+		clickOk(m) &&
+		(m.over === undefined || idOrNull(m.over)) &&
+		coord(m.ox) &&
+		coord(m.oy) &&
+		coord(m.dx) &&
+		coord(m.dy),
 	resync: () => true,
 	bugstate: () => true,
 };

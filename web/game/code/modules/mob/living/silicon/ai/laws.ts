@@ -15,7 +15,8 @@ rt.def("/mob/living/silicon/ai/proc/show_laws_verb", function* show_laws_verb(f:
 
 // laws.dm:13
 rt.def("/mob/living/silicon/ai/proc/show_laws", function* show_laws(f: Frame, everyone: Value) {
-	let who: Value = null, R: Value = null;
+	let who: Value = null;
+	let R: Value = null;
 	everyone ??= 0;
 	if (everyone) {
 		who = rt.world();

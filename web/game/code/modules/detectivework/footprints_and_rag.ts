@@ -33,7 +33,8 @@ rt.def("/obj/item/weapon/reagent_containers/glass/rag/proc/suicide_act", functio
 
 // footprints_and_rag.dm:27
 rt.def("/obj/item/weapon/reagent_containers/glass/rag/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let C: Value = null, reagentlist: Value = null;
+	let C: Value = null;
+	let reagentlist: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}

@@ -6,7 +6,6 @@ const { T } = rt;
 
 rt.type(10733, "/obj/machinery/telecomms/receiver", "/obj/machinery/telecomms", {
 	anchored: 1,
-	machinetype: 1,
 	name: "subspace receiver",
 	icon_state: "broadcast receiver",
 	desc: "This machine has a dish-like shape and green lights. It is designed to detect and process subspace radio activity.",
@@ -37,7 +36,9 @@ rt.def("/obj/machinery/telecomms/receiver/proc/receive_signal", function* receiv
 
 // receiver.dm:42
 rt.def("/obj/machinery/telecomms/receiver/proc/check_receive_level", function check_receive_level(f: Frame, signal: Value) {
-	let H: Value = null, connected_levels: Value = null, R: Value = null;
+	let H: Value = null;
+	let connected_levels: Value = null;
+	let R: Value = null;
 	if (rt.index(signal.data, "level") != this.listening_level) {
 		for (H of each(this.links, T("/obj/machinery/telecomms/hub"))) {
 			connected_levels = list();

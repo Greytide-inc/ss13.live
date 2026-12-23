@@ -19,7 +19,9 @@ rt.type(9439, "/obj/item/organ", "/obj/item", {
 
 // organ_internal.dm:16
 rt.def("/obj/item/organ/proc/Insert", function* Insert(f: Frame, M: Value, special: Value, drop_if_replaced: Value) {
-	let replaced: Value = null, X: Value = null, A: Value = null;
+	let replaced: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	special ??= 0;
 	drop_if_replaced ??= 1;
 	if (!rt.istype(M, T("/mob/living/carbon")) || this.owner == M) {
@@ -45,7 +47,8 @@ rt.def("/obj/item/organ/proc/Insert", function* Insert(f: Frame, M: Value, speci
 
 // organ_internal.dm:39
 rt.def("/obj/item/organ/proc/Remove", function* Remove(f: Frame, M: Value, special: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	special ??= 0;
 	this.owner = null;
 	if (M) {
@@ -107,7 +110,8 @@ rt.def("/obj/item/organ/proc/Destroy", function* Destroy(f: Frame) {
 
 // organ_internal.dm:87
 rt.def("/obj/item/organ/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let H: Value = null, S: Value = null;
+	let H: Value = null;
+	let S: Value = null;
 	if (M == user && rt.istype(user, T("/mob/living/carbon/human"))) {
 		H = user;
 		if (this.status == ORGAN_ORGANIC) {
@@ -126,7 +130,11 @@ rt.def("/obj/item/organ/proc/attack", function* attack(f: Frame, M: Value, user:
 
 // organ_internal.dm:111
 rt.def("/mob/living/carbon/proc/regenerate_organs", function* regenerate_organs(f: Frame) {
-	let L: Value = null, H: Value = null, _T: Value = null, E: Value = null, ears: Value = null;
+	let L: Value = null;
+	let H: Value = null;
+	let _T: Value = null;
+	let E: Value = null;
+	let ears: Value = null;
 	let breathes: Value = 1;
 	let blooded: Value = 1;
 	if (this.dna && this.dna.species) {

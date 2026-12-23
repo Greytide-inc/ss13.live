@@ -43,41 +43,41 @@ rt.def("/obj/structure/disposalconstruct/proc/update_icon", function update_icon
 	let flip: Value = turn(this.dir, 180);
 	let left: Value = turn(this.dir, 90);
 	let right: Value = turn(this.dir, -90);
-	let $0: any = this.ptype;
-	if ($0 === DISP_PIPE_STRAIGHT) {
+	let ptype: any = this.ptype;
+	if (ptype === DISP_PIPE_STRAIGHT) {
 		this.base_state = "pipe-s";
 		this.dpdir = rt.bitOr(this.dir, flip);
-	} else if ($0 === DISP_PIPE_BENT) {
+	} else if (ptype === DISP_PIPE_BENT) {
 		this.base_state = "pipe-c";
 		this.dpdir = rt.bitOr(this.dir, right);
-	} else if ($0 === DISP_JUNCTION) {
+	} else if (ptype === DISP_JUNCTION) {
 		this.base_state = "pipe-j1";
 		this.dpdir = rt.bitOr(rt.bitOr(this.dir, right), flip);
-	} else if ($0 === DISP_JUNCTION_FLIP) {
+	} else if (ptype === DISP_JUNCTION_FLIP) {
 		this.base_state = "pipe-j2";
 		this.dpdir = rt.bitOr(rt.bitOr(this.dir, left), flip);
-	} else if ($0 === DISP_YJUNCTION) {
+	} else if (ptype === DISP_YJUNCTION) {
 		this.base_state = "pipe-y";
 		this.dpdir = rt.bitOr(rt.bitOr(this.dir, left), right);
-	} else if ($0 === DISP_END_TRUNK) {
+	} else if (ptype === DISP_END_TRUNK) {
 		this.base_state = "pipe-t";
 		this.dpdir = this.dir;
-	} else if ($0 === DISP_END_BIN) {
+	} else if (ptype === DISP_END_BIN) {
 		if (this.anchored) {
 			this.base_state = "disposal";
 		} else {
 			this.base_state = "condisposal";
 		}
-	} else if ($0 === DISP_END_OUTLET) {
+	} else if (ptype === DISP_END_OUTLET) {
 		this.base_state = "outlet";
 		this.dpdir = this.dir;
-	} else if ($0 === DISP_END_CHUTE) {
+	} else if (ptype === DISP_END_CHUTE) {
 		this.base_state = "intake";
 		this.dpdir = this.dir;
-	} else if ($0 === DISP_SORTJUNCTION) {
+	} else if (ptype === DISP_SORTJUNCTION) {
 		this.base_state = "pipe-j1s";
 		this.dpdir = rt.bitOr(rt.bitOr(this.dir, right), flip);
-	} else if ($0 === DISP_SORTJUNCTION_FLIP) {
+	} else if (ptype === DISP_SORTJUNCTION_FLIP) {
 		this.base_state = "pipe-j2s";
 		this.dpdir = rt.bitOr(rt.bitOr(this.dir, left), flip);
 	}
@@ -171,7 +171,14 @@ rt.def("/obj/structure/disposalconstruct/proc/dpipetype", function dpipetype(f: 
 
 // disposal-construction.dm:171
 rt.def("/obj/structure/disposalconstruct/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let _T: Value = null, pdir: Value = null, W: Value = null, pipetype: Value = null, _P: Value = null, SortP: Value = null, B: Value = null, _P_5: Value = null;
+	let _T: Value = null;
+	let pdir: Value = null;
+	let W: Value = null;
+	let pipetype: Value = null;
+	let _P: Value = null;
+	let SortP: Value = null;
+	let B: Value = null;
+	let _P_5: Value = null;
 	let nicetype: Value = "pipe";
 	let ispipe: Value = this.is_pipe();
 	yield* this.add_fingerprint(user);

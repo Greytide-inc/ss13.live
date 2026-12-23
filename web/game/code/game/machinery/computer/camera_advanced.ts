@@ -55,7 +55,8 @@ rt.def("/obj/machinery/computer/camera_advanced/proc/GrantActions", function* Gr
 
 // camera_advanced.dm:32
 rt.def("/obj/machinery/computer/camera_advanced/proc/remove_eye_control", function* remove_eye_control(f: Frame, user: Value) {
-	let V: Value = null, A: Value = null;
+	let V: Value = null;
+	let A: Value = null;
 	if (!user) {
 		return f.dot;
 	}
@@ -101,7 +102,8 @@ rt.def("/obj/machinery/computer/camera_advanced/proc/on_unset_machine", function
 
 // camera_advanced.dm:64
 rt.def("/obj/machinery/computer/camera_advanced/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let camera_location: Value = null, C: Value = null;
+	let camera_location: Value = null;
+	let C: Value = null;
 	if (this.current_user) {
 		to_chat(user, "The console is already in use!");
 		return f.dot;
@@ -265,8 +267,9 @@ rt.type(122, "/datum/action/innate/camera_jump", "/datum/action/innate", {
 
 // camera_advanced.dm:190
 rt.def("/datum/action/innate/camera_jump/proc/Activate", function* Activate(f: Frame) {
-	let cam: Value = null, netcam: Value = null, tempnetwork: Value = null;
-	let $e: any;
+	let cam: Value = null;
+	let netcam: Value = null;
+	let tempnetwork: Value = null;
 	if (!this.target || !rt.istype(this.target, T("/mob/living"))) {
 		return f.dot;
 	}

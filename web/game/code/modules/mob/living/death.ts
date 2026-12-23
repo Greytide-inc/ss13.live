@@ -50,7 +50,10 @@ rt.def("/mob/living/proc/spawn_dust", function* spawn_dust(f: Frame, just_ash: V
 
 // death.dm:48
 rt.def("/mob/living/proc/death", function* death(f: Frame, gibbed: Value) {
-	let I: Value = null, rendered: Value = null, s: Value = null, S: Value = null;
+	let I: Value = null;
+	let rendered: Value = null;
+	let s: Value = null;
+	let S: Value = null;
 	this.stat = 2;
 	yield* this.set_typing_indicator(0);
 	yield* this.unset_machine();

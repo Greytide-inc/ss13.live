@@ -136,7 +136,8 @@ rt.def("/obj/structure/mirror/magic/proc/<init>", function _init_(f: Frame) {
 
 // mirror.dm:97
 rt.def("/obj/structure/mirror/magic/proc/New", function* New(f: Frame) {
-	let speciestype: Value = null, S: Value = null;
+	let speciestype: Value = null;
+	let S: Value = null;
 	if (!rt.len(f, this.choosable_races)) {
 		for (speciestype of each(typesof(T("/datum/species")) - T("/datum/species"))) {
 			if (!rt.isIn(f, (S = (yield* new_(speciestype))).id, this.races_blacklist)) {
@@ -161,7 +162,8 @@ rt.type(12809, "/obj/structure/mirror/magic/badmin", "/obj/structure/mirror/magi
 
 // mirror.dm:109
 rt.def("/obj/structure/mirror/magic/badmin/proc/New", function* New(f: Frame) {
-	let speciestype: Value = null, S: Value = null;
+	let speciestype: Value = null;
+	let S: Value = null;
 	for (speciestype of each(typesof(T("/datum/species")) - T("/datum/species"))) {
 		this.choosable_races += (S = (yield* new_(speciestype))).id;
 	}
@@ -171,7 +173,16 @@ rt.def("/obj/structure/mirror/magic/badmin/proc/New", function* New(f: Frame) {
 
 // mirror.dm:115
 rt.def("/obj/structure/mirror/magic/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let newname: Value = null, newrace: Value = null, racechoice: Value = null, new_s_tone: Value = null, new_mutantcolor: Value = null, temp_hsv: Value = null, hairchoice: Value = null, new_hair_color: Value = null, new_face_color: Value = null, new_eye_color: Value = null;
+	let newname: Value = null;
+	let newrace: Value = null;
+	let racechoice: Value = null;
+	let new_s_tone: Value = null;
+	let new_mutantcolor: Value = null;
+	let temp_hsv: Value = null;
+	let hairchoice: Value = null;
+	let new_hair_color: Value = null;
+	let new_face_color: Value = null;
+	let new_eye_color: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}

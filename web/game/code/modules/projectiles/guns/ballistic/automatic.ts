@@ -24,7 +24,6 @@ rt.def("/obj/item/weapon/gun/ballistic/automatic/proc/<init>", function _init_(f
 
 // automatic.dm:22
 rt.def("/obj/item/weapon/gun/ballistic/automatic/proc/update_icon", function update_icon(f: Frame) {
-	let $1: any;
 	parent_proc();
 	this.cut_overlays();
 	if (!this.select) {
@@ -34,12 +33,7 @@ rt.def("/obj/item/weapon/gun/ballistic/automatic/proc/update_icon", function upd
 		this.add_overlay(`${rt.initial(f, this, "icon_state")}burst`);
 	}
 	let $0: any = rt.initial(f, this, "icon_state");
-	if (this.magazine) {
-		$1 = `-${this.magazine.max_ammo}`;
-	} else {
-		$1 = "";
-	}
-	this.icon_state = `${$0}${$1}${this.chambered ? "" : "-e"}${this.suppressed ? "-suppressed" : ""}`;
+	this.icon_state = `${$0}${this.magazine ? `-${this.magazine.max_ammo}` : ""}${this.chambered ? "" : "-e"}${this.suppressed ? "-suppressed" : ""}`;
 	return f.dot;
 });
 
@@ -82,7 +76,8 @@ rt.def("/obj/item/weapon/gun/ballistic/automatic/proc/ui_action_click", function
 
 // automatic.dm:60
 rt.def("/obj/item/weapon/gun/ballistic/automatic/proc/burst_select", function* burst_select(f: Frame) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	let user: Value = f.usr;
 	this.select = (!this.select ? 1 : 0);
 	if (!this.select) {
@@ -349,8 +344,7 @@ rt.type(5231, "/obj/item/weapon/gun/ballistic/automatic/l6_saw", "/obj/item/weap
 // automatic.dm:299
 rt.def("/obj/item/weapon/gun/ballistic/automatic/l6_saw/proc/attack_self", function attack_self(f: Frame, user: Value) {
 	this.cover_open = (!this.cover_open ? 1 : 0);
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You ${this.cover_open ? "open" : "close"} ${this}'s cover.</span>`);
+	to_chat(user, `<span class='notice'>You ${this.cover_open ? "open" : "close"} ${this}'s cover.</span>`);
 	if (this.cover_open) {
 		playsound(user, rt.rsc("sound/weapons/sawopen.ogg"), 60, 1);
 	} else {
@@ -362,7 +356,8 @@ rt.def("/obj/item/weapon/gun/ballistic/automatic/l6_saw/proc/attack_self", funct
 
 // automatic.dm:309
 rt.def("/obj/item/weapon/gun/ballistic/automatic/l6_saw/proc/update_icon", function update_icon(f: Frame) {
-	let $0: any, $1: any;
+	let $0: any;
+	let $1: any;
 	if (this.cover_open) {
 		$0 = "open";
 	} else {

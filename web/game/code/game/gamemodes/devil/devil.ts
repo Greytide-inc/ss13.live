@@ -6,7 +6,9 @@ const { T } = rt;
 
 // devil.dm:2
 rt.def("/mob/living/proc/check_devil_bane_multiplier", function* check_devil_bane_multiplier(f: Frame, weapon: Value, attacker: Value) {
-	let devilInfo: Value = null, H: Value = null, U: Value = null;
+	let devilInfo: Value = null;
+	let H: Value = null;
+	let U: Value = null;
 	const bane = (devilInfo = this.mind.has_antag_datum(T("/datum/antagonist/devil"))).bane;
 	if (bane === "whiteclothes") {
 		if (rt.istype(attacker, T("/mob/living/carbon/human"))) {

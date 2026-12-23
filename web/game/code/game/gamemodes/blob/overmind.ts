@@ -107,7 +107,10 @@ rt.def("/mob/camera/blob/proc/Life", function* Life(f: Frame) {
 
 // overmind.dm:69
 rt.def("/mob/camera/blob/proc/Destroy", function* Destroy(f: Frame) {
-	let BL: Value = null, B: Value = null, BLO: Value = null, BM: Value = null;
+	let BL: Value = null;
+	let B: Value = null;
+	let BLO: Value = null;
+	let BM: Value = null;
 	for (BL of each(GLOB.blobs)) {
 		if ((B = BL) && B.overmind == this) {
 			B.overmind = null;
@@ -186,7 +189,8 @@ rt.def("/mob/camera/blob/proc/say", function say(f: Frame, message: Value) {
 
 // overmind.dm:124
 rt.def("/mob/camera/blob/proc/blob_talk", function blob_talk(f: Frame, message: Value) {
-	let M: Value = null, link: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	log_say(`${key_name(this)} : ${message}`);
 	if (!(message = trim(copytext(sanitize(message), 1, 1024)))) {
 		return f.dot;
@@ -233,7 +237,8 @@ rt.def("/mob/camera/blob/proc/Stat", function* Stat(f: Frame) {
 
 // overmind.dm:167
 rt.def("/mob/camera/blob/proc/Move", function Move(f: Frame, NewLoc: Value, Dir: Value) {
-	let B: Value = null, A: Value = null;
+	let B: Value = null;
+	let A: Value = null;
 	Dir ??= 0;
 	if (this.placed) {
 		if (B = rt.locateIn(f, T("/obj/structure/blob"), range("3x3", NewLoc))) {

@@ -60,15 +60,8 @@ rt.def("/obj/item/clothing/gloves/space_ninja/proc/Touch", function* Touch(f: Fr
 // gloves.dm:74
 rt.def("/obj/item/clothing/gloves/space_ninja/proc/toggledrain", function toggledrain(f: Frame) {
 	let U: Value = null;
-	let $1: any;
-	let $0: any = (U = this.loc);
-	if (this.candrain) {
-
-		$1 = "disable";
-	} else {
-		$1 = "enable";
-	}
-	to_chat($0, `You <b>${$1}</b> special interaction.`);
+	let target: any = (U = this.loc);
+	to_chat(target, `You <b>${this.candrain ? "disable" : "enable"}</b> special interaction.`);
 	this.candrain = (!this.candrain ? 1 : 0);
 	return f.dot;
 });
@@ -77,7 +70,6 @@ rt.def("/obj/item/clothing/gloves/space_ninja/proc/toggledrain", function toggle
 rt.def("/obj/item/clothing/gloves/space_ninja/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
 	if (!rt.bitAnd(this.flags, NODROP)) return f.dot;
-	let $0: any = user;
-	to_chat($0, `The energy drain mechanism is: <B>${this.candrain ? "active" : "inactive"}</B>.`);
+	to_chat(user, `The energy drain mechanism is: <B>${this.candrain ? "active" : "inactive"}</B>.`);
 	return f.dot;
 }, false);

@@ -68,7 +68,8 @@ rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/process", function* pr
 
 // borghydro.dm:66
 rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/add_reagent", function* add_reagent(f: Frame, reagent: Value) {
-	let RG: Value = null, R: Value = null;
+	let RG: Value = null;
+	let R: Value = null;
 	(rt.modSrcVar(f, "reagent_ids", reagent, rt.bitOr));
 	(RG = (yield* new_(T("/datum/reagents"), 30))).my_atom = this;
 	this.reagent_list += RG;
@@ -79,7 +80,9 @@ rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/add_reagent", function
 
 // borghydro.dm:77
 rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/regenerate_reagents", function* regenerate_reagents(f: Frame) {
-	let R: Value = null, i: Value = null, RG: Value = null;
+	let R: Value = null;
+	let i: Value = null;
+	let RG: Value = null;
 	let $e: any;
 	if (!rt.istype(this.loc, T("/mob/living/silicon/robot"))) return f.dot;
 	if (!((R = this.loc) && R.cell)) return f.dot;
@@ -97,7 +100,10 @@ rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/regenerate_reagents", 
 
 // borghydro.dm:87
 rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let R: Value = null, fraction: Value = null, trans: Value = null, RG: Value = null;
+	let R: Value = null;
+	let fraction: Value = null;
+	let trans: Value = null;
+	let RG: Value = null;
 	if (!(R = rt.index(this.reagent_list, this.mode)).total_volume) {
 		to_chat(user, "<span class='notice'>The injector is empty.</span>");
 		return f.dot;
@@ -146,7 +152,8 @@ rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/examine", function exa
 
 // borghydro.dm:125
 rt.def("/obj/item/weapon/reagent_containers/borghypo/proc/DescribeContents", function DescribeContents(f: Frame) {
-	let RS: Value = null, R: Value = null;
+	let RS: Value = null;
+	let R: Value = null;
 	let empty: Value = 1;
 	for (RS of each(this.reagent_list, T("/datum/reagents"))) {
 		if (R = rt.locateIn(f, T("/datum/reagent"), RS.reagent_list)) {
@@ -173,7 +180,10 @@ rt.type(6511, "/obj/item/weapon/reagent_containers/borghypo/borgshaker", "/obj/i
 
 // borghydro.dm:168
 rt.def("/obj/item/weapon/reagent_containers/borghypo/borgshaker/proc/regenerate_reagents", function* regenerate_reagents(f: Frame) {
-	let R: Value = null, i: Value = null, valueofi: Value = null, RG: Value = null;
+	let R: Value = null;
+	let i: Value = null;
+	let valueofi: Value = null;
+	let RG: Value = null;
 	if (!rt.istype(this.loc, T("/mob/living/silicon/robot"))) return f.dot;
 	if (!((R = this.loc) && R.cell)) return f.dot;
 	for (i of each(this.modes)) {
@@ -188,7 +198,8 @@ rt.def("/obj/item/weapon/reagent_containers/borghypo/borgshaker/proc/regenerate_
 
 // borghydro.dm:179
 rt.def("/obj/item/weapon/reagent_containers/borghypo/borgshaker/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let R: Value = null, trans: Value = null;
+	let R: Value = null;
+	let trans: Value = null;
 	if (!proximity) {
 		return f.dot;
 	} else {

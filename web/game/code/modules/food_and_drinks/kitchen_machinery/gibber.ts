@@ -10,7 +10,8 @@ rt.type(10894, "/obj/machinery/gibber/autogibber", "/obj/machinery/gibber", {
 
 // gibber.dm:23
 rt.def("/obj/machinery/gibber/autogibber/proc/Initialize", function* Initialize(f: Frame) {
-	let i: Value = null, input_obj: Value = null;
+	let i: Value = null;
+	let input_obj: Value = null;
 	f.dot = (yield* parent_proc());
 	for (i of each(GLOB.cardinal)) {
 		if (input_obj = rt.locateIn(f, T("/obj/machinery/mineral/input"), rt.getStep(f, this.loc, i))) {
@@ -81,7 +82,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/gibber/proc/<init>", function _ini
 
 // gibber.dm:63
 rt.def("/obj/machinery/gibber/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	let gib_time: Value = 40;
 	for (B of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		this.meat_produced += B.rating;
@@ -128,7 +130,8 @@ rt.def("/obj/machinery/gibber/proc/container_resist", function* container_resist
 
 // gibber.dm:91
 rt.def("/obj/machinery/gibber/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let L: Value = null, C: Value = null;
+	let L: Value = null;
+	let C: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}
@@ -201,7 +204,21 @@ rt.def("/obj/machinery/gibber/proc/go_out", function* go_out(f: Frame) {
 
 // gibber.dm:157
 rt.def("/obj/machinery/gibber/proc/startgibbing", function* startgibbing(f: Frame, user: Value) {
-	let sourcejob: Value = null, gibee: Value = null, allskin: Value = null, gibee_10: Value = null, C: Value = null, i: Value = null, newmeat: Value = null, newskin: Value = null, _T: Value = null, nearby_turfs: Value = null, skin: Value = null, i_13: Value = null, meatslab: Value = null, turfs: Value = null, gibturf: Value = null;
+	let sourcejob: Value = null;
+	let gibee: Value = null;
+	let allskin: Value = null;
+	let gibee_10: Value = null;
+	let C: Value = null;
+	let i: Value = null;
+	let newmeat: Value = null;
+	let newskin: Value = null;
+	let _T: Value = null;
+	let nearby_turfs: Value = null;
+	let skin: Value = null;
+	let i_13: Value = null;
+	let meatslab: Value = null;
+	let turfs: Value = null;
+	let gibturf: Value = null;
 	let $e: any;
 	if (this.operating) {
 		return f.dot;

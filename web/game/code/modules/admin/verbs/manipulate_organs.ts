@@ -6,8 +6,14 @@ const { T, g } = rt;
 
 // manipulate_organs.dm:4
 rt.def("/client/proc/manipulate_organs", function* manipulate_organs(f: Frame, C: Value) {
-	let path: Value = null, dat: Value = null, organ: Value = null, X: Value = null, I: Value = null, O: Value = null, I_4: Value = null, _case: Value = null;
-	let $e: any;
+	let path: Value = null;
+	let dat: Value = null;
+	let organ: Value = null;
+	let X: Value = null;
+	let I: Value = null;
+	let O: Value = null;
+	let I_4: Value = null;
+	let _case: Value = null;
 	let operation: Value = (yield* g.op(f, "Prompt", [0], [null, "cancel", "Organ Manipulation", "Select organ operation.", list("add organ", "add implant", "drop organ/implant", "remove organ/implant", "cancel")]));
 	let organs: Value = list();
 	if (operation === "add organ") {

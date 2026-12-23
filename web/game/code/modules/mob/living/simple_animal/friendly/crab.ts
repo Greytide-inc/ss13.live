@@ -6,7 +6,6 @@ const { T } = rt;
 
 rt.type(5080, "/mob/living/simple_animal/crab", "/mob/living/simple_animal", {
 	inventory_head: null,
-	inventory_mask: null,
 	icon_living: "crab",
 	icon_dead: "crab_dead",
 	speak_emote: null,

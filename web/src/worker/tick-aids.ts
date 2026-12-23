@@ -20,12 +20,30 @@ export interface TickAidsCtx {
 }
 
 export function makeTickAids(ctx: TickAidsCtx) {
-	const T = newTguiState(), ride = makeRide(ctx), crew = makeCrew(ctx), shoot = makeShoot(ctx), shake = makeShake(ctx), go = makeGoto(ctx), setup = makeSetup(ctx), lie = makeLie(ctx);
-	return { step() {
-		ride();
-		tguiFollow(ctx, T);
-		if (ctx.freshAsk !== null) { const ask = ctx.freshAsk; ctx.freshAsk = null; tguiFresh(ctx, T, ask); }
-		tguiOpen(ctx, T);
-		crew(); shoot(); shake(); go(); setup(); lie();
-	} };
+	const T = newTguiState(),
+		ride = makeRide(ctx),
+		crew = makeCrew(ctx),
+		shoot = makeShoot(ctx),
+		shake = makeShake(ctx),
+		go = makeGoto(ctx),
+		setup = makeSetup(ctx),
+		lie = makeLie(ctx);
+	return {
+		step() {
+			ride();
+			tguiFollow(ctx, T);
+			if (ctx.freshAsk !== null) {
+				const ask = ctx.freshAsk;
+				ctx.freshAsk = null;
+				tguiFresh(ctx, T, ask);
+			}
+			tguiOpen(ctx, T);
+			crew();
+			shoot();
+			shake();
+			go();
+			setup();
+			lie();
+		},
+	};
 }

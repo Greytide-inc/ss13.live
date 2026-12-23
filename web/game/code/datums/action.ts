@@ -197,7 +197,9 @@ rt.def("/datum/action/item_action/proc/Trigger", function* Trigger(f: Frame) {
 
 // action.dm:146
 rt.def("/datum/action/item_action/proc/ApplyIcon", function ApplyIcon(f: Frame, current_button: Value) {
-	let I: Value = null, old_layer: Value = null, old_plane: Value = null;
+	let I: Value = null;
+	let old_layer: Value = null;
+	let old_plane: Value = null;
 	if (this.button_icon && this.button_icon_state) {
 		parent_proc(current_button);
 	} else {
@@ -354,7 +356,6 @@ rt.type(215, "/datum/action/item_action/toggle_research_scanner", "/datum/action
 
 // action.dm:346
 rt.def("/datum/action/item_action/toggle_research_scanner/proc/Trigger", function Trigger(f: Frame) {
-	let $2: any;
 	if (!this.IsAvailable()) return f.dot;
 	this.active = (!this.active ? 1 : 0);
 	if (this.active) {
@@ -362,15 +363,7 @@ rt.def("/datum/action/item_action/toggle_research_scanner/proc/Trigger", functio
 	} else {
 		this.owner.research_scanner--;
 	}
-	let $0: any = this.owner;
-	let $1: any = this.target;
-	if (this.active) {
-
-		$2 = "activated";
-	} else {
-		$2 = "deactivated";
-	}
-	to_chat($0, `<span class='notice'>${$1} research scanner has been ${$2}.</span>`);
+	to_chat(this.owner, `<span class='notice'>${this.target} research scanner has been ${this.active ? "activated" : "deactivated"}.</span>`);
 	return 1;
 });
 

@@ -82,7 +82,9 @@ rt.def("/obj/effect/vortex/proc/process", function* process(f: Frame) {
 
 // The lavaland chasm's fall (chasm.ts, /turf/open/chasm/straight_down/lava_land_surface/proc/drop): shrink, fade, sink, delete.
 rt.def("/obj/effect/vortex/proc/swallow", function* swallow(f: Frame, AM: Value) {
-	let L: Value = null, i: Value = null, S: Value = null;
+	let L: Value = null;
+	let i: Value = null;
+	let S: Value = null;
 	let $e: any;
 	AM.visible_message(`<span class='boldwarning'>${AM} is sucked into ${this}!</span>`, "<span class='userdanger'>You're pulled into the vortex, and the world folds shut around you.</span>");
 	if (rt.istype(AM, T("/mob/living"))) {

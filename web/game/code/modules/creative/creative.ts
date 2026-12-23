@@ -168,7 +168,10 @@ rt.def("/proc/creative_fight_setup", function creative_fight_setup(f: Frame, M: 
 // mob at a quarter health or less keeps away from its target (hostile.ts MoveToTarget): it still bites when cornered, ranged mobs still fire.
 // Big mobs (750 health or more: the bosses) never run. Targets are living mobs, mechs and objects, so ismob = living here. Scenario `creative-smartmob`.
 rt.def("/proc/creative_pick_target", function creative_pick_target(f: Frame, M: Value, Targets: Value) {
-	let A: Value = null, best: Value = null, bestDist = 0, bestLeft = 0;
+	let A: Value = null;
+	let best: Value = null;
+	let bestDist = 0;
+	let bestLeft = 0;
 	for (A of each(Targets)) {
 		const dist = get_dist(M.targets_from, A);
 		const left = ismob(A) && A.maxHealth > 0 ? A.health / A.maxHealth : 1;
@@ -254,7 +257,9 @@ rt.def("/obj/screen/ghost/creative_pause/proc/Click", function* Click(f: Frame) 
 // On a station map only the mobs without a player go, off CentCom (the station's own things stay). Scenario `creative-clear`.
 const FLOOR = "/turf/open/indestructible/creative", RIM = "/turf/closed/indestructible", TURF = "/turf", OBJ = "/obj", LANDMARK = "/obj/effect/landmark", LIVING = "/mob/living";
 rt.def("/proc/creative_clear_world", function* creative_clear_world(f: Frame) {
-	let M: Value = null, A: Value = null, t: Value = null;
+	let M: Value = null;
+	let A: Value = null;
+	let t: Value = null;
 	for (M of each(GLOB.creative_movers)) {
 		yield* M.let_go();
 	}

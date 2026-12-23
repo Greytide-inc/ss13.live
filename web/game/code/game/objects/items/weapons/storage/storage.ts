@@ -232,8 +232,8 @@ rt.def("/obj/item/weapon/storage/proc/close_all", function close_all(f: Frame) {
 
 // storage.dm:194
 rt.def("/obj/item/weapon/storage/proc/standard_orient_objs", function standard_orient_objs(f: Frame, rows: Value, cols: Value, display_contents: Value) {
-	let ND: Value = null, O: Value = null;
-	let $e: any;
+	let ND: Value = null;
+	let O: Value = null;
 	let cx: Value = 4;
 	let cy: Value = 2 + rows;
 	this.boxes.screen_loc = `4:16,2:16 to ${4 + cols}:16,${2 + rows}:16`;
@@ -285,7 +285,10 @@ rt.def("/datum/numbered_display/proc/New", function* New(f: Frame, sample: Value
 
 // storage.dm:240
 rt.def("/obj/item/weapon/storage/proc/orient2hud", function* orient2hud(f: Frame, user: Value) {
-	let numbered_contents: Value = null, I: Value = null, found: Value = null, ND: Value = null;
+	let numbered_contents: Value = null;
+	let I: Value = null;
+	let found: Value = null;
+	let ND: Value = null;
 	let adjusted_contents: Value = rt.len(f, this.contents);
 	if (this.display_contents_with_number) {
 		numbered_contents = list();
@@ -378,7 +381,8 @@ rt.def("/obj/item/weapon/storage/proc/can_be_inserted", function can_be_inserted
 
 // storage.dm:316
 rt.def("/obj/item/weapon/storage/proc/handle_item_insertion", function* handle_item_insertion(f: Frame, W: Value, prevent_warning: Value, user: Value) {
-	let M: Value = null, observe: Value = null;
+	let M: Value = null;
+	let observe: Value = null;
 	prevent_warning ??= 0;
 	if (!rt.istype(W, T("/obj/item"))) {
 		return 0;
@@ -437,7 +441,8 @@ rt.def("/obj/item/weapon/storage/proc/handle_item_insertion", function* handle_i
 
 // storage.dm:360
 rt.def("/obj/item/weapon/storage/proc/remove_from_storage", function* remove_from_storage(f: Frame, W: Value, new_location: Value) {
-	let F: Value = null, M: Value = null;
+	let F: Value = null;
+	let M: Value = null;
 	if (!rt.istype(W, T("/obj/item"))) {
 		return 0;
 	}
@@ -510,7 +515,8 @@ rt.def("/obj/item/weapon/storage/proc/attackby", function* attackby(f: Frame, W:
 
 // storage.dm:417
 rt.def("/obj/item/weapon/storage/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let H: Value = null, M: Value = null;
+	let H: Value = null;
+	let M: Value = null;
 	if (user.s_active == this && this.loc == user) {
 		yield* user.s_active.close(user);
 		yield* this.close(user);

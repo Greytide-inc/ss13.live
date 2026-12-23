@@ -5,7 +5,6 @@
 import { type VM, type DMAtom, DMObject, live } from "../vm/index.js";
 import { buildAppearance, SEE_INVISIBLE_LIVING, type BuiltAppearance, type Tile } from "../appearance/appearance.js";
 
-
 function invisibilityOf(a: DMAtom): number {
 	const v = a.getVar("invisibility");
 	return typeof v === "number" ? v : 0;

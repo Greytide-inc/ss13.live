@@ -6,8 +6,9 @@ const { T, g } = rt;
 
 // map_template_loadverb.dm:7
 rt.def("/client/proc/map_template_load", function* map_template_load(f: Frame) {
-	let map: Value = null, _T: Value = null, S: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let map: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	if (!(map = (yield* g.op(f, "Prompt", [1], [null, "Place Map Template", "Choose a Map Template to place at your CURRENT LOCATION", f.usr, GLOB.SSmapping.map_templates])))) {
 		return f.dot;
 	}
@@ -22,14 +23,8 @@ rt.def("/client/proc/map_template_load", function* map_template_load(f: Frame) {
 	f.usr.client.images += preview;
 	if ((yield* alert(f.usr, "Confirm location.", "Template Confirm", "Yes", "No")) == "Yes") {
 		if (yield* template.load(_T, { centered: 1 })) {
-			$0 = key_name_admin(f.usr);
-			$1 = template.name;
-			if (_T) {
-				$2 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-			} else {
-				$2 = "nonexistent location";
-			}
-			message_admins(`<span class='adminnotice'>${$0} has placed a map template (${$1}) at ${`${$2}`}</span>`);
+			const admin_key_text = key_name_admin(f.usr);
+			message_admins(`<span class='adminnotice'>${admin_key_text} has placed a map template (${template.name}) at ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}</span>`);
 		} else {
 			to_chat(f.usr, "Failed to place map");
 		}
@@ -40,7 +35,8 @@ rt.def("/client/proc/map_template_load", function* map_template_load(f: Frame) {
 
 // map_template_loadverb.dm:31
 rt.def("/client/proc/map_template_upload", function* map_template_upload(f: Frame) {
-	let map: Value = null, M: Value = null;
+	let map: Value = null;
+	let M: Value = null;
 	if (!(map = (yield* g.op(f, "Prompt", [513], [null, "Upload Map Template", "Choose a Map Template to upload to template storage", f.usr, null])))) {
 		return f.dot;
 	}

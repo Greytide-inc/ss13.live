@@ -72,11 +72,7 @@ function unquote(v: string): string {
 	if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
 		// order matters: unescape \" and \t before \\, so a literal \\t in the source isn't
 		// mistaken for an escaped tab.
-		return v
-			.slice(1, -1)
-			.replace(/\\"/g, '"')
-			.replace(/\\t/g, "\t")
-			.replace(/\\\\/g, "\\");
+		return v.slice(1, -1).replace(/\\"/g, '"').replace(/\\t/g, "\t").replace(/\\\\/g, "\\");
 	}
 	return v;
 }

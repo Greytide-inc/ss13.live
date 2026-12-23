@@ -6,8 +6,9 @@ const { T } = rt;
 
 // diagnostics.dm:5
 rt.def("/client/proc/air_status", function air_status(f: Frame, target: Value) {
-	let GM_gases: Value = null, _T: Value = null, id: Value = null;
-	let $e: any;
+	let GM_gases: Value = null;
+	let _T: Value = null;
+	let id: Value = null;
 	if (!isturf(target)) {
 		return f.dot;
 	}
@@ -18,12 +19,11 @@ rt.def("/client/proc/air_status", function air_status(f: Frame, target: Value) {
 			burning = 1;
 		}
 	}
-	let $0: any = f.usr;
-	let $1: any = target.x;
-	let $2: any = target.y;
-	let $3: any = GM.temperature;
+	let x: any = target.x;
+	let y: any = target.y;
+	let temperature: any = GM.temperature;
 	let $4: any = GM.return_pressure();
-	to_chat($0, `<span class='adminnotice'>@${$1},${$2}: ${$3} Kelvin, ${$4} kPa ${burning ? " BURNING" : null}</span>`);
+	to_chat(f.usr, `<span class='adminnotice'>@${x},${y}: ${temperature} Kelvin, ${$4} kPa ${burning ? " BURNING" : null}</span>`);
 	for (id of each(GM_gases)) {
 		to_chat(f.usr, `${rt.index(rt.index(rt.index(GM_gases, id), 3), 2)}: ${rt.index(rt.index(GM_gases, id), 1)}`);
 	}
@@ -32,7 +32,9 @@ rt.def("/client/proc/air_status", function air_status(f: Frame, target: Value) {
 
 // diagnostics.dm:28
 rt.def("/client/proc/fix_next_move", function fix_next_move(f: Frame) {
-	let largest_move_mob: Value = null, largest_click_mob: Value = null, M: Value = null;
+	let largest_move_mob: Value = null;
+	let largest_click_mob: Value = null;
+	let M: Value = null;
 	let largest_move_time: Value = 0;
 	let largest_click_time: Value = 0;
 	for (M of each(rt.world(), T("/mob"))) {
@@ -67,7 +69,11 @@ rt.def("/client/proc/fix_next_move", function fix_next_move(f: Frame) {
 
 // diagnostics.dm:56
 rt.def("/client/proc/radio_report", function radio_report(f: Frame) {
-	let fq: Value = null, fqs: Value = null, filter: Value = null, _f: Value = null, device: Value = null;
+	let fq: Value = null;
+	let fqs: Value = null;
+	let filter: Value = null;
+	let _f: Value = null;
+	let device: Value = null;
 	let filters: Value = rt.alist(f, ["1", "GLOB.RADIO_TO_AIRALARM", "2", "GLOB.RADIO_FROM_AIRALARM", "3", "GLOB.RADIO_CHAT", "4", "GLOB.RADIO_ATMOSIA", "5", "GLOB.RADIO_NAVBEACONS", "6", "GLOB.RADIO_AIRLOCK", "7", "RADIO_SECBOT", "8", "RADIO_MULEBOT", "_default", "NO_FILTER"]);
 	let output: Value = "<b>Radio Report</b><hr>";
 	for (fq of each(GLOB.SSradio.frequencies)) {

@@ -122,8 +122,12 @@ rt.def("/datum/computer_file/program/nttransfer/proc/finalize_download", functio
 
 // nttransfer.dm:87
 rt.def("/datum/computer_file/program/nttransfer/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let _P: Value = null, pass: Value = null, _T: Value = null, hard_drive: Value = null, F: Value = null, _P_2: Value = null;
-	let $e: any;
+	let _P: Value = null;
+	let pass: Value = null;
+	let _T: Value = null;
+	let hard_drive: Value = null;
+	let F: Value = null;
+	let _P_2: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -196,8 +200,11 @@ rt.def("/datum/computer_file/program/nttransfer/proc/ui_act", function* ui_act(f
 
 // nttransfer.dm:146
 rt.def("/datum/computer_file/program/nttransfer/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let all_files: Value = null, hard_drive: Value = null, F: Value = null, all_servers: Value = null, _P: Value = null;
-	let $e: any;
+	let all_files: Value = null;
+	let hard_drive: Value = null;
+	let F: Value = null;
+	let all_servers: Value = null;
+	let _P: Value = null;
 	let data: Value = this.get_header_data();
 	if (this.error) {
 		rt.setAt(data, "error", this.error);

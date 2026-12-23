@@ -25,12 +25,16 @@ install(vm);
 vm.runGlobalInit();
 errors.length = 0;
 
-let failures = 0, checks = 0;
+let failures = 0,
+	checks = 0;
 const ok = (what, cond, detail = "") => {
 	checks++;
-	if (!cond) { failures++; console.log(`FAIL ${what}${detail ? ` (${detail})` : ""}`); }
+	if (!cond) {
+		failures++;
+		console.log(`FAIL ${what}${detail ? ` (${detail})` : ""}`);
+	}
 };
-const shown = (v) => (v === null ? "null" : v === undefined ? "never set" : typeof v === "object" ? v.type?.path ?? "list" : String(v));
+const shown = (v) => (v === null ? "null" : v === undefined ? "never set" : typeof v === "object" ? (v.type?.path ?? "list") : String(v));
 // Each key of want must be in seen with the same value (missing from seen: that line never ran); seen has nothing else.
 const expect = (what, seen, want) => {
 	for (const [k, v] of Object.entries(want)) ok(`${what}: ${k}`, seen[k] === v, `got ${shown(seen[k])}, want ${shown(v)}`);
@@ -46,7 +50,13 @@ const used = new Set();
 const proc = (gen, body) => {
 	for (const p of tree.procs) {
 		if (p.isNative || p.argNames.length !== 0 || used.has(p) || !p.path.startsWith("/obj/") || p.attributes & (1 << 5)) continue; // 1 << 5: waitfor = 0
-		try { rt.override(p, body, gen); used.add(p); return p; } catch { /* other kind */ }
+		try {
+			rt.override(p, body, gen);
+			used.add(p);
+			return p;
+		} catch {
+			/* other kind */
+		}
 	}
 	throw new Error("no proc to take over");
 };
@@ -58,12 +68,19 @@ const COLLECTED = 2; // GCFlag.Collected (a const enum: not in the built JS)
 const freed = (o) => (o.gcFlags & COLLECTED) !== 0;
 const found = (text) => vm.locateIn(text, rt.world()); // locate("\ref" or "tag"), as rt.locateIn does it
 // Callers and holders that outlive every safe point (pinned, like turfs).
-const kept = () => { const o = mk(); pin(o); return o; };
-const H = kept(), C = kept(), D = kept();
+const kept = () => {
+	const o = mk();
+	pin(o);
+	return o;
+};
+const H = kept(),
+	C = kept(),
+	D = kept();
 
 // ---- 1. delete through an alias in a var, a list and a local: every alias reads null --------------
 for (const via of ["var", "list", "local"]) {
-	const B = mk(), seen = {};
+	const B = mk(),
+		seen = {};
 	H.setVar("delegate", B);
 	H.setVar("arguments", rt.list(B, 5));
 	const p = proc(false, function (f) {
@@ -87,7 +104,21 @@ for (const via of ["var", "list", "local"]) {
 		return 1;
 	});
 	seen.ret = vm.call(p, [], C);
-	expect(`alias (del via ${via})`, seen, { deleted: true, fv: null, at: null, index: null, len: 2, second: 5, isIn: false, liveLocal: null, rawLocal: true, istype: false, truthy: false, reached: true, ret: 1 });
+	expect(`alias (del via ${via})`, seen, {
+		deleted: true,
+		fv: null,
+		at: null,
+		index: null,
+		len: 2,
+		second: 5,
+		isIn: false,
+		liveLocal: null,
+		rawLocal: true,
+		istype: false,
+		truthy: false,
+		reached: true,
+		ret: 1,
+	});
 	expectErrors(`alias (del via ${via})`, []);
 }
 
@@ -131,11 +162,29 @@ for (const via of ["var", "list", "local"]) {
 	const B = Array.from({ length: 6 }, mk);
 	H.setVar("arguments", rt.list(...B)); // alive until deleted
 	// `del src`
-	const delSrcPlain = proc(false, function (f) { f.dot = 11; rt.del(f, live(f.src)); seen.afterDelPlain = true; return 12; });
-	const delSrcGen = proc(true, function* (f) { f.dot = 13; yield* g.del(f, live(f.src)); seen.afterDelGen = true; return 14; });
+	const delSrcPlain = proc(false, function (f) {
+		f.dot = 11;
+		rt.del(f, live(f.src));
+		seen.afterDelPlain = true;
+		return 12;
+	});
+	const delSrcGen = proc(true, function* (f) {
+		f.dot = 13;
+		yield* g.del(f, live(f.src));
+		seen.afterDelGen = true;
+		return 14;
+	});
 	// deeper: a helper on another object deletes the caller's src through an alias and goes on itself; the caller ends when it returns
-	const helper = proc(false, function (f) { rt.del(f, rt.fv(f, "object", H)); seen.helperWentOn = true; return 15; });
-	const helperGen = proc(true, function* (f) { yield* g.del(f, rt.fv(f, "object", H)); seen.helperGenWentOn = true; return 16; });
+	const helper = proc(false, function (f) {
+		rt.del(f, rt.fv(f, "object", H));
+		seen.helperWentOn = true;
+		return 15;
+	});
+	const helperGen = proc(true, function* (f) {
+		yield* g.del(f, rt.fv(f, "object", H));
+		seen.helperGenWentOn = true;
+		return 16;
+	});
 	const midPlain = proc(false, function (f) {
 		H.setVar("object", live(f.src));
 		f.dot = 17;
@@ -167,8 +216,20 @@ for (const via of ["var", "list", "local"]) {
 	seen.ret = vm.call(outer, [], C);
 	seen.allDeleted = B.every((b) => b.deleted);
 	expect("nested del", seen, {
-		plainToPlain: 11, genToGen: 13, helperWentOn: true, deeperPlain: 17, helperGenWentOn: true, deeperGen: 19, plainToGen: null, plainOuterReached: true,
-		plainOuter: 21, onDeleted: null, onDeletedGen: 13, outerReached: true, ret: 22, allDeleted: true,
+		plainToPlain: 11,
+		genToGen: 13,
+		helperWentOn: true,
+		deeperPlain: 17,
+		helperGenWentOn: true,
+		deeperGen: 19,
+		plainToGen: null,
+		plainOuterReached: true,
+		plainOuter: 21,
+		onDeleted: null,
+		onDeletedGen: 13,
+		outerReached: true,
+		ret: 22,
+		allDeleted: true,
 	});
 	expectErrors("nested del", []);
 }
@@ -176,11 +237,14 @@ for (const via of ["var", "list", "local"]) {
 // ---- 4. references kept by a sleeping proc ---------------------------------------------------------
 {
 	const seen = {};
-	let x0 = null, y0 = null;
+	let x0 = null,
+		y0 = null;
 	const sleeper = proc(true, function* (f) {
-		let x = mk(), y = mk(); // nothing else refers to either
+		let x = mk(),
+			y = mk(); // nothing else refers to either
 		f.vars = () => [x, y];
-		x0 = x; y0 = y;
+		x0 = x;
+		y0 = y;
 		seen.xRef = refOf(x);
 		yield* sleep(f, 1);
 		seen.xFreed = freed(x);
@@ -190,8 +254,16 @@ for (const via of ["var", "list", "local"]) {
 		seen.yRaw = y === y0;
 		return 1;
 	});
-	const srcSleeper = proc(true, function* (f) { yield* sleep(f, 1); seen.srcGoneWoke = true; return 2; });
-	const killer = proc(false, function (f) { rt.del(f, live(y0)); rt.del(f, rt.fv(f, "object", H)); return 3; });
+	const srcSleeper = proc(true, function* (f) {
+		yield* sleep(f, 1);
+		seen.srcGoneWoke = true;
+		return 2;
+	});
+	const killer = proc(false, function (f) {
+		rt.del(f, live(y0));
+		rt.del(f, rt.fv(f, "object", H));
+		return 3;
+	});
 	const E = mk();
 	H.setVar("object", E);
 	vm.call(sleeper, [], C);
@@ -207,7 +279,9 @@ for (const via of ["var", "list", "local"]) {
 // ---- 5. locate(tag) after a tag write and after deletion -------------------------------------------
 {
 	const seen = {};
-	const T1 = mk(), T2 = mk(), r2 = refOf(T2);
+	const T1 = mk(),
+		T2 = mk(),
+		r2 = refOf(T2);
 	const p = proc(false, function (f) {
 		rt.setFv(f, "tag", T1, "dtlife-a");
 		seen.a = rt.locateIn(f, "dtlife-a", rt.world()) === T1;
@@ -231,14 +305,27 @@ for (const via of ["var", "list", "local"]) {
 	seen.untaggedNotYet = !freed(T2);
 	vm.gcSafePoint();
 	seen.untaggedFreed = freed(T2) && found(r2) === null;
-	expect("tag", seen, { a: true, aAfterRetag: null, b: true, taggedKept: true, cAfterUntag: null, bAfterDel: null, untaggedNotYet: true, untaggedFreed: true });
+	expect("tag", seen, {
+		a: true,
+		aAfterRetag: null,
+		b: true,
+		taggedKept: true,
+		cAfterUntag: null,
+		bAfterDel: null,
+		untaggedNotYet: true,
+		untaggedFreed: true,
+	});
 	expectErrors("tag", []);
 }
 
 // ---- 6. an object freed once its last reference is overwritten -------------------------------------
 {
 	const seen = {};
-	const D1 = mk(), D2 = mk(), D3 = mk(), D4 = mk(), D5 = mk();
+	const D1 = mk(),
+		D2 = mk(),
+		D3 = mk(),
+		D4 = mk(),
+		D5 = mk();
 	const refs = [D1, D2, D3, D4, D5].map(refOf);
 	const p = proc(false, function (f) {
 		rt.setFv(f, "delegate", H, D1);
@@ -272,7 +359,9 @@ for (const via of ["var", "list", "local"]) {
 {
 	// a deleted object read through an alias in a var or a list is null; writes keep references and tags
 	const seen = {};
-	const B = mk(), T1 = mk(), E = mk();
+	const B = mk(),
+		T1 = mk(),
+		E = mk();
 	H.setVar("delegate", B);
 	H.setVar("arguments", rt.list(B, 5));
 	const p = proc(false, function (f) {
@@ -304,7 +393,11 @@ for (const via of ["var", "list", "local"]) {
 		seen.read = x.object; // the deleted object itself
 		return 4;
 	});
-	const innerNull = proc(false, function (f) { f.dot = 5; seen.readNull = live(null).object; return 6; });
+	const innerNull = proc(false, function (f) {
+		f.dot = 5;
+		seen.readNull = live(null).object;
+		return 6;
+	});
 	const innerGen = proc(true, function* (f) {
 		const x = mk();
 		f.vars = () => [x];
@@ -324,15 +417,22 @@ for (const via of ["var", "list", "local"]) {
 	seen.ret = vm.call(outer, [], C);
 	expect("null property", seen, { plain: 3, plainNull: 5, gen: 7, outerReached: true, ret: 9 });
 	// detranslate 6b: a local keeps the deleted object (no live()); each use of it is counted for the boot logs, null's aren't
-	ok("null property: deleted uses counted", vm.deletedUses - used === 2 && vm.deletedUseNames.has("/datum/callback.object")
-		&& vm.deletedUseNames.has("/datum/callback.object ="), `${vm.deletedUses - used}: ${[...(vm.deletedUseNames ?? [])].join(", ")}`);
+	ok(
+		"null property: deleted uses counted",
+		vm.deletedUses - used === 2 && vm.deletedUseNames.has("/datum/callback.object") && vm.deletedUseNames.has("/datum/callback.object ="),
+		`${vm.deletedUses - used}: ${[...(vm.deletedUseNames ?? [])].join(", ")}`,
+	);
 	expectErrors("null property", ["Cannot read null.object", "Cannot read null.object", "Cannot modify null.object."]);
 }
 {
 	// `this` after a nested call deleted src: the proc has ended, no line after it runs; a tail's `this` is its src too
 	const seen = {};
-	const B = mk(), B2 = mk();
-	const helper = proc(false, function (f) { rt.del(f, rt.fv(f, "object", H)); return 1; });
+	const B = mk(),
+		B2 = mk();
+	const helper = proc(false, function (f) {
+		rt.del(f, rt.fv(f, "object", H));
+		return 1;
+	});
 	const victim = proc(false, function (f) {
 		H.setVar("object", this);
 		f.dot = 2;
@@ -340,8 +440,13 @@ for (const via of ["var", "list", "local"]) {
 		seen.afterHelper = this.delegate;
 		return 3;
 	});
-	rt.tail("dt-life-this", function* (f) { seen.tailThis = this === B2; return 4; });
-	const sleeper = proc(true, function* (f) { return yield* rt.sleepThen(f, 1, "dt-life-this", []); });
+	rt.tail("dt-life-this", function* (f) {
+		seen.tailThis = this === B2;
+		return 4;
+	});
+	const sleeper = proc(true, function* (f) {
+		return yield* rt.sleepThen(f, 1, "dt-life-this", []);
+	});
 	seen.ret = vm.call(victim, [], B);
 	vm.call(sleeper, [], B2);
 	for (let i = 0; i < 3; i++) vm.runTick();

@@ -30,7 +30,8 @@ rt.def("/obj/item/clothing/head/hardhat/proc/<init>", function _init_(f: Frame) 
 
 // hardhat.dm:17
 rt.def("/obj/item/clothing/head/hardhat/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	this.on = (!this.on ? 1 : 0);
 	this.icon_state = `hardhat${this.on}_${this.item_color}`;
 	this.item_state = `hardhat${this.on}_${this.item_color}`;

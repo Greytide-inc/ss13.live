@@ -119,7 +119,9 @@ rt.def("/obj/effect/temp_visual/at_shield/proc/Initialize", function* Initialize
 
 // colossus.dm:115
 rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/bullet_act", function* bullet_act(f: Frame) {
-	let AT: Value = null, random_x: Value = null, random_y: Value = null;
+	let AT: Value = null;
+	let random_x: Value = null;
+	let random_y: Value = null;
 	if (!this.stat) {
 		AT = (yield* new_(T("/obj/effect/temp_visual/at_shield"), this.loc, this));
 		random_x = rand(-32, 32);
@@ -164,7 +166,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/double_spiral"
 
 // colossus.dm:148
 rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/spiral_shoot", function* spiral_shoot(f: Frame, negative: Value, counter_start: Value) {
-	let marker: Value = null, i: Value = null;
+	let marker: Value = null;
+	let i: Value = null;
 	let $e: any;
 	negative ??= 0;
 	counter_start ??= 1;
@@ -247,7 +250,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/shoot_projecti
 
 // colossus.dm:214
 rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/random_shots", function* random_shots(f: Frame) {
-	let U: Value = null, _T: Value = null;
+	let U: Value = null;
+	let _T: Value = null;
 	playsound((U = rt.getStep(f, this, 0)), rt.rsc("sound/magic/clockwork/invoke_general.ogg"), 300, 1, 5);
 	for (_T of each(block(rt.locate(max(U.x - 12, 1), max(U.y - 12, 1), U.z), rt.locate(min(U.x + 12, rt.world().maxx), min(U.y + 12, rt.world().maxy), U.z)) - U)) {
 		if (prob(5)) {
@@ -259,7 +263,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/random_shots",
 
 // colossus.dm:221
 rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/blast", function* blast(f: Frame) {
-	let _T: Value = null, turf: Value = null;
+	let _T: Value = null;
+	let turf: Value = null;
 	playsound(rt.getStep(f, this, 0), rt.rsc("sound/magic/clockwork/invoke_general.ogg"), 200, 1, 2);
 	yield* this.newtonian_move(rt.getDir(f, (_T = rt.getStep(f, this.target, 0)), this.targets_from));
 	for (turf of each(range(1, _T), T("/turf"))) {
@@ -270,7 +275,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/blast", functi
 
 // colossus.dm:228
 rt.def("/mob/living/simple_animal/hostile/megafauna/colossus/proc/dir_shots", function* dir_shots(f: Frame, dirs: Value) {
-	let d: Value = null, E: Value = null;
+	let d: Value = null;
+	let E: Value = null;
 	if (!rt.istype(dirs, T("/list"))) {
 		dirs = (yield* GLOB.alldirs.Copy());
 	}
@@ -385,7 +391,8 @@ rt.def("/obj/machinery/smartfridge/black_box/proc/WriteMemory", function WriteMe
 
 // colossus.dm:321
 rt.def("/obj/machinery/smartfridge/black_box/proc/ReadMemory", function* ReadMemory(f: Frame) {
-	let S: Value = null, item: Value = null;
+	let S: Value = null;
+	let item: Value = null;
 	this.stored_items = rt.input(f, rt.R.index, null, [(S = (yield* new_(T("/savefile"), "data/npc_saves/Blackbox.sav"))), "stored_items"]);
 	if (this.stored_items === null) {
 		this.stored_items = list();
@@ -538,7 +545,8 @@ rt.type(10948, "/obj/machinery/anomalous_crystal/honk", "/obj/machinery/anomalou
 
 // colossus.dm:454
 rt.def("/obj/machinery/anomalous_crystal/honk/proc/ActivationReaction", function* ActivationReaction(f: Frame, user: Value) {
-	let W: Value = null, C: Value = null;
+	let W: Value = null;
+	let C: Value = null;
 	if (!((yield* parent_proc()) && rt.istype(user, T("/mob/living/carbon/human")) && !rt.isIn(f, user, this.affected_targets))) return f.dot;
 	let H: Value = user;
 	for (W of each(H, T("/obj/item"))) {
@@ -604,7 +612,14 @@ rt.def("/obj/machinery/anomalous_crystal/theme_warp/proc/Initialize", function* 
 
 // colossus.dm:508
 rt.def("/obj/machinery/anomalous_crystal/theme_warp/proc/ActivationReaction", function* ActivationReaction(f: Frame, user: Value, method: Value) {
-	let A: Value = null, Stuff: Value = null, _T: Value = null, O: Value = null, G: Value = null, Picked: Value = null, Original: Value = null, C: Value = null;
+	let A: Value = null;
+	let Stuff: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
+	let G: Value = null;
+	let Picked: Value = null;
+	let Original: Value = null;
+	let C: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	if (!(!(A = get_area(this)).outdoors && !rt.isIn(f, A, this.affected_targets))) return f.dot;
 	for (Stuff of each(A, T("/atom"))) {
@@ -685,7 +700,8 @@ rt.type(10951, "/obj/machinery/anomalous_crystal/dark_reprise", "/obj/machinery/
 
 // colossus.dm:575
 rt.def("/obj/machinery/anomalous_crystal/dark_reprise/proc/ActivationReaction", function* ActivationReaction(f: Frame, user: Value, method: Value) {
-	let i: Value = null, H: Value = null;
+	let i: Value = null;
+	let H: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	for (i of each(range(1, this))) {
 		if (isturf(i)) {
@@ -731,7 +747,8 @@ rt.def("/obj/machinery/anomalous_crystal/helpers/proc/ActivationReaction", funct
 
 // colossus.dm:607
 rt.def("/obj/machinery/anomalous_crystal/helpers/proc/attack_ghost", function* attack_ghost(f: Frame, user: Value) {
-	let be_helper: Value = null, W: Value = null;
+	let be_helper: Value = null;
+	let W: Value = null;
 	yield* parent_proc();
 	if (!this.ready_to_deploy) return f.dot;
 	if (!((be_helper = (yield* alert("Become a Lightgeist? (Warning, You can no longer be cloned!)", null, "Yes", "No"))) == "Yes" && !(!this || this.gc_destroyed) && rt.istype(user, T("/mob/dead/observer")))) return f.dot;
@@ -851,7 +868,9 @@ rt.def("/obj/machinery/anomalous_crystal/refresher/proc/Initialize", function* I
 
 // colossus.dm:695
 rt.def("/obj/machinery/anomalous_crystal/refresher/proc/ActivationReaction", function* ActivationReaction(f: Frame, user: Value, method: Value) {
-	let _T: Value = null, i: Value = null, W: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
+	let W: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	let L: Value = list();
 	yield* new_(T("/obj/effect/temp_visual/emp/pulse"), (_T = rt.getStep(f, this, this.dir)));
@@ -876,7 +895,8 @@ rt.type(10954, "/obj/machinery/anomalous_crystal/possessor", "/obj/machinery/ano
 
 // colossus.dm:714
 rt.def("/obj/machinery/anomalous_crystal/possessor/proc/ActivationReaction", function* ActivationReaction(f: Frame, user: Value, method: Value) {
-	let A: Value = null, S: Value = null;
+	let A: Value = null;
+	let S: Value = null;
 	let $e: any;
 	if (!(yield* parent_proc())) return f.dot;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) return f.dot;
@@ -981,7 +1001,8 @@ rt.type(11280, "/obj/effect/proc_holder/spell/targeted/exit_possession", "/obj/e
 
 // colossus.dm:793
 rt.def("/obj/effect/proc_holder/spell/targeted/exit_possession/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let i: Value = null, S: Value = null;
+	let i: Value = null;
+	let S: Value = null;
 	user ??= f.usr;
 	if (!rt.istype(user.loc, T("/turf/open/floor"))) {
 		return f.dot;

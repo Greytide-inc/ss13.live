@@ -163,7 +163,9 @@ rt.def("/mob/living/simple_animal/proc/quick_think", function* quick_think(f: Fr
 }, true, { waitfor: false });
 
 rt.def("/mob/living/simple_animal/proc/handle_automated_speech", function* handle_automated_speech(f: Frame, override: Value) {
-	let length: Value = null, randomValue: Value = null, pick: Value = null;
+	let length: Value = null;
+	let randomValue: Value = null;
+	let pick: Value = null;
 	if (!this.speak_chance) return f.dot;
 	if (!(prob(this.speak_chance) || override)) return f.dot;
 	if (this.speak && rt.len(f, this.speak)) {
@@ -208,7 +210,13 @@ rt.def("/mob/living/simple_animal/proc/handle_automated_speech", function* handl
 
 // simple_animal.dm:182
 rt.def("/mob/living/simple_animal/proc/environment_is_safe", function environment_is_safe(f: Frame, environment: Value, check_temp: Value) {
-	let ST: Value = null, ST_gases: Value = null, tox: Value = null, oxy: Value = null, n2: Value = null, co2: Value = null, areatemp: Value = null;
+	let ST: Value = null;
+	let ST_gases: Value = null;
+	let tox: Value = null;
+	let oxy: Value = null;
+	let n2: Value = null;
+	let co2: Value = null;
+	let areatemp: Value = null;
 	check_temp ??= 0;
 	f.dot = 1;
 	if (this.pulledby && this.pulledby.grab_state >= 3 && rt.at(this.atmos_requirements, "min_oxy")) {
@@ -252,7 +260,9 @@ rt.def("/mob/living/simple_animal/proc/environment_is_safe", function environmen
 
 // simple_animal.dm:226
 rt.def("/mob/living/simple_animal/proc/handle_environment", function* handle_environment(f: Frame, environment: Value) {
-	let A: Value = null, areatemp: Value = null, diff: Value = null;
+	let A: Value = null;
+	let areatemp: Value = null;
+	let diff: Value = null;
 	if (isturf((A = this.loc))) {
 		if (rt.op(f, "Abs", [], [(areatemp = this.get_temperature(environment)) - this.bodytemperature]) > 40) {
 			this.bodytemperature += (diff = (diff = areatemp - this.bodytemperature) / 5);
@@ -274,7 +284,8 @@ rt.def("/mob/living/simple_animal/proc/handle_temperature_damage", function* han
 
 // simple_animal.dm:245
 rt.def("/mob/living/simple_animal/proc/gib", function* gib(f: Frame) {
-	let path: Value = null, i: Value = null;
+	let path: Value = null;
+	let i: Value = null;
 	if (this.butcher_results) {
 		for (path of each(this.butcher_results)) {
 			i = 1;
@@ -373,7 +384,8 @@ rt.def("/mob/living/simple_animal/proc/death", function* death(f: Frame, gibbed:
 
 // simple_animal.dm:310
 rt.def("/mob/living/simple_animal/proc/CanAttack", function CanAttack(f: Frame, the_target: Value) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	if (this.see_invisible < the_target.invisibility) {
 		return 0;
 	}
@@ -409,7 +421,9 @@ rt.def("/mob/living/simple_animal/proc/revive", function* revive(f: Frame) {
 
 // simple_animal.dm:340
 rt.def("/mob/living/simple_animal/proc/make_babies", function* make_babies(f: Frame) {
-	let partner: Value = null, M: Value = null, target: Value = null;
+	let partner: Value = null;
+	let M: Value = null;
+	let target: Value = null;
 	if (this.gender != "female" || this.stat || this.next_scan_time > rt.worldTime(f) || !this.childtype || !this.animal_species || !GLOB.SSticker.IsRoundInProgress()) {
 		return f.dot;
 	}
@@ -549,7 +563,9 @@ rt.def("/mob/living/simple_animal/proc/OpenCraftingMenu", function* OpenCrafting
 
 // simple_animal.dm:475
 rt.def("/mob/living/simple_animal/proc/swap_hand", function swap_hand(f: Frame) {
-	let held_item: Value = null, _T: Value = null, H: Value = null;
+	let held_item: Value = null;
+	let _T: Value = null;
+	let H: Value = null;
 	if (!this.dextrous) {
 		return parent_proc();
 	}

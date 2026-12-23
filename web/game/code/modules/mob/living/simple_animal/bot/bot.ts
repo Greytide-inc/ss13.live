@@ -9,8 +9,6 @@ rt.type(5032, "/mob/living/simple_animal/bot", "/mob/living/simple_animal", {
 	users: null,
 	window_id: "bot_control",
 	window_name: "Protobot 1.0",
-	window_width: 0,
-	window_height: 0,
 	paicard: null,
 	allow_pai: 1,
 	bot_name: null,
@@ -24,7 +22,6 @@ rt.type(5032, "/mob/living/simple_animal/bot", "/mob/living/simple_animal", {
 	text_hack: "",
 	text_dehack: "",
 	text_dehack_fail: "",
-	declare_message: "",
 	frustration: 0,
 	base_speed: 2,
 	ai_waypoint: null,
@@ -46,7 +43,6 @@ rt.type(5032, "/mob/living/simple_animal/bot", "/mob/living/simple_animal", {
 	next_destination: null,
 	shuffle: 0,
 	blockcount: 0,
-	awaiting_beacon: 0,
 	nearest_beacon: null,
 	nearest_beacon_loc: null,
 	beacon_freq: 1445,
@@ -480,7 +476,12 @@ function botScanMobCandidate(f: Frame, scan_type: any, scan_range: any) {
 
 // bot.dm:362
 rt.def("/mob/living/simple_animal/bot/proc/scan", function* scan(f: Frame, scan_type: Value, old_target: Value, scan_range: Value) {
-	let _T: Value = null, scan: Value = null, final_result: Value = null, turfy: Value = null, deepscan: Value = null, final_result_5: Value = null;
+	let _T: Value = null;
+	let scan: Value = null;
+	let final_result: Value = null;
+	let turfy: Value = null;
+	let deepscan: Value = null;
+	let final_result_5: Value = null;
 	scan_range ??= 7;
 	if (!botScanMobCandidate(f, scan_type, scan_range)) {
 		if (this.shuffle) this.shuffle = 0;
@@ -539,7 +540,8 @@ rt.def("/mob/living/simple_animal/bot/proc/checkscan", function* checkscan(f: Fr
 
 // bot.dm:401
 rt.def("/mob/living/simple_animal/bot/proc/check_bot", function check_bot(f: Frame, targ: Value) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	if (!(_T = rt.getStep(f, targ, 0))) return f.dot;
 	for (C of each(_T.contents)) {
 		if (rt.op(f, "IsType", [], [C, this.type]) && C != this) {
@@ -563,7 +565,8 @@ rt.def("/mob/living/simple_animal/bot/proc/add_to_ignore", function add_to_ignor
 
 // bot.dm:425
 rt.def("/mob/living/simple_animal/bot/proc/bot_move", function bot_move(f: Frame, dest: Value, move_speed: Value) {
-	let step_count: Value = null, step_number: Value = null;
+	let step_count: Value = null;
+	let step_number: Value = null;
 	if (!dest || !this.path || rt.len(f, this.path) == 0) {
 		this.path = list();
 		return 0;
@@ -628,7 +631,7 @@ rt.def("/mob/living/simple_animal/bot/proc/call_bot", function* call_bot(f: Fram
 	this.bot_reset();
 	let end_area: Value = get_area(waypoint);
 	if (this.client) {
-		to_chat(this, `<span class='noticebig'>Priority waypoint set by ${bicon(caller)} <b>${caller}</b>. Proceed to <b>${end_area.name}<>.`);
+		to_chat(this, `<span class='noticebig'>Priority waypoint set by ${bicon(caller)} <b>${caller}</b>. Proceed to <b>${end_area.name}</b>.`);
 	}
 	let all_access: Value = (yield* new_(T("/obj/item/weapon/card/id")));
 	let All: Value = (yield* new_(T("/datum/job/captain")));
@@ -660,17 +663,18 @@ rt.def("/mob/living/simple_animal/bot/proc/call_bot", function* call_bot(f: Fram
 // bot.dm:500
 rt.def("/mob/living/simple_animal/bot/proc/call_mode", function call_mode(f: Frame) {
 	let success: Value = null;
-	let $0: any, $1: any, $2: any;
+	let calling_ai: Value = null;
+	let $2: any;
 	if (success = this.bot_move(this.ai_waypoint, 3)) return f.dot;
 	if (this.calling_ai) {
-		$0 = this.calling_ai;
-		$1 = bicon(this);
+		calling_ai = this.calling_ai;
+		const icon_html = bicon(this);
 		if (rt.getStep(f, this, 0) == this.ai_waypoint) {
 			$2 = `<span class='notice'>${this} successfully arrived to waypoint.</span>`;
 		} else {
 			$2 = `<span class='danger'>${this} failed to reach waypoint.</span>`;
 		}
-		to_chat($0, `${$1} ${$2}`);
+		to_chat(calling_ai, `${icon_html} ${$2}`);
 		this.calling_ai = null;
 	}
 	this.bot_reset();
@@ -744,7 +748,8 @@ rt.tail("/mob/living/simple_animal/bot/proc/start_patrol: spawn at modules/mob/l
 
 // bot.dm:567
 rt.def("/mob/living/simple_animal/bot/proc/patrol_step", function* patrol_step(f: Frame) {
-	let next: Value = null, moved: Value = null;
+	let next: Value = null;
+	let moved: Value = null;
 	if (this.client) {
 		return f.dot;
 	}
@@ -809,7 +814,8 @@ rt.def("/mob/living/simple_animal/bot/proc/get_next_patrol_target", function get
 
 // bot.dm:614
 rt.def("/mob/living/simple_animal/bot/proc/find_nearest_beacon", function find_nearest_beacon(f: Frame) {
-	let NB: Value = null, dist: Value = null;
+	let NB: Value = null;
+	let dist: Value = null;
 	for (NB of each(rt.index(GLOB.navbeacons, `${this.z}`), T("/obj/machinery/navbeacon"))) {
 		dist = get_dist(this, NB);
 		if (this.nearest_beacon) {
@@ -915,7 +921,8 @@ rt.tail("/mob/living/simple_animal/bot/proc/calc_summon_path: spawn at modules/m
 
 // bot.dm:703
 rt.def("/mob/living/simple_animal/bot/proc/summon_step", function summon_step(f: Frame) {
-	let next: Value = null, moved: Value = null;
+	let next: Value = null;
+	let moved: Value = null;
 	if (this.client) {
 		return f.dot;
 	}
@@ -1068,29 +1075,11 @@ rt.def("/mob/living/simple_animal/bot/proc/topic_denied", function topic_denied(
 // bot.dm:818
 rt.def("/mob/living/simple_animal/bot/proc/hack", function hack(f: Frame, user: Value) {
 	let hack: Value = null;
-	let $0: any, $1: any;
 	if (rt.istype(user, T("/mob/living/silicon")) || IsAdminGhost(user)) {
-		if (this.emagged == 2) {
-			$0 = "Software compromised! Unit may exhibit dangerous or erratic behavior.";
-		} else {
-			$0 = "Unit operating normally. Release safety lock?";
-		}
-		hack += `${$0}<BR>`;
-		$0 = this;
-		if (this.emagged) {
-			$1 = "<span class='bad'>DANGER</span>";
-		} else {
-			$1 = "Engaged";
-		}
-		hack += fmt("Harm Prevention Safety System: <A href='?src=＃;operation=hack'>＀</A><BR>", [$0, $1]);
+		hack += `${(this.emagged == 2) ? "Software compromised! Unit may exhibit dangerous or erratic behavior." : "Unit operating normally. Release safety lock?"}<BR>`;
+		hack += fmt("Harm Prevention Safety System: <A href='?src=＃;operation=hack'>＀</A><BR>", [this, this.emagged ? "<span class='bad'>DANGER</span>" : "Engaged"]);
 	} else if (!this.locked) {
-		$0 = this;
-		if (this.remote_disabled) {
-			$1 = "Disconnected";
-		} else {
-			$1 = "Connected";
-		}
-		hack += fmt("Remote network control radio: <A href='?src=＃;operation=remote'>＀</A><BR>", [$0, $1]);
+		hack += fmt("Remote network control radio: <A href='?src=＃;operation=remote'>＀</A><BR>", [this, this.remote_disabled ? "Disconnected" : "Connected"]);
 	}
 	return hack;
 });

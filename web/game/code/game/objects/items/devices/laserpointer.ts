@@ -6,7 +6,6 @@ const { T, fmt } = rt;
 
 rt.type(9254, "/obj/item/device/laser_pointer", "/obj/item/device", {
 	pointer_icon_state: null,
-	pointer_loc: null,
 	energy: 5,
 	max_energy: 5,
 	effectchance: 33,
@@ -82,7 +81,12 @@ rt.def("/obj/item/device/laser_pointer/proc/afterattack", function* afterattack(
 
 // laserpointer.dm:63
 rt.def("/obj/item/device/laser_pointer/proc/laser_act", function* laser_act(f: Frame, target: Value, user: Value, params: Value) {
-	let H: Value = null, outmsg: Value = null, C: Value = null, severity: Value = null, S: Value = null, click_params: Value = null;
+	let H: Value = null;
+	let outmsg: Value = null;
+	let C: Value = null;
+	let severity: Value = null;
+	let S: Value = null;
+	let click_params: Value = null;
 	if (!rt.isIn(f, user, viewers(7, target))) {
 		return f.dot;
 	}

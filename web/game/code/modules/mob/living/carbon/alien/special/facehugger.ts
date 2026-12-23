@@ -187,7 +187,9 @@ rt.def("/obj/item/clothing/mask/facehugger/proc/valid_to_attach", function valid
 
 // facehugger.dm:149
 rt.def("/obj/item/clothing/mask/facehugger/proc/Leap", function* Leap(f: Frame, M: Value) {
-	let target: Value = null, H: Value = null, W: Value = null;
+	let target: Value = null;
+	let H: Value = null;
+	let W: Value = null;
 	if (!this.valid_to_attach(M)) {
 		return 0;
 	}
@@ -241,7 +243,9 @@ rt.def("/obj/item/clothing/mask/facehugger/proc/Attach", function* Attach(f: Fra
 
 // facehugger.dm:205
 rt.def("/obj/item/clothing/mask/facehugger/proc/Impregnate", function* Impregnate(f: Frame, target: Value) {
-	let C: Value = null, LC: Value = null, C_1: Value = null;
+	let C: Value = null;
+	let LC: Value = null;
+	let C_1: Value = null;
 	if (!target || target.stat == 2) {
 		return f.dot;
 	}
@@ -303,7 +307,8 @@ rt.def("/obj/item/clothing/mask/facehugger/proc/Die", function Die(f: Frame) {
 
 // facehugger.dm:260
 rt.def("/proc/CanHug", function CanHug(f: Frame, M: Value) {
-	let C: Value = null, H: Value = null;
+	let C: Value = null;
+	let H: Value = null;
 	if (!rt.istype(M, T("/mob/living"))) {
 		return 0;
 	}

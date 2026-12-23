@@ -171,7 +171,10 @@ rt.def("/mob/living/simple_animal/hostile/construct/armored/proc/<init>", functi
 
 // constructs.dm:132
 rt.def("/mob/living/simple_animal/hostile/construct/armored/proc/bullet_act", function* bullet_act(f: Frame, _P: Value) {
-	let reflectchance: Value = null, new_x: Value = null, new_y: Value = null, curloc: Value = null;
+	let reflectchance: Value = null;
+	let new_x: Value = null;
+	let new_y: Value = null;
+	let curloc: Value = null;
 	if (rt.istype(_P, T("/obj/item/projectile/energy")) || rt.istype(_P, T("/obj/item/projectile/beam"))) {
 		if (prob((reflectchance = 80 - round(_P.damage / 3)))) {
 			yield* this.apply_damage(_P.damage * 0.5, _P.damage_type);
@@ -222,7 +225,9 @@ rt.def("/mob/living/simple_animal/hostile/construct/wraith/proc/<init>", functio
 
 // constructs.dm:181
 rt.def("/mob/living/simple_animal/hostile/construct/wraith/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let prev_stat: Value = null, L: Value = null, S: Value = null;
+	let prev_stat: Value = null;
+	let L: Value = null;
+	let S: Value = null;
 	if (rt.istype(this.target, T("/mob/living")) && !iscultist(this.target)) {
 		prev_stat = (L = this.target).stat;
 	}
@@ -383,7 +388,12 @@ rt.def("/mob/living/simple_animal/hostile/construct/harvester/proc/Bump", functi
 
 // constructs.dm:319
 rt.def("/mob/living/simple_animal/hostile/construct/harvester/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let C: Value = null, parts: Value = null, undismembermerable_limbs: Value = null, X: Value = null, BP: Value = null, BP_3: Value = null;
+	let C: Value = null;
+	let parts: Value = null;
+	let undismembermerable_limbs: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let BP_3: Value = null;
 	if (rt.istype(this.target, T("/mob/living/carbon"))) {
 		C = this.target;
 		parts = list();

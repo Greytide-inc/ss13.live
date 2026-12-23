@@ -144,7 +144,9 @@ rt.def("/mob/living/simple_animal/hostile/proc/ListTargets", function ListTarget
 
 // hostile.dm:118
 rt.def("/mob/living/simple_animal/hostile/proc/FindTarget", function* FindTarget(f: Frame, possible_targets: Value, HasTargetsList: Value) {
-	let pos_targ: Value = null, A: Value = null, Target: Value = null;
+	let pos_targ: Value = null;
+	let A: Value = null;
+	let Target: Value = null;
 	HasTargetsList ??= 0;
 	f.dot = list();
 	if (!HasTargetsList) {
@@ -166,7 +168,8 @@ rt.def("/mob/living/simple_animal/hostile/proc/FindTarget", function* FindTarget
 
 // hostile.dm:136
 rt.def("/mob/living/simple_animal/hostile/proc/PossibleThreats", function PossibleThreats(f: Frame) {
-	let pos_targ: Value = null, A: Value = null;
+	let pos_targ: Value = null;
+	let A: Value = null;
 	f.dot = list();
 	for (pos_targ of each(this.ListTargets())) {
 		if (this.Found((A = pos_targ))) {
@@ -183,7 +186,11 @@ rt.def("/mob/living/simple_animal/hostile/proc/PossibleThreats", function Possib
 
 // hostile.dm:152
 rt.def("/mob/living/simple_animal/hostile/proc/PickTarget", function PickTarget(f: Frame, Targets: Value) {
-	let pos_targ: Value = null, A: Value = null, target_dist: Value = null, possible_target_distance: Value = null, chosen_target: Value = null;
+	let pos_targ: Value = null;
+	let A: Value = null;
+	let target_dist: Value = null;
+	let possible_target_distance: Value = null;
+	let chosen_target: Value = null;
 	if (this.target !== null) {
 		for (pos_targ of each(Targets)) {
 			A = pos_targ;
@@ -202,7 +209,11 @@ rt.def("/mob/living/simple_animal/hostile/proc/PickTarget", function PickTarget(
 
 // hostile.dm:165
 rt.def("/mob/living/simple_animal/hostile/proc/CanAttack", function CanAttack(f: Frame, the_target: Value) {
-	let L: Value = null, faction_check: Value = null, M: Value = null, _P: Value = null, OW: Value = null;
+	let L: Value = null;
+	let faction_check: Value = null;
+	let M: Value = null;
+	let _P: Value = null;
+	let OW: Value = null;
 	if (!the_target) {
 		return 0;
 	}
@@ -437,7 +448,9 @@ rt.def("/mob/living/simple_animal/hostile/proc/summon_backup", function* summon_
 
 // hostile.dm:320
 rt.def("/mob/living/simple_animal/hostile/proc/OpenFire", function* OpenFire(f: Frame, A: Value) {
-	let _T: Value = null, L: Value = null, cb: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
+	let cb: Value = null;
 	if (this.check_friendly_fire) {
 		for (_T of each(getline(this, A), T("/turf"))) {
 			L = null;
@@ -465,7 +478,8 @@ rt.def("/mob/living/simple_animal/hostile/proc/OpenFire", function* OpenFire(f: 
 
 // hostile.dm:339
 rt.def("/mob/living/simple_animal/hostile/proc/Shoot", function* Shoot(f: Frame, targeted_atom: Value) {
-	let casing: Value = null, _P: Value = null;
+	let casing: Value = null;
+	let _P: Value = null;
 	if (!targeted_atom || targeted_atom.gc_destroyed || targeted_atom == this.targets_from.loc || targeted_atom == this.targets_from) {
 		return f.dot;
 	}
@@ -495,7 +509,10 @@ rt.def("/mob/living/simple_animal/hostile/proc/Shoot", function* Shoot(f: Frame,
 
 // hostile.dm:363
 rt.def("/mob/living/simple_animal/hostile/proc/DestroySurroundings", function* DestroySurroundings(f: Frame) {
-	let dir: Value = null, _T: Value = null, a: Value = null, A: Value = null;
+	let dir: Value = null;
+	let _T: Value = null;
+	let a: Value = null;
+	let A: Value = null;
 	if (!this.environment_smash) return f.dot;
 	yield* this.EscapeConfinement();
 	for (dir of each(GLOB.cardinal)) {

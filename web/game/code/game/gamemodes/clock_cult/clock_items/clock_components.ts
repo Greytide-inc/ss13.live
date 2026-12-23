@@ -38,14 +38,13 @@ rt.def("/obj/item/clockwork/component/proc/pickup", function* pickup(f: Frame, u
 	}
 	if (!(is_servant_of_ratvar(user) && prob(20))) return f.dot;
 	let pickedmessage: Value = pick(this.servant_of_ratvar_messages);
-	let $0: any = user;
-	let $1: any = this.message_span;
+	let message_span: any = this.message_span;
 	if (rt.index(this.servant_of_ratvar_messages, pickedmessage)) {
 		$2 = `${text2ratvar(pickedmessage)}`;
 	} else {
 		$2 = pickedmessage;
 	}
-	to_chat($0, `<span class='${$1}'>${$2}</span>`);
+	to_chat(user, `<span class='${message_span}'>${$2}</span>`);
 	return f.dot;
 }, true);
 

@@ -63,7 +63,8 @@ rt.def("/obj/item/weapon/pneumatic_cannon/proc/examine", function* examine(f: Fr
 
 // pneumaticCannon.dm:47
 rt.def("/obj/item/weapon/pneumatic_cannon/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let IT: Value = null, IW: Value = null;
+	let IT: Value = null;
+	let IW: Value = null;
 	if (user.a_intent == "harm") {
 		return (yield* parent_proc());
 	}
@@ -198,7 +199,9 @@ rt.def("/obj/item/weapon/pneumatic_cannon/proc/Fire", function* Fire(f: Frame, u
 
 // pneumaticCannon.dm:147
 rt.def("/obj/item/weapon/pneumatic_cannon/proc/fire_items", function* fire_items(f: Frame, target: Value, user: Value) {
-	let ITD: Value = null, i: Value = null, I: Value = null;
+	let ITD: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	let $e: any;
 	if (this.fire_mode == 1) {
 		for (ITD of each(this.loadedItems, T("/obj/item"))) {
@@ -293,7 +296,8 @@ rt.def("/obj/item/weapon/pneumatic_cannon/proc/update_icons", function update_ic
 
 // pneumaticCannon.dm:216
 rt.def("/obj/item/weapon/pneumatic_cannon/proc/fill_with_type", function* fill_with_type(f: Frame, type: Value, amount: Value) {
-	let i: Value = null, I: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	let $e: any;
 	if (!ispath(type, T("/obj/item"))) {
 		return 0;

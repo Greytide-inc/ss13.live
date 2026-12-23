@@ -17,10 +17,25 @@ import { DMList, live } from "./objects.js";
 import type { Value } from "./value.js";
 
 const NAMES: Record<string, string> = {
-	black: "#000000", silver: "#c0c0c0", gray: "#808080", grey: "#808080", white: "#ffffff",
-	maroon: "#800000", red: "#ff0000", purple: "#800080", fuchsia: "#ff00ff", magenta: "#ff00ff",
-	green: "#00c000", lime: "#00ff00", olive: "#808000", yellow: "#ffff00", navy: "#000080",
-	blue: "#0000ff", teal: "#008080", aqua: "#00ffff", cyan: "#00ffff",
+	black: "#000000",
+	silver: "#c0c0c0",
+	gray: "#808080",
+	grey: "#808080",
+	white: "#ffffff",
+	maroon: "#800000",
+	red: "#ff0000",
+	purple: "#800080",
+	fuchsia: "#ff00ff",
+	magenta: "#ff00ff",
+	green: "#00c000",
+	lime: "#00ff00",
+	olive: "#808000",
+	yellow: "#ffff00",
+	navy: "#000080",
+	blue: "#0000ff",
+	teal: "#008080",
+	aqua: "#00ffff",
+	cyan: "#00ffff",
 };
 
 const HEX = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/;
@@ -111,11 +126,20 @@ function num(v: Value): number {
  */
 export function normLookVar(name: string, v: Value): Value | undefined {
 	switch (name) {
-		case "color": return normColor(v);
-		case "pixel_x": case "pixel_y": case "pixel_w": case "pixel_z": return Math.max(-32767, Math.min(32767, num(v)));
-		case "step_x": case "step_y": return num(v);
-		case "alpha": return Math.max(0, Math.min(255, num(v)));
-		case "invisibility": return Math.min(127, num(v));
+		case "color":
+			return normColor(v);
+		case "pixel_x":
+		case "pixel_y":
+		case "pixel_w":
+		case "pixel_z":
+			return Math.max(-32767, Math.min(32767, num(v)));
+		case "step_x":
+		case "step_y":
+			return num(v);
+		case "alpha":
+			return Math.max(0, Math.min(255, num(v)));
+		case "invisibility":
+			return Math.min(127, num(v));
 	}
 	return undefined;
 }

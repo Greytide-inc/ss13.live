@@ -18,7 +18,6 @@ rt.type(10208, "/obj/machinery", "/obj", {
 	critical_machine: 0,
 	occupant_typecache: null,
 	occupant: null,
-	unsecuring_tool: rt.typePath("/obj/item/weapon/wrench"),
 	interact_open: 0,
 	interact_offline: 0,
 	speed_process: 0,
@@ -98,7 +97,8 @@ rt.def("/obj/machinery/proc/open_machine", function* open_machine(f: Frame, drop
 
 // machinery.dm:174
 rt.def("/obj/machinery/proc/dropContents", function* dropContents(f: Frame) {
-	let A: Value = null, L: Value = null;
+	let A: Value = null;
+	let L: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	for (A of each(this.contents, T("/atom/movable"))) {
 		yield* A.forceMove(_T);
@@ -112,7 +112,9 @@ rt.def("/obj/machinery/proc/dropContents", function* dropContents(f: Frame) {
 
 // machinery.dm:185
 rt.def("/obj/machinery/proc/close_machine", function* close_machine(f: Frame, target: Value) {
-	let am: Value = null, AM: Value = null, L: Value = null;
+	let am: Value = null;
+	let AM: Value = null;
+	let L: Value = null;
 	this.state_open = 0;
 	this.density = 1;
 	if (!target) {
@@ -390,7 +392,8 @@ rt.def("/obj/proc/can_be_unfasten_wrench", function can_be_unfasten_wrench(f: Fr
 
 // machinery.dm:380
 rt.def("/obj/proc/default_unfasten_wrench", function* default_unfasten_wrench(f: Frame, user: Value, W: Value, time: Value) {
-	let can_be_unfasten: Value = null, prev_anchored: Value = null;
+	let can_be_unfasten: Value = null;
+	let prev_anchored: Value = null;
 	time ??= 20;
 	if (rt.istype(W, T("/obj/item/weapon/wrench")) && !rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		if (!(can_be_unfasten = this.can_be_unfasten_wrench(user)) || can_be_unfasten == FAILED_UNFASTEN) {
@@ -425,7 +428,11 @@ rt.def("/obj/proc/unfasten_wrench_check", function unfasten_wrench_check(f: Fram
 
 // machinery.dm:405
 rt.def("/obj/machinery/proc/exchange_parts", function* exchange_parts(f: Frame, user: Value, W: Value) {
-	let CB: Value = null, _P: Value = null, A: Value = null, D: Value = null, B: Value = null;
+	let CB: Value = null;
+	let _P: Value = null;
+	let A: Value = null;
+	let D: Value = null;
+	let B: Value = null;
 	if (!rt.istype(W, T("/obj/item/weapon/storage/part_replacer"))) {
 		return f.dot;
 	}

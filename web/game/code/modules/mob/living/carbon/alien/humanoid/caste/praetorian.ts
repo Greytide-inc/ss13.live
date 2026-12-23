@@ -47,7 +47,8 @@ rt.type(11401, "/obj/effect/proc_holder/alien/royal/praetorian/evolve", "/obj/ef
 
 // praetorian.dm:38
 rt.def("/obj/effect/proc_holder/alien/royal/praetorian/evolve/proc/fire", function* fire(f: Frame, user: Value) {
-	let node: Value = null, new_xeno: Value = null;
+	let node: Value = null;
+	let new_xeno: Value = null;
 	if (!(node = user.getorgan(T("/obj/item/organ/alien/hivenode")))) {
 		to_chat(user, "<span class='danger'>Without the hivemind, you would be unfit to rule as queen!</span>");
 		return 0;

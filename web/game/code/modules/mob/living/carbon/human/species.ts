@@ -110,7 +110,12 @@ rt.def("/datum/species/proc/qualifies_for_rank", function qualifies_for_rank(f: 
 
 // species.dm:112
 rt.def("/datum/species/proc/on_species_gain", function* on_species_gain(f: Frame, C: Value, old_species: Value) {
-	let slot_id: Value = null, thing: Value = null, path: Value = null, I: Value = null, I_6: Value = null, V: Value = null;
+	let slot_id: Value = null;
+	let thing: Value = null;
+	let path: Value = null;
+	let I: Value = null;
+	let I_6: Value = null;
+	let V: Value = null;
 	for (slot_id of each(this.no_equip)) {
 		if ((thing = C.get_item_by_slot(slot_id)) && (!thing.species_exception || !is_type_in_list(this, thing.species_exception))) {
 			yield* C.dropItemToGround(thing);
@@ -204,7 +209,21 @@ rt.def("/datum/species/proc/on_species_loss", function* on_species_loss(f: Frame
 
 // species.dm:201
 rt.def("/datum/species/proc/handle_hair", function* handle_hair(f: Frame, H: Value, forced_colour: Value) {
-	let HD: Value = null, S: Value = null, I: Value = null, C: Value = null, M: Value = null, fhair_extensions: Value = null, s: Value = null, fhair_state: Value = null, fhair_file: Value = null, facial_overlay: Value = null, hair_overlay: Value = null, hair_extensions: Value = null, s_9: Value = null, hair_state: Value = null, hair_file: Value = null;
+	let HD: Value = null;
+	let S: Value = null;
+	let I: Value = null;
+	let C: Value = null;
+	let M: Value = null;
+	let fhair_extensions: Value = null;
+	let s: Value = null;
+	let fhair_state: Value = null;
+	let fhair_file: Value = null;
+	let facial_overlay: Value = null;
+	let hair_overlay: Value = null;
+	let hair_extensions: Value = null;
+	let s_9: Value = null;
+	let hair_state: Value = null;
+	let hair_file: Value = null;
 	H.remove_overlay(HAIR_LAYER);
 	if (!(HD = H.get_bodypart("head"))) {
 		return f.dot;
@@ -337,7 +356,11 @@ rt.def("/datum/species/proc/handle_hair", function* handle_hair(f: Frame, H: Val
 
 // species.dm:336
 rt.def("/datum/species/proc/handle_body", function* handle_body(f: Frame, H: Value) {
-	let lip_overlay: Value = null, eye_overlay: Value = null, underwear: Value = null, undershirt: Value = null, socks: Value = null;
+	let lip_overlay: Value = null;
+	let eye_overlay: Value = null;
+	let underwear: Value = null;
+	let undershirt: Value = null;
+	let socks: Value = null;
 	H.remove_overlay(BODY_LAYER);
 	let standing: Value = list();
 	let HD: Value = H.get_bodypart("head");
@@ -384,8 +407,15 @@ rt.def("/datum/species/proc/handle_body", function* handle_body(f: Frame, H: Val
 
 // species.dm:384
 rt.def("/datum/species/proc/handle_mutant_bodyparts", function* handle_mutant_bodyparts(f: Frame, H: Value, forced_colour: Value) {
-	let X: Value = null, O: Value = null, should_be_squished: Value = null, layer: Value = null, layertext: Value = null, bodypart: Value = null, S: Value = null, accessory_overlay: Value = null, inner_accessory_overlay: Value = null;
-	let $e: any;
+	let X: Value = null;
+	let O: Value = null;
+	let should_be_squished: Value = null;
+	let layer: Value = null;
+	let layertext: Value = null;
+	let bodypart: Value = null;
+	let S: Value = null;
+	let accessory_overlay: Value = null;
+	let inner_accessory_overlay: Value = null;
 	let bodyparts_to_add: Value = (yield* this.mutant_bodyparts.Copy());
 	let relevent_layers: Value = list(BODY_BEHIND_LAYER, BODY_ADJ_LAYER, BODY_FRONT_LAYER);
 	let standing: Value = list();
@@ -618,7 +648,8 @@ rt.def("/datum/species/proc/spec_life", function* spec_life(f: Frame, H: Value) 
 
 // species.dm:607
 rt.def("/datum/species/proc/can_equip", function* can_equip(f: Frame, I: Value, slot: Value, disable_warning: Value, H: Value, bypass_equip_delay_self: Value) {
-	let O: Value = null, B: Value = null;
+	let O: Value = null;
+	let B: Value = null;
 	bypass_equip_delay_self ??= 0;
 	if (rt.isIn(f, slot, this.no_equip)) {
 		if (!I.species_exception || !is_type_in_list(this, I.species_exception)) {
@@ -1019,8 +1050,13 @@ rt.def("/datum/species/proc/go_bald", function* go_bald(f: Frame, H: Value) {
 
 // species.dm:946
 rt.def("/datum/species/proc/movement_delay", function* movement_delay(f: Frame, H: Value) {
-	let F: Value = null, J: Value = null, C: Value = null, _T: Value = null, I: Value = null, health_deficiency: Value = null, hungry: Value = null;
-	let $e: any;
+	let F: Value = null;
+	let J: Value = null;
+	let C: Value = null;
+	let _T: Value = null;
+	let I: Value = null;
+	let health_deficiency: Value = null;
+	let hungry: Value = null;
 	f.dot = 0;
 	let flight: Value = 0;
 	let flightpack: Value = 0;
@@ -1106,7 +1142,8 @@ rt.def("/datum/species/proc/movement_delay", function* movement_delay(f: Frame, 
 
 // species.dm:1017
 rt.def("/datum/species/proc/help", function* help(f: Frame, user: Value, target: Value, attacker_style: Value) {
-	let we_breathe: Value = null, we_lung: Value = null;
+	let we_breathe: Value = null;
+	let we_lung: Value = null;
 	if (target.health >= 0 && !rt.bitAnd(target.status_flags, FAKEDEATH)) {
 		yield* target.help_shake_act(user);
 		if (target != user) {
@@ -1143,7 +1180,10 @@ rt.def("/datum/species/proc/grab", function* grab(f: Frame, user: Value, target:
 
 // species.dm:1048
 rt.def("/datum/species/proc/harm", function* harm(f: Frame, user: Value, target: Value, attacker_style: Value) {
-	let atk_verb: Value = null, damage: Value = null, affecting: Value = null, armor_block: Value = null;
+	let atk_verb: Value = null;
+	let damage: Value = null;
+	let affecting: Value = null;
+	let armor_block: Value = null;
 	if (yield* target.check_block()) {
 		target.visible_message(`<span class='warning'>${target} blocks ${user}'s attack!</span>`);
 		return 0;
@@ -1193,7 +1233,9 @@ rt.def("/datum/species/proc/harm", function* harm(f: Frame, user: Value, target:
 
 // species.dm:1102
 rt.def("/datum/species/proc/disarm", function* disarm(f: Frame, user: Value, target: Value, attacker_style: Value) {
-	let affecting: Value = null, randn: Value = null, I: Value = null;
+	let affecting: Value = null;
+	let randn: Value = null;
+	let I: Value = null;
 	if (yield* target.check_block()) {
 		target.visible_message(`<span class='warning'>${target} blocks ${user}'s disarm attempt!</span>`);
 		return 0;
@@ -1272,7 +1314,8 @@ rt.def("/datum/species/proc/spec_attack_hand", function* spec_attack_hand(f: Fra
 
 // species.dm:1178
 rt.def("/datum/species/proc/spec_attacked_by", function* spec_attacked_by(f: Frame, I: Value, user: Value, affecting: Value, intent: Value, H: Value) {
-	let probability: Value = null, location: Value = null;
+	let probability: Value = null;
+	let location: Value = null;
 	if (user != H) {
 		if (yield* H.check_shields(I, I.force, `the ${I.name}`, 1, I.armour_penetration)) {
 			return 0;
@@ -1434,7 +1477,9 @@ rt.def("/datum/species/proc/breathe", function breathe(f: Frame, H: Value) {
 
 // species.dm:1327
 rt.def("/datum/species/proc/handle_environment", function* handle_environment(f: Frame, environment: Value, H: Value) {
-	let thermal_protection: Value = null, burn_damage: Value = null, adjusted_pressure: Value = null;
+	let thermal_protection: Value = null;
+	let burn_damage: Value = null;
+	let adjusted_pressure: Value = null;
 	if (!environment) {
 		return f.dot;
 	}
@@ -1516,7 +1561,13 @@ rt.def("/datum/species/proc/handle_environment", function* handle_environment(f:
 
 // species.dm:1419
 rt.def("/datum/species/proc/handle_fire", function* handle_fire(f: Frame, H: Value, no_protection: Value) {
-	let head_clothes: Value = null, chest_clothes: Value = null, arm_clothes: Value = null, leg_clothes: Value = null, X: Value = null, I: Value = null, thermal_protection: Value = null;
+	let head_clothes: Value = null;
+	let chest_clothes: Value = null;
+	let arm_clothes: Value = null;
+	let leg_clothes: Value = null;
+	let X: Value = null;
+	let I: Value = null;
+	let thermal_protection: Value = null;
 	no_protection ??= 0;
 	if (rt.isIn(f, NOFIRE, this.species_traits)) {
 		return f.dot;

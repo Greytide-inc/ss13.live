@@ -1,19 +1,19 @@
 // lag-replay - Plays a recorded view stream (lag-probe --record) to one acking client through netem-proxy, the same every time, to compare server view handling on a bad link.
-//   node tools/lag-replay.mjs FILE [--no-hold] [--no-pack] [--jb] [netem-proxy args: --delay MS --jitter MS --stall-every S --stall-ms MS --kbps N]
+//   node tools/archive/lag-replay.mjs FILE [--no-hold] [--no-pack] [--jb] [netem-proxy args: --delay MS --jitter MS --stall-every S --stall-ms MS --kbps N]
 // --jb: the client holds views in worker/jitter-buffer.js as the page does, and age/gaps are taken when it lets them go.
 // Prints how old what the client sees is (arrival - when the server made that tick, includes the one-way delay), the gaps between views, and how many ticks were merged.
 import { WebSocketServer, WebSocket } from "ws";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
-import { ViewQueue } from "./view-merge.mjs";
-import { ViewPacker, ViewUnpacker } from "../worker/view-pack.js";
-import { JitterBuffer } from "../worker/jitter-buffer.js";
+import { ViewQueue } from "../view-merge.mjs";
+import { ViewPacker, ViewUnpacker } from "../../worker/view-pack.js";
+import { JitterBuffer } from "../../worker/jitter-buffer.js";
 const a = process.argv.slice(2), hold = !a.includes("--no-hold"), pack = !a.includes("--no-pack"), jb = a.includes("--jb"), netem = a.slice(1).filter((x) => !["--no-hold", "--no-pack", "--jb"].includes(x));
 const recs = fs.readFileSync(a[0], "utf8").trim().split("\n").map((l) => { const i = l.indexOf("\t"); return [Number(l.slice(0, i)), JSON.parse(l.slice(i + 1)).update]; });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PORT = Number(process.env.LAG_PORT ?? 8795), PROXY = PORT + 1; // LAG_PORT: two runs side by side
 const wss = new WebSocketServer({ port: PORT });
-const proxy = spawn("node", [new URL("./netem-proxy.mjs", import.meta.url).pathname, String(PROXY), String(PORT), ...netem], { stdio: "ignore" });
+const proxy = spawn("node", [new URL("../netem-proxy.mjs", import.meta.url).pathname, String(PROXY), String(PORT), ...netem], { stdio: "ignore" });
 await sleep(400);
 let t0 = 0, q = null;
 wss.on("connection", (ws) => {

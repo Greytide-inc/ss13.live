@@ -87,7 +87,9 @@ rt.def("/obj/item/weapon/grown/nettle/proc/suicide_act", function suicide_act(f:
 
 // nettle.dm:51
 rt.def("/obj/item/weapon/grown/nettle/proc/pickup", function* pickup(f: Frame, user: Value) {
-	let C: Value = null, H: Value = null, affecting: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let affecting: Value = null;
 	yield* parent_proc();
 	if (!rt.istype(user, T("/mob/living/carbon"))) {
 		return 0;

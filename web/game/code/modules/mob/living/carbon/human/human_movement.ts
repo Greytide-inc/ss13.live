@@ -46,7 +46,9 @@ rt.def("/mob/living/carbon/human/proc/mob_negates_gravity", function mob_negates
 
 // human_movement.dm:28
 rt.def("/mob/living/carbon/human/proc/Move", function* Move(f: Frame, NewLoc: Value, direct: Value) {
-	let HM: Value = null, oldFP: Value = null, FP: Value = null;
+	let HM: Value = null;
+	let oldFP: Value = null;
+	let FP: Value = null;
 	f.dot = (yield* parent_proc());
 	for (HM of each(this.dna.mutations, T("/datum/mutation/human"))) {
 		HM.on_move(this, NewLoc);

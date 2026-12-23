@@ -6,7 +6,10 @@ const { T, P, g } = rt;
 
 // mob_transformation_simple.dm:7
 rt.def("/mob/proc/change_mob_type", function* change_mob_type(f: Frame, new_type: Value, location: Value, new_name: Value, delete_old_mob: Value) {
-	let M: Value = null, C: Value = null, D: Value = null, H: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let D: Value = null;
+	let H: Value = null;
 	delete_old_mob ??= 0;
 	if (rt.istype(this, T("/mob/dead/new_player"))) {
 		to_chat(f.usr, "<span class='danger'>Cannot convert players who have not entered yet.</span>");

@@ -54,7 +54,11 @@ rt.def("/obj/structure/fireplace/proc/try_light", function* try_light(f: Frame, 
 
 // fireplace.dm:41
 rt.def("/obj/structure/fireplace/proc/attackby", function* attackby(f: Frame) {
-	let wood: Value = null, space_remaining: Value = null, space_for_logs: Value = null, logs_used: Value = null, paper_bin: Value = null;
+	let wood: Value = null;
+	let space_remaining: Value = null;
+	let space_for_logs: Value = null;
+	let logs_used: Value = null;
+	let paper_bin: Value = null;
 	if (rt.istype(f.args[0], T("/obj/item/stack/sheet/mineral/wood"))) {
 		wood = f.args[0];
 		space_remaining = MAXIMUM_BURN_TIMER - this.burn_time_remaining();

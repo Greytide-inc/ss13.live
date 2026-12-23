@@ -6,8 +6,27 @@ const { T, P, fmt } = rt;
 
 // SDQL_2.dm:23
 rt.def("/client/proc/SDQL2_query", function* SDQL2_query(f: Frame, query_text: Value) {
-	let query_list: Value = null, querys: Value = null, query_tree: Value = null, from_objs: Value = null, select_types: Value = null, objs: Value = null, type: Value = null, e: Value = null, objs_temp: Value = null, d: Value = null, e_15: Value = null, d_13: Value = null, text: Value = null, t: Value = null, a: Value = null, set_list: Value = null, sets: Value = null, temp: Value = null, i: Value = null, v: Value = null;
-	let $2: any, $e: any;
+	let query_list: Value = null;
+	let querys: Value = null;
+	let query_tree: Value = null;
+	let from_objs: Value = null;
+	let select_types: Value = null;
+	let objs: Value = null;
+	let type: Value = null;
+	let e: Value = null;
+	let objs_temp: Value = null;
+	let d: Value = null;
+	let e_15: Value = null;
+	let d_13: Value = null;
+	let text: Value = null;
+	let t: Value = null;
+	let a: Value = null;
+	let set_list: Value = null;
+	let sets: Value = null;
+	let temp: Value = null;
+	let i: Value = null;
+	let v: Value = null;
+	let $2: any;
 	if (!check_rights(32)) {
 		message_admins(`<span class='danger'>ERROR: Non-admin ${key_name(f.usr, f.usr.client)} attempted to execute a SDQL query!</span>`);
 		log_admin(`Non-admin ${f.usr.ckey}(${f.usr}) attempted to execute a SDQL query!`);
@@ -22,14 +41,13 @@ rt.def("/client/proc/SDQL2_query", function* SDQL2_query(f: Frame, query_text: V
 	let runtimes: Value = 0;
 	let objs_all: Value = 0;
 	let objs_eligible: Value = 0;
-	let $0: any = rt.world().timeofday;
-	let $1: any = 864000;
+	let timeofday: any = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let start_time: Value = $0 + $1 * $2;
+	let start_time: Value = timeofday + 864000 * $2;
 	if (!query_text || rt.length(query_text) < 1) {
 		return f.dot;
 	}
@@ -95,8 +113,8 @@ rt.def("/client/proc/SDQL2_query", function* SDQL2_query(f: Frame, query_text: V
 				}
 			}
 		}
-		const item_2 = rt.index(query_tree, 1);
-		if (item_2 === "call") {
+		const query_tree_ref_entry = rt.index(query_tree, 1);
+		if (query_tree_ref_entry === "call") {
 			d_13 = null;
 			for (d_13 of each(objs, T("/datum"))) {
 				rt.tryOpen(f);
@@ -112,7 +130,7 @@ rt.def("/client/proc/SDQL2_query", function* SDQL2_query(f: Frame, query_text: V
 					yield* stoplag();
 				}
 			}
-		} else if (item_2 === "delete") {
+		} else if (query_tree_ref_entry === "delete") {
 			d_13 = null;
 			for (d_13 of each(objs, T("/datum"))) {
 				rt.tryOpen(f);
@@ -128,7 +146,7 @@ rt.def("/client/proc/SDQL2_query", function* SDQL2_query(f: Frame, query_text: V
 					yield* stoplag();
 				}
 			}
-		} else if (item_2 === "select") {
+		} else if (query_tree_ref_entry === "select") {
 			text = "";
 			t = null;
 			for (t of each(objs, T("/datum"))) {
@@ -157,7 +175,7 @@ rt.def("/client/proc/SDQL2_query", function* SDQL2_query(f: Frame, query_text: V
 				}
 			}
 			rt.op(f, "Browse", [], [f.usr, text, "window=SDQL-result"], false);
-		} else if (item_2 === "update") {
+		} else if (query_tree_ref_entry === "update") {
 			if (rt.isIn(f, "set", query_tree)) {
 				set_list = rt.at(query_tree, "set");
 				d = null;
@@ -194,14 +212,13 @@ rt.def("/client/proc/SDQL2_query", function* SDQL2_query(f: Frame, query_text: V
 			}
 		}
 	}
-	$0 = rt.world().timeofday;
-	$1 = 864000;
+	timeofday = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let end_time: Value = $0 + $1 * $2;
+	let end_time: Value = timeofday + 864000 * $2;
 	end_time -= start_time;
 	to_chat(f.usr, `<span class='admin'>SDQL query results: ${query_text}</span>`);
 	to_chat(f.usr, `<span class='admin'>SDQL query completed: ${objs_all} objects selected by path, and ${objs_eligible} objects executed on after WHERE filtering if applicable.</span>`);
@@ -224,7 +241,8 @@ rt.def("/proc/SDQL_parse_exception", function SDQL_parse_exception(f: Frame, E: 
 
 // SDQL_2.dm:181
 rt.def("/proc/SDQL_parse", function* SDQL_parse(f: Frame, query_list: Value) {
-	let val: Value = null, parsed_tree: Value = null;
+	let val: Value = null;
+	let parsed_tree: Value = null;
 	let parser: Value = (yield* new_(T("/datum/SDQL_parser")));
 	let querys: Value = list();
 	let query_tree: Value = list();
@@ -390,7 +408,9 @@ rt.def("/proc/SDQL_get_all", function* SDQL_get_all(f: Frame, type: Value, locat
 
 // SDQL_2.dm:306
 rt.def("/proc/SDQL_expression", function SDQL_expression(f: Frame, object: Value, expression: Value, start: Value) {
-	let val: Value = null, op: Value = null, ret: Value = null;
+	let val: Value = null;
+	let op: Value = null;
+	let ret: Value = null;
 	start ??= 1;
 	let result: Value = 0;
 	let i: Value = start;
@@ -447,7 +467,13 @@ rt.def("/proc/SDQL_expression", function SDQL_expression(f: Frame, object: Value
 
 // SDQL_2.dm:358
 rt.def("/proc/SDQL_value", function SDQL_value(f: Frame, object: Value, expression: Value, start: Value) {
-	let val: Value = null, ret: Value = null, expressions_list: Value = null, expression_list: Value = null, result: Value = null, assoc: Value = null, dummy: Value = null;
+	let val: Value = null;
+	let ret: Value = null;
+	let expressions_list: Value = null;
+	let expression_list: Value = null;
+	let result: Value = null;
+	let assoc: Value = null;
+	let dummy: Value = null;
 	start ??= 1;
 	let i: Value = start;
 	if (i > rt.len(f, expression)) {
@@ -494,7 +520,9 @@ rt.def("/proc/SDQL_value", function SDQL_value(f: Frame, object: Value, expressi
 
 // SDQL_2.dm:413
 rt.def("/world/proc/SDQL_var", function SDQL_var(f: Frame, object: Value, expression: Value, start: Value, source: Value) {
-	let v: Value = null, L: Value = null, index: Value = null;
+	let v: Value = null;
+	let L: Value = null;
+	let index: Value = null;
 	start ??= 1;
 	let long: Value = (start < rt.len(f, expression) ? 1 : 0);
 	if (object == rt.world() && long && rt.index(expression, start + 1) == ".") {
@@ -576,7 +604,8 @@ rt.def("/proc/SDQL_function", function* SDQL_function(f: Frame, object: Value, p
 
 // SDQL_2.dm:480
 rt.def("/proc/SDQL2_tokenize", function SDQL2_tokenize(f: Frame, query_text: Value) {
-	let char: Value = null, char2: Value = null;
+	let char: Value = null;
+	let char2: Value = null;
 	let whitespace: Value = list(" ", "\n", "\t");
 	let single: Value = list("(", ")", ",", "+", "-", ".", ";", "{", "}", "[", "]", ":");
 	let multi: Value = rt.alist(f, ["=", list("", "="), "<", list("", "=", ">"), ">", list("", "="), "!", list("", "=")]);

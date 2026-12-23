@@ -40,8 +40,15 @@ rt.def("/obj/item/device/gangtool/proc/Initialize", function* Initialize(f: Fram
 
 // recaller.dm:26
 rt.def("/obj/item/device/gangtool/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let dat: Value = null, isboss: Value = null, cat: Value = null, V: Value = null, G: Value = null, cost: Value = null, toAdd: Value = null, extra: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let dat: Value = null;
+	let isboss: Value = null;
+	let cat: Value = null;
+	let V: Value = null;
+	let G: Value = null;
+	let cost: Value = null;
+	let toAdd: Value = null;
+	let extra: Value = null;
+	let popup: Value = null;
 	if (!this.can_use(user)) {
 		return f.dot;
 	}
@@ -68,14 +75,7 @@ rt.def("/obj/item/device/gangtool/proc/attack_self", function* attack_self(f: Fr
 			dat += `<center><font color='red'>Takeover In Progress:<br><B>${this.gang.domination_time_remaining()} seconds remain</B></font></center>`;
 		}
 		isboss = (user.mind == rt.index(this.gang.bosses, 1) ? 1 : 0);
-		$0 = this.gang.name;
-		if (isboss) {
-
-			$1 = "Boss";
-		} else {
-			$1 = "Lieutenant";
-		}
-		dat += `Registration: <B>${$0} Gang ${$1}</B><br>`;
+		dat += `Registration: <B>${this.gang.name} Gang ${isboss ? "Boss" : "Lieutenant"}</B><br>`;
 		dat += `Organization Size: <B>${rt.len(f, this.gang.gangsters) + rt.len(f, this.gang.bosses)}</B> | Station Control: <B>${round(rt.len(f, this.gang.territory) / GLOB.start_state.num_territories * 100, 1)}%</B><br>`;
 		dat += `Your Influence: <B>${this.gang.get_influence(user.mind)}</B><br>`;
 		dat += `Time until Influence grows: <B>${time2text(GLOB.SSticker.mode.gang_points.next_point_time - rt.worldTime(f), "mm:ss")}</B><br>`;
@@ -132,8 +132,11 @@ rt.def("/obj/item/device/gangtool/proc/Topic", function* Topic(f: Frame, href: V
 
 // recaller.dm:107
 rt.def("/obj/item/device/gangtool/proc/ping_gang", function* ping_gang(f: Frame, user: Value) {
-	let message: Value = null, gang_rank: Value = null, ganger: Value = null, M: Value = null, link: Value = null;
-	let $e: any;
+	let message: Value = null;
+	let gang_rank: Value = null;
+	let ganger: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	if (!user) {
 		return f.dot;
 	}
@@ -207,7 +210,8 @@ rt.def("/obj/item/device/gangtool/proc/register_device", function* register_devi
 
 // recaller.dm:167
 rt.def("/obj/item/device/gangtool/proc/recall", function* recall(f: Frame, user: Value) {
-	let userturf: Value = null, end_state: Value = null;
+	let userturf: Value = null;
+	let end_state: Value = null;
 	if (!this.can_use(user)) {
 		return 0;
 	}
@@ -299,7 +303,15 @@ rt.def("/obj/item/device/gangtool/soldier/proc/New", function* New(f: Frame, use
 
 // recaller.dm:257
 rt.def("/obj/item/device/gangtool/soldier/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let dat: Value = null, _T: Value = null, cat: Value = null, V: Value = null, G: Value = null, cost: Value = null, toAdd: Value = null, extra: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let _T: Value = null;
+	let cat: Value = null;
+	let V: Value = null;
+	let G: Value = null;
+	let cost: Value = null;
+	let toAdd: Value = null;
+	let extra: Value = null;
+	let popup: Value = null;
 	if (!this.can_use(user)) {
 		return f.dot;
 	}

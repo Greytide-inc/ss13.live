@@ -37,8 +37,11 @@ rt.type(9615, "/obj/item/mecha_parts/mecha_equipment/wormhole_generator", "/obj/
 
 // other_tools.dm:38
 rt.def("/obj/item/mecha_parts/mecha_equipment/wormhole_generator/proc/action", function* action(f: Frame, target: Value) {
-	let theareas: Value = null, _T: Value = null, clear: Value = null, O: Value = null, target_turf: Value = null;
-	let $1: any, $e: any;
+	let theareas: Value = null;
+	let _T: Value = null;
+	let clear: Value = null;
+	let O: Value = null;
+	let target_turf: Value = null;
 	if (!(yield* g.srcCall(f, "action_checks", target)) || f.src.loc.z == ZLEVEL_CENTCOM) {
 		return f.dot;
 	}
@@ -72,12 +75,7 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/wormhole_generator/proc/action", f
 	let created: Value = (yield* create_portal_pair(rt.getStep(f, f.src, 0), target_turf, f.src, 300, 1, T("/obj/effect/portal/anom")));
 	let _T_6: Value = rt.getStep(f, target, 0);
 	let $0: any = `${key_name_admin(rt.sv(f, "chassis").occupant)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [rt.sv(f, "chassis").occupant])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [rt.sv(f, "chassis").occupant])}`;
-	if (_T_6) {
-		$1 = `${`(${_T_6.x},${_T_6.y},${_T_6.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T_6.x};Y=${_T_6.y};Z=${_T_6.z}'>JMP</a>)`}`;
-	} else {
-		$1 = "nonexistent location";
-	}
-	message_admins(`${$0} used a Wormhole Generator in ${`${$1}`}`, 0, 1);
+	message_admins(`${$0} used a Wormhole Generator in ${`${_T_6 ? `${`(${_T_6.x},${_T_6.y},${_T_6.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T_6.x};Y=${_T_6.y};Z=${_T_6.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	log_game(`${key_name(rt.sv(f, "chassis").occupant)} used a Wormhole Generator in ${`(${_T_6.x},${_T_6.y},${_T_6.z})`}`);
 	f.src = null;
 	yield* addtimer((yield* new_(T("/datum/callback"), "some_magic_bullshit", P("/proc/______qdel_list_wrapper"), created)), rand(150, 300), 8);
@@ -98,8 +96,11 @@ rt.type(9616, "/obj/item/mecha_parts/mecha_equipment/gravcatapult", "/obj/item/m
 
 // other_tools.dm:84
 rt.def("/obj/item/mecha_parts/mecha_equipment/gravcatapult/proc/action", function* action(f: Frame, target: Value) {
-	let atoms: Value = null, A: Value = null, iter: Value = null, i: Value = null, _T: Value = null;
-	let $e: any;
+	let atoms: Value = null;
+	let A: Value = null;
+	let iter: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
 	if (!(yield* this.action_checks(target))) {
 		return f.dot;
 	}
@@ -161,14 +162,8 @@ rt.tail("/obj/item/mecha_parts/mecha_equipment/gravcatapult/proc/action: spawn a
 
 // other_tools.dm:124
 rt.def("/obj/item/mecha_parts/mecha_equipment/gravcatapult/proc/get_equip_info", function get_equip_info(f: Frame) {
-	let $1: any;
 	let $0: any = parent_proc();
-	if (this.mode == 1) {
-		$1 = `(${(this.locked || "Nothing")})`;
-	} else {
-		$1 = null;
-	}
-	return fmt("＀ ＀ [<a href='?src=＃;mode=1'>S</a>|<a href='?src=＃;mode=2'>P</a>]", [$0, $1, f.src, f.src]);
+	return fmt("＀ ＀ [<a href='?src=＃;mode=1'>S</a>|<a href='?src=＃;mode=2'>P</a>]", [$0, (this.mode == 1) ? `(${(this.locked || "Nothing")})` : null, f.src, f.src]);
 });
 
 // other_tools.dm:127
@@ -263,23 +258,10 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/repair_droid/proc/detach", functio
 
 // other_tools.dm:208
 rt.def("/obj/item/mecha_parts/mecha_equipment/repair_droid/proc/get_equip_info", function get_equip_info(f: Frame) {
-	let $0: any, $3: any;
 	if (!this.chassis) {
 		return f.dot;
 	}
-	if (this.equip_ready) {
-		$0 = "#0f0";
-	} else {
-		$0 = "#f00";
-	}
-	let $1: any = f.src.name;
-	let $2: any = f.src;
-	if (this.equip_ready) {
-		$3 = "A";
-	} else {
-		$3 = "Dea";
-	}
-	return fmt("<span style=\"color:＀;\">*</span>&nbsp; ＀ - <a href='?src=＃;toggle_repairs=1'>＀ctivate</a>", [$0, $1, $2, $3]);
+	return fmt("<span style=\"color:＀;\">*</span>&nbsp; ＀ - <a href='?src=＃;toggle_repairs=1'>＀ctivate</a>", [this.equip_ready ? "#0f0" : "#f00", f.src.name, f.src, this.equip_ready ? "A" : "Dea"]);
 });
 
 // other_tools.dm:213
@@ -390,7 +372,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay/proc/get_charge
 
 // other_tools.dm:296
 rt.def("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay/proc/get_power_channel", function get_power_channel(f: Frame, A: Value) {
-	let pow_chan: Value = null, c: Value = null;
+	let pow_chan: Value = null;
+	let c: Value = null;
 	if (A) {
 		for (c of each(this.use_channels)) {
 			if (A.powered(c)) {
@@ -424,28 +407,18 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay/proc/Topic", fu
 
 // other_tools.dm:315
 rt.def("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay/proc/get_equip_info", function get_equip_info(f: Frame) {
-	let $0: any, $3: any;
 	if (!this.chassis) {
 		return f.dot;
 	}
-	if (this.equip_ready) {
-		$0 = "#0f0";
-	} else {
-		$0 = "#f00";
-	}
-	let $1: any = f.src.name;
-	let $2: any = f.src;
-	if (this.equip_ready) {
-		$3 = "A";
-	} else {
-		$3 = "Dea";
-	}
-	return fmt("<span style=\"color:＀;\">*</span>&nbsp; ＀ - <a href='?src=＃;toggle_relay=1'>＀ctivate</a>", [$0, $1, $2, $3]);
+	return fmt("<span style=\"color:＀;\">*</span>&nbsp; ＀ - <a href='?src=＃;toggle_relay=1'>＀ctivate</a>", [this.equip_ready ? "#0f0" : "#f00", f.src.name, f.src, this.equip_ready ? "A" : "Dea"]);
 });
 
 // other_tools.dm:320
 rt.def("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay/proc/process", function* process(f: Frame) {
-	let cur_charge: Value = null, A: Value = null, pow_chan: Value = null, c: Value = null;
+	let cur_charge: Value = null;
+	let A: Value = null;
+	let pow_chan: Value = null;
+	let c: Value = null;
 	if (!this.chassis || rt.bitAnd(this.chassis.internal_damage, 4)) {
 		f.src.isprocessing = 0;
 		GLOB.SSobj.processing -= f.src;
@@ -540,18 +513,10 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/generator/proc/Topic", function* T
 // other_tools.dm:391
 rt.def("/obj/item/mecha_parts/mecha_equipment/generator/proc/get_equip_info", function get_equip_info(f: Frame) {
 	let output: Value = null;
-	let $4: any;
 	if (!(output = parent_proc())) return f.dot;
-	let $0: any = output;
-	let $1: any = this.fuel;
-	let $2: any = round(this.fuel.amount * this.fuel.perunit, 0.1);
-	let $3: any = f.src;
-	if (this.equip_ready) {
-		$4 = "A";
-	} else {
-		$4 = "Dea";
-	}
-	return fmt("＀ [＀: ＀ cm<sup>3</sup>] - <a href='?src=＃;toggle=1'>＀ctivate</a>", [$0, $1, $2, $3, $4]);
+	let fuel: any = this.fuel;
+	let rounded: any = round(this.fuel.amount * this.fuel.perunit, 0.1);
+	return fmt("＀ [＀: ＀ cm<sup>3</sup>] - <a href='?src=＃;toggle=1'>＀ctivate</a>", [output, fuel, rounded, f.src, this.equip_ready ? "A" : "Dea"]);
 });
 
 // other_tools.dm:397
@@ -565,7 +530,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/generator/proc/action", function* 
 
 // other_tools.dm:402
 rt.def("/obj/item/mecha_parts/mecha_equipment/generator/proc/load_fuel", function* load_fuel(f: Frame, _P: Value) {
-	let to_load: Value = null, units: Value = null;
+	let to_load: Value = null;
+	let units: Value = null;
 	if (_P.type == this.fuel.type && _P.amount > 0) {
 		if (to_load = max(this.max_fuel - this.fuel.amount * this.fuel.perunit, 0)) {
 			units = min(max(round(to_load / _P.perunit), 1), _P.amount);
@@ -591,7 +557,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/generator/proc/attackby", function
 
 // other_tools.dm:421
 rt.def("/obj/item/mecha_parts/mecha_equipment/generator/proc/critfail", function* critfail(f: Frame) {
-	let _T: Value = null, GM: Value = null;
+	let _T: Value = null;
+	let GM: Value = null;
 	yield* parent_proc();
 	if (!rt.istype((_T = rt.getStep(f, f.src, 0)), T("/turf/open"))) {
 		return f.dot;

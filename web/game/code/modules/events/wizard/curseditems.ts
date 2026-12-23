@@ -8,7 +8,14 @@ rt.type(337, "/datum/round_event/wizard/cursed_items", "/datum/round_event/wizar
 
 // curseditems.dm:13
 rt.def("/datum/round_event/wizard/cursed_items/proc/start", function* start(f: Frame) {
-	let ruins_spaceworthiness: Value = null, ruins_wizard_loadout: Value = null, H: Value = null, slots: Value = null, i: Value = null, J: Value = null, I: Value = null, smoke: Value = null;
+	let ruins_spaceworthiness: Value = null;
+	let ruins_wizard_loadout: Value = null;
+	let H: Value = null;
+	let slots: Value = null;
+	let i: Value = null;
+	let J: Value = null;
+	let I: Value = null;
+	let smoke: Value = null;
 	let $e: any;
 	let item_set: Value = pick("wizardmimic", "swords", "bigfatdoobie", "boxing", "voicemodulators", "catgirls2015");
 	let wearslots: Value = list(slot_wear_suit, slot_shoes, slot_head, slot_wear_mask, slot_gloves, slot_ears);

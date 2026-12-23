@@ -95,7 +95,9 @@ rt.def("/obj/structure/academy_wizard_spawner/proc/give_control", function* give
 
 // Academy.dm:83
 rt.def("/obj/structure/academy_wizard_spawner/proc/summon_wizard", function* summon_wizard(f: Frame) {
-	let wizbody: Value = null, Implant: Value = null, wizmind: Value = null;
+	let wizbody: Value = null;
+	let Implant: Value = null;
+	let wizmind: Value = null;
 	let _T: Value = this.loc;
 	yield* (wizbody = (yield* new_(T("/mob/living/carbon/human"), _T))).equipOutfit(T("/datum/outfit/wizard/academy"));
 	yield* (Implant = (yield* new_(T("/obj/item/weapon/implant/exile"), wizbody))).implant(wizbody);
@@ -180,7 +182,25 @@ rt.def("/obj/item/weapon/dice/d20/fate/proc/equipped", function* equipped(f: Fra
 
 // Academy.dm:152
 rt.def("/obj/item/weapon/dice/d20/fate/proc/effect", function* effect(f: Frame, user: Value, roll: Value) {
-	let direction: Value = null, _T: Value = null, I: Value = null, S: Value = null, throw_dir: Value = null, throw_target: Value = null, D: Value = null, C: Value = null, Start: Value = null, direction_1: Value = null, _T_2: Value = null, M: Value = null, i: Value = null, H: Value = null, servant_mind: Value = null, O: Value = null, candidates: Value = null, chosen: Value = null, S_5: Value = null;
+	let direction: Value = null;
+	let _T: Value = null;
+	let I: Value = null;
+	let S: Value = null;
+	let throw_dir: Value = null;
+	let throw_target: Value = null;
+	let D: Value = null;
+	let C: Value = null;
+	let Start: Value = null;
+	let direction_1: Value = null;
+	let _T_2: Value = null;
+	let M: Value = null;
+	let i: Value = null;
+	let H: Value = null;
+	let servant_mind: Value = null;
+	let O: Value = null;
+	let candidates: Value = null;
+	let chosen: Value = null;
+	let S_5: Value = null;
 	let $e: any;
 	if (!this.reusable) {
 		this.used = 1;
@@ -288,7 +308,8 @@ rt.type(11279, "/obj/effect/proc_holder/spell/targeted/summonmob", "/obj/effect/
 
 // Academy.dm:285
 rt.def("/obj/effect/proc_holder/spell/targeted/summonmob/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let direction: Value = null, _T: Value = null;
+	let direction: Value = null;
+	let _T: Value = null;
 	user ??= f.usr;
 	if (!this.target_mob) {
 		return f.dot;

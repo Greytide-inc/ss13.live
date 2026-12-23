@@ -31,7 +31,9 @@ rt.def("/mob/living/simple_animal/hostile/guardian/beam/proc/<init>", function _
 
 // lightning.dm:23
 rt.def("/mob/living/simple_animal/hostile/guardian/beam/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let chain: Value = null, B: Value = null, C: Value = null;
+	let chain: Value = null;
+	let B: Value = null;
+	let C: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!(f.dot && rt.istype(this.target, T("/mob/living")) && this.target != this && this.target != this.summoner)) return f.dot;
 	this.cleardeletedchains();
@@ -83,7 +85,8 @@ rt.def("/mob/living/simple_animal/hostile/guardian/beam/proc/Recall", function* 
 
 // lightning.dm:58
 rt.def("/mob/living/simple_animal/hostile/guardian/beam/proc/cleardeletedchains", function cleardeletedchains(f: Frame) {
-	let chain: Value = null, cd: Value = null;
+	let chain: Value = null;
+	let cd: Value = null;
 	if (this.summonerchain && (!this.summonerchain || this.summonerchain.gc_destroyed)) {
 		this.summonerchain = null;
 	}
@@ -132,7 +135,15 @@ rt.def("/mob/living/simple_animal/hostile/guardian/beam/proc/removechains", func
 
 // lightning.dm:88
 rt.def("/mob/living/simple_animal/hostile/guardian/beam/proc/chainshock", function* chainshock(f: Frame, B: Value) {
-	let E: Value = null, chainpart: Value = null, _T: Value = null, TU: Value = null, turf: Value = null, _T_2: Value = null, L: Value = null, C: Value = null, H: Value = null;
+	let E: Value = null;
+	let chainpart: Value = null;
+	let _T: Value = null;
+	let TU: Value = null;
+	let turf: Value = null;
+	let _T_2: Value = null;
+	let L: Value = null;
+	let C: Value = null;
+	let H: Value = null;
 	f.dot = 0;
 	let turfs: Value = list();
 	for (E of each(B.elements)) {

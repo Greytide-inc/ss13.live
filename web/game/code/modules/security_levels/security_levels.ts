@@ -13,8 +13,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalsecurity_level", function I
 
 // security_levels.dm:10
 rt.def("/proc/set_security_level", function set_security_level(f: Frame, level: Value) {
-	let FA: Value = null, pod: Value = null;
-	let $e: any;
+	let FA: Value = null;
+	let pod: Value = null;
 	if (level === "green") {
 		level = SEC_LEVEL_GREEN;
 	} else if (level === "blue") {
@@ -139,14 +139,14 @@ rt.def("/proc/num2seclevel", function num2seclevel(f: Frame, num: Value) {
 
 // security_levels.dm:108
 rt.def("/proc/seclevel2num", function seclevel2num(f: Frame, seclevel: Value) {
-	const lowertext_2 = lowertext(seclevel);
-	if (lowertext_2 === "green") {
+	const lowered = lowertext(seclevel);
+	if (lowered === "green") {
 		return SEC_LEVEL_GREEN;
-	} else if (lowertext_2 === "blue") {
+	} else if (lowered === "blue") {
 		return SEC_LEVEL_BLUE;
-	} else if (lowertext_2 === "red") {
+	} else if (lowered === "red") {
 		return SEC_LEVEL_RED;
-	} else if (lowertext_2 === "delta") {
+	} else if (lowered === "delta") {
 		return SEC_LEVEL_DELTA;
 	}
 	return f.dot;

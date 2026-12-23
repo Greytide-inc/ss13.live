@@ -49,7 +49,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/recycler/proc/<init>", function _i
 
 // recycler.dm:39
 rt.def("/obj/machinery/recycler/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	let amt_made: Value = 0;
 	let mat_mod: Value = 0;
 	for (B of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
@@ -67,8 +68,7 @@ rt.def("/obj/machinery/recycler/proc/RefreshParts", function RefreshParts(f: Fra
 // recycler.dm:48
 rt.def("/obj/machinery/recycler/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `The power light is ${rt.bitAnd(this.stat, 2) ? "off" : "on"}.`);
+	to_chat(user, `The power light is ${rt.bitAnd(this.stat, 2) ? "off" : "on"}.`);
 	to_chat(user, `The safety-mode light is ${this.safety_mode ? "on" : "off"}.`);
 	to_chat(user, `The safety-sensors status light is ${this.emagged ? "off" : "on"}.`);
 	return f.dot;
@@ -121,8 +121,7 @@ rt.def("/obj/machinery/recycler/proc/update_icon", function update_icon(f: Frame
 	if (this.safety_mode) {
 		is_powered = 0;
 	}
-	let $0: any = this.icon_name + `${is_powered}`;
-	this.icon_state = $0 + `${this.blood ? "bld" : ""}`;
+	this.icon_state = (this.icon_name + `${is_powered}`) + `${this.blood ? "bld" : ""}`;
 	return f.dot;
 });
 
@@ -153,7 +152,12 @@ rt.def("/obj/machinery/recycler/proc/Bumped", function* Bumped(f: Frame, AM: Val
 
 // recycler.dm:113
 rt.def("/obj/machinery/recycler/proc/eat", function* eat(f: Frame, AM0: Value, sound: Value) {
-	let to_eat: Value = null, i: Value = null, AM: Value = null, as_head: Value = null, as_mmi: Value = null, brain_holder: Value = null;
+	let to_eat: Value = null;
+	let i: Value = null;
+	let AM: Value = null;
+	let as_head: Value = null;
+	let as_mmi: Value = null;
+	let brain_holder: Value = null;
 	sound ??= 1;
 	if (rt.istype(AM0, T("/obj/item"))) {
 		to_eat = AM0.GetAllContents();

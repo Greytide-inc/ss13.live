@@ -94,7 +94,8 @@ rt.def("/datum/controller/subsystem/shuttle/proc/<init>", function _init_(f: Fra
 
 // shuttle.dm:56
 rt.def("/datum/controller/subsystem/shuttle/proc/Initialize", function* Initialize(f: Frame, timeofday: Value) {
-	let pack: Value = null, _P: Value = null;
+	let pack: Value = null;
+	let _P: Value = null;
 	if (!this.arrivals) {
 		warning(`${"No /obj/docking_port/mobile/arrivals placed on the map!"} in ${"code/controllers/subsystem/shuttle.dm"} at line ${57} src: ${this} usr: ${f.usr}.`);
 	}
@@ -123,7 +124,8 @@ rt.def("/datum/controller/subsystem/shuttle/proc/Initialize", function* Initiali
 
 // shuttle.dm:82
 rt.def("/datum/controller/subsystem/shuttle/proc/setup_transit_zone", function* setup_transit_zone(f: Frame) {
-	let i: Value = null, _T: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
 	let A: Value = rt.getStep(f, rt.locate(SHUTTLE_TRANSIT_BORDER, SHUTTLE_TRANSIT_BORDER, ZLEVEL_TRANSIT), 0);
 	let B: Value = rt.getStep(f, rt.locate(rt.world().maxx - SHUTTLE_TRANSIT_BORDER, rt.world().maxy - SHUTTLE_TRANSIT_BORDER, ZLEVEL_TRANSIT), 0);
 	this.transit_recolor_all = HIGHLIGHT_DYNAMIC_TRANSIT;
@@ -137,7 +139,8 @@ rt.def("/datum/controller/subsystem/shuttle/proc/setup_transit_zone", function* 
 
 // shuttle.dm:93
 rt.def("/datum/controller/subsystem/shuttle/proc/color_space", function color_space(f: Frame) {
-	let i: Value = null, _T: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
 	let A: Value = rt.getStep(f, rt.locate(SHUTTLE_TRANSIT_BORDER, SHUTTLE_TRANSIT_BORDER, ZLEVEL_TRANSIT), 0);
 	let B: Value = rt.getStep(f, rt.locate(rt.world().maxx - SHUTTLE_TRANSIT_BORDER, rt.world().maxy - SHUTTLE_TRANSIT_BORDER, ZLEVEL_TRANSIT), 0);
 	let todo: Value = this.transit_recolor;
@@ -161,8 +164,18 @@ rt.def("/datum/controller/subsystem/shuttle/proc/color_space", function color_sp
 
 // shuttle.dm:115
 rt.def("/datum/controller/subsystem/shuttle/proc/fire", function* fire(f: Frame) {
-	let thing: Value = null, _P: Value = null, thing_1: Value = null, _T: Value = null, owner: Value = null, idle: Value = null, not_centcom_evac: Value = null, not_in_use: Value = null, i: Value = null, requester: Value = null, success: Value = null, M: Value = null;
-	let $e: any;
+	let thing: Value = null;
+	let _P: Value = null;
+	let thing_1: Value = null;
+	let _T: Value = null;
+	let owner: Value = null;
+	let idle: Value = null;
+	let not_centcom_evac: Value = null;
+	let not_in_use: Value = null;
+	let i: Value = null;
+	let requester: Value = null;
+	let success: Value = null;
+	let M: Value = null;
 	for (thing of each(this.mobile)) {
 		if (!thing) {
 			yield* this.mobile.Remove(thing);
@@ -348,7 +361,10 @@ rt.def("/datum/controller/subsystem/shuttle/proc/canRecall", function canRecall(
 
 // shuttle.dm:290
 rt.def("/datum/controller/subsystem/shuttle/proc/autoEvac", function* autoEvac(f: Frame) {
-	let thing: Value = null, AI: Value = null, C: Value = null, _T: Value = null;
+	let thing: Value = null;
+	let AI: Value = null;
+	let C: Value = null;
+	let _T: Value = null;
 	let callShuttle: Value = 1;
 	for (thing of each(GLOB.shuttle_caller_list)) {
 		if (rt.istype(thing, T("/mob/living/silicon/ai"))) {
@@ -466,7 +482,17 @@ rt.def("/datum/controller/subsystem/shuttle/proc/request_transit_dock", function
 
 // shuttle.dm:390
 rt.def("/datum/controller/subsystem/shuttle/proc/generate_transit_dock", function* generate_transit_dock(f: Frame, M: Value) {
-	let proposed_zone: Value = null, i: Value = null, topleft: Value = null, bottomright: Value = null, j: Value = null, _T: Value = null, midpoint: Value = null, A: Value = null, new_transit_dock: Value = null, i_20: Value = null, _T_21: Value = null;
+	let proposed_zone: Value = null;
+	let i: Value = null;
+	let topleft: Value = null;
+	let bottomright: Value = null;
+	let j: Value = null;
+	let _T: Value = null;
+	let midpoint: Value = null;
+	let A: Value = null;
+	let new_transit_dock: Value = null;
+	let i_20: Value = null;
+	let _T_21: Value = null;
 	let $e: any;
 	let travel_dir: Value = M.preferred_direction;
 	let dock_angle: Value = dir2angle(M.preferred_direction) + M.port_angle + 180;
@@ -620,7 +646,8 @@ rt.def("/datum/controller/subsystem/shuttle/proc/Recover", function Recover(f: F
 
 // shuttle.dm:546
 rt.def("/datum/controller/subsystem/shuttle/proc/is_in_shuttle_bounds", function is_in_shuttle_bounds(f: Frame, A: Value) {
-	let current: Value = null, M: Value = null;
+	let current: Value = null;
+	let M: Value = null;
 	if (rt.istype((current = get_area(A)), T("/area/shuttle")) && !rt.istype(current, T("/area/shuttle/transit"))) {
 		return 1;
 	}

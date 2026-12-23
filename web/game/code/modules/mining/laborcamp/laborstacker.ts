@@ -8,8 +8,6 @@ rt.type(10939, "/obj/machinery/mineral/labor_claim_console", "/obj/machinery/min
 	stacking_machine: null,
 	machinedir: 2,
 	inserted_id: null,
-	release_door: null,
-	door_tag: "prisonshuttle",
 	Radio: null,
 	anchored: 1,
 	name: "point claim console",
@@ -58,7 +56,8 @@ rt.def("/obj/machinery/mineral/labor_claim_console/proc/ui_interact", function* 
 
 // laborstacker.dm:45
 rt.def("/obj/machinery/mineral/labor_claim_console/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let ore: Value = null, O: Value = null;
+	let ore: Value = null;
+	let O: Value = null;
 	let data: Value = list();
 	let can_go_home: Value = 0;
 	rt.setAt(data, "emagged", this.emagged);
@@ -175,7 +174,8 @@ rt.def("/obj/machinery/mineral/stacking_machine/laborstacker/proc/<init>", funct
 
 // laborstacker.dm:137
 rt.def("/obj/machinery/mineral/stacking_machine/laborstacker/proc/process_sheet", function* process_sheet(f: Frame, inp: Value) {
-	let n: Value = null, a: Value = null;
+	let n: Value = null;
+	let a: Value = null;
 	if (rt.istype(inp, T("/obj/item/stack/sheet"))) {
 		n = inp.name;
 		a = inp.amount;

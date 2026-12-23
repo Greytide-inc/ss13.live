@@ -6,7 +6,8 @@ const { g } = rt;
 
 // cinematic.dm:6
 rt.def("/client/proc/cinematic", function* cinematic(f: Frame, cinematic: Value) {
-	let parameter: Value = null, override: Value = null;
+	let parameter: Value = null;
+	let override: Value = null;
 	if (!GLOB.SSticker) {
 		return f.dot;
 	}

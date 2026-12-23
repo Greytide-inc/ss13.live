@@ -55,7 +55,8 @@ rt.def("/obj/machinery/computer/cloning/proc/Destroy", function* Destroy(f: Fram
 
 // cloning.dm:35
 rt.def("/obj/machinery/computer/cloning/proc/GetAvailablePod", function GetAvailablePod(f: Frame, mind: Value) {
-	let _P: Value = null, pod: Value = null;
+	let _P: Value = null;
+	let pod: Value = null;
 	if (!this.pods) return f.dot;
 	for (_P of each(this.pods)) {
 		if ((pod = _P).occupant && pod.clonemind == mind) {
@@ -70,7 +71,8 @@ rt.def("/obj/machinery/computer/cloning/proc/GetAvailablePod", function GetAvail
 
 // cloning.dm:44
 rt.def("/obj/machinery/computer/cloning/proc/HasEfficientPod", function HasEfficientPod(f: Frame) {
-	let _P: Value = null, pod: Value = null;
+	let _P: Value = null;
+	let pod: Value = null;
 	if (!this.pods) return f.dot;
 	for (_P of each(this.pods)) {
 		if ((pod = _P).is_operational() && pod.efficiency > 5) {
@@ -82,7 +84,8 @@ rt.def("/obj/machinery/computer/cloning/proc/HasEfficientPod", function HasEffic
 
 // cloning.dm:51
 rt.def("/obj/machinery/computer/cloning/proc/GetAvailableEfficientPod", function GetAvailableEfficientPod(f: Frame, mind: Value) {
-	let _P: Value = null, pod: Value = null;
+	let _P: Value = null;
+	let pod: Value = null;
 	if (!this.pods) return f.dot;
 	for (_P of each(this.pods)) {
 		if ((pod = _P).occupant && pod.clonemind == mind) {
@@ -96,7 +99,8 @@ rt.def("/obj/machinery/computer/cloning/proc/GetAvailableEfficientPod", function
 
 // cloning.dm:59
 rt.def("/obj/machinery/computer/cloning/proc/process", function* process(f: Frame) {
-	let R: Value = null, pod: Value = null;
+	let R: Value = null;
+	let pod: Value = null;
 	if (!(this.scanner && rt.length(this.pods) && this.autoprocess)) {
 		return f.dot;
 	}
@@ -178,7 +182,8 @@ rt.def("/obj/machinery/computer/cloning/proc/DetachCloner", function DetachClone
 
 // cloning.dm:118
 rt.def("/obj/machinery/computer/cloning/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _P: Value = null, pod: Value = null;
+	let _P: Value = null;
+	let pod: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/disk/data"))) {
 		if (!this.diskette) {
 			if (!(yield* user.drop_item())) {
@@ -224,8 +229,11 @@ rt.def("/obj/machinery/computer/cloning/proc/attack_hand", function* attack_hand
 
 // cloning.dm:153
 rt.def("/obj/machinery/computer/cloning/proc/interact", function* interact(f: Frame, user: Value) {
-	let scanner_occupant: Value = null, R: Value = null, H: Value = null, L: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let scanner_occupant: Value = null;
+	let R: Value = null;
+	let H: Value = null;
+	let L: Value = null;
+	let popup: Value = null;
 	yield* user.set_machine(this);
 	yield* this.add_fingerprint(user);
 	if (yield* parent_proc()) {
@@ -273,13 +281,7 @@ rt.def("/obj/machinery/computer/cloning/proc/interact", function* interact(f: Fr
 			dat += "</div>";
 			if (scanner_occupant) {
 				dat += fmt("<a href='byond://?src=＃;scan=1'>Start Scan</a>", [this]);
-				$0 = this;
-				if (this.scanner.locked) {
-					$1 = "Unlock Scanner";
-				} else {
-					$1 = "Lock Scanner";
-				}
-				dat += fmt("<br><a href='byond://?src=＃;lock=1'>＀</a>", [$0, $1]);
+				dat += fmt("<br><a href='byond://?src=＃;lock=1'>＀</a>", [this, this.scanner.locked ? "Unlock Scanner" : "Lock Scanner"]);
 			} else {
 				dat += "<span class='linkOff'>Start Scan</span>";
 			}
@@ -352,8 +354,9 @@ rt.def("/obj/machinery/computer/cloning/proc/interact", function* interact(f: Fr
 
 // cloning.dm:280
 rt.def("/obj/machinery/computer/cloning/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let C: Value = null, key: Value = null, pod: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let key: Value = null;
+	let pod: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -513,7 +516,12 @@ rt.tail("/obj/machinery/computer/cloning/proc/Topic: spawn at game/machinery/com
 
 // cloning.dm:437
 rt.def("/obj/machinery/computer/cloning/proc/scan_occupant", function* scan_occupant(f: Frame, occupant: Value) {
-	let dna: Value = null, C: Value = null, B: Value = null, rando_race: Value = null, imp: Value = null, HI: Value = null;
+	let dna: Value = null;
+	let C: Value = null;
+	let B: Value = null;
+	let rando_race: Value = null;
+	let imp: Value = null;
+	let HI: Value = null;
 	let $e: any;
 	let mob_occupant: Value = get_mob_or_brainmob(occupant);
 	if (rt.istype(mob_occupant, T("/mob/living/carbon"))) {

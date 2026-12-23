@@ -52,8 +52,12 @@ rt.def("/obj/structure/destructible/clockwork/geis_binding/proc/emp_act", functi
 
 // geis_binding.dm:38
 rt.def("/obj/structure/destructible/clockwork/geis_binding/proc/post_buckle_mob", function* post_buckle_mob(f: Frame, M: Value) {
-	let I: Value = null, i: Value = null, B: Value = null, G: Value = null, _T: Value = null, GB: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let I: Value = null;
+	let i: Value = null;
+	let B: Value = null;
+	let G: Value = null;
+	let _T: Value = null;
+	let GB: Value = null;
 	yield* parent_proc();
 	if (M.buckled == this) {
 		this.desc = `A flickering, glowing purple ring around ${M}.`;
@@ -70,15 +74,7 @@ rt.def("/obj/structure/destructible/clockwork/geis_binding/proc/post_buckle_mob"
 			yield* M.put_in_hands(B, i);
 		}
 		yield* M.regenerate_icons();
-		$0 = M;
-		$1 = `<span class='warning'>A ${this.name} appears around ${M}!</span>`;
-		$2 = this.name;
-		if (this.can_resist) {
-			$3 = "\n<span class='userdanger'>Resist!</span>";
-		} else {
-			$3 = "";
-		}
-		$0.visible_message($1, `<span class='warning'>A ${$2} appears around you!</span>${$3}`);
+		M.visible_message(`<span class='warning'>A ${this.name} appears around ${M}!</span>`, `<span class='warning'>A ${this.name} appears around you!</span>${this.can_resist ? "\n<span class='userdanger'>Resist!</span>" : ""}`);
 		if (!this.can_resist) {
 			yield* this.repair_and_interrupt();
 		}
@@ -140,7 +136,9 @@ rt.def("/obj/structure/destructible/clockwork/geis_binding/proc/update_icon", fu
 
 // geis_binding.dm:86
 rt.def("/obj/structure/destructible/clockwork/geis_binding/proc/repair_and_interrupt", function* repair_and_interrupt(f: Frame) {
-	let m: Value = null, L: Value = null, C: Value = null;
+	let m: Value = null;
+	let L: Value = null;
+	let C: Value = null;
 	this.obj_integrity = this.max_integrity;
 	yield* this.update_icon();
 	for (m of each(this.buckled_mobs)) {

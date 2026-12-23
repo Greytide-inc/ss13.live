@@ -13,7 +13,12 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalduplicate_forbidden_vars", 
 
 // area_copy.dm:5
 rt.def("/proc/DuplicateObject", function* DuplicateObject(f: Frame, original: Value, perfectcopy: Value, sameloc: Value, newloc: Value, nerf: Value, holoitem: Value) {
-	let O: Value = null, V: Value = null, L: Value = null, N: Value = null, I: Value = null, M: Value = null;
+	let O: Value = null;
+	let V: Value = null;
+	let L: Value = null;
+	let N: Value = null;
+	let I: Value = null;
+	let M: Value = null;
 	perfectcopy ??= 1;
 	sameloc ??= 0;
 	nerf ??= 0;
@@ -63,7 +68,22 @@ rt.def("/proc/DuplicateObject", function* DuplicateObject(f: Frame, original: Va
 
 // area_copy.dm:50
 rt.def("/area/proc/copy_contents_to", function* copy_contents_to(f: Frame, A: Value, platingRequired: Value, nerf_weapons: Value) {
-	let _T: Value = null, _T_8: Value = null, _T_10: Value = null, coordstring: Value = null, B: Value = null, old_dir1: Value = null, old_icon_state1: Value = null, old_icon1: Value = null, O: Value = null, O2: Value = null, M: Value = null, SM: Value = null, V: Value = null, O1: Value = null, O2_18: Value = null, T1: Value = null;
+	let _T: Value = null;
+	let _T_8: Value = null;
+	let _T_10: Value = null;
+	let coordstring: Value = null;
+	let B: Value = null;
+	let old_dir1: Value = null;
+	let old_icon_state1: Value = null;
+	let old_icon1: Value = null;
+	let O: Value = null;
+	let O2: Value = null;
+	let M: Value = null;
+	let SM: Value = null;
+	let V: Value = null;
+	let O1: Value = null;
+	let O2_18: Value = null;
+	let T1: Value = null;
 	platingRequired ??= 0;
 	nerf_weapons ??= 0;
 	if (!A || !this) {

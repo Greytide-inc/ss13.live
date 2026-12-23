@@ -29,7 +29,8 @@ rt.def("/datum/round_event/vent_clog/proc/announce", function* announce(f: Frame
 
 // vent_clog.dm:20
 rt.def("/datum/round_event/vent_clog/proc/setup", function setup(f: Frame) {
-	let temp_vent: Value = null, temp_vent_parent: Value = null;
+	let temp_vent: Value = null;
+	let temp_vent_parent: Value = null;
 	this.endWhen = rand(25, 100);
 	for (temp_vent of each(GLOB.machines, T("/obj/machinery/atmospherics/components/unary/vent_scrubber"))) {
 		if (temp_vent.loc.z == ZLEVEL_STATION && !temp_vent.welded) {
@@ -44,7 +45,8 @@ rt.def("/datum/round_event/vent_clog/proc/setup", function setup(f: Frame) {
 
 // vent_clog.dm:30
 rt.def("/datum/round_event/vent_clog/proc/tick", function* tick(f: Frame) {
-	let R: Value = null, smoke: Value = null;
+	let R: Value = null;
+	let smoke: Value = null;
 	if (this.activeFor % this.interval != 0) return f.dot;
 	let vent: Value = pick_n_take(this.vents);
 	while (vent && vent.welded) {

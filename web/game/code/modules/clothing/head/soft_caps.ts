@@ -58,8 +58,7 @@ rt.def("/obj/item/clothing/head/soft/proc/flip", function* flip(f: Frame, user: 
 // soft_caps.dm:45
 rt.def("/obj/item/clothing/head/soft/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>Alt-click the cap to flip it ${this.flipped ? "forwards" : "backwards"}.</span>`);
+	to_chat(user, `<span class='notice'>Alt-click the cap to flip it ${this.flipped ? "forwards" : "backwards"}.</span>`);
 	return f.dot;
 }, false);
 

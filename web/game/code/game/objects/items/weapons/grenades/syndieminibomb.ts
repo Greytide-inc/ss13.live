@@ -49,7 +49,9 @@ rt.type(6932, "/obj/item/weapon/grenade/gluon", "/obj/item/weapon/grenade", {
 
 // syndieminibomb.dm:42
 rt.def("/obj/item/weapon/grenade/gluon/proc/prime", function* prime(f: Frame) {
-	let _T: Value = null, F: Value = null, L: Value = null;
+	let _T: Value = null;
+	let F: Value = null;
+	let L: Value = null;
 	yield* this.update_mob();
 	playsound(this.loc, rt.rsc("sound/effects/empulse.ogg"), 50, 1);
 	yield* radiation_pulse(this.loc, this.freeze_range, this.freeze_range + 1, this.rad_damage);

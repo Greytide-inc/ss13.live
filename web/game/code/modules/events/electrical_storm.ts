@@ -18,7 +18,10 @@ rt.def("/datum/round_event/electrical_storm/proc/announce", function* announce(f
 
 // electrical_storm.dm:19
 rt.def("/datum/round_event/electrical_storm/proc/start", function* start(f: Frame) {
-	let possibleEpicentres: Value = null, newEpicentre: Value = null, epicentre: Value = null, apc: Value = null;
+	let possibleEpicentres: Value = null;
+	let newEpicentre: Value = null;
+	let epicentre: Value = null;
+	let apc: Value = null;
 	let epicentreList: Value = list();
 	let i: Value = 1;
 	while (i <= this.lightsoutAmount) {

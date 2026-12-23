@@ -61,7 +61,8 @@ rt.def("/datum/forced_movement/proc/Destroy", function* Destroy(f: Frame) {
 
 // forced_movement.dm:38
 rt.def("/datum/forced_movement/proc/process", function* process(f: Frame) {
-	let steps_to_take: Value = null, i: Value = null;
+	let steps_to_take: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (!this.victim || this.victim.gc_destroyed || !this.victim.loc || !this.target || this.target.gc_destroyed || !this.target.loc) {
 		yield* qdel(this);

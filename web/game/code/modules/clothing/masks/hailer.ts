@@ -120,7 +120,8 @@ rt.def("/obj/item/clothing/mask/gas/sechailer/proc/emag_act", function emag_act(
 
 // hailer.dm:81
 rt.def("/obj/item/clothing/mask/gas/sechailer/verb/halt", function halt(f: Frame) {
-	let phrase_text: Value = null, phrase_sound: Value = null;
+	let phrase_text: Value = null;
+	let phrase_sound: Value = null;
 	if (!rt.istype(f.usr, T("/mob/living"))) {
 		return f.dot;
 	}

@@ -155,7 +155,10 @@ rt.def("/obj/item/scooter_frame/proc/attackby", function* attackby(f: Frame, I: 
 
 // scooter.dm:106
 rt.def("/obj/vehicle/scooter/skateboard/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let H: Value = null, C: Value = null, S: Value = null, H_2: Value = null;
+	let H: Value = null;
+	let C: Value = null;
+	let S: Value = null;
+	let H_2: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		to_chat(user, `<span class='notice'>You begin to deconstruct and remove the wheels on ${this}...</span>`);
 		playsound(rt.getStep(f, user, 0), I.usesound, 50, 1);

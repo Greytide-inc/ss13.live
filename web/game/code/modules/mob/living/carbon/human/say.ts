@@ -16,7 +16,11 @@ rt.def("/mob/living/carbon/human/proc/say_mod", function say_mod(f: Frame, input
 
 // say.dm:9
 rt.def("/mob/living/carbon/human/proc/treat_message", function treat_message(f: Frame, message: Value) {
-	let D: Value = null, temp_message: Value = null, pick_list: Value = null, i: Value = null, H: Value = null;
+	let D: Value = null;
+	let temp_message: Value = null;
+	let pick_list: Value = null;
+	let i: Value = null;
+	let H: Value = null;
 	message = this.dna.species.handle_speech(message, this);
 	if (rt.len(f, this.viruses)) {
 		for (D of each(this.viruses, T("/datum/disease/pierrot_throat"))) {
@@ -55,7 +59,8 @@ rt.def("/mob/living/carbon/human/proc/get_spans", function get_spans(f: Frame) {
 
 // say.dm:31
 rt.def("/mob/living/carbon/human/proc/GetVoice", function GetVoice(f: Frame) {
-	let V: Value = null, idcard: Value = null;
+	let V: Value = null;
+	let idcard: Value = null;
 	if (rt.istype(this.wear_mask, T("/obj/item/clothing/mask/chameleon"))) {
 		if ((V = this.wear_mask).vchange && this.wear_id) {
 			if (rt.istype((idcard = this.wear_id.GetID()), T("/obj/item/weapon/card/id"))) {
@@ -148,7 +153,8 @@ rt.def("/mob/living/carbon/human/proc/get_alt_name", function get_alt_name(f: Fr
 
 // say.dm:103
 rt.def("/mob/living/carbon/human/proc/forcesay", function* forcesay(f: Frame, append: Value) {
-	let temp: Value = null, trimmed: Value = null;
+	let temp: Value = null;
+	let trimmed: Value = null;
 	if (this.stat != 0) return f.dot;
 	if (!this.client) return f.dot;
 	let virgin: Value = 1;

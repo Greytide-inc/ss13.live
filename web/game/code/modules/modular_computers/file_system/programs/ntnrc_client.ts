@@ -31,8 +31,21 @@ rt.def("/datum/computer_file/program/chatclient/proc/New", function New(f: Frame
 
 // ntnrc_client.dm:24
 rt.def("/datum/computer_file/program/chatclient/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let user: Value = null, message: Value = null, C: Value = null, chan: Value = null, user_1: Value = null, password: Value = null, channel_title: Value = null, C_2: Value = null, response: Value = null, newname: Value = null, logname: Value = null, logfile: Value = null, logstring: Value = null, hard_drive: Value = null, newpassword: Value = null;
-	let $e: any;
+	let user: Value = null;
+	let message: Value = null;
+	let C: Value = null;
+	let chan: Value = null;
+	let user_1: Value = null;
+	let password: Value = null;
+	let channel_title: Value = null;
+	let C_2: Value = null;
+	let response: Value = null;
+	let newname: Value = null;
+	let logname: Value = null;
+	let logfile: Value = null;
+	let logstring: Value = null;
+	let hard_drive: Value = null;
+	let newpassword: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -189,29 +202,24 @@ rt.def("/datum/computer_file/program/chatclient/proc/ui_act", function* ui_act(f
 
 // ntnrc_client.dm:165
 rt.def("/datum/computer_file/program/chatclient/proc/process_tick", function process_tick(f: Frame) {
-	let $0: any;
+	let last_message: Value = null;
 	parent_proc();
 	if (this.program_state != 0) {
 		this.ui_header = "ntnrc_idle.gif";
 		if (this.channel) {
 			if (rt.len(f, this.channel.messages)) {
-				$0 = rt.index(this.channel.messages, rt.len(f, this.channel.messages) - 1);
+				last_message = rt.index(this.channel.messages, rt.len(f, this.channel.messages) - 1);
 			} else {
-				$0 = null;
+				last_message = null;
 			}
-			this.last_message = $0;
+			this.last_message = last_message;
 		} else {
 			this.last_message = null;
 		}
 		return 1;
 	}
 	if (this.channel && this.channel.messages && rt.len(f, this.channel.messages)) {
-		if (this.last_message == rt.index(this.channel.messages, rt.len(f, this.channel.messages) - 1)) {
-			$0 = "ntnrc_idle.gif";
-		} else {
-			$0 = "ntnrc_new.gif";
-		}
-		this.ui_header = $0;
+		this.ui_header = (this.last_message == rt.index(this.channel.messages, rt.len(f, this.channel.messages) - 1)) ? "ntnrc_idle.gif" : "ntnrc_new.gif";
 	} else {
 		this.ui_header = "ntnrc_idle.gif";
 	}
@@ -233,8 +241,14 @@ rt.def("/datum/computer_file/program/chatclient/proc/kill_program", function kil
 
 // ntnrc_client.dm:186
 rt.def("/datum/computer_file/program/chatclient/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let messages: Value = null, M: Value = null, clients: Value = null, C: Value = null, cl: Value = null, all_channels: Value = null, C_2: Value = null, conv: Value = null;
-	let $e: any;
+	let messages: Value = null;
+	let M: Value = null;
+	let clients: Value = null;
+	let C: Value = null;
+	let cl: Value = null;
+	let all_channels: Value = null;
+	let C_2: Value = null;
+	let conv: Value = null;
 	if (!GLOB.ntnet_global || !GLOB.ntnet_global.chat_channels) {
 		return f.dot;
 	}

@@ -13,7 +13,8 @@ rt.type(10560, "/obj/machinery/atmospherics/components", "/obj/machinery/atmosph
 
 // components_base.dm:14
 rt.def("/obj/machinery/atmospherics/components/proc/New", function* New(f: Frame) {
-	let I: Value = null, A: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	let $e: any;
 	this.parents = (yield* new_(T("/list"), this.device_type));
 	this.airs = (yield* new_(T("/list"), this.device_type));
@@ -95,7 +96,8 @@ rt.def("/obj/machinery/atmospherics/components/proc/on_construction", function* 
 
 // components_base.dm:80
 rt.def("/obj/machinery/atmospherics/components/proc/build_network", function build_network(f: Frame) {
-	let I: Value = null, _P: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, this.device_type, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {
@@ -159,7 +161,13 @@ rt.def("/obj/machinery/atmospherics/components/proc/replacePipenet", function re
 
 // components_base.dm:116
 rt.def("/obj/machinery/atmospherics/components/proc/unsafe_pressure_release", function* unsafe_pressure_release(f: Frame, user: Value, pressures: Value) {
-	let _T: Value = null, lost: Value = null, I: Value = null, air: Value = null, to_release: Value = null, I_6: Value = null, air_7: Value = null;
+	let _T: Value = null;
+	let lost: Value = null;
+	let I: Value = null;
+	let air: Value = null;
+	let to_release: Value = null;
+	let I_6: Value = null;
+	let air_7: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	if (!(_T = rt.getStep(f, this, 0))) return f.dot;
@@ -192,7 +200,8 @@ rt.def("/obj/machinery/atmospherics/components/proc/unsafe_pressure_release", fu
 
 // components_base.dm:151
 rt.def("/obj/machinery/atmospherics/components/proc/update_parents", function update_parents(f: Frame) {
-	let I: Value = null, parent: Value = null;
+	let I: Value = null;
+	let parent: Value = null;
 	let $e: any;
 	if (GLOB.pipe_rebuild_defer !== null) flush_pipe_rebuilds(); // stress2c: rebuilds waiting for the end of a singularity pass
 	rt.forRange(f, 0, 1, this.device_type, 1);

@@ -110,17 +110,11 @@ rt.def("/obj/machinery/atmospherics/components/binary/volume_pump/proc/ui_act", 
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "power") {
+	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
-		if (this.on) {
-			$0 = "on";
-		} else {
-			$0 = "off";
-		}
-		this.investigate_log(`was turned ${$0} by ${key_name(f.usr)}`, "atmos");
+		this.investigate_log(`was turned ${this.on ? "on" : "off"} by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "rate") {
+	} else if (action === "rate") {
 		if ((rate = rt.at(params, "rate")) == "max") {
 			rate = MAX_TRANSFER_RATE;
 			f.dot = 1;

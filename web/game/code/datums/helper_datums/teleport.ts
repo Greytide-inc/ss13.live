@@ -164,8 +164,9 @@ rt.def("/datum/teleport/proc/do_sound", function do_sound(f: Frame, location: Va
 
 // teleport.dm:101
 rt.def("/datum/teleport/proc/doTeleport", function* doTeleport(f: Frame) {
-	let destturf: Value = null, A: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let destturf: Value = null;
+	let A: Value = null;
+	let $2: any;
 	let curturf: Value = rt.getStep(f, this.teleatom, 0);
 	if (!(destturf = get_teleport_turf(rt.getStep(f, this.destination, 0), this.precision)) || !curturf || destturf.is_transition_turf()) {
 		return 0;
@@ -177,39 +178,25 @@ rt.def("/datum/teleport/proc/doTeleport", function* doTeleport(f: Frame) {
 	if (this.force_teleport) {
 		yield* this.teleatom.forceMove(destturf);
 		if (rt.istype(this.teleatom, T("/mob/living/simple_animal/hostile/megafauna"))) {
-			$0 = this.teleatom;
-			$1 = fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.teleatom]);
 			if (curturf) {
 				$2 = `${`(${curturf.x},${curturf.y},${curturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${curturf.x};Y=${curturf.y};Z=${curturf.z}'>JMP</a>)`}`;
 			} else {
 				$2 = "nonexistent location";
 			}
 			$2 = `${$2}`;
-			if (destturf) {
-				$3 = `${`(${destturf.x},${destturf.y},${destturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${destturf.x};Y=${destturf.y};Z=${destturf.z}'>JMP</a>)`}`;
-			} else {
-				$3 = "nonexistent location";
-			}
-			message_admins(`${$0} ${$1} has teleported from ${$2} to ${`${$3}`}.`);
+			message_admins(`${this.teleatom} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.teleatom])} has teleported from ${$2} to ${`${destturf ? `${`(${destturf.x},${destturf.y},${destturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${destturf.x};Y=${destturf.y};Z=${destturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 		}
 		yield* this.playSpecials(destturf, this.effectout, this.soundout);
 	} else if (yield* this.teleatom.Move(destturf)) {
 		yield* this.playSpecials(destturf, this.effectout, this.soundout);
 		if (rt.istype(this.teleatom, T("/mob/living/simple_animal/hostile/megafauna"))) {
-			$0 = this.teleatom;
-			$1 = fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.teleatom]);
 			if (curturf) {
 				$2 = `${`(${curturf.x},${curturf.y},${curturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${curturf.x};Y=${curturf.y};Z=${curturf.z}'>JMP</a>)`}`;
 			} else {
 				$2 = "nonexistent location";
 			}
 			$2 = `${$2}`;
-			if (destturf) {
-				$3 = `${`(${destturf.x},${destturf.y},${destturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${destturf.x};Y=${destturf.y};Z=${destturf.z}'>JMP</a>)`}`;
-			} else {
-				$3 = "nonexistent location";
-			}
-			message_admins(`${$0} ${$1} has teleported from ${$2} to ${`${$3}`}.`);
+			message_admins(`${this.teleatom} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this.teleatom])} has teleported from ${$2} to ${`${destturf ? `${`(${destturf.x},${destturf.y},${destturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${destturf.x};Y=${destturf.y};Z=${destturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 		}
 	}
 	return 1;
@@ -270,7 +257,8 @@ rt.def("/datum/teleport/instant/science/proc/setEffects", function setEffects(f:
 
 // teleport.dm:151
 rt.def("/datum/teleport/instant/science/proc/setPrecision", function setPrecision(f: Frame, aprecision: Value) {
-	let bagholding: Value = null, MM: Value = null;
+	let bagholding: Value = null;
+	let MM: Value = null;
 	parent_proc();
 	if (rt.istype(this.teleatom, T("/obj/item/weapon/storage/backpack/holding"))) {
 		this.precision = rand(1, 100);
@@ -286,7 +274,18 @@ rt.def("/datum/teleport/instant/science/proc/setPrecision", function setPrecisio
 
 // teleport.dm:166
 rt.def("/proc/find_safe_turf", function find_safe_turf(f: Frame, zlevel: Value, zlevels: Value, extended_safety_checks: Value) {
-	let cycle: Value = null, x: Value = null, y: Value = null, z: Value = null, random_location: Value = null, F: Value = null, A: Value = null, A_gases: Value = null, trace_gases: Value = null, id: Value = null, pressure: Value = null, L: Value = null;
+	let cycle: Value = null;
+	let x: Value = null;
+	let y: Value = null;
+	let z: Value = null;
+	let random_location: Value = null;
+	let F: Value = null;
+	let A: Value = null;
+	let A_gases: Value = null;
+	let trace_gases: Value = null;
+	let id: Value = null;
+	let pressure: Value = null;
+	let L: Value = null;
 	let $e: any;
 	zlevel ??= ZLEVEL_STATION;
 	extended_safety_checks ??= 0;
@@ -350,7 +349,8 @@ rt.def("/proc/find_safe_turf", function find_safe_turf(f: Frame, zlevel: Value, 
 
 // teleport.dm:218
 rt.def("/proc/get_teleport_turfs", function get_teleport_turfs(f: Frame, center: Value, precision: Value) {
-	let _T: Value = null, A: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
 	precision ??= 0;
 	if (!precision) {
 		return list(center);

@@ -27,7 +27,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalAISwarmerCapsByType", funct
 
 // swarmer.dm:29
 rt.def("/proc/GetUncappedAISwarmerType", function GetUncappedAISwarmerType(f: Frame) {
-	let t: Value = null, amount: Value = null;
+	let t: Value = null;
+	let amount: Value = null;
 	if (!GLOB.AISwarmersByType) {
 		GLOB.AISwarmersByType = list();
 	}
@@ -76,7 +77,8 @@ rt.type(5029, "/mob/living/simple_animal/hostile/megafauna/swarmer_swarm_beacon"
 
 // swarmer.dm:69
 rt.def("/mob/living/simple_animal/hostile/megafauna/swarmer_swarm_beacon/proc/Initialize", function* Initialize(f: Frame) {
-	let ddir: Value = null, R: Value = null;
+	let ddir: Value = null;
+	let R: Value = null;
 	f.dot = (yield* parent_proc());
 	GLOB.swarmer_caps = GLOB.AISwarmerCapsByType;
 	this.internal = (yield* new_(T("/obj/item/device/gps/internal/swarmer_beacon"), this));

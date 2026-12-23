@@ -39,7 +39,8 @@ rt.def("/datum/controller/subsystem/squeak/proc/Initialize", function* Initializ
 
 // squeak.dm:16
 rt.def("/datum/controller/subsystem/squeak/proc/trigger_migration", function* trigger_migration(f: Frame, num_mice: Value) {
-	let M: Value = null, proposed_turf: Value = null;
+	let M: Value = null;
+	let proposed_turf: Value = null;
 	num_mice ??= 10;
 	if (!num_mice) {
 		return f.dot;

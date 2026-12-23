@@ -31,7 +31,8 @@ rt.def("/obj/effect/proc_holder/spell/targeted/barnyardcurse/proc/<init>", funct
 
 // barnyard.dm:20
 rt.def("/obj/effect/proc_holder/spell/targeted/barnyardcurse/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let target: Value = null, magichead: Value = null;
+	let target: Value = null;
+	let magichead: Value = null;
 	user ??= f.usr;
 	if (!rt.len(f, targets)) {
 		to_chat(user, "<span class='notice'>No target found in range.</span>");

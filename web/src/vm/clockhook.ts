@@ -3,7 +3,13 @@
 // runs can't differ by when they ran.
 // vcostPerPct > 0 turns on the virtual cost: world.tick_usage = DM proc calls made this tick / vcostPerPct (diary.ts counts them
 // in `calls` and zeroes it each tick); world.cpu is the previous tick's value by the scheduler's usual rule.
-export const diffHook: { fakeUsage: number | null; gcTickOnly: boolean; atTick: boolean; vcostPerPct: number; calls: number } = { fakeUsage: null, gcTickOnly: false, atTick: false, vcostPerPct: 0, calls: 0 };
+export const diffHook: { fakeUsage: number | null; gcTickOnly: boolean; atTick: boolean; vcostPerPct: number; calls: number } = {
+	fakeUsage: null,
+	gcTickOnly: false,
+	atTick: false,
+	vcostPerPct: 0,
+	calls: 0,
+};
 export const clockHook: { nowMs: (() => number) | null } = { nowMs: null };
 
 export function wallNow(): number {

@@ -52,7 +52,11 @@ rt.def("/datum/proximity_monitor/proc/HandleMove", function* HandleMove(f: Frame
 
 // proximity.dm:33
 rt.def("/datum/proximity_monitor/proc/SetRange", function* SetRange(f: Frame, range: Value, force_rebuild: Value) {
-	let loc_to_use: Value = null, pc: Value = null, I: Value = null, I_7: Value = null, pc_8: Value = null;
+	let loc_to_use: Value = null;
+	let pc: Value = null;
+	let I: Value = null;
+	let I_7: Value = null;
+	let pc_8: Value = null;
 	let $e: any;
 	force_rebuild ??= 0;
 	if (!force_rebuild && range == this.current_range) {

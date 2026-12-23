@@ -47,7 +47,9 @@ rt.def("/datum/controller/subsystem/machines/proc/Initialize", function* Initial
 
 // machines.dm:15
 rt.def("/datum/controller/subsystem/machines/proc/makepowernets", function* makepowernets(f: Frame) {
-	let PN: Value = null, PC: Value = null, NewPN: Value = null;
+	let PN: Value = null;
+	let PC: Value = null;
+	let NewPN: Value = null;
 	for (PN of each(this.powernets, T("/datum/powernet"))) {
 		yield* qdel(PN);
 	}
@@ -69,8 +71,8 @@ rt.def("/datum/controller/subsystem/machines/proc/stat_entry", function* stat_en
 
 // machines.dm:30
 rt.def("/datum/controller/subsystem/machines/proc/fire", function fire(f: Frame, resumed: Value) {
-	let Powernet: Value = null, thing: Value = null;
-	let $e: any;
+	let Powernet: Value = null;
+	let thing: Value = null;
 	resumed ??= 0;
 	if (!resumed) {
 		for (Powernet of each(this.powernets, T("/datum/powernet"))) {
@@ -102,7 +104,9 @@ rt.def("/datum/controller/subsystem/machines/proc/fire", function fire(f: Frame,
 
 // machines.dm:53
 rt.def("/datum/controller/subsystem/machines/proc/setup_template_powernets", function* setup_template_powernets(f: Frame, cables: Value) {
-	let A: Value = null, PC: Value = null, NewPN: Value = null;
+	let A: Value = null;
+	let PC: Value = null;
+	let NewPN: Value = null;
 	for (A of each(cables)) {
 		if (!(PC = A).powernet) {
 			yield* (NewPN = (yield* new_(T("/datum/powernet")))).add_cable(PC);

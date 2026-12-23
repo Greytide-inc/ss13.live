@@ -39,8 +39,10 @@ rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/proc/GetInitDirections"
 
 // he_pipes.dm:30
 rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/proc/process_atmos", function process_atmos(f: Frame) {
-	let _T: Value = null, OT: Value = null, m: Value = null, L: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let OT: Value = null;
+	let m: Value = null;
+	let L: Value = null;
 	let environment_temperature: Value = 0;
 	let pipe_air: Value = this.return_air();
 	if (rt.istype((_T = this.loc), T("/turf"))) {
@@ -60,9 +62,7 @@ rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/proc/process_atmos", fu
 	if (!this.has_buckled_mobs()) return f.dot;
 	let hc: Value = pipe_air.heat_capacity();
 	let heat_source: Value = rt.index(this.buckled_mobs, 1);
-	let $0: any = pipe_air.temperature * hc + heat_source.bodytemperature * rt.len(f, this.buckled_mobs) * 3500;
-	let $1: any = hc;
-	let avg_temp: Value = $0 / ($1 + (this.buckled_mobs ? rt.len(f, this.buckled_mobs) * 3500 : 0));
+	let avg_temp: Value = (pipe_air.temperature * hc + heat_source.bodytemperature * rt.len(f, this.buckled_mobs) * 3500) / (hc + (this.buckled_mobs ? rt.len(f, this.buckled_mobs) * 3500 : 0));
 	for (m of each(this.buckled_mobs)) {
 		(L = m).bodytemperature = avg_temp;
 	}
@@ -72,7 +72,13 @@ rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/proc/process_atmos", fu
 
 // he_pipes.dm:62
 rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/proc/process", function* process(f: Frame) {
-	let pipe_air: Value = null, h_r: Value = null, h_g: Value = null, h_b: Value = null, scale: Value = null, m: Value = null, buckled_mob: Value = null;
+	let pipe_air: Value = null;
+	let h_r: Value = null;
+	let h_g: Value = null;
+	let h_b: Value = null;
+	let scale: Value = null;
+	let m: Value = null;
+	let buckled_mob: Value = null;
 	if (!this.parent) {
 		return f.dot;
 	}

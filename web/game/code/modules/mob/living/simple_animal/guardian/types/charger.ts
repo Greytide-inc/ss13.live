@@ -77,7 +77,9 @@ rt.def("/mob/living/simple_animal/hostile/guardian/charger/proc/snapback", funct
 
 // charger.dm:51
 rt.def("/mob/living/simple_animal/hostile/guardian/charger/proc/throw_impact", function* throw_impact(f: Frame, A: Value) {
-	let L: Value = null, blocked: Value = null, H: Value = null;
+	let L: Value = null;
+	let blocked: Value = null;
+	let H: Value = null;
 	if (!this.charging) {
 		return (yield* parent_proc());
 	}

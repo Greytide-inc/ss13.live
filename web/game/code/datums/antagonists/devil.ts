@@ -246,7 +246,8 @@ rt.def("/datum/antagonist/devil/proc/increase_true_devil", function* increase_tr
 
 // devil.dm:248
 rt.def("/datum/antagonist/devil/proc/increase_arch_devil", function* increase_arch_devil(f: Frame) {
-	let D: Value = null, A: Value = null;
+	let D: Value = null;
+	let A: Value = null;
 	if (!this.ascendable) {
 		return f.dot;
 	}
@@ -306,7 +307,8 @@ rt.def("/datum/antagonist/devil/proc/increase_arch_devil", function* increase_ar
 
 // devil.dm:298
 rt.def("/datum/antagonist/devil/proc/remove_spells", function* remove_spells(f: Frame) {
-	let X: Value = null, S: Value = null;
+	let X: Value = null;
+	let S: Value = null;
 	for (X of each(this.owner.spell_list)) {
 		if (is_type_in_typecache((S = X), GLOB.devil_spells)) {
 			yield* this.owner.RemoveSpell(S);
@@ -404,8 +406,11 @@ rt.def("/datum/antagonist/devil/proc/beginResurrectionCheck", function* beginRes
 
 // devil.dm:362
 rt.def("/datum/antagonist/devil/proc/check_banishment", function check_banishment(f: Frame, body: Value) {
-	let H: Value = null, R: Value = null, count: Value = null, C: Value = null, B: Value = null;
-	let $e: any;
+	let H: Value = null;
+	let R: Value = null;
+	let count: Value = null;
+	let C: Value = null;
+	let B: Value = null;
 	if (this.banish === "water") {
 		if (rt.istype(body, T("/mob/living/carbon"))) {
 			return (H = body).reagents.has_reagent("holy water");
@@ -491,7 +496,10 @@ rt.def("/datum/antagonist/devil/proc/hellish_resurrection", function* hellish_re
 
 // devil.dm:425
 rt.def("/datum/antagonist/devil/proc/create_new_body", function* create_new_body(f: Frame) {
-	let targetturf: Value = null, currentMob: Value = null, H: Value = null, A: Value = null;
+	let targetturf: Value = null;
+	let currentMob: Value = null;
+	let H: Value = null;
+	let A: Value = null;
 	if (rt.len(f, GLOB.blobstart) > 0) {
 		targetturf = rt.getStep(f, pick(GLOB.blobstart), 0);
 		if (!(currentMob = this.owner.current)) {
@@ -559,7 +567,9 @@ rt.def("/datum/antagonist/devil/proc/greet", function greet(f: Frame) {
 
 // devil.dm:481
 rt.def("/datum/antagonist/devil/proc/on_gain", function* on_gain(f: Frame) {
-	let robot_devil: Value = null, laws: Value = null, S: Value = null;
+	let robot_devil: Value = null;
+	let laws: Value = null;
+	let S: Value = null;
 	this.owner.store_memory(`Your devilic true name is ${this.truename}<br>${rt.index(rt.index(GLOB.lawlorify, LAW), this.ban)}<br>You may not use violence to coerce someone into selling their soul.<br>You may not directly and knowingly physically harm a devil, other than yourself.<br>${rt.index(rt.index(GLOB.lawlorify, LAW), this.bane)}<br>${rt.index(rt.index(GLOB.lawlorify, LAW), this.obligation)}<br>${rt.index(rt.index(GLOB.lawlorify, LAW), this.banish)}<br>`);
 	if (rt.istype(this.owner.current, T("/mob/living/silicon"))) {
 		robot_devil = this.owner.current;
@@ -593,7 +603,8 @@ rt.def("/datum/antagonist/devil/proc/apply_innate_effects", function* apply_inna
 
 // devil.dm:504
 rt.def("/datum/antagonist/devil/proc/remove_innate_effects", function* remove_innate_effects(f: Frame, mob_override: Value) {
-	let X: Value = null, S: Value = null;
+	let X: Value = null;
+	let S: Value = null;
 	for (X of each(this.owner.spell_list)) {
 		if (is_type_in_typecache((S = X), GLOB.devil_spells)) {
 			yield* this.owner.RemoveSpell(S);

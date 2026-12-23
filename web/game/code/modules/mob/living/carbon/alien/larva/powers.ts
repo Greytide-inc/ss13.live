@@ -35,7 +35,9 @@ rt.type(11404, "/obj/effect/proc_holder/alien/larva_evolve", "/obj/effect/proc_h
 
 // powers.dm:31
 rt.def("/obj/effect/proc_holder/alien/larva_evolve/proc/fire", function* fire(f: Frame, user: Value) {
-	let L: Value = null, alien_caste: Value = null, new_xeno: Value = null;
+	let L: Value = null;
+	let alien_caste: Value = null;
+	let new_xeno: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon/alien/larva"))) {
 		return f.dot;
 	}

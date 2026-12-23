@@ -63,7 +63,9 @@ rt.def("/obj/item/weapon/storage/book/bible/proc/suicide_act", function suicide_
 
 // book.dm:35
 rt.def("/obj/item/weapon/storage/book/bible/proc/attack_self", function attack_self(f: Frame, H: Value) {
-	let i: Value = null, bibleicon: Value = null, nicename: Value = null;
+	let i: Value = null;
+	let bibleicon: Value = null;
+	let nicename: Value = null;
 	let $e: any;
 	if (!rt.istype(H, T("/mob/living/carbon/human"))) {
 		return f.dot;
@@ -86,7 +88,8 @@ rt.def("/obj/item/weapon/storage/book/bible/proc/attack_self", function attack_s
 
 // book.dm:49
 rt.def("/obj/item/weapon/storage/book/bible/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let B: Value = null, H: Value = null;
+	let B: Value = null;
+	let H: Value = null;
 	if (!f.usr.canUseTopic(this)) {
 		return f.dot;
 	}
@@ -109,7 +112,11 @@ rt.def("/obj/item/weapon/storage/book/bible/proc/Topic", function* Topic(f: Fram
 
 // book.dm:70
 rt.def("/obj/item/weapon/storage/book/bible/proc/bless", function* bless(f: Frame, H: Value, user: Value) {
-	let X: Value = null, BP: Value = null, hurt_limbs: Value = null, X_2: Value = null, affecting: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let hurt_limbs: Value = null;
+	let X_2: Value = null;
+	let affecting: Value = null;
 	for (X of each(H.bodyparts)) {
 		if ((BP = X).status == BODYPART_ROBOTIC) {
 			to_chat(user, `<span class='warning'>${this.deity_name} refuses to heal this metallic taint!</span>`);
@@ -186,7 +193,8 @@ rt.def("/obj/item/weapon/storage/book/bible/proc/attack", function* attack(f: Fr
 
 // book.dm:139
 rt.def("/obj/item/weapon/storage/book/bible/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let R: Value = null, water2holy: Value = null;
+	let R: Value = null;
+	let water2holy: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}

@@ -23,7 +23,6 @@ rt.type(11322, "/obj/effect/proc_holder/spell/targeted/inflict_handler", "/obj/e
 // inflict_handler.dm:24
 rt.def("/obj/effect/proc_holder/spell/targeted/inflict_handler/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
 	let target: Value = null;
-	let $e: any;
 	user ??= f.usr;
 	for (target of each(targets, T("/mob/living"))) {
 		playsound(target, this.sound, 50, 1);

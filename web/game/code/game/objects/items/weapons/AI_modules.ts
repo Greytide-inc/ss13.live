@@ -48,10 +48,8 @@ rt.def("/obj/item/weapon/aiModule/proc/attack_self", function* attack_self(f: Fr
 // AI_modules.dm:36
 rt.def("/obj/item/weapon/aiModule/proc/show_laws", function show_laws(f: Frame, user: Value) {
 	let law: Value = null;
-	let $e: any;
 	if (!rt.len(f, this.laws)) return f.dot;
-	let $0: any = user;
-	to_chat($0, `<B>Programmed Law${rt.len(f, this.laws) > 1 ? "s" : ""}:</B>`);
+	to_chat(user, `<B>Programmed Law${rt.len(f, this.laws) > 1 ? "s" : ""}:</B>`);
 	for (law of each(this.laws)) {
 		to_chat(user, `"${law}"`);
 	}
@@ -60,8 +58,11 @@ rt.def("/obj/item/weapon/aiModule/proc/show_laws", function show_laws(f: Frame, 
 
 // AI_modules.dm:43
 rt.def("/obj/item/weapon/aiModule/proc/install", function* install(f: Frame, law_datum: Value, user: Value) {
-	let tot_laws: Value = null, lawlist: Value = null, mylaw: Value = null;
-	let $0: any, $1: any, $7: any, $e: any;
+	let tot_laws: Value = null;
+	let lawlist: Value = null;
+	let mylaw: Value = null;
+	let lawchanges: Value = null;
+	let $1: any;
 	if (!this.bypass_law_amt_check && (!rt.len(f, this.laws) || rt.index(this.laws, 1) == "")) {
 		to_chat(user, "<span class='warning'>ERROR: No laws found on board.</span>");
 		return f.dot;
@@ -78,20 +79,14 @@ rt.def("/obj/item/weapon/aiModule/proc/install", function* install(f: Frame, law
 			}
 		}
 		if (tot_laws > GLOB.config.silicon_max_law_amount && !this.bypass_law_amt_check) {
-			$0 = user;
-			if (law_datum.owner) {
-				$1 = law_datum.owner;
-			} else {
-				$1 = "the AI core";
-			}
-			to_chat($0, `<span class='caution'>Not enough memory allocated to ${$1}'s law processor to handle this amount of laws.`);
-			$0 = key_name_admin(user);
+			to_chat(user, `<span class='caution'>Not enough memory allocated to ${law_datum.owner ? law_datum.owner : "the AI core"}'s law processor to handle this amount of laws.`);
+			const admin_key_text = key_name_admin(user);
 			if (law_datum.owner) {
 				$1 = key_name_admin(law_datum.owner);
 			} else {
 				$1 = "an AI core";
 			}
-			message_admins(`${$0} tried to upload laws to ${$1} that would exceed the law cap.`);
+			message_admins(`${admin_key_text} tried to upload laws to ${$1} that would exceed the law cap.`);
 			overflow = 1;
 		}
 	}
@@ -105,32 +100,9 @@ rt.def("/obj/item/weapon/aiModule/proc/install", function* install(f: Frame, law
 	let time: Value = time2text(rt.world().realtime, "hh:mm:ss");
 	let ainame: Value = law_datum.owner ? law_datum.owner.name : "empty AI core";
 	let aikey: Value = law_datum.owner ? law_datum.owner.ckey : "null";
-	$0 = GLOB.lawchanges;
-	$1 = time;
-	let $2: any = user.name;
-	let $3: any = user.key;
-	let $4: any = this.name;
-	let $5: any = ainame;
-	let $6: any = aikey;
-	if (law2log) {
-
-		$7 = ` The law specified ${law2log}`;
-	} else {
-		$7 = "";
-	}
-	$0.Add(`${$1} <B>:</B> ${$2}(${$3}) used ${$4} on ${$5}(${$6}).${$7}`);
-	$0 = user.key;
-	$1 = user.name;
-	$2 = this.name;
-	$3 = aikey;
-	$4 = ainame;
-	if (law2log) {
-
-		$5 = ` The law specified ${law2log}`;
-	} else {
-		$5 = "";
-	}
-	log_law(`${$0}/${$1} used ${$2} on ${$3}/(${$4}).${$5}`);
+	lawchanges = GLOB.lawchanges;
+	lawchanges.Add(`${time} <B>:</B> ${user.name}(${user.key}) used ${this.name} on ${ainame}(${aikey}).${law2log ? ` The law specified ${law2log}` : ""}`);
+	log_law(`${user.key}/${user.name} used ${this.name} on ${aikey}/(${ainame}).${law2log ? ` The law specified ${law2log}` : ""}`);
 	message_admins(`${key_name_admin(user)} used ${this.name} on ${key_name_admin(law_datum.owner)}.${law2log ? ` The law specified ${law2log}` : ""}`);
 	return f.dot;
 }, true);
@@ -191,7 +163,8 @@ rt.type(7079, "/obj/item/weapon/aiModule/zeroth", "/obj/item/weapon/aiModule", {
 
 // AI_modules.dm:111
 rt.def("/obj/item/weapon/aiModule/zeroth/proc/transmitInstructions", function* transmitInstructions(f: Frame, law_datum: Value, sender: Value, overflow: Value) {
-	let failedlaw: Value = null, templaw: Value = null;
+	let failedlaw: Value = null;
+	let templaw: Value = null;
 	if (law_datum.owner) {
 		if (law_datum.owner.laws.zeroth) {
 			to_chat(law_datum.owner, `${sender.real_name} attempted to modify your zeroth law.`);
@@ -384,7 +357,9 @@ rt.def("/obj/item/weapon/aiModule/supplied/freeform/proc/<init>", function _init
 
 // AI_modules.dm:237
 rt.def("/obj/item/weapon/aiModule/supplied/freeform/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let newpos: Value = null, response: Value = null, targName: Value = null;
+	let newpos: Value = null;
+	let response: Value = null;
+	let targName: Value = null;
 	if ((newpos = (yield* g.op(f, "Prompt", [33], [null, this.lawpos, "Law Priority (15+)", "Please enter the priority for your new law. Can only write to law sectors 15 and above.", null]))) === null) {
 		return f.dot;
 	}

@@ -64,7 +64,9 @@ rt.def("/obj/machinery/camera/autoname/proc/Initialize", function* Initialize(f:
 
 // presets.dm:51
 rt.def("/obj/machinery/camera/autoname/proc/LateInitialize", function LateInitialize(f: Frame) {
-	let A: Value = null, C: Value = null, CA: Value = null;
+	let A: Value = null;
+	let C: Value = null;
+	let CA: Value = null;
 	f.dot = parent_proc();
 	this.number = 1;
 	if (!(A = get_area(this))) return f.dot;

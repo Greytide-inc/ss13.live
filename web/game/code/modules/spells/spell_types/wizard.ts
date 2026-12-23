@@ -118,7 +118,12 @@ rt.type(11373, "/obj/effect/proc_holder/spell/aoe_turf/repulse", "/obj/effect/pr
 
 // wizard.dm:265
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/repulse/proc/cast", function* cast(f: Frame, targets: Value, user: Value, stun_amt: Value) {
-	let throwtarget: Value = null, distfromcaster: Value = null, _T: Value = null, AM: Value = null, am: Value = null, M: Value = null;
+	let throwtarget: Value = null;
+	let distfromcaster: Value = null;
+	let _T: Value = null;
+	let AM: Value = null;
+	let am: Value = null;
+	let M: Value = null;
 	user ??= f.usr;
 	stun_amt ??= 40;
 	let thrownatoms: Value = list();
@@ -195,7 +200,8 @@ rt.type(11343, "/obj/effect/proc_holder/spell/targeted/sacred_flame", "/obj/effe
 
 // wizard.dm:329
 rt.def("/obj/effect/proc_holder/spell/targeted/sacred_flame/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let L: Value = null, U: Value = null;
+	let L: Value = null;
+	let U: Value = null;
 	user ??= f.usr;
 	for (L of each(targets, T("/mob/living"))) {
 		yield* L.adjust_fire_stacks(20);

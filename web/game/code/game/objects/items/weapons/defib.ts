@@ -217,7 +217,8 @@ rt.def("/obj/item/weapon/defibrillator/proc/emp_act", function* emp_act(f: Frame
 
 // defib.dm:158
 rt.def("/obj/item/weapon/defibrillator/proc/toggle_paddles", function* toggle_paddles(f: Frame) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	this.on = (!this.on ? 1 : 0);
 	let user: Value = f.usr;
 	if (this.on) {
@@ -616,8 +617,16 @@ rt.def("/obj/item/weapon/twohanded/shockpaddles/proc/do_harm", function* do_harm
 
 // defib.dm:473
 rt.def("/obj/item/weapon/twohanded/shockpaddles/proc/do_help", function* do_help(f: Frame, H: Value, user: Value) {
-	let tplus: Value = null, tlimit: Value = null, tloss: Value = null, total_burn: Value = null, total_brute: Value = null, carried_item: Value = null, failed: Value = null, BR: Value = null, overall_damage: Value = null, mobhealth: Value = null;
-	let $0: any, $1: any, $e: any;
+	let tplus: Value = null;
+	let tlimit: Value = null;
+	let tloss: Value = null;
+	let total_burn: Value = null;
+	let total_brute: Value = null;
+	let carried_item: Value = null;
+	let failed: Value = null;
+	let BR: Value = null;
+	let overall_damage: Value = null;
+	let mobhealth: Value = null;
 	user.visible_message(`<span class='warning'>${user} begins to place ${this} on ${H}'s chest.</span>`, `<span class='warning'>You begin to place ${this} on ${H}'s chest...</span>`);
 	this.busy = 1;
 	yield* this.update_icon();
@@ -633,13 +642,7 @@ rt.def("/obj/item/weapon/twohanded/shockpaddles/proc/do_help", function* do_help
 			for (carried_item of each(H.contents, T("/obj/item"))) {
 				if (rt.istype(carried_item, T("/obj/item/clothing/suit/space"))) {
 					if (!this.combat && !this.req_defib || this.req_defib && !this.defib.combat) {
-						$0 = user;
-						if (this.req_defib) {
-							$1 = `${this.defib}`;
-						} else {
-							$1 = `${this}`;
-						}
-						$0.audible_message(`<span class='warning'>${$1} buzzes: Patient's chest is obscured. Operation aborted.</span>`);
+						user.audible_message(`<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Patient's chest is obscured. Operation aborted.</span>`);
 						playsound(rt.getStep(f, this, 0), rt.rsc("sound/machines/defib_failed.ogg"), 50, 0);
 						this.busy = 0;
 						yield* this.update_icon();
@@ -654,54 +657,19 @@ rt.def("/obj/item/weapon/twohanded/shockpaddles/proc/do_help", function* do_help
 				total_brute = H.getBruteLoss();
 				total_burn = H.getFireLoss();
 				if (H.suiciding || rt.bitAnd(H.disabilities, 128)) {
-					if (this.req_defib) {
-						$0 = `${this.defib}`;
-					} else {
-						$0 = `${this}`;
-					}
-					failed = `<span class='warning'>${$0} buzzes: Resuscitation failed - Recovery of patient impossible. Further attempts futile.</span>`;
+					failed = `<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Resuscitation failed - Recovery of patient impossible. Further attempts futile.</span>`;
 				} else if (H.hellbound) {
-					if (this.req_defib) {
-						$0 = `${this.defib}`;
-					} else {
-						$0 = `${this}`;
-					}
-					failed = `<span class='warning'>${$0} buzzes: Resuscitation failed - Patient's soul appears to be on another plane of existence.  Further attempts futile.</span>`;
+					failed = `<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Resuscitation failed - Patient's soul appears to be on another plane of existence.  Further attempts futile.</span>`;
 				} else if (tplus > tlimit) {
-					if (this.req_defib) {
-						$0 = `${this.defib}`;
-					} else {
-						$0 = `${this}`;
-					}
-					failed = `<span class='warning'>${$0} buzzes: Resuscitation failed - Body has decayed for too long. Further attempts futile.</span>`;
+					failed = `<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Resuscitation failed - Body has decayed for too long. Further attempts futile.</span>`;
 				} else if (!H.getorgan(T("/obj/item/organ/heart"))) {
-					if (this.req_defib) {
-						$0 = `${this.defib}`;
-					} else {
-						$0 = `${this}`;
-					}
-					failed = `<span class='warning'>${$0} buzzes: Resuscitation failed - Patient's heart is missing.</span>`;
+					failed = `<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Resuscitation failed - Patient's heart is missing.</span>`;
 				} else if (total_burn >= 180 || total_brute >= 180) {
-					if (this.req_defib) {
-						$0 = `${this.defib}`;
-					} else {
-						$0 = `${this}`;
-					}
-					failed = `<span class='warning'>${$0} buzzes: Resuscitation failed - Severe tissue damage makes recovery of patient impossible via defibrillator. Further attempts futile.</span>`;
+					failed = `<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Resuscitation failed - Severe tissue damage makes recovery of patient impossible via defibrillator. Further attempts futile.</span>`;
 				} else if (H.get_ghost()) {
-					if (this.req_defib) {
-						$0 = `${this.defib}`;
-					} else {
-						$0 = `${this}`;
-					}
-					failed = `<span class='warning'>${$0} buzzes: Resuscitation failed - No activity in patient's brain. Further attempts may be successful.</span>`;
+					failed = `<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Resuscitation failed - No activity in patient's brain. Further attempts may be successful.</span>`;
 				} else if (!(BR = H.getorgan(T("/obj/item/organ/brain"))) || BR.damaged_brain) {
-					if (this.req_defib) {
-						$0 = `${this.defib}`;
-					} else {
-						$0 = `${this}`;
-					}
-					failed = `<span class='warning'>${$0} buzzes: Resuscitation failed - Patient's brain is missing or damaged beyond point of no return. Further attempts futile.</span>`;
+					failed = `<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Resuscitation failed - Patient's brain is missing or damaged beyond point of no return. Further attempts futile.</span>`;
 				}
 				if (failed) {
 					user.visible_message(failed);
@@ -718,13 +686,7 @@ rt.def("/obj/item/weapon/twohanded/shockpaddles/proc/do_help", function* do_help
 						yield* H.adjustBruteLoss((mobhealth - -50) * (total_brute / overall_damage), 0);
 					}
 					yield* H.updatehealth();
-					$0 = user;
-					if (this.req_defib) {
-						$1 = `${this.defib}`;
-					} else {
-						$1 = `${this}`;
-					}
-					$0.visible_message(`<span class='notice'>${$1} pings: Resuscitation successful.</span>`);
+					user.visible_message(`<span class='notice'>${this.req_defib ? `${this.defib}` : `${this}`} pings: Resuscitation successful.</span>`);
 					playsound(rt.getStep(f, this, 0), rt.rsc("sound/machines/defib_success.ogg"), 50, 0);
 					H.set_heartattack(0);
 					yield* H.revive();
@@ -745,32 +707,14 @@ rt.def("/obj/item/weapon/twohanded/shockpaddles/proc/do_help", function* do_help
 					yield* this.recharge(60);
 				}
 			} else if (!H.getorgan(T("/obj/item/organ/heart"))) {
-				$0 = user;
-				if (this.req_defib) {
-					$1 = `${this.defib}`;
-				} else {
-					$1 = `${this}`;
-				}
-				$0.visible_message(`<span class='warning'>${$1} buzzes: Patient's heart is missing. Operation aborted.</span>`);
+				user.visible_message(`<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Patient's heart is missing. Operation aborted.</span>`);
 				playsound(rt.getStep(f, this, 0), rt.rsc("sound/machines/defib_failed.ogg"), 50, 0);
 			} else if (H.undergoing_cardiac_arrest()) {
 				H.set_heartattack(0);
-				$0 = user;
-				if (this.req_defib) {
-					$1 = `${this.defib}`;
-				} else {
-					$1 = `${this}`;
-				}
-				$0.visible_message(`<span class='notice'>${$1} pings: Patient's heart is now beating again.</span>`);
+				user.visible_message(`<span class='notice'>${this.req_defib ? `${this.defib}` : `${this}`} pings: Patient's heart is now beating again.</span>`);
 				playsound(rt.getStep(f, this, 0), rt.rsc("sound/machines/defib_zap.ogg"), 50, 1, -1);
 			} else {
-				$0 = user;
-				if (this.req_defib) {
-					$1 = `${this.defib}`;
-				} else {
-					$1 = `${this}`;
-				}
-				$0.visible_message(`<span class='warning'>${$1} buzzes: Patient is not in a valid state. Operation aborted.</span>`);
+				user.visible_message(`<span class='warning'>${this.req_defib ? `${this.defib}` : `${this}`} buzzes: Patient is not in a valid state. Operation aborted.</span>`);
 				playsound(rt.getStep(f, this, 0), rt.rsc("sound/machines/defib_failed.ogg"), 50, 0);
 			}
 		}

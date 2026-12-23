@@ -26,7 +26,8 @@ rt.def("/obj/machinery/shuttle_manipulator/proc/Initialize", function* Initializ
 
 // manipulator.dm:28
 rt.def("/obj/machinery/shuttle_manipulator/proc/update_icon", function update_icon(f: Frame) {
-	let hologram_projection: Value = null, hologram_ship: Value = null;
+	let hologram_projection: Value = null;
+	let hologram_ship: Value = null;
 	this.cut_overlays();
 	(hologram_projection = mutable_appearance(this.icon, "hologram_on")).pixel_y = 22;
 	(hologram_ship = mutable_appearance(this.icon, "hologram_whiteship")).pixel_y = 27;
@@ -71,7 +72,13 @@ rt.def("/proc/shuttlemode2str", function shuttlemode2str(f: Frame, mode: Value) 
 
 // manipulator.dm:69
 rt.def("/obj/machinery/shuttle_manipulator/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let data: Value = null, shuttle_id: Value = null, S: Value = null, L: Value = null, i: Value = null, M: Value = null, can_fast_travel: Value = null;
+	let data: Value = null;
+	let shuttle_id: Value = null;
+	let S: Value = null;
+	let L: Value = null;
+	let i: Value = null;
+	let M: Value = null;
+	let can_fast_travel: Value = null;
 	rt.setAt((data = list()), "tabs", list("Status", "Templates", "Modification"));
 	rt.setAt(data, "templates", list());
 	let templates: Value = rt.at(data, "templates");
@@ -119,8 +126,9 @@ rt.def("/obj/machinery/shuttle_manipulator/proc/ui_data", function* ui_data(f: F
 
 // manipulator.dm:126
 rt.def("/obj/machinery/shuttle_manipulator/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let i: Value = null, M: Value = null, mdp: Value = null;
-	let $e: any;
+	let i: Value = null;
+	let M: Value = null;
+	let mdp: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -182,7 +190,10 @@ rt.def("/obj/machinery/shuttle_manipulator/proc/ui_act", function* ui_act(f: Fra
 
 // manipulator.dm:192
 rt.def("/obj/machinery/shuttle_manipulator/proc/action_load", function* action_load(f: Frame, loading_template: Value) {
-	let D: Value = null, m: Value = null, result: Value = null, m_4: Value = null;
+	let D: Value = null;
+	let m: Value = null;
+	let result: Value = null;
+	let m_4: Value = null;
 	if (this.preview_shuttle && loading_template != this.preview_template) {
 		yield* this.preview_shuttle.jumpToNullSpace();
 		this.preview_shuttle = null;
@@ -226,7 +237,13 @@ rt.def("/obj/machinery/shuttle_manipulator/proc/action_load", function* action_l
 
 // manipulator.dm:249
 rt.def("/obj/machinery/shuttle_manipulator/proc/load_template", function* load_template(f: Frame, S: Value) {
-	let _T: Value = null, _P: Value = null, M: Value = null, m: Value = null, msg: Value = null, _T_4: Value = null, T0: Value = null;
+	let _T: Value = null;
+	let _P: Value = null;
+	let M: Value = null;
+	let m: Value = null;
+	let msg: Value = null;
+	let _T_4: Value = null;
+	let T0: Value = null;
 	let landmark_turf: Value = rt.getStep(f, rt.locateIn(f, "landmark*Shuttle Import", rt.world()), 0);
 	yield* S.load(landmark_turf, { centered: 1 });
 	let affected: Value = (yield* S.get_affected_turfs(landmark_turf, { centered: 1 }));

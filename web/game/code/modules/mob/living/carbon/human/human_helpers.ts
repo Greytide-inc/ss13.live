@@ -21,7 +21,8 @@ rt.def("/mob/living/carbon/human/proc/canBeHandcuffed", function canBeHandcuffed
 
 // human_helpers.dm:15
 rt.def("/mob/living/carbon/human/proc/get_assignment", function get_assignment(f: Frame, if_no_id: Value, if_no_job: Value) {
-	let id: Value = null, pda: Value = null;
+	let id: Value = null;
+	let pda: Value = null;
 	if_no_id ??= "No id";
 	if_no_job ??= "No job";
 	if (id = this.get_idcard()) {
@@ -37,7 +38,8 @@ rt.def("/mob/living/carbon/human/proc/get_assignment", function get_assignment(f
 
 // human_helpers.dm:30
 rt.def("/mob/living/carbon/human/proc/get_authentification_name", function get_authentification_name(f: Frame, if_no_id: Value) {
-	let id: Value = null, pda: Value = null;
+	let id: Value = null;
+	let pda: Value = null;
 	if_no_id ??= "Unknown";
 	if (id = this.get_idcard()) {
 		return id.registered_name;
@@ -162,7 +164,8 @@ rt.def("/mob/living/carbon/human/proc/can_track", function can_track(f: Frame, u
 
 // human_helpers.dm:127
 rt.def("/mob/living/carbon/human/proc/get_permeability_protection", function get_permeability_protection(f: Frame) {
-	let I: Value = null, protection: Value = null;
+	let I: Value = null;
+	let protection: Value = null;
 	let prot: Value = rt.alist(f, ["hands", 0, "chest", 0, "groin", 0, "legs", 0, "feet", 0, "arms", 0, "head", 0]);
 	for (I of each(this.get_equipped_items(), T("/obj/item"))) {
 		if (rt.bitAnd(I.body_parts_covered, HANDS)) {

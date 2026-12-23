@@ -7,9 +7,6 @@ import type { Frame, Value } from "#runtime";
 rt.type(2786, "/datum/language/swarmer", "/datum/language", {
 	name: "Swarmer",
 	desc: "A language only consisting of musical notes.",
-	speech_verb: "tones",
-	ask_verb: "tones inquisitively",
-	exclaim_verb: "tones loudly",
 	spans: null,
 	key: "s",
 	flags: 1,

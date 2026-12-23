@@ -42,7 +42,8 @@ rt.def("/obj/item/weapon/implantcase/proc/update_icon", function update_icon(f: 
 
 // implantcase.dm:28
 rt.def("/obj/item/weapon/implantcase/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let t: Value = null, I: Value = null;
+	let t: Value = null;
+	let I: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/pen"))) {
 		t = (yield* stripped_input(user, "What would you like the label to be?", this.name, null));
 		if (user.get_active_held_item() != W) {

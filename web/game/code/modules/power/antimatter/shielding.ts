@@ -6,7 +6,8 @@ const { T, P } = rt;
 
 // shielding.dm:3
 rt.def("/proc/cardinalrange", function cardinalrange(f: Frame, center: Value) {
-	let direction: Value = null, _T: Value = null;
+	let direction: Value = null;
+	let _T: Value = null;
 	let things: Value = list();
 	for (direction of each(GLOB.cardinal)) {
 		if (!(_T = rt.getStep(f, center, direction))) {
@@ -45,7 +46,9 @@ rt.def("/obj/machinery/am_shielding/proc/Initialize", function* Initialize(f: Fr
 
 // shielding.dm:38
 rt.def("/obj/machinery/am_shielding/proc/controllerscan", function* controllerscan(f: Frame, priorscan: Value) {
-	let AMS: Value = null, direction: Value = null, AMC: Value = null;
+	let AMS: Value = null;
+	let direction: Value = null;
+	let AMC: Value = null;
 	priorscan ??= 0;
 	if (!rt.istype(this.loc, T("/turf"))) {
 		yield* qdel(this);
@@ -129,7 +132,11 @@ rt.def("/obj/machinery/am_shielding/proc/bullet_act", function* bullet_act(f: Fr
 
 // shielding.dm:108
 rt.def("/obj/machinery/am_shielding/proc/update_icon", function update_icon(f: Frame) {
-	let direction: Value = null, _T: Value = null, machine: Value = null, shield: Value = null, control: Value = null;
+	let direction: Value = null;
+	let _T: Value = null;
+	let machine: Value = null;
+	let shield: Value = null;
+	let control: Value = null;
 	this.dirs = 0;
 	this.coredirs = 0;
 	this.cut_overlays();
@@ -212,7 +219,9 @@ rt.def("/obj/machinery/am_shielding/proc/link_control", function link_control(f:
 
 // shielding.dm:174
 rt.def("/obj/machinery/am_shielding/proc/core_check", function core_check(f: Frame) {
-	let direction: Value = null, found_am_device: Value = null, machine: Value = null;
+	let direction: Value = null;
+	let found_am_device: Value = null;
+	let machine: Value = null;
 	for (direction of each(GLOB.alldirs)) {
 		found_am_device = 0;
 		machine = null;

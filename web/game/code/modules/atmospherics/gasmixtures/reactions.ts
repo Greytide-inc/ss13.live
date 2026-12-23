@@ -6,7 +6,9 @@ const { T, P, add, subtract } = rt;
 
 // reactions.dm:7
 rt.def("/proc/init_gas_reactions", function* init_gas_reactions(f: Frame) {
-	let r: Value = null, reaction: Value = null, path: Value = null;
+	let r: Value = null;
+	let reaction: Value = null;
+	let path: Value = null;
 	let reaction_types: Value = list();
 	for (r of each(typesof(T("/datum/gas_reaction")) - T("/datum/gas_reaction"))) {
 		if (!rt.initial(f, (reaction = r), "exclude")) {
@@ -28,7 +30,6 @@ rt.def("/proc/cmp_gas_reactions", function cmp_gas_reactions(f: Frame, a: Value,
 
 rt.type(1859, "/datum/gas_reaction", "/datum", {
 	min_requirements: null,
-	max_requirements: null,
 	exclude: 0,
 	priority: 100,
 	name: "reaction",
@@ -120,8 +121,14 @@ rt.def("/datum/gas_reaction/fire/proc/init_reqs", function init_reqs(f: Frame) {
 
 // reactions.dm:107
 rt.def("/datum/gas_reaction/fire/proc/react", function* react(f: Frame, air: Value, location: Value) {
-	let cached_results: Value = null, burned_fuel: Value = null, plasma_burn_rate: Value = null, oxygen_burn_rate: Value = null, temperature_scale: Value = null, new_heat_capacity: Value = null, I: Value = null, item: Value = null;
-	let $e: any;
+	let cached_results: Value = null;
+	let burned_fuel: Value = null;
+	let plasma_burn_rate: Value = null;
+	let oxygen_burn_rate: Value = null;
+	let temperature_scale: Value = null;
+	let new_heat_capacity: Value = null;
+	let I: Value = null;
+	let item: Value = null;
 	let energy_released: Value = 0;
 	let old_heat_capacity: Value = air.heat_capacity();
 	let cached_gases: Value = air.gases;

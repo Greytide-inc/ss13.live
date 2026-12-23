@@ -6,7 +6,8 @@ const { g } = rt;
 
 // cyborg.dm:10
 rt.def("/mob/living/silicon/robot/proc/ClickOn", function* ClickOn(f: Frame, A: Value, params: Value) {
-	let modifiers: Value = null, W: Value = null;
+	let modifiers: Value = null;
+	let W: Value = null;
 	if (rt.worldTime(f) <= this.next_click) {
 		return f.dot;
 	}

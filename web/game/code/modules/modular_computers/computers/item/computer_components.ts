@@ -55,7 +55,8 @@ rt.def("/obj/item/device/modular_computer/proc/uninstall_component", function* u
 
 // computer_components.dm:50
 rt.def("/obj/item/device/modular_computer/proc/find_hardware_by_name", function find_hardware_by_name(f: Frame, name: Value) {
-	let i: Value = null, O: Value = null;
+	let i: Value = null;
+	let O: Value = null;
 	for (i of each(this.all_components)) {
 		if ((O = rt.index(this.all_components, i)).name == name) {
 			return O;

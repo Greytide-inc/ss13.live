@@ -29,7 +29,8 @@ rt.type(5870, "/obj/item/weapon/reagent_containers/food/snacks", "/obj/item/weap
 
 // snacks.dm:26
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/add_initial_reagents", function* add_initial_reagents(f: Frame) {
-	let rid: Value = null, amount: Value = null;
+	let rid: Value = null;
+	let amount: Value = null;
 	if (this.tastes && rt.len(f, this.tastes)) {
 		if (this.list_reagents) {
 			for (rid of each(this.list_reagents)) {
@@ -61,7 +62,9 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/On_Consume", functi
 
 // snacks.dm:51
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/attack", function* attack(f: Frame, M: Value, user: Value, def_zone: Value) {
-	let fullness: Value = null, C: Value = null, fraction: Value = null;
+	let fullness: Value = null;
+	let C: Value = null;
+	let fraction: Value = null;
 	if (user.a_intent == "harm") {
 		return (yield* parent_proc());
 	}
@@ -148,7 +151,9 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/examine", function 
 
 // snacks.dm:135
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let S: Value = null, C: Value = null, sharp: Value = null;
+	let S: Value = null;
+	let C: Value = null;
+	let sharp: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/storage"))) {
 		yield* parent_proc();
 		return 0;
@@ -184,7 +189,11 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/attackby", function
 
 // snacks.dm:162
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/CheckParts", function* CheckParts(f: Frame, parts_list: Value, R: Value) {
-	let RC: Value = null, A: Value = null, B: Value = null, r_id: Value = null, amount: Value = null;
+	let RC: Value = null;
+	let A: Value = null;
+	let B: Value = null;
+	let r_id: Value = null;
+	let amount: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	yield* this.reagents.clear_reagents();
@@ -220,7 +229,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/CheckParts", functi
 
 // snacks.dm:184
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/slice", function* slice(f: Frame, accuracy: Value, W: Value, user: Value) {
-	let i: Value = null, slice: Value = null;
+	let i: Value = null;
+	let slice: Value = null;
 	let $e: any;
 	if (this.slices_num <= 0 || !this.slices_num || !this.slice_path) {
 		return 0;
@@ -291,7 +301,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/update_overlays", f
 
 // snacks.dm:249
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/proc/initialize_cooked_food", function* initialize_cooked_food(f: Frame, S: Value, cooking_efficiency: Value) {
-	let r_id: Value = null, amount: Value = null;
+	let r_id: Value = null;
+	let amount: Value = null;
 	cooking_efficiency ??= 1;
 	yield* S.create_reagents(S.volume);
 	if (this.reagents) {

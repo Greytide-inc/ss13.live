@@ -450,7 +450,8 @@ rt.def("/obj/item/device/radio/headset/ai/proc/receive_range", function receive_
 
 // headset.dm:227
 rt.def("/obj/item/device/radio/headset/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let ch_name: Value = null, _T: Value = null;
+	let ch_name: Value = null;
+	let _T: Value = null;
 	yield* user.set_machine(this);
 	if (rt.istype(W, T("/obj/item/weapon/screwdriver"))) {
 		if (this.keyslot || this.keyslot2) {
@@ -534,7 +535,6 @@ rt.def("/obj/item/device/radio/headset/proc/AltClick", function AltClick(f: Fram
 	}
 	if (!this.command) return f.dot;
 	this.use_command = (!this.use_command ? 1 : 0);
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You toggle high-volume mode ${this.use_command ? "on" : "off"}.</span>`);
+	to_chat(user, `<span class='notice'>You toggle high-volume mode ${this.use_command ? "on" : "off"}.</span>`);
 	return f.dot;
 });

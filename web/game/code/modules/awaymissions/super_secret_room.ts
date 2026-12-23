@@ -33,7 +33,10 @@ rt.def("/obj/structure/speaking_tile/proc/New", function* New(f: Frame) {
 
 // super_secret_room.dm:18
 rt.def("/obj/structure/speaking_tile/proc/interact", function* interact(f: Frame, user: Value) {
-	let S: Value = null, smoke: Value = null, the_ride: Value = null, never_ends: Value = null;
+	let S: Value = null;
+	let smoke: Value = null;
+	let the_ride: Value = null;
+	let never_ends: Value = null;
 	let $e: any;
 	if (!rt.istype(user, T("/mob/living")) || this.speaking) {
 		return f.dot;

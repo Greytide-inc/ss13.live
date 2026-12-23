@@ -17,18 +17,16 @@ rt.def("/atom/proc/CanAtmosPass", function CanAtmosPass(f: Frame, _T: Value) {
 
 // LINDA_system.dm:16
 rt.def("/turf/open/proc/CanAtmosPass", function CanAtmosPass(f: Frame, _T: Value) {
-	let R: Value = null, O: Value = null, other: Value = null, D: Value = null;
-	let $0: any, $e: any;
+	let R: Value = null;
+	let O: Value = null;
+	let other: Value = null;
+	let D: Value = null;
+	let $0: any;
 	if (this.blocks_air || _T.blocks_air) {
 		R = 1;
 	}
 	for (O of each(this.contents, T("/obj"))) {
-		if (O.loc == this) {
-			$0 = _T;
-		} else {
-			$0 = this;
-		}
-		other = $0;
+		other = (O.loc == this) ? _T : this;
 		if (O.CanAtmosPass == -1) {
 			$0 = O.CanAtmosPass(other);
 		} else if (O.CanAtmosPass == -2) {
@@ -48,12 +46,7 @@ rt.def("/turf/open/proc/CanAtmosPass", function CanAtmosPass(f: Frame, _T: Value
 	}
 	O = null;
 	for (O of each(_T.contents, T("/obj"))) {
-		if (O.loc == this) {
-			$0 = _T;
-		} else {
-			$0 = this;
-		}
-		other = $0;
+		other = (O.loc == this) ? _T : this;
 		if (O.CanAtmosPass == -1) {
 			$0 = O.CanAtmosPass(other);
 		} else if (O.CanAtmosPass == -2) {
@@ -78,8 +71,9 @@ rt.def("/turf/open/proc/CanAtmosPass", function CanAtmosPass(f: Frame, _T: Value
 
 // LINDA_system.dm:53
 rt.def("/turf/proc/CalculateAdjacentTurfs", function CalculateAdjacentTurfs(f: Frame) {
-	let direction: Value = null, _T: Value = null;
-	let $0: any, $e: any;
+	let direction: Value = null;
+	let _T: Value = null;
+	let $0: any;
 	let atmos_adjacent_turfs: Value = this.atmos_adjacent_turfs;
 	for (direction of each(GLOB.cardinal)) {
 		if (!(_T = rt.getStep(f, this, direction))) {
@@ -122,7 +116,12 @@ rt.def("/turf/proc/CalculateAdjacentTurfs", function CalculateAdjacentTurfs(f: F
 
 // LINDA_system.dm:77
 rt.def("/turf/proc/GetAtmosAdjacentTurfs", function GetAtmosAdjacentTurfs(f: Frame, alldir: Value) {
-	let adjacent_turfs: Value = null, direction: Value = null, matchingDirections: Value = null, S: Value = null, checkDirection: Value = null, checkTurf: Value = null;
+	let adjacent_turfs: Value = null;
+	let direction: Value = null;
+	let matchingDirections: Value = null;
+	let S: Value = null;
+	let checkDirection: Value = null;
+	let checkTurf: Value = null;
 	alldir ??= 0;
 	if (this.atmos_adjacent_turfs) {
 		adjacent_turfs = this.atmos_adjacent_turfs.Copy();

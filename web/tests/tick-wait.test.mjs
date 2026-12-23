@@ -10,7 +10,8 @@ const mode = process.argv[2] ?? "server";
 const mod = pathToFileURL(resolve(web, "build/dist/src/worker/tick-wait.js")).href;
 
 // The worker: 60 ticks, 50 ms apart, each 2 ms of work; replies with how late each message was handled.
-const w = new Worker(`
+const w = new Worker(
+	`
 	const { parentPort } = require("node:worker_threads");
 	import(${JSON.stringify(mod)}).then(async ({ waitUntil }) => {
 		const late = [];
@@ -19,12 +20,16 @@ const w = new Worker(`
 		let target = Date.now();
 		for (let i = 0; i < 60; i++) { target += 50; await waitUntil(target, ${JSON.stringify(mode)}); const end = Date.now() + 2; while (Date.now() < end); }
 		parentPort.postMessage(late);
-	});`, { eval: true });
+	});`,
+	{ eval: true },
+);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 await new Promise((r) => w.once("message", r));
 const timer = setInterval(() => w.postMessage(Date.now()), 7); // every 7 ms: lands at all points of the 50 ms cycle
 const late = await new Promise((r) => w.once("message", r));
-clearInterval(timer); await sleep(10); await w.terminate();
+clearInterval(timer);
+await sleep(10);
+await w.terminate();
 // A message arriving during the 2 ms of work waits up to ~2 ms; one held by the spin waited up to 16 ms.
 const held = late.filter((ms) => ms > 6);
 const ok = late.length > 300 && held.length <= late.length * 0.02;

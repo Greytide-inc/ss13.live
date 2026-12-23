@@ -19,7 +19,8 @@ rt.type(11308, "/obj/effect/proc_holder/spell/targeted/summon_wealth", "/obj/eff
 
 // devil_boons.dm:15
 rt.def("/obj/effect/proc_holder/spell/targeted/summon_wealth/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let C: Value = null, item: Value = null;
+	let C: Value = null;
+	let item: Value = null;
 	user ??= f.usr;
 	for (C of each(targets, T("/mob/living/carbon"))) {
 		if (yield* user.drop_item()) {
@@ -72,7 +73,8 @@ rt.type(11310, "/obj/effect/proc_holder/spell/targeted/summon_friend", "/obj/eff
 
 // devil_boons.dm:60
 rt.def("/obj/effect/proc_holder/spell/targeted/summon_friend/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let C: Value = null, L: Value = null;
+	let C: Value = null;
+	let L: Value = null;
 	user ??= f.usr;
 	if (!(!this.friend || this.friend.gc_destroyed)) {
 		to_chat(this.friend, "<span class='userdanger'>Your master has deemed you a poor friend.  Your durance in hell will now resume.</span>");

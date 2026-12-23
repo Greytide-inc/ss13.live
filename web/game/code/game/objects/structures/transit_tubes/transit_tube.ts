@@ -55,7 +55,8 @@ rt.def("/obj/structure/transit_tube/proc/singularity_pull", function* singularit
 
 // transit_tube.dm:37
 rt.def("/obj/structure/transit_tube/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let pod: Value = null, R: Value = null;
+	let pod: Value = null;
+	let R: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/wrench"))) {
 		if (this.tube_construction) {
 			for (pod of each(this.loc, T("/obj/structure/transit_tube_pod"))) {

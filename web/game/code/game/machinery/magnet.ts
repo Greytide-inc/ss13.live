@@ -193,7 +193,8 @@ rt.def("/obj/machinery/magnetic_module/proc/process", function process(f: Frame)
 
 // magnet.dm:188
 rt.def("/obj/machinery/magnetic_module/proc/magnetic_process", function* magnetic_process(f: Frame) {
-	let M: Value = null, S: Value = null;
+	let M: Value = null;
+	let S: Value = null;
 	if (this.pulling) {
 		return f.dot;
 	}
@@ -308,8 +309,8 @@ rt.def("/obj/machinery/magnetic_controller/proc/attack_ai", function* attack_ai(
 
 // magnet.dm:267
 rt.def("/obj/machinery/magnetic_controller/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let i: Value = null, M: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let i: Value = null;
+	let M: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}
@@ -323,14 +324,7 @@ rt.def("/obj/machinery/magnetic_controller/proc/attack_hand", function* attack_h
 		i = 0;
 		for (M of each(this.magnets, T("/obj/machinery/magnetic_module"))) {
 			i++;
-			$0 = i;
-			$1 = this;
-			if (M.on) {
-				$2 = "On";
-			} else {
-				$2 = "Off";
-			}
-			dat += fmt("&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;< [＀] (<a href='?src=＃;radio-op=togglepower'>＀</a>) | Electricity level: <a href='?src=＃;radio-op=minuselec'>-</a> ＀ <a href='?src=＃;radio-op=pluselec'>+</a>; Magnetic field: <a href='?src=＃;radio-op=minusmag'>-</a> ＀ <a href='?src=＃;radio-op=plusmag'>+</a><br>", [$0, $1, $2, this, M.electricity_level, this, this, M.magnetic_field, this]);
+			dat += fmt("&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;< [＀] (<a href='?src=＃;radio-op=togglepower'>＀</a>) | Electricity level: <a href='?src=＃;radio-op=minuselec'>-</a> ＀ <a href='?src=＃;radio-op=pluselec'>+</a>; Magnetic field: <a href='?src=＃;radio-op=minusmag'>-</a> ＀ <a href='?src=＃;radio-op=plusmag'>+</a><br>", [i, this, M.on ? "On" : "Off", this, M.electricity_level, this, this, M.magnetic_field, this]);
 		}
 	}
 	dat += fmt("<br>Speed: <a href='?src=＃;operation=minusspeed'>-</a> ＀ <a href='?src=＃;operation=plusspeed'>+</a><br>", [this, this.speed, this]);
@@ -343,7 +337,8 @@ rt.def("/obj/machinery/magnetic_controller/proc/attack_hand", function* attack_h
 
 // magnet.dm:295
 rt.def("/obj/machinery/magnetic_controller/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let signal: Value = null, newpath: Value = null;
+	let signal: Value = null;
+	let newpath: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -412,7 +407,8 @@ rt.tail("/obj/machinery/magnetic_controller/proc/Topic: spawn at game/machinery/
 
 // magnet.dm:360
 rt.def("/obj/machinery/magnetic_controller/proc/MagnetMove", function* MagnetMove(f: Frame) {
-	let signal: Value = null, nextmove: Value = null;
+	let signal: Value = null;
+	let nextmove: Value = null;
 	if (this.looping) {
 		return f.dot;
 	}

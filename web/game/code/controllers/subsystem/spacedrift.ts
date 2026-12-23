@@ -44,7 +44,9 @@ rt.def("/datum/controller/subsystem/spacedrift/proc/stat_entry", function* stat_
 
 // spacedrift.dm:16
 rt.def("/datum/controller/subsystem/spacedrift/proc/fire", function* fire(f: Frame, resumed: Value) {
-	let AM: Value = null, old_dir: Value = null, old_loc: Value = null;
+	let AM: Value = null;
+	let old_dir: Value = null;
+	let old_loc: Value = null;
 	let $0: any;
 	resumed ??= 0;
 	if (!resumed) {

@@ -17,7 +17,11 @@ rt.type(10935, "/obj/machinery/mineral/unloading_machine", "/obj/machinery/miner
 
 // machine_unloading.dm:15
 rt.def("/obj/machinery/mineral/unloading_machine/proc/process", function* process(f: Frame) {
-	let _T: Value = null, limit: Value = null, B: Value = null, O: Value = null, I: Value = null;
+	let _T: Value = null;
+	let limit: Value = null;
+	let B: Value = null;
+	let O: Value = null;
+	let I: Value = null;
 	if (!(_T = rt.getStep(f, this, this.input_dir))) return f.dot;
 	for (B of each(_T, T("/obj/structure/ore_box"))) {
 		O = null;

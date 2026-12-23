@@ -47,7 +47,8 @@ rt.def("/obj/effect/decal/cleanable/proc/replace_decal", function* replace_decal
 
 // cleanable.dm:26
 rt.def("/obj/effect/decal/cleanable/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let hotness: Value = null, added_heat: Value = null;
+	let hotness: Value = null;
+	let added_heat: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/reagent_containers/glass")) || rt.istype(W, T("/obj/item/weapon/reagent_containers/food/drinks"))) {
 		if (this.reagents && W.reagents) {
 			f.dot = 1;

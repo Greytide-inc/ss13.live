@@ -47,7 +47,11 @@ rt.def("/obj/machinery/meter/proc/Destroy", function* Destroy(f: Frame) {
 
 // meter.dm:31
 rt.def("/obj/machinery/meter/proc/process_atmos", function* process_atmos(f: Frame) {
-	let environment: Value = null, env_pressure: Value = null, val: Value = null, radio_connection: Value = null, signal: Value = null;
+	let environment: Value = null;
+	let env_pressure: Value = null;
+	let val: Value = null;
+	let radio_connection: Value = null;
+	let signal: Value = null;
 	if (!this.target) {
 		this.icon_state = "meterX";
 		return 0;

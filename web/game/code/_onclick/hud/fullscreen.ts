@@ -68,7 +68,8 @@ rt.def("/mob/proc/clear_fullscreens", function* clear_fullscreens(f: Frame) {
 
 // fullscreen.dm:58
 rt.def("/mob/proc/reload_fullscreen", function reload_fullscreen(f: Frame) {
-	let screen: Value = null, category: Value = null;
+	let screen: Value = null;
+	let category: Value = null;
 	if (!this.client) return f.dot;
 	for (category of each(this.screens)) {
 		if ((screen = rt.index(this.screens, category)).should_show_to(this)) {

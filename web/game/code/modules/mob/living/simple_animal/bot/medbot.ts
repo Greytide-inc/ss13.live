@@ -130,17 +130,10 @@ rt.def("/mob/living/simple_animal/bot/medbot/proc/attack_paw", function* attack_
 // medbot.dm:136
 rt.def("/mob/living/simple_animal/bot/medbot/proc/get_controls", function get_controls(f: Frame, user: Value) {
 	let dat: Value = null;
-	let $1: any;
 	dat += this.hack(user);
 	dat += this.showpai(user);
 	dat += "<TT><B>Medical Unit Controls v1.1</B></TT><BR><BR>";
-	let $0: any = this;
-	if (this.on) {
-		$1 = "On";
-	} else {
-		$1 = "Off";
-	}
-	dat += fmt("Status: <A href='?src=＃;power=1'>＀</A><BR>", [$0, $1]);
+	dat += fmt("Status: <A href='?src=＃;power=1'>＀</A><BR>", [this, this.on ? "On" : "Off"]);
 	dat += `Maintenance panel panel is ${this.open ? "opened" : "closed"}<BR>`;
 	dat += "Beaker: ";
 	if (this.reagent_glass) {
@@ -163,33 +156,10 @@ rt.def("/mob/living/simple_animal/bot/medbot/proc/get_controls", function get_co
 		dat += fmt("<a href='?src=＃;adj_inject=5'>+</a> ", [this]);
 		dat += "</TT><br>";
 		dat += "Reagent Source: ";
-		$0 = this;
-		if (this.use_beaker) {
-			$1 = "Loaded Beaker (When available)";
-		} else {
-			$1 = "Internal Synthesizer";
-		}
-		dat += fmt("<a href='?src=＃;use_beaker=1'>＀</a><br>", [$0, $1]);
-		$0 = this;
-		if (this.treat_virus) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Treat Viral Infections: <a href='?src=＃;virus=1'>＀</a><br>", [$0, $1]);
-		if (this.shut_up) {
-			$0 = "off";
-		} else {
-			$0 = "on";
-		}
-		dat += fmt("The speaker switch is ＀. <a href='?src=＃;togglevoice=＀'>Toggle</a><br>", [$0, this, 1]);
-		$0 = this;
-		if (this.declare_crit) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Critical Patient Alerts: <a href='?src=＃;critalerts=1'>＀</a><br>", [$0, $1]);
+		dat += fmt("<a href='?src=＃;use_beaker=1'>＀</a><br>", [this, this.use_beaker ? "Loaded Beaker (When available)" : "Internal Synthesizer"]);
+		dat += fmt("Treat Viral Infections: <a href='?src=＃;virus=1'>＀</a><br>", [this, this.treat_virus ? "Yes" : "No"]);
+		dat += fmt("The speaker switch is ＀. <a href='?src=＃;togglevoice=＀'>Toggle</a><br>", [this.shut_up ? "off" : "on", this, 1]);
+		dat += fmt("Critical Patient Alerts: <a href='?src=＃;critalerts=1'>＀</a><br>", [this, this.declare_crit ? "Yes" : "No"]);
 		dat += fmt("Patrol Station: <a href='?src=＃;operation=patrol'>＀</a><br>", [this, this.auto_patrol ? "Yes" : "No"]);
 		dat += fmt("Stationary Mode: <a href='?src=＃;stationary=1'>＀</a><br>", [this, this.stationary_mode ? "Yes" : "No"]);
 	}
@@ -282,7 +252,8 @@ rt.def("/mob/living/simple_animal/bot/medbot/proc/emag_act", function* emag_act(
 
 // medbot.dm:252
 rt.def("/mob/living/simple_animal/bot/medbot/proc/process_scan", function* process_scan(f: Frame, H: Value) {
-	let messagevoice: Value = null, message: Value = null;
+	let messagevoice: Value = null;
+	let message: Value = null;
 	if (H.stat == 2) {
 		return f.dot;
 	}
@@ -305,7 +276,9 @@ rt.def("/mob/living/simple_animal/bot/medbot/proc/process_scan", function* proce
 
 // medbot.dm:271
 rt.def("/mob/living/simple_animal/bot/medbot/proc/handle_automated_action", function* handle_automated_action(f: Frame) {
-	let messagevoice: Value = null, message: Value = null, scan_range: Value = null;
+	let messagevoice: Value = null;
+	let message: Value = null;
+	let scan_range: Value = null;
 	if (!(yield* parent_proc())) {
 		return f.dot;
 	}
@@ -381,7 +354,8 @@ rt.def("/mob/living/simple_animal/bot/medbot/proc/handle_automated_action", func
 
 // medbot.dm:343
 rt.def("/mob/living/simple_animal/bot/medbot/proc/assess_patient", function* assess_patient(f: Frame, C: Value) {
-	let R: Value = null, D: Value = null;
+	let R: Value = null;
+	let D: Value = null;
 	if (C.stat == 2 || rt.bitAnd(C.status_flags, FAKEDEATH)) {
 		return 0;
 	}
@@ -448,7 +422,16 @@ rt.def("/mob/living/simple_animal/bot/medbot/examinate", function* examinate(f: 
 
 // medbot.dm:401
 rt.def("/mob/living/simple_animal/bot/medbot/proc/medicate_patient", function* medicate_patient(f: Frame, C: Value) {
-	let messagevoice: Value = null, message: Value = null, reagent_id: Value = null, virus: Value = null, D: Value = null, R: Value = null, messagevoice_1: Value = null, message_2: Value = null, failed: Value = null, fraction: Value = null;
+	let messagevoice: Value = null;
+	let message: Value = null;
+	let reagent_id: Value = null;
+	let virus: Value = null;
+	let D: Value = null;
+	let R: Value = null;
+	let messagevoice_1: Value = null;
+	let message_2: Value = null;
+	let failed: Value = null;
+	let fraction: Value = null;
 	if (!this.on) {
 		return f.dot;
 	}
@@ -558,7 +541,8 @@ rt.def("/mob/living/simple_animal/bot/medbot/proc/medicate_patient", function* m
 
 // medbot.dm:501
 rt.def("/mob/living/simple_animal/bot/medbot/proc/check_overdose", function check_overdose(f: Frame, patient: Value, reagent_id: Value, injection_amount: Value) {
-	let R: Value = null, current_volume: Value = null;
+	let R: Value = null;
+	let current_volume: Value = null;
 	if (!(R = rt.index(GLOB.chemical_reagents_list, reagent_id)).overdose_threshold) {
 		return 0;
 	}
@@ -593,17 +577,11 @@ rt.def("/mob/living/simple_animal/bot/medbot/proc/explode", function* explode(f:
 
 // medbot.dm:534
 rt.def("/mob/living/simple_animal/bot/medbot/proc/declare", function* declare(f: Frame, crit_patient: Value) {
-	let $0: any;
 	if (this.declare_cooldown > rt.worldTime(f)) {
 		return f.dot;
 	}
 	let location: Value = get_area(this);
-	if (crit_patient) {
-		$0 = `<b>${crit_patient}</b>`;
-	} else {
-		$0 = "A patient";
-	}
-	yield* this.speak(`Medical emergency! ${$0} is in critical condition at ${location}!`, this.radio_channel);
+	yield* this.speak(`Medical emergency! ${crit_patient ? `<b>${crit_patient}</b>` : "A patient"} is in critical condition at ${location}!`, this.radio_channel);
 	this.declare_cooldown = rt.worldTime(f) + 200;
 	return f.dot;
 }, true);

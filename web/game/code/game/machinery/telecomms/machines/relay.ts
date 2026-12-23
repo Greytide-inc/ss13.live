@@ -14,7 +14,6 @@ rt.type(10708, "/obj/machinery/telecomms/relay", "/obj/machinery/telecomms", {
 	density: 1,
 	use_power: 1,
 	idle_power_usage: 30,
-	machinetype: 8,
 	netspeed: 5,
 	long_range_link: 1,
 });

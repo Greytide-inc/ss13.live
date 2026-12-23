@@ -63,7 +63,8 @@ rt.type(999, "/datum/symptom/heal/brute", "/datum/symptom/heal", {
 
 // heal.dm:103
 rt.def("/datum/symptom/heal/brute/proc/Heal", function* Heal(f: Frame, M: Value, A: Value) {
-	let parts: Value = null, L: Value = null;
+	let parts: Value = null;
+	let L: Value = null;
 	let heal_amt: Value = 1;
 	if (!rt.len(f, (parts = M.get_damaged_bodyparts(1, 1)))) {
 		return f.dot;
@@ -123,7 +124,8 @@ rt.type(1001, "/datum/symptom/heal/burn", "/datum/symptom/heal", {
 
 // heal.dm:194
 rt.def("/datum/symptom/heal/burn/proc/Heal", function* Heal(f: Frame, M: Value, A: Value) {
-	let parts: Value = null, L: Value = null;
+	let parts: Value = null;
+	let L: Value = null;
 	let heal_amt: Value = 1;
 	if (!rt.len(f, (parts = M.get_damaged_bodyparts(1, 1)))) {
 		return f.dot;

@@ -31,7 +31,10 @@ rt.def("/obj/effect/proc_holder/spell/spacetime_dist/proc/can_cast", function ca
 
 // spacetime_distortion.dm:20
 rt.def("/obj/effect/proc_holder/spell/spacetime_dist/proc/choose_targets", function* choose_targets(f: Frame, user: Value) {
-	let turfs: Value = null, i: Value = null, loner: Value = null, A: Value = null;
+	let turfs: Value = null;
+	let i: Value = null;
+	let loner: Value = null;
+	let A: Value = null;
 	let $e: any;
 	user ??= f.usr;
 	if (!rt.len(f, (turfs = (yield* spiral_range_turfs(this.range, user))))) {
@@ -64,7 +67,11 @@ rt.def("/obj/effect/proc_holder/spell/spacetime_dist/proc/after_cast", function*
 
 // spacetime_distortion.dm:41
 rt.def("/obj/effect/proc_holder/spell/spacetime_dist/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let V: Value = null, T0: Value = null, T1: Value = null, STD0: Value = null, STD1: Value = null;
+	let V: Value = null;
+	let T0: Value = null;
+	let T1: Value = null;
+	let STD0: Value = null;
+	let STD1: Value = null;
 	user ??= f.usr;
 	this.effects = list();
 	for (V of each(targets)) {

@@ -37,7 +37,8 @@ rt.def("/obj/item/device/wormhole_jaunter/proc/turf_check", function turf_check(
 
 // wormhole_jaunter.dm:28
 rt.def("/obj/item/device/wormhole_jaunter/proc/get_destinations", function get_destinations(f: Frame, user: Value) {
-	let B: Value = null, _T: Value = null;
+	let B: Value = null;
+	let _T: Value = null;
 	let destinations: Value = list();
 	if (is_species(user, T("/datum/species/golem"))) {
 		for (B of each(GLOB.teleportbeacons, T("/obj/item/device/radio/beacon"))) {
@@ -60,7 +61,8 @@ rt.def("/obj/item/device/wormhole_jaunter/proc/get_destinations", function get_d
 
 // wormhole_jaunter.dm:48
 rt.def("/obj/item/device/wormhole_jaunter/proc/activate", function* activate(f: Frame, user: Value) {
-	let L: Value = null, J: Value = null;
+	let L: Value = null;
+	let J: Value = null;
 	if (!this.turf_check(user)) {
 		return f.dot;
 	}

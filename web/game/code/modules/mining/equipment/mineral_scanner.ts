@@ -67,7 +67,9 @@ rt.def("/obj/item/device/t_scanner/adv_mining_scanner/proc/scan", function* scan
 
 // mineral_scanner.dm:56
 rt.def("/proc/mineral_scan_pulse", function* mineral_scan_pulse(f: Frame, _T: Value, range: Value) {
-	let M: Value = null, oldC: Value = null, C: Value = null;
+	let M: Value = null;
+	let oldC: Value = null;
+	let C: Value = null;
 	range ??= rt.world().view;
 	let minerals: Value = list();
 	for (M of each((yield* g.call(f, P("/proc/range"), null, [range, _T])), T("/turf/closed/mineral"))) {

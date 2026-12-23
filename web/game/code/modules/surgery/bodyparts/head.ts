@@ -32,7 +32,8 @@ rt.type(10198, "/obj/item/bodypart/head", "/obj/item/bodypart", {
 
 // head.dm:35
 rt.def("/obj/item/bodypart/head/proc/drop_organs", function* drop_organs(f: Frame, user: Value) {
-	let I: Value = null, AP: Value = null;
+	let I: Value = null;
+	let AP: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	if (this.status != BODYPART_ROBOTIC) {
 		playsound(_T, rt.rsc("sound/misc/splort.ogg"), 50, 1, -1);
@@ -66,7 +67,9 @@ rt.def("/obj/item/bodypart/head/proc/drop_organs", function* drop_organs(f: Fram
 
 // head.dm:59
 rt.def("/obj/item/bodypart/head/proc/update_limb", function update_limb(f: Frame, dropping_limb: Value, source: Value) {
-	let C: Value = null, H: Value = null, S: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let S: Value = null;
 	if (source) {
 		C = source;
 	} else {
@@ -129,7 +132,8 @@ rt.def("/obj/item/bodypart/head/proc/update_limb", function update_limb(f: Frame
 
 // head.dm:114
 rt.def("/obj/item/bodypart/head/proc/update_icon_dropped", function update_icon_dropped(f: Frame) {
-	let standing: Value = null, I: Value = null;
+	let standing: Value = null;
+	let I: Value = null;
 	if (!rt.len(f, (standing = this.get_limb_icon(1)))) {
 		this.icon_state = rt.initial(f, this, "icon_state");
 		return f.dot;
@@ -144,7 +148,11 @@ rt.def("/obj/item/bodypart/head/proc/update_icon_dropped", function update_icon_
 
 // head.dm:124
 rt.def("/obj/item/bodypart/head/proc/get_limb_icon", function get_limb_icon(f: Frame, dropped: Value) {
-	let S: Value = null, facial_overlay: Value = null, hair_overlay: Value = null, lips_overlay: Value = null, eyes_overlay: Value = null;
+	let S: Value = null;
+	let facial_overlay: Value = null;
+	let hair_overlay: Value = null;
+	let lips_overlay: Value = null;
+	let eyes_overlay: Value = null;
 	this.cut_overlays();
 	f.dot = parent_proc();
 	if (!dropped) return f.dot;

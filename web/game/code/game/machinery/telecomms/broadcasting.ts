@@ -6,7 +6,12 @@ const { T } = rt;
 
 // broadcasting.dm:65
 rt.def("/proc/Broadcast_Message", function* Broadcast_Message(f: Frame, AM: Value, vmask: Value, radio: Value, message: Value, name: Value, job: Value, realname: Value, data: Value, compression: Value, level: Value, freq: Value, spans: Value, verb_say: Value, verb_ask: Value, verb_exclaim: Value, verb_yell: Value, language: Value) {
-	let virt: Value = null, R: Value = null, freqtext: Value = null, R_3: Value = null, M: Value = null, hearer: Value = null;
+	let virt: Value = null;
+	let R: Value = null;
+	let freqtext: Value = null;
+	let R_3: Value = null;
+	let M: Value = null;
+	let hearer: Value = null;
 	if (!(message = copytext(message, 1, 512))) {
 		return f.dot;
 	}
@@ -86,7 +91,8 @@ rt.def("/proc/Broadcast_Message", function* Broadcast_Message(f: Frame, AM: Valu
 
 // broadcasting.dm:163
 rt.def("/atom/proc/telecomms_process", function* telecomms_process(f: Frame) {
-	let signal: Value = null, R: Value = null;
+	let signal: Value = null;
+	let R: Value = null;
 	(signal = (yield* new_(T("/datum/signal")))).transmission_method = 2;
 	let pos: Value = rt.getStep(f, this, 0);
 	signal.data = rt.alist(f, ["slow", 0, "message", "TEST", "compression", rand(45, 50), "traffic", 0, "type", 4, "reject", 0, "done", 0, "level", pos.z]);

@@ -6,14 +6,22 @@ import { decodePng } from "../src/dmi/dmi-node.js";
 import type { IconImage, IconRecipe } from "../src/dmi/icon-ops.js";
 
 const icon = (name: string, rgba: number[]): IconImage => ({
-	width: 1, height: 1,
+	width: 1,
+	height: 1,
 	states: [{ name, dirs: 1, frames: 1, delay: [1], loop: 0, rewind: false, movement: false, hotspot: null, px: [[new Uint8ClampedArray(rgba)]] }],
 });
-const GUN = "icons/obj/gun.dmi", BLOOD = "icons/effects/blood.dmi";
+const GUN = "icons/obj/gun.dmi",
+	BLOOD = "icons/effects/blood.dmi";
 // atoms.dm add_blood_overlay: icon(item).Blend("#fff", ICON_ADD), then .Blend(icon(blood.dmi, "itemblood"), ICON_MULTIPLY)
 const recipe: IconRecipe = {
-	src: GUN, state: "gun", dir: 0, frame: 0,
-	ops: [{ mode: 0, color: [255, 255, 255, 255] }, { mode: 2, x: 1, y: 1, icon: { src: BLOOD, state: "itemblood", dir: 0, frame: 0, ops: [] } }],
+	src: GUN,
+	state: "gun",
+	dir: 0,
+	frame: 0,
+	ops: [
+		{ mode: 0, color: [255, 255, 255, 255] },
+		{ mode: 2, x: 1, y: 1, icon: { src: BLOOD, state: "itemblood", dir: 0, frame: 0, ops: [] } },
+	],
 };
 const pixels = new Map<string, IconImage | null>([[GUN, icon("gun", [90, 90, 90, 255])]]);
 let fetched: () => void = () => {};
@@ -22,7 +30,11 @@ const posts: { type: string; dmi: Uint8Array }[] = [];
 const rt = makeRuntimeIcons({
 	runtimeIcons: new Map([["rsc/icon1.dmi", recipe]]),
 	pixels,
-	fetchPixels: async (p) => { await Promise.resolve(); setTimeout(fetched, 0); return p === BLOOD ? icon("itemblood", [200, 0, 0, 20]) : null; },
+	fetchPixels: async (p) => {
+		await Promise.resolve();
+		setTimeout(fetched, 0);
+		return p === BLOOD ? icon("itemblood", [200, 0, 0, 20]) : null;
+	},
 	normPath: (p) => p,
 	loadIcon: (p) => pixels.get(p) ?? null,
 	post: (m) => posts.push(m as { type: string; dmi: Uint8Array }),

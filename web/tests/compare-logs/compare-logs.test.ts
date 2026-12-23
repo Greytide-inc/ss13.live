@@ -33,7 +33,8 @@ const status = (r: ReturnType<typeof compareLogs>, kind: string) => r.milestoneC
 	const cut = clean.slice(0, clean.indexOf("Initialized Atmospherics"));
 	const r = compareLogs(cut);
 	ok(!r.ok, "cut-short log: overall fail");
-	for (const k of ["subsystem:Atmospherics", "init_complete", "game_start", "mode"]) ok(status(r, k) === "missing", `cut-short log: ${k} missing (${status(r, k)})`);
+	for (const k of ["subsystem:Atmospherics", "init_complete", "game_start", "mode"])
+		ok(status(r, k) === "missing", `cut-short log: ${k} missing (${status(r, k)})`);
 	ok(status(r, "subsystem:Weather") === "pass", "cut-short log: Weather (before the cut) passes");
 }
 
@@ -42,7 +43,11 @@ const status = (r: ReturnType<typeof compareLogs>, kind: string) => r.milestoneC
 	const lines = clean.split("\n");
 	const i = lines.findIndex((l) => l.startsWith("Initialized Lighting subsystem"));
 	const [moved] = lines.splice(i, 1);
-	lines.splice(lines.findIndex((l) => l.startsWith("Initialized Jobs subsystem")), 0, moved);
+	lines.splice(
+		lines.findIndex((l) => l.startsWith("Initialized Jobs subsystem")),
+		0,
+		moved,
+	);
 	const r = compareLogs(lines.join("\n"));
 	ok(!r.ok && status(r, "subsystem:Lighting") === "out-of-order", `moved Lighting: out of order (${status(r, "subsystem:Lighting")})`);
 }
@@ -63,7 +68,8 @@ const status = (r: ReturnType<typeof compareLogs>, kind: string) => r.milestoneC
 
 // ---- 6. a pipe in two pipe networks fails like a runtime ------------------------------------------------
 {
-	const warn = "## WARNING: build_pipeline(): /obj/machinery/atmospherics/pipe/manifold/general/visible added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) Nearby: (221, 72, 1)";
+	const warn =
+		"## WARNING: build_pipeline(): /obj/machinery/atmospherics/pipe/manifold/general/visible added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) Nearby: (221, 72, 1)";
 	const r = compareLogs(`${clean}\n${warn}`);
 	ok(!r.ok && r.newRuntimes === 1, `pipenet warning: counts (got ${r.newRuntimes})`);
 	ok(r.runtimes[0]?.where === "warning at 221, 72, 1", `pipenet warning: says where (${r.runtimes[0]?.where})`);

@@ -69,8 +69,10 @@ rt.def("/obj/machinery/computer/libraryconsole/bookmanagement/proc/New", functio
 
 // lib_machines.dm:203
 rt.def("/obj/machinery/computer/libraryconsole/bookmanagement/proc/interact", function* interact(f: Frame, user: Value) {
-	let b: Value = null, timetaken: Value = null, timedue: Value = null, popup: Value = null;
-	let $e: any;
+	let b: Value = null;
+	let timetaken: Value = null;
+	let timedue: Value = null;
+	let popup: Value = null;
 	yield* user.set_machine(this);
 	let dat: Value = "";
 	if (this.screenstate === 0) {
@@ -164,7 +166,6 @@ rt.def("/obj/machinery/computer/libraryconsole/bookmanagement/proc/findscanner",
 
 // lib_machines.dm:322
 rt.def("/obj/machinery/computer/libraryconsole/bookmanagement/proc/print_forbidden_lore", function* print_forbidden_lore(f: Frame, user: Value) {
-	let $1: any, $2: any;
 	let spook: Value = pick("blood", "brass");
 	let _T: Value = rt.getStep(f, this, 0);
 	if (spook == "blood") {
@@ -172,18 +173,7 @@ rt.def("/obj/machinery/computer/libraryconsole/bookmanagement/proc/print_forbidd
 	} else {
 		yield* new_(T("/obj/item/clockwork/slab"), _T);
 	}
-	let $0: any = user;
-	if (spook == "blood") {
-		$1 = "dusty old tome";
-	} else {
-		$1 = "strange metal tablet";
-	}
-	if (spook == "brass") {
-		$2 = " And how did it print something made of metal?";
-	} else {
-		$2 = "";
-	}
-	to_chat($0, `<span class='warning'>Your sanity barely endures the seconds spent in the vault's browsing window. The only thing to remind you of this when you stop browsing is a ${$1} sitting on the desk. You don't really remember printing it.${$2}</span>`);
+	to_chat(user, `<span class='warning'>Your sanity barely endures the seconds spent in the vault's browsing window. The only thing to remind you of this when you stop browsing is a ${(spook == "blood") ? "dusty old tome" : "strange metal tablet"} sitting on the desk. You don't really remember printing it.${(spook == "brass") ? " And how did it print something made of metal?" : ""}</span>`);
 	user.visible_message(`${user} stares at the blank screen for a few moments, ${user.p_their()} expression frozen in fear. When ${user.p_they()} finally awaken${user.p_s()} from it, ${user.p_they()} look${user.p_s()} a lot older.`, 2);
 	return f.dot;
 }, true);
@@ -210,8 +200,10 @@ rt.def("/obj/machinery/computer/libraryconsole/bookmanagement/proc/emag_act", fu
 
 // lib_machines.dm:346
 rt.def("/obj/machinery/computer/libraryconsole/bookmanagement/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let b: Value = null, channelexists: Value = null, FC: Value = null, B: Value = null;
-	let $e: any;
+	let b: Value = null;
+	let channelexists: Value = null;
+	let FC: Value = null;
+	let B: Value = null;
 	if (yield* parent_proc()) {
 		rt.op(f, "Browse", [], [f.usr, null, "window=library"], false);
 		onclose(f.usr, "library");

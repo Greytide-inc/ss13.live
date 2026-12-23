@@ -66,7 +66,8 @@ rt.def("/obj/structure/chair/proc/narsie_act", function* narsie_act(f: Frame) {
 
 // chair.dm:45
 rt.def("/obj/structure/chair/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let SK: Value = null, E: Value = null;
+	let SK: Value = null;
+	let E: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/wrench")) && !rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		playsound(this.loc, W.usesound, 50, 1);
 		yield* this.deconstruct();
@@ -100,7 +101,8 @@ rt.def("/obj/structure/chair/proc/attack_tk", function* attack_tk(f: Frame, user
 
 // chair.dm:69
 rt.def("/obj/structure/chair/proc/handle_rotation", function* handle_rotation(f: Frame, direction: Value) {
-	let m: Value = null, buckled_mob: Value = null;
+	let m: Value = null;
+	let buckled_mob: Value = null;
 	this.handle_layer();
 	if (!this.has_buckled_mobs()) return f.dot;
 	for (m of each(this.buckled_mobs)) {
@@ -266,7 +268,8 @@ rt.def("/obj/item/chair/proc/attack_self", function* attack_self(f: Frame, user:
 
 // chair.dm:250
 rt.def("/obj/item/chair/proc/plant", function* plant(f: Frame, user: Value) {
-	let A: Value = null, C: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	for (A of each(rt.getStep(f, this.loc, 0), T("/obj"))) {
 		if (rt.istype(A, T("/obj/structure/chair"))) {
 			to_chat(user, "<span class='danger'>There is already a chair here.</span>");
@@ -285,7 +288,8 @@ rt.def("/obj/item/chair/proc/plant", function* plant(f: Frame, user: Value) {
 
 // chair.dm:264
 rt.def("/obj/item/chair/proc/smash", function* smash(f: Frame, user: Value) {
-	let stack_type: Value = null, M: Value = null;
+	let stack_type: Value = null;
+	let M: Value = null;
 	let $e: any;
 	if (!(stack_type = rt.initial(f, this.origin_type, "buildstacktype"))) {
 		return f.dot;

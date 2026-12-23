@@ -125,7 +125,8 @@ rt.tail("/mob/living/simple_animal/slime/proc/AIprocess: spawn at modules/mob/li
 
 // life.dm:112
 rt.def("/mob/living/simple_animal/slime/proc/handle_environment", function* handle_environment(f: Frame, environment: Value) {
-	let bz_percentage: Value = null, stasis: Value = null;
+	let bz_percentage: Value = null;
+	let stasis: Value = null;
 	if (!environment) {
 		return f.dot;
 	}
@@ -170,7 +171,8 @@ rt.def("/mob/living/simple_animal/slime/proc/handle_environment", function* hand
 
 // life.dm:160
 rt.def("/mob/living/simple_animal/slime/proc/adjust_body_temperature", function adjust_body_temperature(f: Frame, current: Value, loc_temp: Value, boost: Value) {
-	let increments: Value = null, temp_change: Value = null;
+	let increments: Value = null;
+	let temp_change: Value = null;
 	let temperature: Value = current;
 	let difference: Value = rt.op(f, "Abs", [], [current - loc_temp]);
 	if (difference > 50) {
@@ -197,7 +199,9 @@ rt.def("/mob/living/simple_animal/slime/proc/handle_status_effects", function* h
 
 // life.dm:182
 rt.def("/mob/living/simple_animal/slime/proc/handle_feeding", function* handle_feeding(f: Frame) {
-	let C: Value = null, SA: Value = null, totaldamage: Value = null;
+	let C: Value = null;
+	let SA: Value = null;
+	let totaldamage: Value = null;
 	if (!ismob(this.buckled)) {
 		return f.dot;
 	}
@@ -301,7 +305,11 @@ rt.def("/mob/living/simple_animal/slime/proc/add_nutrition", function add_nutrit
 
 // life.dm:283
 rt.def("/mob/living/simple_animal/slime/proc/handle_targets", function* handle_targets(f: Frame) {
-	let nofriend: Value = null, targets: Value = null, L: Value = null, H: Value = null, C: Value = null;
+	let nofriend: Value = null;
+	let targets: Value = null;
+	let L: Value = null;
+	let H: Value = null;
+	let C: Value = null;
 	if (this.Tempstun) {
 		if (!this.buckled) {
 			this.canmove = 0;
@@ -461,7 +469,17 @@ rt.def("/mob/living/simple_animal/slime/proc/handle_mood", function handle_mood(
 
 // life.dm:430
 rt.def("/mob/living/simple_animal/slime/proc/handle_speech", function* handle_speech(f: Frame) {
-	let to_say: Value = null, who: Value = null, phrase: Value = null, L: Value = null, t: Value = null, slimes_near: Value = null, dead_slimes: Value = null, friends_near: Value = null, L_5: Value = null, phrases: Value = null, M: Value = null;
+	let to_say: Value = null;
+	let who: Value = null;
+	let phrase: Value = null;
+	let L: Value = null;
+	let t: Value = null;
+	let slimes_near: Value = null;
+	let dead_slimes: Value = null;
+	let friends_near: Value = null;
+	let L_5: Value = null;
+	let phrases: Value = null;
+	let M: Value = null;
 	if (rt.len(f, this.speech_buffer) > 0) {
 		who = rt.index(this.speech_buffer, 1);
 		if (findtext((phrase = rt.index(this.speech_buffer, 2)), num2text(this.number)) || findtext(phrase, "slimes")) {

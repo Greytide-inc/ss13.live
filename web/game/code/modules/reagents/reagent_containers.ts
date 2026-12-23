@@ -21,7 +21,8 @@ rt.type(5799, "/obj/item/weapon/reagent_containers", "/obj/item/weapon", {
 
 // reagent_containers.dm:16
 rt.def("/obj/item/weapon/reagent_containers/proc/Initialize", function* Initialize(f: Frame, mapload: Value, vol: Value) {
-	let F: Value = null, data: Value = null;
+	let F: Value = null;
+	let data: Value = null;
 	f.dot = (yield* parent_proc());
 	if (isnum(vol) && vol > 0) {
 		this.volume = vol;
@@ -71,7 +72,8 @@ rt.def("/obj/item/weapon/reagent_containers/proc/attack", function* attack(f: Fr
 
 // reagent_containers.dm:53
 rt.def("/obj/item/weapon/reagent_containers/proc/reagentlist", function reagentlist(f: Frame, snack: Value) {
-	let data: Value = null, R: Value = null;
+	let data: Value = null;
+	let R: Value = null;
 	if (snack.reagents.reagent_list && rt.len(f, snack.reagents.reagent_list)) {
 		for (R of each(snack.reagents.reagent_list, T("/datum/reagent"))) {
 			data += `${R.id}(${R.volume} units); `;
@@ -133,8 +135,10 @@ rt.def("/obj/item/weapon/reagent_containers/proc/throw_impact", function* throw_
 
 // reagent_containers.dm:91
 rt.def("/obj/item/weapon/reagent_containers/proc/SplashReagents", function* SplashReagents(f: Frame, target: Value, thrown: Value) {
-	let M: Value = null, R: Value = null, A: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let M: Value = null;
+	let R: Value = null;
+	let A: Value = null;
+	let $1: any;
 	thrown ??= 0;
 	if (!this.reagents || !this.reagents.total_volume || !this.spillable) {
 		return f.dot;
@@ -160,14 +164,9 @@ rt.def("/obj/item/weapon/reagent_containers/proc/SplashReagents", function* Spla
 		if (isturf(target) && rt.len(f, this.reagents.reagent_list) && this.thrownby) {
 			add_logs(this.thrownby, target, `splashed (thrown) ${english_list(this.reagents.reagent_list)}`, `at ${target}${`(${target.x},${target.y},${target.z})`}`);
 			log_game(`${key_name(this.thrownby)} splashed (thrown) ${english_list(this.reagents.reagent_list)} at ${`(${target.x},${target.y},${target.z})`}.`);
-			$0 = key_name_admin(this.thrownby);
+			const admin_key_text = key_name_admin(this.thrownby);
 			$1 = english_list(this.reagents.reagent_list);
-			if (target) {
-				$2 = `${`(${target.x},${target.y},${target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${target.x};Y=${target.y};Z=${target.z}'>JMP</a>)`}`;
-			} else {
-				$2 = "nonexistent location";
-			}
-			message_admins(`${$0} splashed (thrown) ${$1} at ${`${$2}`}.`);
+			message_admins(`${admin_key_text} splashed (thrown) ${$1} at ${`${target ? `${`(${target.x},${target.y},${target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${target.x};Y=${target.y};Z=${target.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 		}
 		this.visible_message(`<span class='notice'>${this} spills its contents all over ${target}.</span>`);
 		yield* this.reagents.reaction(target, TOUCH);

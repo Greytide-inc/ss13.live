@@ -97,7 +97,11 @@ rt.def("/datum/computer_file/program/proc/get_signal", function get_signal(f: Fr
 
 // program.dm:76
 rt.def("/datum/computer_file/program/proc/can_run", function can_run(f: Frame, user: Value, loud: Value, access_to_check: Value, transfer: Value) {
-	let D: Value = null, card_slot: Value = null, h: Value = null, I: Value = null, C: Value = null;
+	let D: Value = null;
+	let card_slot: Value = null;
+	let h: Value = null;
+	let I: Value = null;
+	let C: Value = null;
 	loud ??= 0;
 	transfer ??= 0;
 	if (!access_to_check) {

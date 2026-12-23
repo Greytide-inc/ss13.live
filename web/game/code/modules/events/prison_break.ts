@@ -23,7 +23,9 @@ rt.def("/datum/round_event/grey_tide/proc/<init>", function _init_(f: Frame) {
 
 // prison_break.dm:21
 rt.def("/datum/round_event/grey_tide/proc/setup", function setup(f: Frame) {
-	let i: Value = null, picked_area: Value = null, A: Value = null;
+	let i: Value = null;
+	let picked_area: Value = null;
+	let A: Value = null;
 	let $e: any;
 	this.announceWhen = rand(50, 60);
 	this.endWhen = rand(20, 30);
@@ -56,7 +58,8 @@ rt.def("/datum/round_event/grey_tide/proc/announce", function* announce(f: Frame
 
 // prison_break.dm:40
 rt.def("/datum/round_event/grey_tide/proc/start", function start(f: Frame) {
-	let A: Value = null, L: Value = null;
+	let A: Value = null;
+	let L: Value = null;
 	for (A of each(this.areasToOpen, T("/area"))) {
 		L = null;
 		for (L of each(A, T("/obj/machinery/light"))) {
@@ -68,7 +71,9 @@ rt.def("/datum/round_event/grey_tide/proc/start", function start(f: Frame) {
 
 // prison_break.dm:45
 rt.def("/datum/round_event/grey_tide/proc/end", function* end(f: Frame) {
-	let A: Value = null, O: Value = null, temp: Value = null;
+	let A: Value = null;
+	let O: Value = null;
+	let temp: Value = null;
 	for (A of each(this.areasToOpen, T("/area"))) {
 		O = null;
 		for (O of each(A, T("/obj"))) {

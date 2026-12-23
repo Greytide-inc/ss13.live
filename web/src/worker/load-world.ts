@@ -2,7 +2,17 @@
 // translated code, type tree, bundle, icon sizes/pixels), the VM with its icon hooks, and the savefile store.
 // loadWorld(ctx) returns what run() and the tick loop use afterwards.
 
-import { VM, ObjectTree, gameProgram, restoreSaves, setUpCreative, setUpCreativeStation, creativeStation, SIZE as CREATIVE_SIZE } from "../vm/index.js";
+import {
+	VM,
+	ObjectTree,
+	gameProgram,
+	restoreSaves,
+	setUpCreative,
+	setUpCreativeStation,
+	creativeStation,
+	setUpTutorial,
+	SIZE as CREATIVE_SIZE,
+} from "../vm/index.js";
 import { Vfs } from "../vfs/vfs.js";
 import { openStore, isSavedPath, type FileStore } from "../vfs/persist.js";
 import type { VfsBundle } from "../vfs/bundle-format.js";
@@ -34,7 +44,8 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 	let opts = ctx.opts;
 	// ?scenario=NAME. The page fetched web/scenarios/NAME.txt; its header sets the job (round-start join), seed and map, its
 	// lines are the script (src/worker/scenario-script.ts, as boot.js --scenario). `length` is ignored: the game carries on. Any problem: logged, game carries on.
-	let scenarioText = "", scenarioName = "";
+	let scenarioText = "",
+		scenarioName = "";
 	if (opts.scenario) {
 		scenarioName = opts.scenario.name;
 		try {
@@ -46,7 +57,9 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 			if (h.seed !== undefined && Number.isFinite(h.seed)) opts.seed = h.seed;
 			if (h.map && !/^box(station)?$/i.test(h.map)) opts.map = h.map;
 			scenarioText = opts.scenario!.text!;
-			log(`[scenario] ${scenarioName}: map ${h.map ?? "BoxStation"}, job ${h.job}, seed ${h.seed ?? "random"}, length ${h.length ?? "?"} s (ignored in the page); starts when the player spawns`);
+			log(
+				`[scenario] ${scenarioName}: map ${h.map ?? "BoxStation"}, job ${h.job}, seed ${h.seed ?? "random"}, length ${h.length ?? "?"} s (ignored in the page); starts when the player spawns`,
+			);
 		} catch (e) {
 			log(`[scenario] cannot run '${scenarioName}': ${(e as Error).message}; carrying on without it`);
 		}
@@ -54,11 +67,18 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 	const pixels = new Map<string, IconImage | null>();
 	// the snapshot downloads alongside the game code. Not for ?map= (the snapshot is the default map) or ?nosnap=1.
 	const stage = (text: string) => post({ type: "stage", text });
-	const snapNote = (why: string) => { const t = `[vm-boot] snapshot not used, normal boot: ${why}`; log(t); console.warn(t); };
+	const snapNote = (why: string) => {
+		const t = `[vm-boot] snapshot not used, normal boot: ${why}`;
+		log(t);
+		console.warn(t);
+	};
 	let snapP: Promise<SnapFetch> | null = null;
 	if (opts.snapshot === false) snapNote("?nosnap=1");
 	else if (creativeStation(opts.map) && !opts.snap) snapNote(`${opts.map}: Creative on a station map has no saved world`);
-	else { snapP = fetchSnapshot(stage, opts.map, opts.snap); stage("Loading the station..."); }
+	else {
+		snapP = fetchSnapshot(stage, opts.map, opts.snap);
+		stage("Loading the station...");
+	}
 	// tg's procs run as the translated JavaScript (web/build/translated-tg.js, made by tools/translate-tg.mjs; one ~32 MB module).
 	// Downloaded and compiled alongside the game data; installed once the VM exists.
 	const tl = Date.now();
@@ -85,48 +105,80 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 	const typesMs = await typesP;
 	const tTree = Date.now();
 	const tree = new ObjectTree(gameProgram()); // types and procs from the game files, no tgstation.json
-	log(`[vm-boot] type tree: game-types.js downloaded and run in ${(typesMs / 1000).toFixed(1)} s (from the start), built in ${((Date.now() - tTree) / 1000).toFixed(2)} s, at ${secs()} s`);
+	log(
+		`[vm-boot] type tree: game-types.js downloaded and run in ${(typesMs / 1000).toFixed(1)} s (from the start), built in ${((Date.now() - tTree) / 1000).toFixed(2)} s, at ${secs()} s`,
+	);
 	// Same one-line config change as the BYOND 511 boot recorded in 2026-09, and boot.ts.
 	const cfg = bundle.files["config/config.txt"];
 	if (cfg) bundle.files["config/config.txt"] = cfg.replace(/^GUEST_BAN/m, "#GUEST_BAN");
 
 	const vm = new VM(tree);
 	if (opts.seed !== undefined) vm.rng.seed(opts.seed);
-	{ // before the snapshot load or boot, as boot.ts does
+	{
+		// before the snapshot load or boot, as boot.ts does
 		const { rt, ms } = await trP;
 		if (opts.fastAir === false) (globalThis as { FAST_AIR?: boolean }).FAST_AIR = false; // ?fastair=0, the atmos procs as translated (src/translate/fast-air.ts)
 		const n = rt.install(vm);
-		if (opts.hot) setOnHot((m) => { // only a host that asked for it at start (server.mjs --hot); players' messages never get here
-			if (m.fresh) { setFreshAsk({ id: m.id, tgui: m.tgui, tguiSet: m.tguiSet, tguiWatch: m.tguiWatch }); return; }
-			const lines: string[] = [];
-			let ok = true;
-			for (const h of m.files) {
-				try {
-					const r = rt.hotSwap(rt, h.file, h.js, h.firstId, h.paths);
-					lines.push(`${h.file}: ${r.procs} procs reloaded, ${r.changed.length} changed${r.changed.length ? ` (${r.changed.join(", ")})` : ""}${r.left.length ? `; left alone: ${r.left.join(", ")}` : ""}`);
-				} catch (err) { ok = false; lines.push(`${h.file}: NOT swapped: ${String((err as Error).message ?? err).slice(0, 400)}`); }
-			}
-			for (const l of lines) log(`[vm-boot] hot: ${l} (world.time ${vm.sched.time})`);
-			post({ type: "hotResult", id: m.id, ok, lines });
-		});
+		if (opts.hot)
+			setOnHot((m) => {
+				// only a host that asked for it at start (server.mjs --hot); players' messages never get here
+				if (m.fresh) {
+					setFreshAsk({ id: m.id, tgui: m.tgui, tguiSet: m.tguiSet, tguiWatch: m.tguiWatch });
+					return;
+				}
+				const lines: string[] = [];
+				let ok = true;
+				for (const h of m.files) {
+					try {
+						const r = rt.hotSwap(rt, h.file, h.js, h.firstId, h.paths);
+						lines.push(
+							`${h.file}: ${r.procs} procs reloaded, ${r.changed.length} changed${r.changed.length ? ` (${r.changed.join(", ")})` : ""}${r.left.length ? `; left alone: ${r.left.join(", ")}` : ""}`,
+						);
+					} catch (err) {
+						ok = false;
+						lines.push(`${h.file}: NOT swapped: ${String((err as Error).message ?? err).slice(0, 400)}`);
+					}
+				}
+				for (const l of lines) log(`[vm-boot] hot: ${l} (world.time ${vm.sched.time})`);
+				post({ type: "hotResult", id: m.id, ok, lines });
+			});
 		log(`[vm-boot] translated: ${n} procs installed from translated-tg.js (downloaded and compiled in ${(ms / 1000).toFixed(1)} s) at ${secs()} s`);
 		post({ type: "milestone", name: "translated", s: Number(secs()) });
 	}
 	vm.vfs = new Vfs(bundle);
-	if (opts.map === "creative") { setUpCreative(vm); log(`[vm-boot] map option 'creative': ${CREATIVE_SIZE} tiles across, made at start, no Lavaland or space ruins`); } // creative-map.ts
-	else if (creativeStation(opts.map)) { // ?map=creative-box: Creative on a station map (creative-map.ts)
-		const st = creativeStation(opts.map), mj = bundle.files[`_maps/${st}station.json`] ?? bundle.files[`_maps/${st}.json`];
-		if (mj) { setUpCreativeStation(vm, String(mj)); log(`[vm-boot] map option '${opts.map}': Creative on ${st}`); } else log(`[vm-boot] map option '${opts.map}': no _maps json for ${st}, using the default`);
-	}
-	else if (opts.map) { // ?map=runtime boots tg's map the way the game does: data/next_map.json holds that map's _maps/<name>.json
+	if (opts.map === "creative") {
+		setUpCreative(vm);
+		log(`[vm-boot] map option 'creative': ${CREATIVE_SIZE} tiles across, made at start, no Lavaland or space ruins`);
+	} // creative-map.ts
+	else if (opts.map === "tutorial") {
+		setUpTutorial(vm);
+		log("[vm-boot] map option 'tutorial': the controls tutorial's room, made at start");
+	} // tutorial-map.ts
+	else if (creativeStation(opts.map)) {
+		// ?map=creative-box: Creative on a station map (creative-map.ts)
+		const st = creativeStation(opts.map),
+			mj = bundle.files[`_maps/${st}station.json`] ?? bundle.files[`_maps/${st}.json`];
+		if (mj) {
+			setUpCreativeStation(vm, String(mj));
+			log(`[vm-boot] map option '${opts.map}': Creative on ${st}`);
+		} else log(`[vm-boot] map option '${opts.map}': no _maps json for ${st}, using the default`);
+	} else if (opts.map) {
+		// ?map=runtime boots tg's map the way the game does: data/next_map.json holds that map's _maps/<name>.json
 		const mj = bundle.files[`_maps/${opts.map}station.json`] ?? bundle.files[`_maps/${opts.map}.json`];
-		if (mj) { vm.vfs.writeText("data/next_map.json", mj); log(`[vm-boot] map option '${opts.map}': data/next_map.json written`); } else log(`[vm-boot] map option '${opts.map}': no _maps json found, using the default`);
+		if (mj) {
+			vm.vfs.writeText("data/next_map.json", mj);
+			log(`[vm-boot] map option '${opts.map}': data/next_map.json written`);
+		} else log(`[vm-boot] map option '${opts.map}': no _maps json found, using the default`);
 	}
 	// savefiles persist in IndexedDB: restore before the world starts, write back debounced (3 s).
 	// with a snapshot, only after loading it (the snapshot replaces the whole file layer).
 	const store = (globalThis as { tgjsFileStore?: FileStore }).tgjsFileStore ?? openStore(); // tools/server-prelude.mjs with --saves: a file
 	let storeFiles: Record<string, Uint8Array> = {};
-	try { storeFiles = await store.load(); } catch (e) { log(`[vm-boot] savefile store load failed: ${e}`); }
+	try {
+		storeFiles = await store.load();
+	} catch (e) {
+		log(`[vm-boot] savefile store load failed: ${e}`);
+	}
 	delete storeFiles["data/next_map.json"]; // older saves kept the ?map= choice; it is per-load now (isSavedPath)
 	let storeSaving: Promise<void> = Promise.resolve();
 	let storeSaved = -1;
@@ -150,12 +202,27 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 	};
 	vm.lenient = true;
 	vm.debugInfo = true; // tgstation.dme defines DEBUG
-	vm.iconSize = (path) => { const e = sizes[normPath(path)]; return e ? [e[0], e[1]] : null; };
+	vm.iconSize = (path) => {
+		const e = sizes[normPath(path)];
+		return e ? [e[0], e[1]] : null;
+	};
 	const states = new Map<string, Omit<DmiState, "cells">[] | null>();
 	vm.iconStates = (path) => {
 		const p = normPath(path);
 		if (!states.has(p))
-			states.set(p, sizes[p]?.[2]?.map(([name, dirs, frames, movement]) => ({ name, dirs: dirs as DmiState["dirs"], frames, movement: !!movement, delay: [], loop: 0, rewind: false, hotspot: null })) ?? null);
+			states.set(
+				p,
+				sizes[p]?.[2]?.map(([name, dirs, frames, movement]) => ({
+					name,
+					dirs: dirs as DmiState["dirs"],
+					frames,
+					movement: !!movement,
+					delay: [],
+					loop: 0,
+					rewind: false,
+					hotspot: null,
+				})) ?? null,
+			);
 		return states.get(p)!;
 	};
 	const pixelsUsed = new Set<string>();
@@ -169,25 +236,69 @@ export async function loadWorld(ctx: LoadWorldCtx) {
 		}
 		return pixels.get(p) ?? null;
 	};
-	const { runtimeUrl, takeReady: runtimeIconsReady } = makeRuntimeIcons({ runtimeIcons: vm.runtimeIcons, pixels, fetchPixels, normPath, loadIcon: (p) => vm.loadIcon!(p), post, log, tag: Date.now().toString(36) });
+	const { runtimeUrl, takeReady: runtimeIconsReady } = makeRuntimeIcons({
+		runtimeIcons: vm.runtimeIcons,
+		pixels,
+		fetchPixels,
+		normPath,
+		loadIcon: (p) => vm.loadIcon!(p),
+		post,
+		log,
+		tag: Date.now().toString(36),
+	});
 	const fixIcons = (o: Record<string, unknown>): void => {
 		for (const k in o) {
 			const v = o[k];
-			if (typeof v === "string") { if (k === "icon" && v.startsWith("rsc/")) { const u = runtimeUrl(v); if (u) o[k] = u; } }
-			else if (v !== null && typeof v === "object") fixIcons(v as Record<string, unknown>);
+			if (typeof v === "string") {
+				if (k === "icon" && v.startsWith("rsc/")) {
+					const u = runtimeUrl(v);
+					if (u) o[k] = u;
+				}
+			} else if (v !== null && typeof v === "object") fixIcons(v as Record<string, unknown>);
 		}
 	};
 	/** fixIcons for a view update's appearances, where an icon can only be on an appearance or one of its overlays: walking every field
 	 *  with for-in made a property iterator per object, and Firefox put those straight into the old heap (most of what a walking view
 	 *  left there: solo freezes). */
 	const fixAppIcons = (apps: [number, BuiltAppearance][]): void => {
-		const fix = (a: Appearance) => { const v = a.icon; if (v !== null && v.startsWith("rsc/")) { const u = runtimeUrl(v); if (u) a.icon = u; } };
-		for (let i = 0; i < apps.length; i++) { const ap = apps[i][1], os = ap.overlays; fix(ap); for (let j = 0; j < os.length; j++) fix(os[j]); }
+		const fix = (a: Appearance) => {
+			const v = a.icon;
+			if (v !== null && v.startsWith("rsc/")) {
+				const u = runtimeUrl(v);
+				if (u) a.icon = u;
+			}
+		};
+		for (let i = 0; i < apps.length; i++) {
+			const ap = apps[i][1],
+				os = ap.overlays;
+			fix(ap);
+			for (let j = 0; j < os.length; j++) fix(os[j]);
+		}
 	};
 
 	return {
-		opts, vm, tree, bundle, pixels, scenarioText, scenarioName, stage, snapNote, saveStore, startStore, fixIcons, fixAppIcons, runtimeIconsReady,
-		get snapP() { return snapP; }, set snapP(v) { snapP = v; },
-		get storeFiles() { return storeFiles; },
+		opts,
+		vm,
+		tree,
+		bundle,
+		pixels,
+		scenarioText,
+		scenarioName,
+		stage,
+		snapNote,
+		saveStore,
+		startStore,
+		fixIcons,
+		fixAppIcons,
+		runtimeIconsReady,
+		get snapP() {
+			return snapP;
+		},
+		set snapP(v) {
+			snapP = v;
+		},
+		get storeFiles() {
+			return storeFiles;
+		},
 	};
 }

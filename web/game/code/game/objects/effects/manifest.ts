@@ -18,7 +18,8 @@ rt.def("/obj/effect/manifest/proc/New", function New(f: Frame) {
 
 // manifest.dm:10
 rt.def("/obj/effect/manifest/proc/manifest", function* manifest(f: Frame) {
-	let M: Value = null, _P: Value = null;
+	let M: Value = null;
+	let _P: Value = null;
 	let dat: Value = "<B>Crew Manifest</B>:<BR>";
 	for (M of each(GLOB.mob_list, T("/mob/living/carbon/human"))) {
 		dat += `    <B>${M.name}</B> -  ${M.get_assignment()}<BR>`;

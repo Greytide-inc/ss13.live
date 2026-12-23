@@ -57,7 +57,13 @@ export function recipePaths(r: IconRecipe, out = new Set<string>()): string[] {
 	return [...out];
 }
 
-export const ICON_ADD = 0, ICON_SUBTRACT = 1, ICON_MULTIPLY = 2, ICON_OVERLAY = 3, ICON_AND = 4, ICON_OR = 5, ICON_UNDERLAY = 6;
+export const ICON_ADD = 0,
+	ICON_SUBTRACT = 1,
+	ICON_MULTIPLY = 2,
+	ICON_OVERLAY = 3,
+	ICON_AND = 4,
+	ICON_OR = 5,
+	ICON_UNDERLAY = 6;
 
 /** Splits a decoded sheet into per-state pixels. */
 export function iconFromSheet(dmi: Dmi, rgba: Uint8Array, sheetWidth: number): IconImage {
@@ -91,7 +97,10 @@ export function extract(icon: IconImage, state: string | null, dir: number, fram
 	if (dir) states = states.filter((s) => dirIdx(dir) >= 0 && dirIdx(dir) < s.dirs);
 	if (frame > 0) states = states.filter((s) => frame <= s.frames);
 	states = states.map((s) => {
-		let px = s.px, dirs = s.dirs, frames = s.frames, delay = s.delay;
+		let px = s.px,
+			dirs = s.dirs,
+			frames = s.frames,
+			delay = s.delay;
 		if (dir) {
 			px = [px[dirIdx(dir)]];
 			dirs = 1;
@@ -111,7 +120,8 @@ const round = Math.round;
 
 /** One pixel of Blend. d and s are 4-byte RGBA; the result is written into d. */
 function blendPixel(mode: number, d: Uint8ClampedArray, di: number, s: ArrayLike<number>, si: number): void {
-	let da = d[di + 3], sa = s[si + 3];
+	const da = d[di + 3],
+		sa = s[si + 3];
 	switch (mode) {
 		case ICON_ADD:
 		case ICON_AND: // measured: AND is ADD
@@ -151,7 +161,8 @@ function blendPixel(mode: number, d: Uint8ClampedArray, di: number, s: ArrayLike
 
 /** icon.Blend(other icon, mode, x, y), in place. */
 export function blendIcon(dst: IconImage, src: IconImage, mode: number, x: number, y: number): void {
-	const { width: w, height: h } = dst, { width: sw, height: sh } = src;
+	const { width: w, height: h } = dst,
+		{ width: sw, height: sh } = src;
 	for (let si = 0; si < dst.states.length; si++) {
 		const st = dst.states[si];
 		// unverified with several states: the same-named state, else the first.
@@ -190,13 +201,14 @@ export function blendColor(dst: IconImage, color: RGBA, mode: number): void {
 /** icon.GetPixel(x, y, state, dir, frame): "#rrggbb", "#rrggbbaa" below full alpha, null when clear. */
 export function getPixel(icon: IconImage, x: number, y: number, state: string | null, dir: number, frame: number): string | null {
 	// unverified: a null state on a many-state icon (we take "", else the first).
-	const st = state === null ? icon.states.find((s) => s.name === "") ?? icon.states[0] : icon.states.find((s) => s.name === state);
+	const st = state === null ? (icon.states.find((s) => s.name === "") ?? icon.states[0]) : icon.states.find((s) => s.name === state);
 	if (!st) return null;
 	const d = dir ? dirIdx(dir) : 0; // measured: a dir the state doesn't have gives null
 	if (d < 0 || d >= st.dirs) return null;
 	const f = frame > 0 ? frame - 1 : 0;
 	if (f >= st.frames || x < 1 || y < 1 || x > icon.width || y > icon.height) return null;
-	const p = st.px[d][f], i = ((icon.height - y) * icon.width + x - 1) * 4;
+	const p = st.px[d][f],
+		i = ((icon.height - y) * icon.width + x - 1) * 4;
 	if (p[i + 3] === 0) return null;
 	const hex = (n: number) => n.toString(16).padStart(2, "0");
 	return "#" + hex(p[i]) + hex(p[i + 1]) + hex(p[i + 2]) + (p[i + 3] < 255 ? hex(p[i + 3]) : "");
@@ -229,7 +241,7 @@ const cache = new WeakMap<IconRecipe, IconImage>();
 /** Width()/Height() of a recipe without working out pixels. `fileSize` is the host's iconSize hook. */
 export function recipeSize(r: IconRecipe, fileSize: (path: string) => [number, number] | null): [number, number] {
 	if (r.src === null) return [0, 0]; // measured: icon() stays 0x0 through Insert and Scale
-	let size = typeof r.src === "string" ? fileSize(r.src) ?? [32, 32] : recipeSize(r.src, fileSize);
+	let size = typeof r.src === "string" ? (fileSize(r.src) ?? [32, 32]) : recipeSize(r.src, fileSize);
 	for (const op of r.ops) {
 		if (!("kind" in op)) continue;
 		if (op.kind === "scale") size = [op.w, op.h];
@@ -290,7 +302,9 @@ const at = (w: number, h: number, x: number, y: number) => (x < 1 || y < 1 || x 
 
 /** Crop(x1, y1, x2, y2): corners in either order; area outside the old icon comes out clear. */
 function cropIcon(icon: IconImage, x1: number, y1: number, x2: number, y2: number): void {
-	const lx = Math.min(x1, x2), ly = Math.min(y1, y2), { width: w, height: h } = icon;
+	const lx = Math.min(x1, x2),
+		ly = Math.min(y1, y2),
+		{ width: w, height: h } = icon;
 	remap(icon, Math.abs(x2 - x1) + 1, Math.abs(y2 - y1) + 1, (x, y) => at(w, h, x + lx - 1, y + ly - 1));
 }
 
@@ -298,7 +312,8 @@ function cropIcon(icon: IconImage, x1: number, y1: number, x2: number, y2: numbe
 function remapIcon(icon: IconImage, op: Extract<IconOp, { kind: "flip" | "shift" | "turn" }>): void {
 	const { width: w, height: h } = icon;
 	if (op.kind === "shift") {
-		const dx = (op.dir & 4 ? op.offset : 0) - (op.dir & 8 ? op.offset : 0), dy = (op.dir & 1 ? op.offset : 0) - (op.dir & 2 ? op.offset : 0);
+		const dx = (op.dir & 4 ? op.offset : 0) - (op.dir & 8 ? op.offset : 0),
+			dy = (op.dir & 1 ? op.offset : 0) - (op.dir & 2 ? op.offset : 0);
 		const wrap = (v: number, n: number) => ((((v - 1) % n) + n) % n) + 1;
 		remap(icon, w, h, (x, y) => (op.wrap ? at(w, h, wrap(x - dx, w), wrap(y - dy, h)) : at(w, h, x - dx, y - dy)));
 		return;
@@ -321,9 +336,13 @@ function remapIcon(icon: IconImage, op: Extract<IconOp, { kind: "flip" | "shift"
 	else {
 		// ponytail: other angles are nearest-pixel about the centre, which is close to BYOND's but not
 		// exact (a few edge pixels differ; tg only turns /icons by 90s). Match it if something needs it.
-		const c = (w + 1) / 2, r = (a * Math.PI) / 180, cos = Math.cos(r), sin = Math.sin(r);
+		const c = (w + 1) / 2,
+			r = (a * Math.PI) / 180,
+			cos = Math.cos(r),
+			sin = Math.sin(r);
 		remap(icon, w, h, (x, y) => {
-			const u = (x - c) * cos - (y - c) * sin + c, v = (x - c) * sin + (y - c) * cos + c;
+			const u = (x - c) * cos - (y - c) * sin + c,
+				v = (x - c) * sin + (y - c) * cos + c;
 			if (u < 0 || v < 0 || u >= w + 1 || v >= h + 1) return -1;
 			return at(w, h, Math.min(w, Math.max(1, Math.round(u))), Math.min(h, Math.max(1, Math.round(v))));
 		});
@@ -339,7 +358,8 @@ function axisWeights(from: number, to: number): [number, number][][] {
 		else {
 			// In units where a source pixel is `to` wide, target pixel i covers [i*from, (i+1)*from).
 			const ws: [number, number][] = [];
-			for (let j = Math.floor((i * from) / to); j * to < (i + 1) * from; j++) ws.push([j, Math.min((i + 1) * from, (j + 1) * to) - Math.max(i * from, j * to)]);
+			for (let j = Math.floor((i * from) / to); j * to < (i + 1) * from; j++)
+				ws.push([j, Math.min((i + 1) * from, (j + 1) * to) - Math.max(i * from, j * to)]);
 			out.push(ws);
 		}
 	}
@@ -352,17 +372,26 @@ function scaleIcon(icon: IconImage, w: number, h: number): void {
 	if (w < 1 || h < 1) return; // unverified
 	const { width: sw, height: sh } = icon;
 	if (w === sw && h === sh) return;
-	const xs = axisWeights(sw, w), ys = axisWeights(sh, h);
+	const xs = axisWeights(sw, w),
+		ys = axisWeights(sh, h);
 	for (const st of icon.states)
 		st.px = st.px.map((frames) =>
 			frames.map((p) => {
 				const out = new Uint8ClampedArray(w * h * 4);
-				for (let ty = 0; ty < h; ty++) // ty counts from the top, like the rows
+				for (let ty = 0; ty < h; ty++)
+					// ty counts from the top, like the rows
 					for (let tx = 0; tx < w; tx++) {
-						let sumW = 0, sumA = 0, sumCW = 0, r = 0, g = 0, b = 0;
+						let sumW = 0,
+							sumA = 0,
+							sumCW = 0,
+							r = 0,
+							g = 0,
+							b = 0;
 						for (const [sy, wy] of ys[ty])
 							for (const [sx, wx] of xs[tx]) {
-								const i = (sy * sw + sx) * 4, wt = wx * wy, a = p[i + 3];
+								const i = (sy * sw + sx) * 4,
+									wt = wx * wy,
+									a = p[i + 3];
 								sumW += wt;
 								sumA += wt * a;
 								if (a === 0) continue;
@@ -404,10 +433,14 @@ function mapPixel(p: Uint8ClampedArray, i: number, m: number[], alpha: boolean):
 
 /** DrawBox(rgb, x1, y1, x2, y2): writes the colour over the box (measured: no blending; null clears), clipped. */
 function drawBox(icon: IconImage, op: Extract<IconOp, { kind: "box" }>): void {
-	const { width: w, height: h } = icon, c = op.color ?? [0, 0, 0, 0];
-	const x1 = Math.max(1, Math.min(op.x1, op.x2)), x2 = Math.min(w, Math.max(op.x1, op.x2));
-	const y1 = Math.max(1, Math.min(op.y1, op.y2)), y2 = Math.min(h, Math.max(op.y1, op.y2));
-	for (const st of icon.states) for (const frames of st.px) for (const p of frames) for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) p.set(c, ((h - y) * w + x - 1) * 4);
+	const { width: w, height: h } = icon,
+		c = op.color ?? [0, 0, 0, 0];
+	const x1 = Math.max(1, Math.min(op.x1, op.x2)),
+		x2 = Math.min(w, Math.max(op.x1, op.x2));
+	const y1 = Math.max(1, Math.min(op.y1, op.y2)),
+		y2 = Math.min(h, Math.max(op.y1, op.y2));
+	for (const st of icon.states)
+		for (const frames of st.px) for (const p of frames) for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) p.set(c, ((h - y) * w + x - 1) * 4);
 }
 
 /** Insert(icon, state, dir, frame, moving, delay). measured: the new icon's first state goes in (all its
@@ -431,7 +464,17 @@ function insertIcon(icon: IconImage, src: IconImage, op: Extract<IconOp, { kind:
 		const blank = () => new Uint8ClampedArray(src.width * src.height * 4);
 		const dirs = op.dir ? (dirIdx(op.dir) >= 4 ? 8 : 4) : ss.dirs;
 		if (!st) {
-			st = { name: op.state, dirs: (op.dir ? dirs : 1) as DmiDirCount, frames: 1, delay: [1], loop: 0, rewind: false, movement: op.moving, hotspot: null, px: [] };
+			st = {
+				name: op.state,
+				dirs: (op.dir ? dirs : 1) as DmiDirCount,
+				frames: 1,
+				delay: [1],
+				loop: 0,
+				rewind: false,
+				movement: op.moving,
+				hotspot: null,
+				px: [],
+			};
 			st.px = Array.from({ length: st.dirs }, () => [blank()]);
 			icon.states.push(st);
 		}

@@ -109,16 +109,10 @@ rt.def("/obj/item/device/assembly/timer/proc/update_icon", function* update_icon
 // timer.dm:74
 rt.def("/obj/item/device/assembly/timer/proc/interact", function* interact(f: Frame, user: Value) {
 	let popup: Value = null;
-	let $0: any;
 	if (!this.is_secured(user)) return f.dot;
 	let second: Value = this.time % 60;
 	let minute: Value = (this.time - second) / 60;
-	if (this.timing) {
-		$0 = fmt("<A href='?src=＃;time=0'>Timing</A>", [this]);
-	} else {
-		$0 = fmt("<A href='?src=＃;time=1'>Not Timing</A>", [this]);
-	}
-	let dat: Value = fmt("<TT><B>Timing Unit</B>\n＀ ＀:＀\n<A href='?src=＃;tp=-30'>-</A> <A href='?src=＃;tp=-1'>-</A> <A href='?src=＃;tp=1'>+</A> <A href='?src=＃;tp=30'>+</A>\n</TT>", [$0, minute, second, this, this, this, this]);
+	let dat: Value = fmt("<TT><B>Timing Unit</B>\n＀ ＀:＀\n<A href='?src=＃;tp=-30'>-</A> <A href='?src=＃;tp=-1'>-</A> <A href='?src=＃;tp=1'>+</A> <A href='?src=＃;tp=30'>+</A>\n</TT>", [this.timing ? fmt("<A href='?src=＃;time=0'>Timing</A>", [this]) : fmt("<A href='?src=＃;time=1'>Not Timing</A>", [this]), minute, second, this, this, this, this]);
 	dat += fmt("<BR><BR><A href='?src=＃;repeat=＀</A>", [this, this.loop ? "0'>Stop repeating" : "1'>Set to repeat"]);
 	dat += fmt("<BR><BR><A href='?src=＃;refresh=1'>Refresh</A>", [this]);
 	dat += fmt("<BR><BR><A href='?src=＃;close=1'>Close</A>", [this]);
@@ -129,7 +123,8 @@ rt.def("/obj/item/device/assembly/timer/proc/interact", function* interact(f: Fr
 
 // timer.dm:87
 rt.def("/obj/item/device/assembly/timer/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let timer_message: Value = null, tp: Value = null;
+	let timer_message: Value = null;
+	let tp: Value = null;
 	yield* parent_proc();
 	if (f.usr.incapacitated() || !(get_dist(this.loc, f.usr) <= 1)) {
 		rt.op(f, "Browse", [], [f.usr, null, "window=timer"], false);

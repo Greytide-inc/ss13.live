@@ -162,7 +162,8 @@ rt.def("/datum/tgui/proc/get_config_data", function get_config_data(f: Frame) {
 
 // tgui.dm:247
 rt.def("/datum/tgui/proc/get_json", function get_json(f: Frame, data: Value) {
-	let json_data: Value = null, json: Value = null;
+	let json_data: Value = null;
+	let json: Value = null;
 	rt.setAt((json_data = list()), "config", this.get_config_data());
 	if (data !== null) {
 		rt.setAt(json_data, "data", data);
@@ -172,7 +173,8 @@ rt.def("/datum/tgui/proc/get_json", function get_json(f: Frame, data: Value) {
 
 // tgui.dm:268
 rt.def("/datum/tgui/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let $0: any, $1: any, $2: any;
+	let user: Value = null;
+	let $1: any;
 	if (this.user != f.usr) {
 		return f.dot;
 	}
@@ -180,14 +182,9 @@ rt.def("/datum/tgui/proc/Topic", function* Topic(f: Frame, href: Value, href_lis
 	let params: Value = href_list;
 	params -= "action";
 	if (action === "tgui:initialize") {
-		$0 = this.user;
+		user = this.user;
 		$1 = url_encode(this.get_json(this.initial_data));
-		if (this.custom_browser_id) {
-			$2 = this.window_id;
-		} else {
-			$2 = `${this.window_id}.browser`;
-		}
-		rt.op(f, "OutputControl", [], [$0, $1, `${$2}:initialize`], false);
+		rt.op(f, "OutputControl", [], [user, $1, `${this.custom_browser_id ? this.window_id : `${this.window_id}.browser`}:initialize`], false);
 		this.initialized = 1;
 	} else if (action === "tgui:view") {
 		if (rt.at(params, "screen")) {
@@ -227,7 +224,6 @@ rt.def("/datum/tgui/proc/process", function* process(f: Frame, force: Value) {
 
 // tgui.dm:321
 rt.def("/datum/tgui/proc/push_data", function* push_data(f: Frame, data: Value, force: Value) {
-	let $2: any;
 	force ??= 0;
 	yield* this.update_status({ push: 0 });
 	if (!this.initialized) {
@@ -236,14 +232,9 @@ rt.def("/datum/tgui/proc/push_data", function* push_data(f: Frame, data: Value, 
 	if (this.status <= UI_DISABLED && !force) {
 		return f.dot;
 	}
-	let $0: any = this.user;
+	let user: any = this.user;
 	let $1: any = url_encode(this.get_json(data));
-	if (this.custom_browser_id) {
-		$2 = this.window_id;
-	} else {
-		$2 = `${this.window_id}.browser`;
-	}
-	rt.op(f, "OutputControl", [], [$0, $1, `${$2}:update`], false);
+	rt.op(f, "OutputControl", [], [user, $1, `${this.custom_browser_id ? this.window_id : `${this.window_id}.browser`}:update`], false);
 	return f.dot;
 }, true);
 

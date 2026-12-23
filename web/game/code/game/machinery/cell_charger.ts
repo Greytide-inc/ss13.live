@@ -38,8 +38,7 @@ rt.def("/obj/machinery/cell_charger/proc/updateicon", function updateicon(f: Fra
 // cell_charger.dm:30
 rt.def("/obj/machinery/cell_charger/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `There's ${this.charging ? "a" : "no"} cell in the charger.`);
+	to_chat(user, `There's ${this.charging ? "a" : "no"} cell in the charger.`);
 	if (!this.charging) return f.dot;
 	to_chat(user, `Current charge: ${round(this.charging.percent(), 1)}%`);
 	return f.dot;
@@ -48,7 +47,6 @@ rt.def("/obj/machinery/cell_charger/proc/examine", function examine(f: Frame, us
 // cell_charger.dm:36
 rt.def("/obj/machinery/cell_charger/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
 	let a: Value = null;
-	let $0: any, $1: any;
 	if (rt.istype(W, T("/obj/item/weapon/stock_parts/cell"))) {
 		if (rt.bitAnd(this.stat, 1)) {
 			to_chat(user, `<span class='warning'>${this} is broken!</span>`);
@@ -84,13 +82,7 @@ rt.def("/obj/machinery/cell_charger/proc/attackby", function* attackby(f: Frame,
 			return f.dot;
 		}
 		this.anchored = (!this.anchored ? 1 : 0);
-		$0 = user;
-		if (this.anchored) {
-			$1 = "attach";
-		} else {
-			$1 = "detach";
-		}
-		to_chat($0, `<span class='notice'>You ${$1} the cell charger ${this.anchored ? "to" : "from"} the ground</span>`);
+		to_chat(user, `<span class='notice'>You ${this.anchored ? "attach" : "detach"} the cell charger ${this.anchored ? "to" : "from"} the ground</span>`);
 		playsound(this.loc, W.usesound, 75, 1);
 	} else {
 		return (yield* parent_proc());

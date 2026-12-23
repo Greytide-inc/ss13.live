@@ -52,7 +52,8 @@ rt.def("/datum/game_mode/devil/devil_agents/proc/add_devil_objectives", function
 
 // devil_agent.dm:35
 rt.def("/datum/game_mode/devil/devil_agents/proc/give_outsell_objective", function give_outsell_objective(f: Frame, devil: Value) {
-	let target_mind: Value = null, outsellobjective: Value = null;
+	let target_mind: Value = null;
+	let outsellobjective: Value = null;
 	if (rt.len(f, this.devil_target_list) && rt.index(this.devil_target_list, devil)) {
 		target_mind = rt.index(this.devil_target_list, devil);
 		(outsellobjective = new_(T("/datum/objective/devil/outsell"))).owner = devil;

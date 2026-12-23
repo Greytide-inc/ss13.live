@@ -13,10 +13,6 @@ rt.type(5033, "/mob/living/simple_animal/bot/cleanbot", "/mob/living/simple_anim
 	max_targets: 50,
 	oldloc: null,
 	closest_dist: null,
-	closest_loc: null,
-	failed_steps: null,
-	next_dest: null,
-	next_dest_loc: null,
 	anchored: 0,
 	radio_channel: "Service",
 	bot_type: 8,
@@ -81,17 +77,10 @@ rt.def("/mob/living/simple_animal/bot/cleanbot/proc/set_custom_texts", function 
 
 // cleanbot.dm:65
 rt.def("/mob/living/simple_animal/bot/cleanbot/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let $0: any, $1: any;
 	if (rt.istype(W, T("/obj/item/weapon/card/id")) || rt.istype(W, T("/obj/item/device/pda"))) {
 		if ((yield* this.bot_core.allowed(user)) && !this.open && !this.emagged) {
 			this.locked = (!this.locked ? 1 : 0);
-			$0 = user;
-			if (this.locked) {
-				$1 = "lock";
-			} else {
-				$1 = "unlock";
-			}
-			to_chat($0, fmt("<span class='notice'>You ＀ ％！ behaviour controls.</span>", [$1, this]));
+			to_chat(user, fmt("<span class='notice'>You ＀ ％！ behaviour controls.</span>", [this.locked ? "lock" : "unlock", this]));
 		} else {
 			if (this.emagged) {
 				to_chat(user, "<span class='warning'>ERROR</span>");
@@ -236,7 +225,11 @@ rt.def("/mob/living/simple_animal/bot/cleanbot/proc/get_targets", function get_t
 
 // cleanbot.dm:199
 rt.def("/mob/living/simple_animal/bot/cleanbot/proc/UnarmedAttack", function* UnarmedAttack(f: Frame, A: Value) {
-	let AM: Value = null, M: Value = null, victim: Value = null, phrase: Value = null, _T: Value = null;
+	let AM: Value = null;
+	let M: Value = null;
+	let victim: Value = null;
+	let phrase: Value = null;
+	let _T: Value = null;
 	if (rt.istype(A, T("/obj/effect/decal/cleanable"))) {
 		this.anchored = 1;
 		this.icon_state = "cleanbot-c";
@@ -313,26 +306,9 @@ rt.def("/mob/living/simple_animal/bot/cleanbot/proc/explode", function* explode(
 // cleanbot.dm:273
 rt.def("/mob/living/simple_animal/bot/cleanbot/proc/get_controls", function get_controls(f: Frame, user: Value) {
 	let dat: Value = null;
-	let $1: any, $2: any, $3: any;
 	dat += this.hack(user);
 	dat += this.showpai(user);
-	let $0: any = this;
-	if (this.on) {
-		$1 = "On";
-	} else {
-		$1 = "Off";
-	}
-	if (this.locked) {
-		$2 = "locked";
-	} else {
-		$2 = "unlocked";
-	}
-	if (this.open) {
-		$3 = "opened";
-	} else {
-		$3 = "closed";
-	}
-	dat += fmt("\nStatus: <A href='?src=＃;power=1'>＀</A><BR>\nBehaviour controls are ＀<BR>\nMaintenance panel panel is ＀", [$0, $1, $2, $3]);
+	dat += fmt("\nStatus: <A href='?src=＃;power=1'>＀</A><BR>\nBehaviour controls are ＀<BR>\nMaintenance panel panel is ＀", [this, this.on ? "On" : "Off", this.locked ? "locked" : "unlocked", this.open ? "opened" : "closed"]);
 	if (!this.locked || rt.istype(user, T("/mob/living/silicon")) || IsAdminGhost(user)) {
 		dat += fmt("<BR>Clean Blood: <A href='?src=＃;operation=blood'>＀</A>", [this, this.blood ? "Yes" : "No"]);
 		dat += fmt("<BR>Clean Trash: <A href='?src=＃;operation=trash'>＀</A>", [this, this.trash ? "Yes" : "No"]);

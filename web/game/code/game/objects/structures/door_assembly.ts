@@ -35,8 +35,19 @@ rt.def("/obj/structure/door_assembly/proc/New", function* New(f: Frame) {
 
 // door_assembly.dm:368
 rt.def("/obj/structure/door_assembly/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let t: Value = null, WT: Value = null, icontype: Value = null, optionlist: Value = null, has_solid: Value = null, has_glass: Value = null, door_check: Value = null, D: Value = null, C: Value = null, ae: Value = null, G: Value = null, M: Value = null, door: Value = null;
-	let $e: any;
+	let t: Value = null;
+	let WT: Value = null;
+	let icontype: Value = null;
+	let optionlist: Value = null;
+	let has_solid: Value = null;
+	let has_glass: Value = null;
+	let door_check: Value = null;
+	let D: Value = null;
+	let C: Value = null;
+	let ae: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let door: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/pen"))) {
 		if (!(t = (yield* stripped_input(user, "Enter the name for the door.", this.name, this.created_name, 42)))) {
 			return f.dot;
@@ -370,7 +381,9 @@ rt.def("/obj/structure/door_assembly/proc/update_icon", function update_icon(f: 
 
 // door_assembly.dm:699
 rt.def("/obj/structure/door_assembly/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value) {
-	let _T: Value = null, metal_amt: Value = null, mineral_path: Value = null;
+	let _T: Value = null;
+	let metal_amt: Value = null;
+	let mineral_path: Value = null;
 	disassembled ??= 1;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		_T = rt.getStep(f, this, 0);

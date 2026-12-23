@@ -18,9 +18,12 @@ rt.def("/atom/movable/proc/GetRadio");
 
 // Movable.dm:25
 rt.def("/atom/movable/proc/Move", function Move(f: Frame, NewLoc: Value, Dir: Value) {
-	let d: Value = null, obstacle: Value = null, uncrossed: Value = null, crossed: Value = null;
-	let $e: any;
-	let L: Value = null, sk: Value = null;
+	let d: Value = null;
+	let obstacle: Value = null;
+	let uncrossed: Value = null;
+	let crossed: Value = null;
+	let L: Value = null;
+	let sk: Value = null;
 	Dir ??= 0;
 	if (NewLoc === null) {
 		return 0;

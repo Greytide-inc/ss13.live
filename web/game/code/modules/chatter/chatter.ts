@@ -6,7 +6,8 @@ import type { Frame, Value } from "#runtime";
 
 // chatter.dm:11
 rt.def("/proc/chatter", function chatter(f: Frame, message: Value, phomeme: Value, A: Value) {
-	let item: Value = null, length: Value = null;
+	let item: Value = null;
+	let length: Value = null;
 	let punctuation: Value = list(",", ":", ";", ".", "?", "!", "'", "-");
 	let R: Value = regex("([\\l\\d]*)([^\\l\\d\\s])?", "g");
 	let letter_count: Value = list();

@@ -19,24 +19,37 @@ install(vm);
 vm.runGlobalInit();
 
 let failures = 0;
-const ok = (what, cond, detail = "") => { if (!cond) { failures++; console.log(`FAIL ${what}${detail ? ` (${detail})` : ""}`); } };
+const ok = (what, cond, detail = "") => {
+	if (!cond) {
+		failures++;
+		console.log(`FAIL ${what}${detail ? ` (${detail})` : ""}`);
+	}
+};
 const setGlobal = (name, v) => vm.setGlobal(tree.globalNames.indexOf(name), v);
 rt.world().tick_lag = 0.5;
 
 // each timer calls process() on its own datum; what that does is up to the case
-const hits = new Map(), onHit = new Map();
-let pauseAfterHit = false, timerSS = null;
-rt.override(rt.P("/datum/proc/process"), function (f) {
-	hits.set(this, (hits.get(this) ?? 0) + 1);
-	onHit.get(this)?.();
-	if (pauseAfterHit) timerSS.setVar("state", 0); // not SS_RUNNING: fire() pauses at its next check
-	return null;
-}, false);
+const hits = new Map(),
+	onHit = new Map();
+let pauseAfterHit = false,
+	timerSS = null;
+rt.override(
+	rt.P("/datum/proc/process"),
+	function (f) {
+		hits.set(this, (hits.get(this) ?? 0) + 1);
+		onHit.get(this)?.();
+		if (pauseAfterHit) timerSS.setVar("state", 0); // not SS_RUNNING: fire() pauses at its next check
+		return null;
+	},
+	false,
+);
 const qdel = (x) => vm.call(rt.P("/proc/qdel"), [x]);
 
 /** A fresh SStimer at world time 100 with `n` timers due at 110 (one bucket), the clock moved on to when they run; returns it, the timers and their datums. */
 function setup(n) {
-	errors.length = 0; hits.clear(); onHit.clear();
+	errors.length = 0;
+	hits.clear();
+	onHit.clear();
 	vm.sched.time = 100;
 	const SS = vm.newObject(tree.getType("/datum/controller/subsystem/timer"));
 	setGlobal("SStimer", SS);
@@ -45,7 +58,8 @@ function setup(n) {
 	SS.setVar("state", 2); // SS_RUNNING
 	setGlobal("current_ticklimit", 1e9);
 	vm.call(rt.P("/datum/controller/subsystem/timer/proc/shift_buckets"), [], SS); // makes the buckets, from now
-	const objs = [], timers = [];
+	const objs = [],
+		timers = [];
 	for (let i = 0; i < n; i++) {
 		const o = vm.newBare(tree.getType("/datum/callback"), [], null);
 		const cb = vm.newObject(tree.getType("/datum/callback"), [o, rt.P("/datum/proc/process")]);
@@ -83,7 +97,11 @@ const count = (o) => hits.get(o) ?? 0;
 	qdel(timers[0]);
 	const calls = fireAll(SS, { first: 1 });
 	ok("head deleted while paused: the bucket finishes", calls > 0, "still going after 12 fires");
-	ok("head deleted while paused: each timer runs once", objs.every((o) => count(o) === 1), objs.map(count).join(","));
+	ok(
+		"head deleted while paused: each timer runs once",
+		objs.every((o) => count(o) === 1),
+		objs.map(count).join(","),
+	);
 	ok("head deleted while paused: no runtimes", errors.length === 0, errors[0]);
 }
 // 2. paused; the next timer to run (not run yet) is deleted (deltimer)
@@ -104,13 +122,20 @@ const count = (o) => hits.get(o) ?? 0;
 	qdel(timers[0]);
 	const calls = fireAll(SS, { pauseEach: false, first: 1 });
 	ok("head deleted at the wrap: the bucket finishes", calls > 0);
-	ok("head deleted at the wrap: each runs once", objs.every((o) => count(o) === 1), objs.map(count).join(","));
+	ok(
+		"head deleted at the wrap: each runs once",
+		objs.every((o) => count(o) === 1),
+		objs.map(count).join(","),
+	);
 	ok("head deleted at the wrap: no runtimes", errors.length === 0, errors[0]);
 }
 // 4. a callback deletes the bucket's head (already run) and a timer not run yet, no pause
 {
 	const { SS, objs, timers } = setup(5);
-	onHit.set(objs[2], () => { qdel(timers[0]); qdel(timers[3]); });
+	onHit.set(objs[2], () => {
+		qdel(timers[0]);
+		qdel(timers[3]);
+	});
 	const calls = fireAll(SS, { pauseEach: false, max: 3 });
 	ok("callback deletes others: the bucket finishes", calls > 0);
 	ok("callback deletes others: the rest run once", objs.map(count).join(",") === "1,1,1,0,1", objs.map(count).join(","));
@@ -122,7 +147,11 @@ const count = (o) => hits.get(o) ?? 0;
 	for (const o of objs) onHit.set(o, () => qdel(o));
 	const calls = fireAll(SS);
 	ok("own datum deleted: the bucket finishes", calls > 0);
-	ok("own datum deleted: each runs once", objs.every((o) => count(o) === 1), objs.map(count).join(","));
+	ok(
+		"own datum deleted: each runs once",
+		objs.every((o) => count(o) === 1),
+		objs.map(count).join(","),
+	);
 	ok("own datum deleted: no runtimes", errors.length === 0, errors[0]);
 }
 // 6. after all that, shift_buckets still finds every timer still waiting, once
@@ -135,7 +164,11 @@ const count = (o) => hits.get(o) ?? 0;
 	ok("shift_buckets keeps each waiting timer once", lens === 4, `bucket_count ${lens}`);
 	vm.sched.time = 110.5; // tg runs a bucket one tick after its time
 	fireAll(SS);
-	ok("shift_buckets: each then runs once", objs.every((o) => count(o) === 1), objs.map(count).join(","));
+	ok(
+		"shift_buckets: each then runs once",
+		objs.every((o) => count(o) === 1),
+		objs.map(count).join(","),
+	);
 }
 
 console.log(failures ? `timer-ring: ${failures} failed` : "timer-ring: all ok");

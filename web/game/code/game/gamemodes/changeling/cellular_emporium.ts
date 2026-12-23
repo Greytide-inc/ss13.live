@@ -35,7 +35,11 @@ rt.def("/datum/cellular_emporium/proc/ui_interact", function* ui_interact(f: Fra
 
 // cellular_emporium.dm:23
 rt.def("/datum/cellular_emporium/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let path: Value = null, ability: Value = null, dna_cost: Value = null, AL: Value = null, req_dna: Value = null;
+	let path: Value = null;
+	let ability: Value = null;
+	let dna_cost: Value = null;
+	let AL: Value = null;
+	let req_dna: Value = null;
 	let data: Value = list();
 	let can_readapt: Value = this.changeling.canrespec;
 	let genetic_points_remaining: Value = this.changeling.geneticpoints;

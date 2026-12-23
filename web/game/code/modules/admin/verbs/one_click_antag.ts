@@ -23,7 +23,10 @@ rt.def("/datum/admins/proc/one_click_antag", function* one_click_antag(f: Frame)
 
 // one_click_antag.dm:33
 rt.def("/datum/admins/proc/makeTraitors", function* makeTraitors(f: Frame) {
-	let H: Value = null, applicant: Value = null, numTraitors: Value = null, i: Value = null;
+	let H: Value = null;
+	let applicant: Value = null;
+	let numTraitors: Value = null;
+	let i: Value = null;
 	let temp: Value = (yield* new_(T("/datum/game_mode/traitor")));
 	if (GLOB.config.protect_roles_from_antagonist) {
 		temp.restricted_jobs += temp.protected_jobs;
@@ -62,7 +65,11 @@ rt.def("/datum/admins/proc/makeTraitors", function* makeTraitors(f: Frame) {
 
 // one_click_antag.dm:70
 rt.def("/datum/admins/proc/makeChanglings", function* makeChanglings(f: Frame) {
-	let H: Value = null, applicant: Value = null, _T: Value = null, numChanglings: Value = null, i: Value = null;
+	let H: Value = null;
+	let applicant: Value = null;
+	let _T: Value = null;
+	let numChanglings: Value = null;
+	let i: Value = null;
 	let temp: Value = (yield* new_(T("/datum/game_mode/changeling")));
 	if (GLOB.config.protect_roles_from_antagonist) {
 		temp.restricted_jobs += temp.protected_jobs;
@@ -98,7 +105,11 @@ rt.def("/datum/admins/proc/makeChanglings", function* makeChanglings(f: Frame) {
 
 // one_click_antag.dm:103
 rt.def("/datum/admins/proc/makeRevs", function* makeRevs(f: Frame) {
-	let H: Value = null, applicant: Value = null, _T: Value = null, numRevs: Value = null, i: Value = null;
+	let H: Value = null;
+	let applicant: Value = null;
+	let _T: Value = null;
+	let numRevs: Value = null;
+	let i: Value = null;
 	let temp: Value = (yield* new_(T("/datum/game_mode/revolution")));
 	if (GLOB.config.protect_roles_from_antagonist) {
 		temp.restricted_jobs += temp.protected_jobs;
@@ -143,7 +154,11 @@ rt.def("/datum/admins/proc/makeWizard", function* makeWizard(f: Frame) {
 
 // one_click_antag.dm:145
 rt.def("/datum/admins/proc/makeCult", function* makeCult(f: Frame) {
-	let H: Value = null, applicant: Value = null, _T: Value = null, numCultists: Value = null, i: Value = null;
+	let H: Value = null;
+	let applicant: Value = null;
+	let _T: Value = null;
+	let numCultists: Value = null;
+	let i: Value = null;
 	let temp: Value = (yield* new_(T("/datum/game_mode/cult")));
 	if (GLOB.config.protect_roles_from_antagonist) {
 		temp.restricted_jobs += temp.protected_jobs;
@@ -179,7 +194,11 @@ rt.def("/datum/admins/proc/makeCult", function* makeCult(f: Frame) {
 
 // one_click_antag.dm:178
 rt.def("/datum/admins/proc/makeClockCult", function* makeClockCult(f: Frame) {
-	let H: Value = null, applicant: Value = null, _T: Value = null, numCultists: Value = null, i: Value = null;
+	let H: Value = null;
+	let applicant: Value = null;
+	let _T: Value = null;
+	let numCultists: Value = null;
+	let i: Value = null;
 	let temp: Value = (yield* new_(T("/datum/game_mode/clockwork_cult")));
 	if (GLOB.config.protect_roles_from_antagonist) {
 		temp.restricted_jobs += temp.protected_jobs;
@@ -218,7 +237,19 @@ rt.def("/datum/admins/proc/makeClockCult", function* makeClockCult(f: Frame) {
 
 // one_click_antag.dm:218
 rt.def("/datum/admins/proc/makeNukeTeam", function* makeNukeTeam(f: Frame) {
-	let theghost: Value = null, numagents: Value = null, agentcount: Value = null, i: Value = null, j: Value = null, nuke_code: Value = null, nuke: Value = null, synd_spawn: Value = null, A: Value = null, leader_chosen: Value = null, spawnpos: Value = null, c: Value = null, new_character: Value = null;
+	let theghost: Value = null;
+	let numagents: Value = null;
+	let agentcount: Value = null;
+	let i: Value = null;
+	let j: Value = null;
+	let nuke_code: Value = null;
+	let nuke: Value = null;
+	let synd_spawn: Value = null;
+	let A: Value = null;
+	let leader_chosen: Value = null;
+	let spawnpos: Value = null;
+	let c: Value = null;
+	let new_character: Value = null;
 	let temp: Value = (yield* new_(T("/datum/game_mode/nuclear")));
 	let candidates: Value = (yield* pollGhostCandidates("Do you wish to be considered for a nuke team being sent in?", "operative", temp));
 	let chosen: Value = list();
@@ -292,8 +323,14 @@ rt.def("/datum/admins/proc/makeSpaceNinja", function makeSpaceNinja(f: Frame) {
 
 // one_click_antag.dm:291
 rt.def("/datum/admins/proc/makeDeathsquad", function* makeDeathsquad(f: Frame) {
-	let numagents: Value = null, spawnpoints: Value = null, spawnloc: Value = null, chosen_candidate: Value = null, Commando: Value = null, door: Value = null, missionobj: Value = null, missiondesc: Value = null;
-	let $0: any, $1: any, $e: any;
+	let numagents: Value = null;
+	let spawnpoints: Value = null;
+	let spawnloc: Value = null;
+	let chosen_candidate: Value = null;
+	let Commando: Value = null;
+	let door: Value = null;
+	let missionobj: Value = null;
+	let missiondesc: Value = null;
 	let mission: Value = (yield* g.op(f, "Prompt", [2], [null, "Leave no witnesses.", "Assign Mission", "Assign a mission to the deathsquad", null]));
 	let candidates: Value = (yield* pollGhostCandidates("Do you wish to be considered for an elite Nanotrasen Strike Team?", "deathsquad", null));
 	let squadSpawned: Value = 0;
@@ -332,13 +369,7 @@ rt.def("/datum/admins/proc/makeDeathsquad", function* makeDeathsquad(f: Frame) {
 			missionobj.explanation_text = mission;
 			missionobj.completed = 1;
 			Commando.mind.objectives += missionobj;
-			$0 = Commando;
-			if (numagents == 1) {
-				$1 = "Deathsquad Officer";
-			} else {
-				$1 = "Death Commando";
-			}
-			to_chat($0, `<B><font size=3 color=red>You are the ${$1}.</font></B>`);
+			to_chat(Commando, `<B><font size=3 color=red>You are the ${(numagents == 1) ? "Deathsquad Officer" : "Death Commando"}.</font></B>`);
 			missiondesc = `Your squad is being sent on a mission to ${station_name()} by Nanotrasen's Security Division.`;
 			if (numagents == 1) {
 				missiondesc += " Lead your squad to ensure the completion of the mission. Board the shuttle when your team is ready.";
@@ -374,7 +405,11 @@ rt.tail("/datum/admins/proc/makeDeathsquad: spawn at modules/admin/verbs/one_cli
 
 // one_click_antag.dm:364
 rt.def("/datum/admins/proc/makeGangsters", function* makeGangsters(f: Frame) {
-	let H: Value = null, applicant: Value = null, _T: Value = null, needs_assigned: Value = null, newgang: Value = null;
+	let H: Value = null;
+	let applicant: Value = null;
+	let _T: Value = null;
+	let needs_assigned: Value = null;
+	let newgang: Value = null;
 	let temp: Value = (yield* new_(T("/datum/game_mode/gang")));
 	if (GLOB.config.protect_roles_from_antagonist) {
 		temp.restricted_jobs += temp.protected_jobs;
@@ -416,7 +451,10 @@ rt.def("/datum/admins/proc/makeGangsters", function* makeGangsters(f: Frame) {
 
 // one_click_antag.dm:399
 rt.def("/datum/admins/proc/makeOfficial", function* makeOfficial(f: Frame) {
-	let candidates: Value = null, chosen_candidate: Value = null, newmob: Value = null, missionobj: Value = null;
+	let candidates: Value = null;
+	let chosen_candidate: Value = null;
+	let newmob: Value = null;
+	let missionobj: Value = null;
 	let mission: Value = (yield* g.op(f, "Prompt", [2], [null, `Conduct a routine preformance review of ${station_name()} and its Captain.`, "Assign Task", "Assign a task for the official", null]));
 	if (rt.len(f, (candidates = (yield* pollGhostCandidates("Do you wish to be considered to be a Centcom Official?", "deathsquad"))))) {
 		chosen_candidate = pick(candidates);
@@ -447,8 +485,21 @@ rt.def("/datum/admins/proc/makeOfficial", function* makeOfficial(f: Frame) {
 
 // one_click_antag.dm:440
 rt.def("/datum/admins/proc/makeEmergencyresponseteam", function* makeEmergencyresponseteam(f: Frame) {
-	let alert: Value = null, teamcheck: Value = null, mission: Value = null, numagents: Value = null, redalert: Value = null, spawnpoints: Value = null, spawnloc: Value = null, chosen_candidate: Value = null, ERTOperative: Value = null, lastname: Value = null, ertname: Value = null, door: Value = null, missionobj: Value = null, missiondesc: Value = null;
-	let $0: any, $1: any, $e: any;
+	let alert: Value = null;
+	let teamcheck: Value = null;
+	let mission: Value = null;
+	let numagents: Value = null;
+	let redalert: Value = null;
+	let spawnpoints: Value = null;
+	let spawnloc: Value = null;
+	let chosen_candidate: Value = null;
+	let ERTOperative: Value = null;
+	let lastname: Value = null;
+	let ertname: Value = null;
+	let door: Value = null;
+	let missionobj: Value = null;
+	let missiondesc: Value = null;
+	let outfit: Value = null;
 	if (!(alert = (yield* g.op(f, "Prompt", [1], [null, null, "Select Response Level", "Which team should we send?", list("Green: Centcom Official", "Blue: Light ERT (No Armoury Access)", "Amber: Full ERT (Armoury Access)", "Red: Elite ERT (Armoury Access + Pulse Weapons)", "Delta: Deathsquad")])))) {
 		return f.dot;
 	}
@@ -495,67 +546,60 @@ rt.def("/datum/admins/proc/makeEmergencyresponseteam", function* makeEmergencyre
 			ertname = pick(lastname);
 			if (numagents === 1) {
 				ERTOperative.real_name = `Commander ${ertname}`;
-				$0 = ERTOperative;
 				if (redalert) {
-					$1 = T("/datum/outfit/ert/commander/alert");
+					outfit = T("/datum/outfit/ert/commander/alert");
 				} else {
-					$1 = T("/datum/outfit/ert/commander");
+					outfit = T("/datum/outfit/ert/commander");
 				}
-				yield* $0.equipOutfit($1);
+				yield* ERTOperative.equipOutfit(outfit);
 			} else if (numagents === 2) {
 				ERTOperative.real_name = `Security Officer ${ertname}`;
-				$0 = ERTOperative;
 				if (redalert) {
-					$1 = T("/datum/outfit/ert/security/alert");
+					outfit = T("/datum/outfit/ert/security/alert");
 				} else {
-					$1 = T("/datum/outfit/ert/security");
+					outfit = T("/datum/outfit/ert/security");
 				}
-				yield* $0.equipOutfit($1);
+				yield* ERTOperative.equipOutfit(outfit);
 			} else if (numagents === 3) {
 				ERTOperative.real_name = `Medical Officer ${ertname}`;
-				$0 = ERTOperative;
 				if (redalert) {
-					$1 = T("/datum/outfit/ert/medic/alert");
+					outfit = T("/datum/outfit/ert/medic/alert");
 				} else {
-					$1 = T("/datum/outfit/ert/medic");
+					outfit = T("/datum/outfit/ert/medic");
 				}
-				yield* $0.equipOutfit($1);
+				yield* ERTOperative.equipOutfit(outfit);
 			} else if (numagents === 4) {
 				ERTOperative.real_name = `Engineer ${ertname}`;
-				$0 = ERTOperative;
 				if (redalert) {
-					$1 = T("/datum/outfit/ert/engineer/alert");
+					outfit = T("/datum/outfit/ert/engineer/alert");
 				} else {
-					$1 = T("/datum/outfit/ert/engineer");
+					outfit = T("/datum/outfit/ert/engineer");
 				}
-				yield* $0.equipOutfit($1);
+				yield* ERTOperative.equipOutfit(outfit);
 			} else if (numagents === 5) {
 				ERTOperative.real_name = `Security Officer ${ertname}`;
-				$0 = ERTOperative;
 				if (redalert) {
-					$1 = T("/datum/outfit/ert/security/alert");
+					outfit = T("/datum/outfit/ert/security/alert");
 				} else {
-					$1 = T("/datum/outfit/ert/security");
+					outfit = T("/datum/outfit/ert/security");
 				}
-				yield* $0.equipOutfit($1);
+				yield* ERTOperative.equipOutfit(outfit);
 			} else if (numagents === 6) {
 				ERTOperative.real_name = `Medical Officer ${ertname}`;
-				$0 = ERTOperative;
 				if (redalert) {
-					$1 = T("/datum/outfit/ert/medic/alert");
+					outfit = T("/datum/outfit/ert/medic/alert");
 				} else {
-					$1 = T("/datum/outfit/ert/medic");
+					outfit = T("/datum/outfit/ert/medic");
 				}
-				yield* $0.equipOutfit($1);
+				yield* ERTOperative.equipOutfit(outfit);
 			} else if (numagents === 7) {
 				ERTOperative.real_name = `Engineer ${ertname}`;
-				$0 = ERTOperative;
 				if (redalert) {
-					$1 = T("/datum/outfit/ert/engineer/alert");
+					outfit = T("/datum/outfit/ert/engineer/alert");
 				} else {
-					$1 = T("/datum/outfit/ert/engineer");
+					outfit = T("/datum/outfit/ert/engineer");
 				}
-				yield* $0.equipOutfit($1);
+				yield* ERTOperative.equipOutfit(outfit);
 			}
 			yield* ERTOperative.dna.update_dna_identity();
 			ERTOperative.key = chosen_candidate.key;
@@ -572,13 +616,7 @@ rt.def("/datum/admins/proc/makeEmergencyresponseteam", function* makeEmergencyre
 			missionobj.explanation_text = mission;
 			missionobj.completed = 1;
 			ERTOperative.mind.objectives += missionobj;
-			$0 = ERTOperative;
-			if (numagents == 1) {
-				$1 = "the Emergency Response Team Commander";
-			} else {
-				$1 = "an Emergency Response Officer";
-			}
-			to_chat($0, `<B><font size=3 color=red>You are ${$1}.</font></B>`);
+			to_chat(ERTOperative, `<B><font size=3 color=red>You are ${(numagents == 1) ? "the Emergency Response Team Commander" : "an Emergency Response Officer"}.</font></B>`);
 			missiondesc = `Your squad is being sent on a Code ${alert} mission to ${station_name()} by Nanotrasen's Security Division.`;
 			if (numagents == 1) {
 				missiondesc += " Lead your squad to ensure the completion of the mission. Avoid civilian casualites when possible. Board the shuttle when your team is ready.";

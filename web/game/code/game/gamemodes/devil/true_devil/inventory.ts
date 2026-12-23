@@ -15,7 +15,11 @@ rt.def("/mob/living/carbon/true_devil/proc/doUnEquip", function* doUnEquip(f: Fr
 
 // inventory.dm:9
 rt.def("/mob/living/carbon/true_devil/proc/update_inv_hands", function update_inv_hands(f: Frame) {
-	let r_hand: Value = null, r_state: Value = null, r_hand_overlay: Value = null, l_state: Value = null, l_hand_overlay: Value = null;
+	let r_hand: Value = null;
+	let r_state: Value = null;
+	let r_hand_overlay: Value = null;
+	let l_state: Value = null;
+	let l_hand_overlay: Value = null;
 	this.remove_overlay(DEVIL_HANDS_LAYER);
 	let hands_overlays: Value = list();
 	let l_hand: Value = this.get_item_for_held_index(1);

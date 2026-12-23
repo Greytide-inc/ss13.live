@@ -1,17 +1,29 @@
 // Savefile persistence: the VFS overlay's data/ files live in one IndexedDB record (whole-record
 // replace on each save, so fdel'd files vanish too). No IndexedDB (Node): in-memory, lost at exit.
 export type Files = Record<string, Uint8Array>;
-export interface FileStore { load(): Promise<Files>; save(files: Files): Promise<void> }
+export interface FileStore {
+	load(): Promise<Files>;
+	save(files: Files): Promise<void>;
+}
 
-const DB = "ss13-classic", KEY = "files";
+const DB = "ss13-classic",
+	KEY = "files";
 const wait = <T>(r: { onsuccess: unknown; onerror: unknown; result?: T; error?: unknown }): Promise<T> =>
-	new Promise((ok, no) => { r.onsuccess = () => ok(r.result as T); r.onerror = () => no(r.error); });
+	new Promise((ok, no) => {
+		r.onsuccess = () => ok(r.result as T);
+		r.onerror = () => no(r.error);
+	});
 
 /** `idb` defaults to the global indexedDB when there is one. */
 export function openStore(idb: IDBFactory | undefined = (globalThis as { indexedDB?: IDBFactory }).indexedDB): FileStore {
 	if (!idb) {
 		let mem: Files = {};
-		return { load: async () => mem, save: async (f) => { mem = f; } };
+		return {
+			load: async () => mem,
+			save: async (f) => {
+				mem = f;
+			},
+		};
 	}
 	const open = (): Promise<IDBDatabase> => {
 		const req = idb.open(DB, 1);
@@ -29,7 +41,10 @@ export function openStore(idb: IDBFactory | undefined = (globalThis as { indexed
 			const db = await open();
 			const tx = db.transaction("kv", "readwrite");
 			tx.objectStore("kv").put(files, KEY);
-			await new Promise<void>((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); });
+			await new Promise<void>((ok, no) => {
+				tx.oncomplete = () => ok();
+				tx.onerror = () => no(tx.error);
+			});
 			db.close();
 		},
 	};

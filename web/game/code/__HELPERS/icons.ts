@@ -57,7 +57,8 @@ rt.def("/icon/proc/AddAlphaMask", function AddAlphaMask(f: Frame, mask: Value) {
 
 // icons.dm:311
 rt.def("/proc/ReadRGB", function ReadRGB(f: Frame, rgb: Value) {
-	let ch: Value = null, usealpha: Value = null;
+	let ch: Value = null;
+	let usealpha: Value = null;
 	if (!rgb) {
 		return f.dot;
 	}
@@ -142,8 +143,8 @@ rt.def("/proc/ReadRGB", function ReadRGB(f: Frame, rgb: Value) {
 
 // icons.dm:361
 rt.def("/proc/ReadHSV", function ReadHSV(f: Frame, hsv: Value) {
-	let ch: Value = null, usealpha: Value = null;
-	let $0: any, $1: any;
+	let ch: Value = null;
+	let usealpha: Value = null;
 	if (!hsv) {
 		return f.dot;
 	}
@@ -192,35 +193,17 @@ rt.def("/proc/ReadHSV", function ReadHSV(f: Frame, hsv: Value) {
 		digits--;
 		if (which === 0) {
 			hue = rt.bitOr(rt.shiftLeft(hue, 4), ch);
-			$0 = digits;
-			if (usealpha) {
-				$1 = 6;
-			} else {
-				$1 = 4;
-			}
-			if ($0 == $1) {
+			if (digits == (usealpha ? 6 : 4)) {
 				which++;
 			}
 		} else if (which === 1) {
 			sat = rt.bitOr(rt.shiftLeft(sat, 4), ch);
-			$0 = digits;
-			if (usealpha) {
-				$1 = 4;
-			} else {
-				$1 = 2;
-			}
-			if ($0 == $1) {
+			if (digits == (usealpha ? 4 : 2)) {
 				which++;
 			}
 		} else if (which === 2) {
 			val = rt.bitOr(rt.shiftLeft(val, 4), ch);
-			$0 = digits;
-			if (usealpha) {
-				$1 = 2;
-			} else {
-				$1 = 0;
-			}
-			if ($0 == $1) {
+			if (digits == (usealpha ? 2 : 0)) {
 				which++;
 			}
 		} else if (which === 3) {
@@ -236,8 +219,9 @@ rt.def("/proc/ReadHSV", function ReadHSV(f: Frame, hsv: Value) {
 
 // icons.dm:428
 rt.def("/proc/RGBtoHSV", function RGBtoHSV(f: Frame, rgb: Value) {
-	let RGB: Value = null, dir: Value = null, mid: Value = null;
-	let $0: any;
+	let RGB: Value = null;
+	let dir: Value = null;
+	let mid: Value = null;
 	if (!rgb) {
 		return "#0000000";
 	}
@@ -286,15 +270,11 @@ rt.def("/proc/RGBtoHSV", function RGBtoHSV(f: Frame, rgb: Value) {
 		}
 		hue += dir * round((mid - lo) * 255 / (hi - lo), 1);
 	}
-	$0 = hue;
-	let $1: any = sat;
-	let $2: any = val;
-	return hsv($0, $1, $2, rt.len(f, RGB) > 3 ? rt.index(RGB, 4) : null);
+	return hsv(hue, sat, val, rt.len(f, RGB) > 3 ? rt.index(RGB, 4) : null);
 });
 
 // icons.dm:459
 rt.def("/proc/hsv", function hsv(f: Frame, hue: Value, sat: Value, val: Value, alpha: Value) {
-	let $1: any;
 	if (hue < 0 || hue >= 1536) {
 		hue %= 1536;
 	}
@@ -320,55 +300,13 @@ rt.def("/proc/hsv", function hsv(f: Frame, hue: Value, sat: Value, val: Value, a
 		val = 255;
 	}
 	f.dot = "#";
-	let $0: any = rt.bitAnd(rt.shiftRight(hue, 8), 15);
-	if (rt.bitAnd(rt.shiftRight(hue, 8), 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
-	$0 = rt.bitAnd(rt.shiftRight(hue, 4), 15);
-	if (rt.bitAnd(rt.shiftRight(hue, 4), 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
-	$0 = rt.bitAnd(hue, 15);
-	if (rt.bitAnd(hue, 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
-	$0 = rt.bitAnd(rt.shiftRight(sat, 4), 15);
-	if (rt.bitAnd(rt.shiftRight(sat, 4), 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
-	$0 = rt.bitAnd(sat, 15);
-	if (rt.bitAnd(sat, 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
-	$0 = rt.bitAnd(rt.shiftRight(val, 4), 15);
-	if (rt.bitAnd(rt.shiftRight(val, 4), 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
-	$0 = rt.bitAnd(val, 15);
-	if (rt.bitAnd(val, 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
+	f.dot += ascii2text(rt.bitAnd(rt.shiftRight(hue, 8), 15) + ((rt.bitAnd(rt.shiftRight(hue, 8), 15) < 10) ? 48 : 87));
+	f.dot += ascii2text(rt.bitAnd(rt.shiftRight(hue, 4), 15) + ((rt.bitAnd(rt.shiftRight(hue, 4), 15) < 10) ? 48 : 87));
+	f.dot += ascii2text(rt.bitAnd(hue, 15) + ((rt.bitAnd(hue, 15) < 10) ? 48 : 87));
+	f.dot += ascii2text(rt.bitAnd(rt.shiftRight(sat, 4), 15) + ((rt.bitAnd(rt.shiftRight(sat, 4), 15) < 10) ? 48 : 87));
+	f.dot += ascii2text(rt.bitAnd(sat, 15) + ((rt.bitAnd(sat, 15) < 10) ? 48 : 87));
+	f.dot += ascii2text(rt.bitAnd(rt.shiftRight(val, 4), 15) + ((rt.bitAnd(rt.shiftRight(val, 4), 15) < 10) ? 48 : 87));
+	f.dot += ascii2text(rt.bitAnd(val, 15) + ((rt.bitAnd(val, 15) < 10) ? 48 : 87));
 	if (alpha === null) return f.dot;
 	if (alpha < 0) {
 		alpha = 0;
@@ -376,20 +314,8 @@ rt.def("/proc/hsv", function hsv(f: Frame, hue: Value, sat: Value, val: Value, a
 	if (alpha > 255) {
 		alpha = 255;
 	}
-	$0 = rt.bitAnd(rt.shiftRight(alpha, 4), 15);
-	if (rt.bitAnd(rt.shiftRight(alpha, 4), 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
-	$0 = rt.bitAnd(alpha, 15);
-	if (rt.bitAnd(alpha, 15) < 10) {
-		$1 = 48;
-	} else {
-		$1 = 87;
-	}
-	f.dot += ascii2text($0 + $1);
+	f.dot += ascii2text(rt.bitAnd(rt.shiftRight(alpha, 4), 15) + ((rt.bitAnd(rt.shiftRight(alpha, 4), 15) < 10) ? 48 : 87));
+	f.dot += ascii2text(rt.bitAnd(alpha, 15) + ((rt.bitAnd(alpha, 15) < 10) ? 48 : 87));
 	return f.dot;
 });
 
@@ -448,7 +374,10 @@ rt.def("/proc/ColorTone", function ColorTone(f: Frame, rgb: Value, tone: Value) 
 
 // icons.dm:623
 rt.def("/proc/GetColors", function GetColors(f: Frame, hex: Value) {
-	let $0: any, $1: any, $2: any, $3: any;
+	let $0: any;
+	let $1: any;
+	let $2: any;
+	let $3: any;
 	if (rt.length((hex = uppertext(hex))) == 7) {
 		hex += "FF";
 	}
@@ -507,7 +436,21 @@ rt.def("/proc/GetColors", function GetColors(f: Frame, hex: Value) {
 
 // icons.dm:650
 rt.def("/proc/getFlatIcon", function getFlatIcon(f: Frame, A: Value, defdir: Value, deficon: Value, defstate: Value, defblend: Value) {
-	let curicon: Value = null, curstate: Value = null, curdir: Value = null, curblend: Value = null, copy: Value = null, current: Value = null, currentLayer: Value = null, compare: Value = null, cmpIndex: Value = null, _add: Value = null, addX1: Value = null, addX2: Value = null, addY1: Value = null, addY2: Value = null, I: Value = null;
+	let curicon: Value = null;
+	let curstate: Value = null;
+	let curdir: Value = null;
+	let curblend: Value = null;
+	let copy: Value = null;
+	let current: Value = null;
+	let currentLayer: Value = null;
+	let compare: Value = null;
+	let cmpIndex: Value = null;
+	let _add: Value = null;
+	let addX1: Value = null;
+	let addX2: Value = null;
+	let addY1: Value = null;
+	let addY2: Value = null;
+	let I: Value = null;
 	defdir ??= A.dir;
 	deficon ??= A.icon;
 	defstate ??= A.icon_state;
@@ -650,7 +593,8 @@ rt.def("/proc/getHologramIcon", function getHologramIcon(f: Frame, A: Value, saf
 
 // icons.dm:833
 rt.def("/proc/getStaticIcon", function getStaticIcon(f: Frame, A: Value, safety: Value) {
-	let flat_icon: Value = null, static_icon: Value = null;
+	let flat_icon: Value = null;
+	let static_icon: Value = null;
 	safety ??= 1;
 	(flat_icon = safety ? A : new_(T("/icon"), A)).Blend("#ffffff");
 	flat_icon.BecomeAlphaMask();
@@ -660,7 +604,8 @@ rt.def("/proc/getStaticIcon", function getStaticIcon(f: Frame, A: Value, safety:
 
 // icons.dm:844
 rt.def("/proc/getBlankIcon", function getBlankIcon(f: Frame, A: Value, safety: Value) {
-	let flat_icon: Value = null, blank_icon: Value = null;
+	let flat_icon: Value = null;
+	let blank_icon: Value = null;
 	safety ??= 1;
 	(flat_icon = safety ? A : new_(T("/icon"), A)).Blend("#ffffff");
 	flat_icon.BecomeAlphaMask();
@@ -701,7 +646,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalfriendly_animal_types", fun
 
 // icons.dm:878
 rt.def("/proc/getRandomAnimalImage", function getRandomAnimalImage(f: Frame, A: Value) {
-	let _T: Value = null, SA: Value = null;
+	let _T: Value = null;
+	let SA: Value = null;
 	if (!rt.len(f, GLOB.friendly_animal_types)) {
 		for (_T of each(typesof(T("/mob/living/simple_animal")))) {
 			if (rt.initial(f, (SA = _T), "gold_core_spawnable") == 2) {
@@ -750,7 +696,9 @@ rt.def("/atom/proc/DrawPixelOn", function DrawPixelOn(f: Frame, colour: Value, d
 
 // icons.dm:929
 rt.def("/proc/get_flat_human_icon", function* get_flat_human_icon(f: Frame, icon_id: Value, J: Value, prefs: Value) {
-	let body: Value = null, out_icon: Value = null, partial: Value = null;
+	let body: Value = null;
+	let out_icon: Value = null;
+	let partial: Value = null;
 	if (!icon_id || !rt.index(GLOB.humanoid_icon_cache, icon_id)) {
 		body = (yield* new_(T("/mob/living/carbon/human/dummy")));
 		if (prefs) {
@@ -794,8 +742,11 @@ rt.def("/atom/proc/freeze_icon_index", function freeze_icon_index(f: Frame) {
 
 // icons.dm:977
 rt.def("/obj/proc/make_frozen_visual", function make_frozen_visual(f: Frame) {
-	let IC: Value = null, _P: Value = null, iconstate: Value = null, O: Value = null;
-	let $0: any, $e: any;
+	let IC: Value = null;
+	let _P: Value = null;
+	let iconstate: Value = null;
+	let O: Value = null;
+	let $0: any;
 	if (this.secondary_flags) {
 		$0 = rt.index(this.secondary_flags, "frozen");
 	} else {

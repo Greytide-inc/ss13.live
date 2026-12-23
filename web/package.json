@@ -1,13 +1,15 @@
 {
   "name": "ss13-live",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "AGPL-3.0-only AND GPL-3.0-only AND MIT AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND CC-BY-4.0 AND CC-BY-3.0 AND OFL-1.1",
   "version": "0.9.0-beta",
   "description": "ss13.live: 2017 /tg/station in the browser (beta)",
   "type": "module",
   "scripts": {
     "build": "tsc -p .",
-    "test": "tsc -p . && node tests/all.mjs",
+    "test": "tsc -p . && npm run lint && node tests/all.mjs",
+    "lint": "eslint src tools tests worker site && prettier --check --log-level warn \"src/**/*.ts\" \"tools/**/*.{mjs,js,ts}\" \"tests/**/*.{ts,mjs,js}\"",
+    "format": "prettier --write \"src/**/*.ts\" \"tools/**/*.{mjs,js,ts}\" \"tests/**/*.{ts,mjs,js}\"",
     "bundle-vfs": "tsc -p . && node build/dist/src/tools/bundle-vfs.js",
     "compare-logs": "tsc -p . && node build/dist/src/tools/compare-logs.js",
     "test:dmi-all": "tsc -p . && node build/dist/tests/dmi/dmi-all.test.js",
@@ -17,7 +19,7 @@
     "build:static": "tsc -p . && node tools/build-static.mjs",
     "test:ui1": "tsc -p . && node --experimental-websocket tools/ui1-test.mjs",
     "test:sw": "node --experimental-websocket tests/static/sw.test.mjs",
-    "test:sw-popup": "node --experimental-websocket tests/static/sw-popup.test.mjs",
+    "test:known-bug-sw-popup": "node --experimental-websocket tests/static/known-bug-sw-popup.test.mjs",
     "test:restart": "node --experimental-websocket tests/static/restart.test.mjs",
     "check:static": "node tools/check-static.mjs",
     "skin": "tsc -p . && node build/dist/src/tools/skin-to-html.js",
@@ -29,8 +31,13 @@
     "extract-screen-locs": "tsc -p . && node build/dist/src/tools/extract-screen-locs.js"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.2",
-    "typescript": "^5.9.3"
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
   },
   "dependencies": {
     "pixi.js": "^8.21.0",

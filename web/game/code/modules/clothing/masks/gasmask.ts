@@ -73,7 +73,9 @@ rt.def("/obj/item/clothing/mask/gas/clown_hat/proc/<init>", function _init_(f: F
 
 // gasmask.dm:64
 rt.def("/obj/item/clothing/mask/gas/clown_hat/proc/ui_action_click", function* ui_action_click(f: Frame, user: Value) {
-	let options: Value = null, X: Value = null, A: Value = null;
+	let options: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (!rt.istype(user, T("/mob")) || user.incapacitated()) {
 		return f.dot;
 	}
@@ -112,7 +114,9 @@ rt.def("/obj/item/clothing/mask/gas/mime/proc/<init>", function _init_(f: Frame)
 
 // gasmask.dm:105
 rt.def("/obj/item/clothing/mask/gas/mime/proc/ui_action_click", function* ui_action_click(f: Frame, user: Value) {
-	let options: Value = null, X: Value = null, A: Value = null;
+	let options: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (!rt.istype(user, T("/mob")) || user.incapacitated()) {
 		return f.dot;
 	}
@@ -152,7 +156,9 @@ rt.def("/obj/item/clothing/mask/gas/tiki_mask/proc/<init>", function _init_(f: F
 
 // gasmask.dm:181
 rt.def("/obj/item/clothing/mask/gas/tiki_mask/proc/ui_action_click", function* ui_action_click(f: Frame, user: Value) {
-	let options: Value = null, X: Value = null, A: Value = null;
+	let options: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	let M: Value = f.usr;
 	rt.setAt((options = list()), "Original Tiki", "tiki_eyebrow");
 	rt.setAt(options, "Happy Tiki", "tiki_happy");

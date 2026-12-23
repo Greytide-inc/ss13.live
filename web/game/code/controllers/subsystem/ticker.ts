@@ -93,8 +93,8 @@ rt.def("/datum/controller/subsystem/ticker/proc/Initialize", function Initialize
 
 // ticker.dm:78
 rt.def("/datum/controller/subsystem/ticker/proc/fire", function* fire(f: Frame) {
-	let C: Value = null, player: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let player: Value = null;
 	if (this.current_state === GAME_STATE_STARTUP) {
 		if (GLOB.Master.initializations_finished_with_no_players_logged_in) {
 			this.start_at = rt.worldTime(f) + GLOB.config.lobby_countdown * 10;
@@ -102,7 +102,7 @@ rt.def("/datum/controller/subsystem/ticker/proc/fire", function* fire(f: Frame) 
 		for (C of each(GLOB.clients, T("/client"))) {
 			yield* window_flash(C, { ignorepref: 1 });
 		}
-		if (!is_creative()) to_chat(rt.world(), `<span class='boldnotice'>Welcome to ${station_name()}!</span>`);
+		if (!quiet_start()) to_chat(rt.world(), `<span class='boldnotice'>Welcome to ${station_name()}!</span>`);
 		this.current_state = 1;
 		yield* this.create_observers();
 		yield* this.fire();
@@ -157,8 +157,15 @@ rt.def("/datum/controller/subsystem/ticker/proc/fire", function* fire(f: Frame) 
 
 // ticker.dm:138
 rt.def("/datum/controller/subsystem/ticker/proc/setup", function* setup(f: Frame) {
-	let runnable_modes: Value = null, smode: Value = null, modes: Value = null, M: Value = null, I: Value = null, cb: Value = null, holidayname: Value = null, holiday: Value = null;
-	if (!is_creative()) to_chat(rt.world(), "<span class='boldannounce'>Starting game...</span>"); // tg_js: Creative starts quietly
+	let runnable_modes: Value = null;
+	let smode: Value = null;
+	let modes: Value = null;
+	let M: Value = null;
+	let I: Value = null;
+	let cb: Value = null;
+	let holidayname: Value = null;
+	let holiday: Value = null;
+	if (!quiet_start()) to_chat(rt.world(), "<span class='boldannounce'>Starting game...</span>"); // tg_js: Creative starts quietly
 	let init_start: Value = rt.world().timeofday;
 	if (GLOB.master_mode == "random" || GLOB.master_mode == "secret") {
 		runnable_modes = (yield* GLOB.config.get_runnable_modes());
@@ -256,7 +263,7 @@ rt.def("/datum/controller/subsystem/ticker/proc/setup", function* setup(f: Frame
 	log_world(`Game start took ${(rt.world().timeofday - init_start) / 10}s`);
 	this.round_start_time = rt.worldTime(f);
 	if (is_creative()) yield* creative_clear_off_floor(); // tg_js: Creative's lists show only the floor
-	if (!is_creative()) { // tg_js: Creative starts quietly (and no welcome voice)
+	if (!quiet_start()) { // tg_js: Creative and the tutorial start quietly (and no welcome voice)
 		to_chat(rt.world(), `<FONT color='blue'><B>Welcome to ${station_name()}, enjoy your stay!</B></FONT>`);
 		rt.op(f, "OutputReference", [rt.R.world], [sound(rt.rsc("sound/ai/welcome.ogg"))], false);
 	}
@@ -312,8 +319,9 @@ rt.def("/datum/controller/subsystem/ticker/proc/station_explosion_detonation", f
 
 // ticker.dm:269
 rt.def("/datum/controller/subsystem/ticker/proc/station_explosion_cinematic", function* station_explosion_cinematic(f: Frame, station_missed: Value, override: Value, bomb: Value) {
-	let hi: Value = null, M: Value = null, bombloc: Value = null;
-	let $e: any;
+	let hi: Value = null;
+	let M: Value = null;
+	let bombloc: Value = null;
 	station_missed ??= 0;
 	if (this.cinematic) {
 		return f.dot;
@@ -492,7 +500,8 @@ rt.def("/datum/controller/subsystem/ticker/proc/collect_minds", function* collec
 
 // ticker.dm:424
 rt.def("/datum/controller/subsystem/ticker/proc/equip_characters", function* equip_characters(f: Frame) {
-	let N: Value = null, player: Value = null;
+	let N: Value = null;
+	let player: Value = null;
 	let captainless: Value = 1;
 	for (N of each(GLOB.player_list, T("/mob/dead/new_player"))) {
 		if (rt.istype((player = N.new_character), T("/mob/living/carbon/human")) && player.mind && player.mind.assigned_role) {
@@ -522,7 +531,9 @@ rt.def("/datum/controller/subsystem/ticker/proc/equip_characters", function* equ
 
 // ticker.dm:439
 rt.def("/datum/controller/subsystem/ticker/proc/transfer_characters", function* transfer_characters(f: Frame) {
-	let player: Value = null, living: Value = null, S: Value = null;
+	let player: Value = null;
+	let living: Value = null;
+	let S: Value = null;
 	let livings: Value = list();
 	for (player of each(GLOB.mob_list, T("/mob/dead/new_player"))) {
 		if (living = (yield* player.transfer_character())) {
@@ -541,17 +552,32 @@ rt.def("/datum/controller/subsystem/ticker/proc/transfer_characters", function* 
 
 // ticker.dm:453
 rt.def("/datum/controller/subsystem/ticker/proc/release_characters", function release_characters(f: Frame, livings: Value) {
-	let I: Value = null, L: Value = null;
+	let I: Value = null;
+	let L: Value = null;
 	for (I of each(livings)) {
-		(L = I).notransform = 0;
+		// tg_js: a body deleted during the 3 s wait is null here; without the check the error left everyone after it frozen
+		if ((L = I)) {
+			L.notransform = 0;
+		}
 	}
 	return f.dot;
 }, false, { argTypes: [{ path: "/list" }] });
 
 // ticker.dm:459
 rt.def("/datum/controller/subsystem/ticker/proc/declare_completion", function* declare_completion(f: Frame) {
-	let Player: Value = null, shuttle_area: Value = null, end_state: Value = null, total_players: Value = null, aiPlayer: Value = null, robolist: Value = null, robo: Value = null, robo_7: Value = null, handler: Value = null, Mind: Value = null, temprole: Value = null, i: Value = null, com: Value = null;
-	let $2: any, $e: any;
+	let Player: Value = null;
+	let shuttle_area: Value = null;
+	let end_state: Value = null;
+	let total_players: Value = null;
+	let aiPlayer: Value = null;
+	let robolist: Value = null;
+	let robo: Value = null;
+	let robo_7: Value = null;
+	let handler: Value = null;
+	let Mind: Value = null;
+	let temprole: Value = null;
+	let i: Value = null;
+	let com: Value = null;
 	let station_evacuated: Value = (GLOB.SSshuttle.emergency && ((GLOB.SSshuttle.emergency.mode == "escape" ? 1 : 0) || (GLOB.SSshuttle.emergency.mode == "endgame: game over" ? 1 : 0)));
 	let num_survivors: Value = 0;
 	let num_escapees: Value = 0;
@@ -589,14 +615,9 @@ rt.def("/datum/controller/subsystem/ticker/proc/declare_completion", function* d
 	(end_state = (yield* new_(T("/datum/station_state")))).count();
 	let station_integrity: Value = min(round(GLOB.start_state.score(end_state) * 100, 0.1), 100);
 	to_chat(rt.world(), `<BR>${GLOB.TAB}Shift Duration: <B>${round(rt.worldTime(f) / 36000)}:${add_zero(`${rt.worldTime(f) / 600 % 60}`, 2)}:${rt.worldTime(f) / 100 % 6}${rt.worldTime(f) / 100 % 10}</B>`);
-	let $0: any = rt.world();
-	let $1: any = GLOB.TAB;
-	if (this.mode.station_was_nuked) {
-		$2 = "<font color='red'>Destroyed</font>";
-	} else {
-		$2 = `${station_integrity}%`;
-	}
-	to_chat($0, `<BR>${$1}Station Integrity: <B>${$2}</B>`);
+	let target: any = rt.world();
+	let TAB: any = GLOB.TAB;
+	to_chat(target, `<BR>${TAB}Station Integrity: <B>${this.mode.station_was_nuked ? "<font color='red'>Destroyed</font>" : `${station_integrity}%`}</B>`);
 	if (this.mode.station_was_nuked) {
 		GLOB.SSticker.news_report = 4;
 	}
@@ -630,13 +651,7 @@ rt.def("/datum/controller/subsystem/ticker/proc/declare_completion", function* d
 			robo = null;
 			for (robo of each(aiPlayer.connected_robots, T("/mob/living/silicon/robot"))) {
 				if (robo.mind) {
-					$0 = robo.name;
-					if (robo.stat) {
-						$1 = ` (Deactivated) (Played by: ${robo.mind.key}), `;
-					} else {
-						$1 = ` (Played by: ${robo.mind.key}), `;
-					}
-					robolist += `${$0}${$1}`;
+					robolist += `${robo.name}${robo.stat ? ` (Deactivated) (Played by: ${robo.mind.key}), ` : ` (Played by: ${robo.mind.key}), `}`;
 				}
 			}
 			to_chat(rt.world(), `${robolist}`);
@@ -724,7 +739,9 @@ rt.def("/datum/controller/subsystem/ticker/proc/declare_completion", function* d
 
 // ticker.dm:608
 rt.def("/datum/controller/subsystem/ticker/proc/send_tip_of_the_round", function send_tip_of_the_round(f: Frame) {
-	let m: Value = null, randomtips: Value = null, memetips: Value = null;
+	let m: Value = null;
+	let randomtips: Value = null;
+	let memetips: Value = null;
 	if (this.selected_tip) {
 		m = this.selected_tip;
 	} else {
@@ -736,7 +753,7 @@ rt.def("/datum/controller/subsystem/ticker/proc/send_tip_of_the_round", function
 			m = pick(memetips);
 		}
 	}
-	if (!m || is_creative()) return f.dot; // tg_js: Creative starts quietly
+	if (!m || quiet_start()) return f.dot; // tg_js: Creative and the tutorial start quietly
 	to_chat(rt.world(), `<font color='purple'><b>Tip of the round: </b>${html_encode(m)}</font>`);
 	return f.dot;
 });
@@ -895,7 +912,8 @@ rt.def("/datum/controller/subsystem/ticker/proc/save_mode", function save_mode(f
 
 // ticker.dm:796
 rt.def("/datum/controller/subsystem/ticker/proc/SetRoundEndSound", function SetRoundEndSound(f: Frame, the_sound: Value) {
-	let thing: Value = null, C: Value = null;
+	let thing: Value = null;
+	let C: Value = null;
 	this.round_end_sound_sent = 0;
 	this.round_end_sound = fcopy_rsc(the_sound);
 	for (thing of each(GLOB.clients)) {
@@ -910,7 +928,6 @@ rt.def("/datum/controller/subsystem/ticker/proc/SetRoundEndSound", function SetR
 
 // ticker.dm:806
 rt.def("/datum/controller/subsystem/ticker/proc/Reboot", function* Reboot(f: Frame, reason: Value, end_string: Value, delay: Value) {
-	let $2: any;
 	if (f.usr && !check_rights(16, 1)) {
 		return f.dot;
 	}
@@ -922,14 +939,8 @@ rt.def("/datum/controller/subsystem/ticker/proc/Reboot", function* Reboot(f: Fra
 		to_chat(rt.world(), "<span class='boldannounce'>An admin has delayed the round end.</span>");
 		return f.dot;
 	}
-	let $0: any = rt.world();
-	let $1: any = delay / 10;
-	if (delay >= 10 && delay < 20) {
-		$2 = "second";
-	} else {
-		$2 = "seconds";
-	}
-	to_chat($0, `<span class='boldannounce'>Rebooting World in ${$1} ${$2}. ${reason}</span>`);
+	let target: any = rt.world();
+	to_chat(target, `<span class='boldannounce'>Rebooting World in ${delay / 10} ${(delay >= 10 && delay < 20) ? "second" : "seconds"}. ${reason}</span>`);
 	let start_wait: Value = rt.worldTime(f);
 	while (!(this.round_end_sound_sent || rt.worldTime(f) - start_wait > delay * 2)) {
 		yield* stoplag();

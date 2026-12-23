@@ -6,7 +6,8 @@ const { T } = rt;
 
 // helpers.dm:6
 rt.def("/mob/living/carbon/proc/get_bodypart", function get_bodypart(f: Frame, zone: Value) {
-	let X: Value = null, L: Value = null;
+	let X: Value = null;
+	let L: Value = null;
 	if (!zone) {
 		zone = "chest";
 	}
@@ -53,7 +54,8 @@ rt.def("/mob/living/carbon/proc/has_right_hand", function has_right_hand(f: Fram
 
 // helpers.dm:56
 rt.def("/mob/living/carbon/proc/get_num_arms", function get_num_arms(f: Frame) {
-	let X: Value = null, affecting: Value = null;
+	let X: Value = null;
+	let affecting: Value = null;
 	f.dot = 0;
 	for (X of each(this.bodyparts)) {
 		if ((affecting = X).body_part == ARM_RIGHT) {
@@ -68,7 +70,8 @@ rt.def("/mob/living/carbon/proc/get_num_arms", function get_num_arms(f: Frame) {
 
 // helpers.dm:77
 rt.def("/mob/living/carbon/proc/get_num_legs", function get_num_legs(f: Frame) {
-	let X: Value = null, affecting: Value = null;
+	let X: Value = null;
+	let affecting: Value = null;
 	f.dot = 0;
 	for (X of each(this.bodyparts)) {
 		if ((affecting = X).body_part == LEG_RIGHT) {
@@ -124,7 +127,9 @@ rt.def("/mob/living/carbon/alien/larva/proc/get_missing_limbs", function get_mis
 
 // helpers.dm:118
 rt.def("/mob/living/carbon/proc/remove_all_embedded_objects", function* remove_all_embedded_objects(f: Frame) {
-	let X: Value = null, L: Value = null, I: Value = null;
+	let X: Value = null;
+	let L: Value = null;
+	let I: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	for (X of each(this.bodyparts)) {
 		L = X;
@@ -140,7 +145,9 @@ rt.def("/mob/living/carbon/proc/remove_all_embedded_objects", function* remove_a
 
 // helpers.dm:130
 rt.def("/mob/living/carbon/proc/has_embedded_objects", function has_embedded_objects(f: Frame) {
-	let X: Value = null, L: Value = null, I: Value = null;
+	let X: Value = null;
+	let L: Value = null;
+	let I: Value = null;
 	f.dot = 0;
 	for (X of each(this.bodyparts)) {
 		L = X;
@@ -283,7 +290,11 @@ rt.def("/proc/skintone2hex", function skintone2hex(f: Frame, skin_tone: Value) {
 
 // helpers.dm:246
 rt.def("/mob/living/carbon/proc/Digitigrade_Leg_Swap", function* Digitigrade_Leg_Swap(f: Frame, swap_back: Value) {
-	let X: Value = null, O: Value = null, N: Value = null, H: Value = null, U: Value = null;
+	let X: Value = null;
+	let O: Value = null;
+	let N: Value = null;
+	let H: Value = null;
+	let U: Value = null;
 	let body_plan_changed: Value = 0;
 	for (X of each(this.bodyparts)) {
 		O = X;

@@ -98,8 +98,9 @@ rt.type(74, "/datum/hud/human", "/datum/hud", {});
 
 // human.dm:89
 rt.def("/datum/hud/human/proc/New", function* New(f: Frame) {
-	let using: Value = null, inv_box: Value = null, inv: Value = null;
-	let $e: any;
+	let using: Value = null;
+	let inv_box: Value = null;
+	let inv: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = rt.rsc("icons/mob/screen_midnight.dmi");
 	}
@@ -115,8 +116,7 @@ rt.def("/datum/hud/human/proc/New", function* New(f: Frame) {
 	this.action_intent.icon_state = this.mymob.a_intent;
 	this.static_inventory += this.action_intent;
 	(using = (yield* new_(T("/obj/screen/mov_intent")))).icon = f.args[1];
-	let $0: any = using;
-	$0.icon_state = this.mymob.m_intent == "run" ? "running" : "walking";
+	using.icon_state = this.mymob.m_intent == "run" ? "running" : "walking";
 	using.screen_loc = "EAST-2:26,SOUTH:5";
 	this.static_inventory += using;
 	(using = (yield* new_(T("/obj/screen/drop")))).icon = f.args[1];
@@ -362,7 +362,8 @@ rt.def("/datum/hud/human/proc/hidden_inventory_update", function hidden_inventor
 
 // human.dm:373
 rt.def("/datum/hud/human/proc/persistent_inventory_update", function persistent_inventory_update(f: Frame, viewer: Value) {
-	let screenmob: Value = null, I: Value = null;
+	let screenmob: Value = null;
+	let I: Value = null;
 	if (!this.mymob) {
 		return f.dot;
 	}

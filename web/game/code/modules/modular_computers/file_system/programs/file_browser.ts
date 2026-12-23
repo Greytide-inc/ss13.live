@@ -20,8 +20,14 @@ rt.type(4164, "/datum/computer_file/program/filemanager", "/datum/computer_file/
 
 // file_browser.dm:16
 rt.def("/datum/computer_file/program/filemanager/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let newname: Value = null, F: Value = null, file: Value = null, F_3: Value = null, C: Value = null, newname_4: Value = null, newtext: Value = null, backup: Value = null;
-	let $0: any, $1: any;
+	let newname: Value = null;
+	let F: Value = null;
+	let file: Value = null;
+	let F_3: Value = null;
+	let C: Value = null;
+	let newname_4: Value = null;
+	let newtext: Value = null;
+	let backup: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -128,13 +134,7 @@ rt.def("/datum/computer_file/program/filemanager/proc/ui_act", function* ui_act(
 			this.error = "Missing Hardware: Your computer does not have required hardware to complete this operation.";
 			return 1;
 		}
-		$0 = printer;
-		if (this.computer.emagged) {
-			$1 = "Comic Sans MS";
-		} else {
-			$1 = "Times New Roman";
-		}
-		if (!(yield* $0.print_text(`<font face="${$1}">` + this.prepare_printjob(F_3.stored_data) + "</font>", this.open_file))) {
+		if (!(yield* printer.print_text(`<font face="${this.computer.emagged ? "Comic Sans MS" : "Times New Roman"}">` + this.prepare_printjob(F_3.stored_data) + "</font>", this.open_file))) {
 			this.error = "Hardware error: Printer was unable to print the file. It may be out of paper.";
 			return 1;
 		}
@@ -174,7 +174,11 @@ rt.def("/datum/computer_file/program/filemanager/proc/prepare_printjob", functio
 
 // file_browser.dm:182
 rt.def("/datum/computer_file/program/filemanager/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let file: Value = null, files: Value = null, F: Value = null, usbfiles: Value = null, F_5: Value = null;
+	let file: Value = null;
+	let files: Value = null;
+	let F: Value = null;
+	let usbfiles: Value = null;
+	let F_5: Value = null;
 	let data: Value = this.get_header_data();
 	let HDD: Value = rt.index(this.computer.all_components, "HDD");
 	let RHDD: Value = rt.index(this.computer.all_components, "SDD");

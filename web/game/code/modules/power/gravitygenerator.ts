@@ -164,7 +164,8 @@ rt.def("/obj/machinery/gravity_generator/main/proc/Destroy", function* Destroy(f
 
 // gravitygenerator.dm:144
 rt.def("/obj/machinery/gravity_generator/main/proc/setup_parts", function* setup_parts(f: Frame) {
-	let _T: Value = null, part: Value = null;
+	let _T: Value = null;
+	let part: Value = null;
 	let our_turf: Value = rt.getStep(f, this, 0);
 	let spawn_turfs: Value = block(rt.locate(our_turf.x - 1, our_turf.y + 2, our_turf.z), rt.locate(our_turf.x + 1, our_turf.y, our_turf.z));
 	let count: Value = 10;
@@ -188,11 +189,6 @@ rt.def("/obj/machinery/gravity_generator/main/proc/setup_parts", function* setup
 	}
 	return f.dot;
 }, true);
-
-// gravitygenerator.dm:164
-rt.def("/obj/machinery/gravity_generator/main/proc/connected_parts", function connected_parts(f: Frame) {
-	return (rt.len(f, this.parts) == 8 ? 1 : 0);
-});
 
 // gravitygenerator.dm:167
 rt.def("/obj/machinery/gravity_generator/main/proc/set_broken", function* set_broken(f: Frame) {
@@ -229,7 +225,8 @@ rt.def("/obj/machinery/gravity_generator/main/proc/set_fix", function* set_fix(f
 
 // gravitygenerator.dm:191
 rt.def("/obj/machinery/gravity_generator/main/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WT: Value = null, PS: Value = null;
+	let WT: Value = null;
+	let PS: Value = null;
 	if (this.broken_state === 0) {
 		if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 			to_chat(user, "<span class='notice'>You secure the screws of the framework.</span>");
@@ -283,7 +280,6 @@ rt.def("/obj/machinery/gravity_generator/main/proc/attack_hand", function* attac
 // gravitygenerator.dm:236
 rt.def("/obj/machinery/gravity_generator/main/proc/interact", function* interact(f: Frame, user: Value) {
 	let popup: Value = null;
-	let $0: any;
 	if (rt.bitAnd(this.stat, 1)) {
 		return f.dot;
 	}
@@ -295,12 +291,7 @@ rt.def("/obj/machinery/gravity_generator/main/proc/interact", function* interact
 	}
 	dat += "<br>Generator Status:<br><div class='statusDisplay'>";
 	if (this.charging_state != 0) {
-		if (this.charging_state == 1) {
-			$0 = "Charging...";
-		} else {
-			$0 = "Discharging...";
-		}
-		dat += `<font class='bad'>WARNING</font> Radiation Detected. <br>${$0}`;
+		dat += `<font class='bad'>WARNING</font> Radiation Detected. <br>${(this.charging_state == 1) ? "Charging..." : "Discharging..."}`;
 	} else if (this.on) {
 		dat += "Powered.";
 	} else {
@@ -314,18 +305,12 @@ rt.def("/obj/machinery/gravity_generator/main/proc/interact", function* interact
 
 // gravitygenerator.dm:261
 rt.def("/obj/machinery/gravity_generator/main/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let $0: any;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
 	if (!rt.at(href_list, "gentoggle")) return f.dot;
 	this.breaker = (!this.breaker ? 1 : 0);
-	if (this.breaker) {
-		$0 = "<font color='green'>ON</font>";
-	} else {
-		$0 = "<font color='red'>OFF</font>";
-	}
-	this.investigate_log(`was toggled ${$0} by ${f.usr.key}.`, "gravity");
+	this.investigate_log(`was toggled ${this.breaker ? "<font color='green'>ON</font>" : "<font color='red'>OFF</font>"} by ${f.usr.key}.`, "gravity");
 	yield* this.set_power();
 	yield* this.updateUsrDialog();
 	return f.dot;
@@ -373,7 +358,6 @@ rt.def("/obj/machinery/gravity_generator/main/proc/set_power", function* set_pow
 
 // gravitygenerator.dm:302
 rt.def("/obj/machinery/gravity_generator/main/proc/set_state", function* set_state(f: Frame, new_state: Value) {
-	let $0: any, $1: any;
 	this.charging_state = 0;
 	this.on = new_state;
 	this.use_power = this.on ? 2 : 1;
@@ -384,24 +368,12 @@ rt.def("/obj/machinery/gravity_generator/main/proc/set_state", function* set_sta
 			if (this.gravity_in_level() == 0) {
 				alert = 1;
 				this.investigate_log("was brought online and is now producing gravity for this level.", "gravity");
-				$0 = A;
-				if (this) {
-					$1 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-				} else {
-					$1 = "nonexistent location";
-				}
-				message_admins(`The gravity generator was brought online ${$0}${`${$1}`}`);
+				message_admins(`The gravity generator was brought online ${A}${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 			}
 		} else if (this.gravity_in_level() == 1) {
 			alert = 1;
 			this.investigate_log("was brought offline and there is now no gravity for this level.", "gravity");
-			$0 = A;
-			if (this) {
-				$1 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-			} else {
-				$1 = "nonexistent location";
-			}
-			message_admins(`The gravity generator was brought offline with no backup generator. ${$0}${`${$1}`}`);
+			message_admins(`The gravity generator was brought offline with no backup generator. ${A}${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 		}
 	}
 	yield* this.update_icon();

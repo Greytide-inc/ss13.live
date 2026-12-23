@@ -46,7 +46,9 @@ rt.def("/obj/structure/fireaxecabinet/proc/Destroy", function* Destroy(f: Frame)
 
 // fireaxe.dm:26
 rt.def("/obj/structure/fireaxecabinet/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WT: Value = null, G: Value = null, F: Value = null;
+	let WT: Value = null;
+	let G: Value = null;
+	let F: Value = null;
 	if (rt.istype(user, T("/mob/living/silicon/robot")) || rt.istype(I, T("/obj/item/device/multitool"))) {
 		yield* this.toggle_lock(user);
 	} else if (rt.istype(I, T("/obj/item/weapon/weldingtool")) && user.a_intent == "help" && !this.broken) {
@@ -251,8 +253,7 @@ rt.def("/obj/structure/fireaxecabinet/proc/toggle_lock", function* toggle_lock(f
 	to_chat(user, "<span class = 'caution'> Resetting circuitry...</span>");
 	playsound(this, rt.rsc("sound/machines/locktoggle.ogg"), 50, 1);
 	if (!(yield* do_after(user, 20, { target: this }))) return f.dot;
-	let $0: any = user;
-	to_chat($0, `<span class='caution'>You ${this.locked ? "disable" : "re-enable"} the locking modules.</span>`);
+	to_chat(user, `<span class='caution'>You ${this.locked ? "disable" : "re-enable"} the locking modules.</span>`);
 	this.locked = (!this.locked ? 1 : 0);
 	yield* this.update_icon();
 	return f.dot;

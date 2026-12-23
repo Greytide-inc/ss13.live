@@ -48,8 +48,10 @@ rt.def("/obj/structure/bookcase/proc/Initialize", function Initialize(f: Frame, 
 
 // lib_items.dm:42
 rt.def("/obj/structure/bookcase/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let W: Value = null, B: Value = null, _T: Value = null, newname: Value = null;
-	let $e: any;
+	let W: Value = null;
+	let B: Value = null;
+	let _T: Value = null;
+	let newname: Value = null;
 	if (this.state === 0) {
 		if (rt.istype(I, T("/obj/item/weapon/wrench"))) {
 			playsound(this.loc, I.usesound, 100, 1);
@@ -204,7 +206,6 @@ rt.def("/obj/structure/bookcase/manuals/research_and_development/proc/New", func
 
 rt.type(7281, "/obj/item/weapon/book", "/obj/item/weapon", {
 	dat: null,
-	due_date: 0,
 	author: null,
 	unique: 0,
 	title: null,
@@ -241,8 +242,14 @@ rt.def("/obj/item/weapon/book/proc/attack_self", function attack_self(f: Frame, 
 
 // lib_items.dm:197
 rt.def("/obj/item/weapon/book/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let choice: Value = null, newtitle: Value = null, content: Value = null, newauthor: Value = null, scanner: Value = null, b: Value = null, book: Value = null, B: Value = null;
-	let $e: any;
+	let choice: Value = null;
+	let newtitle: Value = null;
+	let content: Value = null;
+	let newauthor: Value = null;
+	let scanner: Value = null;
+	let b: Value = null;
+	let book: Value = null;
+	let B: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/pen"))) {
 		if (is_blind(user)) {
 			to_chat(user, "<span class='warning'> As you are trying to write on the book, you suddenly feel very stupid!</span>");

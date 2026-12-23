@@ -6,7 +6,18 @@ const { T, g, fmt } = rt;
 
 // helpers.dm:2
 rt.def("/proc/attempt_initiate_surgery", function* attempt_initiate_surgery(f: Frame, I: Value, M: Value, user: Value) {
-	let C: Value = null, affecting: Value = null, current_surgery: Value = null, S: Value = null, all_surgeries: Value = null, available_surgeries: Value = null, S_6: Value = null, path: Value = null, _P: Value = null, S_7: Value = null, other: Value = null, procedure: Value = null;
+	let C: Value = null;
+	let affecting: Value = null;
+	let current_surgery: Value = null;
+	let S: Value = null;
+	let all_surgeries: Value = null;
+	let available_surgeries: Value = null;
+	let S_6: Value = null;
+	let path: Value = null;
+	let _P: Value = null;
+	let S_7: Value = null;
+	let other: Value = null;
+	let procedure: Value = null;
 	if (!rt.istype(M, T("/mob/living"))) {
 		return f.dot;
 	}
@@ -102,8 +113,10 @@ rt.def("/proc/attempt_initiate_surgery", function* attempt_initiate_surgery(f: F
 
 // helpers.dm:109
 rt.def("/proc/get_location_accessible", function get_location_accessible(f: Frame, M: Value, location: Value) {
-	let C: Value = null, I: Value = null, H: Value = null, I_5: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let I: Value = null;
+	let H: Value = null;
+	let I_5: Value = null;
 	let covered_locations: Value = 0;
 	let face_covered: Value = 0;
 	let eyesmouth_covered: Value = 0;

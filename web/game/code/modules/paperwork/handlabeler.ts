@@ -17,7 +17,8 @@ rt.type(7617, "/obj/item/weapon/hand_labeler", "/obj/item/weapon", {
 
 // handlabeler.dm:12
 rt.def("/obj/item/weapon/hand_labeler/proc/suicide_act", function suicide_act(f: Frame, user: Value) {
-	let A: Value = null, their_card: Value = null;
+	let A: Value = null;
+	let their_card: Value = null;
 	user.visible_message(`<span class='suicide'>${user} is pointing ${this} at ${user.p_them()}self. ${user.p_theyre(1)} going to label ${user.p_them()}self as a suicide!</span>`);
 	this.labels_left = max(this.labels_left - 1, 0);
 	let old_real_name: Value = user.real_name;

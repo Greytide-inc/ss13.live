@@ -17,8 +17,25 @@ rt.def("/obj/machinery/computer/security/verb/station_map", function* station_ma
 
 // overview.dm:17
 rt.def("/obj/machinery/computer/security/proc/drawmap", function* drawmap(f: Frame, user: Value) {
-	let wy: Value = null, _T: Value = null, colour: Value = null, sense: Value = null, environment: Value = null, turf_total: Value = null, t1: Value = null, AM: Value = null, A: Value = null, red: Value = null, green: Value = null, blue: Value = null, ix: Value = null, iy: Value = null, rx: Value = null, ry: Value = null, I: Value = null, H: Value = null, I_8: Value = null;
-	let $e: any;
+	let wy: Value = null;
+	let _T: Value = null;
+	let colour: Value = null;
+	let sense: Value = null;
+	let environment: Value = null;
+	let turf_total: Value = null;
+	let t1: Value = null;
+	let AM: Value = null;
+	let A: Value = null;
+	let red: Value = null;
+	let green: Value = null;
+	let blue: Value = null;
+	let ix: Value = null;
+	let iy: Value = null;
+	let rx: Value = null;
+	let ry: Value = null;
+	let I: Value = null;
+	let H: Value = null;
+	let I_8: Value = null;
 	let icx: Value = round(rt.world().maxx / 16) + 1;
 	let icy: Value = round(rt.world().maxy / 16) + 1;
 	let xoff: Value = round(icx * 16 - rt.world().maxx - 2);
@@ -123,7 +140,8 @@ rt.def("/obj/machinery/computer/security/proc/drawmap", function* drawmap(f: Fra
 
 // overview.dm:319
 rt.def("/obj/machinery/computer/security/proc/close", function close(f: Frame, user: Value) {
-	let using: Value = null, seccomp: Value = null;
+	let using: Value = null;
+	let seccomp: Value = null;
 	rt.spawnTail(f, 20, "/obj/machinery/computer/security/proc/close: spawn at game/machinery/overview.dm:319", user, using, seccomp);
 	return f.dot;
 });

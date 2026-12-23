@@ -64,7 +64,8 @@ rt.type(10160, "/obj/item/golem_shell", "/obj/item", {
 
 // lavaland_ruin_code.dm:51
 rt.def("/obj/item/golem_shell/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let species: Value = null, O: Value = null;
+	let species: Value = null;
+	let O: Value = null;
 	yield* parent_proc();
 	if (!rt.istype(I, T("/obj/item/stack"))) return f.dot;
 	if (rt.istype((O = I), T("/obj/item/stack/sheet/metal"))) {

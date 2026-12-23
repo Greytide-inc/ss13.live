@@ -54,7 +54,11 @@ rt.def("/obj/item/weapon/circuitboard/machine/sleeper/proc/<init>", function _in
 
 // Sleeper.dm:49
 rt.def("/obj/machinery/sleeper/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let E: Value = null, B: Value = null, I: Value = null, M: Value = null, i: Value = null;
+	let E: Value = null;
+	let B: Value = null;
+	let I: Value = null;
+	let M: Value = null;
+	let i: Value = null;
 	let $e: any;
 	for (B of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		E += B.rating;
@@ -168,11 +172,12 @@ rt.def("/obj/machinery/sleeper/proc/ui_interact", function* ui_interact(f: Frame
 
 // Sleeper.dm:122
 rt.def("/obj/machinery/sleeper/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, chem: Value = null, R: Value = null, mob_occupant: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let chem: Value = null;
+	let R: Value = null;
+	let mob_occupant: Value = null;
 	let $0: any = (data = list());
-	let $1: any = "occupied";
-	rt.setAt($0, $1, this.occupant ? 1 : 0);
+	rt.setAt($0, "occupied", this.occupant ? 1 : 0);
 	rt.setAt(data, "open", this.state_open);
 	rt.setAt(data, "chems", list());
 	for (chem of each(this.available_chems)) {

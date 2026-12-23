@@ -17,7 +17,9 @@ rt.type(10562, "/obj/machinery/atmospherics/components/binary/circulator", "/obj
 
 // circulator.dm:24
 rt.def("/obj/machinery/atmospherics/components/binary/circulator/proc/return_transfer_air", function* return_transfer_air(f: Frame) {
-	let pressure_delta: Value = null, transfer_moles: Value = null, removed: Value = null;
+	let pressure_delta: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
 	let air1: Value = rt.index(this.airs, 1);
 	let air2: Value = rt.index(this.airs, 2);
 	let output_starting_pressure: Value = air1.return_pressure();

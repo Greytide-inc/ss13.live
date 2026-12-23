@@ -6,8 +6,8 @@ const { T, fmt } = rt;
 
 // pray.dm:6
 rt.def("/mob/verb/pray", function pray(f: Frame, msg: Value) {
-	let deity: Value = null, C: Value = null;
-	let $3: any, $e: any;
+	let deity: Value = null;
+	let C: Value = null;
 	if (GLOB.say_disabled) {
 		to_chat(f.usr, "<span class='danger'>Speech is currently admin-disabled.</span>");
 		return f.dot;
@@ -41,15 +41,8 @@ rt.def("/mob/verb/pray", function pray(f: Frame, msg: Value) {
 		prayer_type = "CULTIST PRAYER";
 		deity = "Nar-Sie";
 	}
-	let $0: any = bicon(cross);
-	let $1: any = font_color;
-	let $2: any = prayer_type;
-	if (deity) {
-		$3 = ` (to ${deity})`;
-	} else {
-		$3 = "";
-	}
-	msg = `<span class='adminnotice'>${$0}<b><font color=${$1}>${$2}${$3}: </font>${`${key_name_admin(this)} ${`${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [this])} ${fmt("(<a href='?_src_=holder;adminplayeropts=＃'>PP</a>)", [this])} ${fmt("(<a href='?_src_=vars;Vars=＃'>VV</a>)", [this])} ${fmt("(<a href='?_src_=holder;subtlemessage=＃'>SM</a>)", [this])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this])} ${fmt("(<a href='?_src_=holder;traitor=＃'>TP</a>)", [this])} ${fmt("(<a href='?_src_=holder;individuallog=＃'>LOGS</a>)", [this])} ${fmt("(<a href='?_src_=holder;adminsmite=＃'>SMITE</a>)", [this])}`}`} ${fmt("(<a href='?_src_=holder;adminspawncookie=＃'>SC</a>)", [this])}:</b> ${msg}</span>`;
+	let icon_html: any = bicon(cross);
+	msg = `<span class='adminnotice'>${icon_html}<b><font color=${font_color}>${prayer_type}${deity ? ` (to ${deity})` : ""}: </font>${`${key_name_admin(this)} ${`${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [this])} ${fmt("(<a href='?_src_=holder;adminplayeropts=＃'>PP</a>)", [this])} ${fmt("(<a href='?_src_=vars;Vars=＃'>VV</a>)", [this])} ${fmt("(<a href='?_src_=holder;subtlemessage=＃'>SM</a>)", [this])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [this])} ${fmt("(<a href='?_src_=holder;traitor=＃'>TP</a>)", [this])} ${fmt("(<a href='?_src_=holder;individuallog=＃'>LOGS</a>)", [this])} ${fmt("(<a href='?_src_=holder;adminsmite=＃'>SMITE</a>)", [this])}`}`} ${fmt("(<a href='?_src_=holder;adminspawncookie=＃'>SC</a>)", [this])}:</b> ${msg}</span>`;
 	for (C of each(GLOB.admins, T("/client"))) {
 		if (rt.bitAnd(C.prefs.chat_toggles, 16)) {
 			to_chat(C, msg);

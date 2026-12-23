@@ -74,7 +74,8 @@ rt.def("/obj/machinery/clonepod/proc/Destroy", function* Destroy(f: Frame) {
 
 // cloning.dm:77
 rt.def("/obj/machinery/clonepod/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let S: Value = null, _P: Value = null;
+	let S: Value = null;
+	let _P: Value = null;
 	this.speed_coeff = 0;
 	this.efficiency = 0;
 	for (S of each(this.component_parts, T("/obj/item/weapon/stock_parts/scanning_module"))) {
@@ -130,23 +131,15 @@ rt.def("/obj/item/weapon/disk/data/proc/New", function* New(f: Frame) {
 
 // cloning.dm:112
 rt.def("/obj/item/weapon/disk/data/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $1: any;
 	this.read_only = (!this.read_only ? 1 : 0);
-	let $0: any = user;
-	if (this.read_only) {
-		$1 = "protected";
-	} else {
-		$1 = "unprotected";
-	}
-	to_chat($0, `<span class='notice'>You flip the write-protect tab to ${$1}.</span>`);
+	to_chat(user, `<span class='notice'>You flip the write-protect tab to ${this.read_only ? "protected" : "unprotected"}.</span>`);
 	return f.dot;
 });
 
 // cloning.dm:116
 rt.def("/obj/item/weapon/disk/data/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `The write-protect tab is set to ${this.read_only ? "protected" : "unprotected"}.`);
+	to_chat(user, `The write-protect tab is set to ${this.read_only ? "protected" : "unprotected"}.`);
 	return f.dot;
 }, false);
 
@@ -187,7 +180,10 @@ rt.def("/obj/machinery/clonepod/proc/attack_ai", function attack_ai(f: Frame, us
 
 // cloning.dm:153
 rt.def("/obj/machinery/clonepod/proc/growclone", function* growclone(f: Frame, ckey: Value, clonename: Value, ui: Value, se: Value, mindref: Value, mrace: Value, features: Value, factions: Value) {
-	let G: Value = null, B: Value = null, unclean_mutations: Value = null, M: Value = null;
+	let G: Value = null;
+	let B: Value = null;
+	let unclean_mutations: Value = null;
+	let M: Value = null;
 	if (this.panel_open) {
 		return 0;
 	}
@@ -265,7 +261,15 @@ rt.def("/obj/machinery/clonepod/proc/growclone", function* growclone(f: Frame, c
 
 // cloning.dm:231
 rt.def("/obj/machinery/clonepod/proc/process", function* process(f: Frame) {
-	let progress: Value = null, milestone: Value = null, installed: Value = null, I: Value = null, O: Value = null, BP: Value = null, i: Value = null, O_2: Value = null, BP_2: Value = null;
+	let progress: Value = null;
+	let milestone: Value = null;
+	let installed: Value = null;
+	let I: Value = null;
+	let O: Value = null;
+	let BP: Value = null;
+	let i: Value = null;
+	let O_2: Value = null;
+	let BP_2: Value = null;
 	let mob_occupant: Value = this.occupant;
 	if (!this.is_operational()) {
 		if (mob_occupant) {
@@ -319,7 +323,8 @@ rt.def("/obj/machinery/clonepod/proc/process", function* process(f: Frame) {
 
 // cloning.dm:297
 rt.def("/obj/machinery/clonepod/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _P: Value = null, comp: Value = null;
+	let _P: Value = null;
+	let comp: Value = null;
 	if (!(this.occupant || this.mess)) {
 		if (this.default_deconstruction_screwdriver(user, `${this.icon_state}_maintenance`, `${rt.initial(f, this, "icon_state")}`, W)) {
 			return f.dot;
@@ -517,7 +522,11 @@ rt.def("/obj/machinery/clonepod/proc/deconstruct", function* deconstruct(f: Fram
 
 // cloning.dm:444
 rt.def("/obj/machinery/clonepod/proc/maim_clone", function* maim_clone(f: Frame, H: Value) {
-	let fl: Value = null, zone: Value = null, BP: Value = null, o: Value = null, organ: Value = null;
+	let fl: Value = null;
+	let zone: Value = null;
+	let BP: Value = null;
+	let o: Value = null;
+	let organ: Value = null;
 	if (!this.unattached_flesh) {
 		this.unattached_flesh = list();
 	} else {

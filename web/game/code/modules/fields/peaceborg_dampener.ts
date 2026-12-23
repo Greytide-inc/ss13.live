@@ -36,7 +36,9 @@ rt.def("/datum/proximity_monitor/advanced/peaceborg_dampener/proc/Destroy", func
 
 // peaceborg_dampener.dm:34
 rt.def("/datum/proximity_monitor/advanced/peaceborg_dampener/proc/process", function* process(f: Frame) {
-	let _P: Value = null, R: Value = null, L: Value = null;
+	let _P: Value = null;
+	let R: Value = null;
+	let L: Value = null;
 	if (!rt.istype(this.projector, T("/obj/item/borg/projectile_dampen"))) {
 		yield* qdel(this);
 	}

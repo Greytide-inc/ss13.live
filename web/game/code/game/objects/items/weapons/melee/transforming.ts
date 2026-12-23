@@ -69,19 +69,9 @@ rt.def("/obj/item/weapon/melee/transforming/proc/transform_weapon", function* tr
 
 // transforming.dm:51
 rt.def("/obj/item/weapon/melee/transforming/proc/transform_messages", function transform_messages(f: Frame, user: Value, supress_message_text: Value) {
-	let $1: any, $2: any;
-	let $0: any = user;
-	playsound($0, this.active ? rt.rsc("sound/weapons/saberon.ogg") : rt.rsc("sound/weapons/saberoff.ogg"), 35, 1);
+	playsound(user, this.active ? rt.rsc("sound/weapons/saberon.ogg") : rt.rsc("sound/weapons/saberoff.ogg"), 35, 1);
 	if (supress_message_text) return f.dot;
-	$0 = user;
-	$1 = this;
-	if (this.active) {
-
-		$2 = "is now active";
-	} else {
-		$2 = "can now be concealed";
-	}
-	to_chat($0, `<span class='notice'>${$1} ${$2}.</span>`);
+	to_chat(user, `<span class='notice'>${this} ${this.active ? "is now active" : "can now be concealed"}.</span>`);
 	return f.dot;
 });
 

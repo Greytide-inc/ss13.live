@@ -56,7 +56,12 @@ rt.def("/obj/item/proc/get_volume_by_throwforce_and_or_w_class", function get_vo
 
 // living_defense.dm:65
 rt.def("/mob/living/proc/hitby", function* hitby(f: Frame) {
-	let I: Value = null, zone: Value = null, dtype: Value = null, volume: Value = null, W: Value = null, armor: Value = null;
+	let I: Value = null;
+	let zone: Value = null;
+	let dtype: Value = null;
+	let volume: Value = null;
+	let W: Value = null;
+	let armor: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 1;
 	}
@@ -159,7 +164,8 @@ rt.def("/mob/living/proc/grabbedby", function* grabbedby(f: Frame, user: Value, 
 
 // living_defense.dm:144
 rt.def("/mob/living/proc/grippedby", function* grippedby(f: Frame, user: Value) {
-	let old_grab_state: Value = null, grab_upgrade_time: Value = null;
+	let old_grab_state: Value = null;
+	let grab_upgrade_time: Value = null;
 	if (!(user.grab_state < 3)) return f.dot;
 	user.changeNext_move(10);
 	playsound(this.loc, rt.rsc("sound/weapons/thudswoosh.ogg"), 50, 1, -1);

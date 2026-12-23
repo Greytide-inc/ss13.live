@@ -28,7 +28,8 @@ rt.def("/datum/controller/subsystem/parallax/proc/New", function* New(f: Frame) 
 
 // parallax.dm:10
 rt.def("/datum/controller/subsystem/parallax/proc/fire", function fire(f: Frame, resumed: Value) {
-	let C: Value = null, A: Value = null;
+	let C: Value = null;
+	let A: Value = null;
 	let $0: any;
 	resumed ??= 0;
 	if (!resumed) {

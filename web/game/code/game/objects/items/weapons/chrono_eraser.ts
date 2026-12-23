@@ -160,7 +160,8 @@ rt.def("/obj/item/weapon/gun/energy/chrono_gun/proc/field_disconnect", function 
 
 // chrono_eraser.dm:107
 rt.def("/obj/item/weapon/gun/energy/chrono_gun/proc/field_check", function field_check(f: Frame, F: Value) {
-	let currentpos: Value = null, user: Value = null;
+	let currentpos: Value = null;
+	let user: Value = null;
 	if (!F) return f.dot;
 	if (this.field == F) {
 		currentpos = rt.getStep(f, this, 0);
@@ -223,7 +224,11 @@ rt.type(11951, "/obj/effect/chrono_field", "/obj/effect", {
 
 // chrono_eraser.dm:163
 rt.def("/obj/effect/chrono_field/proc/New", function New(f: Frame, loc: Value, target: Value, G: Value) {
-	let mob_snapshot: Value = null, cached_icon: Value = null, i: Value = null, removing_frame: Value = null, mob_icon: Value = null;
+	let mob_snapshot: Value = null;
+	let cached_icon: Value = null;
+	let i: Value = null;
+	let removing_frame: Value = null;
+	let mob_icon: Value = null;
 	if (target && rt.istype(target, T("/mob/living")) && G) {
 		target.loc = this;
 		this.captured = target;
@@ -267,7 +272,8 @@ rt.def("/obj/effect/chrono_field/proc/update_icon", function update_icon(f: Fram
 
 // chrono_eraser.dm:197
 rt.def("/obj/effect/chrono_field/proc/process", function* process(f: Frame) {
-	let AM: Value = null, ghost: Value = null;
+	let AM: Value = null;
+	let ghost: Value = null;
 	if (this.captured) {
 		if (this.tickstokill > rt.initial(f, this, "tickstokill")) {
 			for (AM of each(this.contents, T("/atom/movable"))) {
@@ -312,7 +318,8 @@ rt.def("/obj/effect/chrono_field/proc/process", function* process(f: Frame) {
 
 // chrono_eraser.dm:228
 rt.def("/obj/effect/chrono_field/proc/bullet_act", function bullet_act(f: Frame, _P: Value) {
-	let beam: Value = null, Pgun: Value = null;
+	let beam: Value = null;
+	let Pgun: Value = null;
 	if (rt.istype(_P, T("/obj/item/projectile/energy/chrono_beam"))) {
 		beam = _P;
 		if ((Pgun = beam.gun) && rt.istype(Pgun, T("/obj/item/weapon/gun/energy/chrono_gun"))) {

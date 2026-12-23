@@ -245,7 +245,8 @@ rt.def("/datum/wires/proc/get_status", function get_status(f: Frame) {
 
 // wires.dm:185
 rt.def("/datum/wires/proc/interact", function* interact(f: Frame, user: Value) {
-	let A: Value = null, I: Value = null;
+	let A: Value = null;
+	let I: Value = null;
 	if (!(yield* this.interactable(user))) {
 		return f.dot;
 	}
@@ -279,20 +280,16 @@ rt.def("/datum/wires/proc/ui_interact", function* ui_interact(f: Frame, user: Va
 // wires.dm:209
 rt.def("/datum/wires/proc/ui_data", function ui_data(f: Frame, user: Value) {
 	let color: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $e: any;
+	let $4: any;
 	let data: Value = list();
 	let payload: Value = list();
 	for (color of each(this.colors)) {
-		$0 = payload;
-		$1 = "color";
-		$2 = color;
-		$3 = "wire";
 		if (IsAdminGhost(user) || user.is_holding_item_of_type(T("/obj/item/device/multitool/abductor"))) {
 			$4 = this.get_wire(color);
 		} else {
 			$4 = null;
 		}
-		$0.Add(list(rt.alist(f, [$1, $2, $3, $4, "cut", this.is_color_cut(color), "attached", this.is_attached(color)])));
+		payload.Add(list(rt.alist(f, ["color", color, "wire", $4, "cut", this.is_color_cut(color), "attached", this.is_attached(color)])));
 	}
 	rt.setAt(data, "wires", payload);
 	rt.setAt(data, "status", this.get_status());
@@ -301,7 +298,8 @@ rt.def("/datum/wires/proc/ui_data", function ui_data(f: Frame, user: Value) {
 
 // wires.dm:223
 rt.def("/datum/wires/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let O: Value = null, A: Value = null;
+	let O: Value = null;
+	let A: Value = null;
 	if ((yield* parent_proc()) || !(yield* this.interactable(f.usr))) {
 		return f.dot;
 	}

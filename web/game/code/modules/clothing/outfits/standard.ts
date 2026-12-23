@@ -101,7 +101,8 @@ rt.type(671, "/datum/outfit/psycho", "/datum/outfit", {
 
 // standard.dm:136
 rt.def("/datum/outfit/psycho/proc/post_equip", function* post_equip(f: Frame, H: Value) {
-	let carried_item: Value = null, I: Value = null;
+	let carried_item: Value = null;
+	let I: Value = null;
 	for (carried_item of each(H.get_equipped_items(), T("/obj/item"))) {
 		yield* carried_item.add_mob_blood(H);
 	}
@@ -127,7 +128,11 @@ rt.type(672, "/datum/outfit/assassin", "/datum/outfit", {
 
 // standard.dm:157
 rt.def("/datum/outfit/assassin/proc/post_equip", function* post_equip(f: Frame, H: Value, visualsOnly: Value) {
-	let U: Value = null, briefcase_item: Value = null, i: Value = null, pda: Value = null, W: Value = null;
+	let U: Value = null;
+	let briefcase_item: Value = null;
+	let i: Value = null;
+	let pda: Value = null;
+	let W: Value = null;
 	let $e: any;
 	visualsOnly ??= 0;
 	yield* (U = H.w_uniform).attach_accessory((yield* new_(T("/obj/item/clothing/accessory/waistcoat"), H)));
@@ -209,7 +214,8 @@ rt.type(674, "/datum/outfit/spec_ops", "/datum/outfit", {
 
 // standard.dm:234
 rt.def("/datum/outfit/spec_ops/proc/post_equip", function post_equip(f: Frame, H: Value, visualsOnly: Value) {
-	let W: Value = null, R: Value = null;
+	let W: Value = null;
+	let R: Value = null;
 	visualsOnly ??= 0;
 	if (visualsOnly) {
 		return f.dot;
@@ -329,7 +335,9 @@ rt.def("/datum/outfit/death_commando/proc/<init>", function _init_(f: Frame) {
 
 // standard.dm:367
 rt.def("/datum/outfit/death_commando/proc/post_equip", function* post_equip(f: Frame, H: Value, visualsOnly: Value) {
-	let R: Value = null, L: Value = null, W: Value = null;
+	let R: Value = null;
+	let L: Value = null;
+	let W: Value = null;
 	visualsOnly ??= 0;
 	if (visualsOnly) {
 		return f.dot;

@@ -22,7 +22,8 @@ rt.def("/datum/export/tech/proc/<init>", function _init_(f: Frame) {
 
 // research.dm:9
 rt.def("/datum/export/tech/proc/get_cost", function get_cost(f: Frame, O: Value) {
-	let V: Value = null, tech: Value = null;
+	let V: Value = null;
+	let tech: Value = null;
 	let D: Value = O;
 	let cost: Value = 0;
 	for (V of each(D.tech_stored)) {
@@ -36,7 +37,8 @@ rt.def("/datum/export/tech/proc/get_cost", function get_cost(f: Frame, O: Value)
 
 // research.dm:19
 rt.def("/datum/export/tech/proc/sell_object", function sell_object(f: Frame, O: Value) {
-	let V: Value = null, tech: Value = null;
+	let V: Value = null;
+	let tech: Value = null;
 	parent_proc();
 	let D: Value = O;
 	for (V of each(D.tech_stored)) {

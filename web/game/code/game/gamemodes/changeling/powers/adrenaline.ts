@@ -16,8 +16,7 @@ rt.type(11224, "/obj/effect/proc_holder/changeling/adrenaline", "/obj/effect/pro
 
 // adrenaline.dm:12
 rt.def("/obj/effect/proc_holder/changeling/adrenaline/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>Energy rushes through us.${user.lying ? " We arise." : ""}</span>`);
+	to_chat(user, `<span class='notice'>Energy rushes through us.${user.lying ? " We arise." : ""}</span>`);
 	yield* user.SetSleeping(0);
 	yield* user.SetUnconscious(0);
 	yield* user.SetStun(0);

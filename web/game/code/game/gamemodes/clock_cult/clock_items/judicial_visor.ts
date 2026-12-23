@@ -164,8 +164,10 @@ rt.def("/obj/effect/proc_holder/judicial_visor/proc/toggle", function* toggle(f:
 
 // judicial_visor.dm:116
 rt.def("/obj/effect/proc_holder/judicial_visor/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let _T: Value = null, V: Value = null, targetturf: Value = null;
-	let $0: any, $1: any, $e: any;
+	let _T: Value = null;
+	let V: Value = null;
+	let targetturf: Value = null;
+	let callback: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -185,13 +187,8 @@ rt.def("/obj/effect/proc_holder/judicial_visor/proc/InterceptClickOn", function*
 			}
 			V.recharging = 1;
 			yield* V.update_status();
-			$0 = (yield* new_(T("/datum/callback"), V, P("/obj/item/clothing/glasses/judicial_visor/proc/recharge_visor"), this.ranged_ability_user));
-			if (GLOB.ratvar_awakens) {
-				$1 = this.visor.recharge_cooldown * 0.1;
-			} else {
-				$1 = this.visor.recharge_cooldown;
-			}
-			yield* addtimer($0, $1 * 2);
+			callback = (yield* new_(T("/datum/callback"), V, P("/obj/item/clothing/glasses/judicial_visor/proc/recharge_visor"), this.ranged_ability_user));
+			yield* addtimer(callback, (GLOB.ratvar_awakens ? (this.visor.recharge_cooldown * 0.1) : this.visor.recharge_cooldown) * 2);
 		}
 		yield* clockwork_say(this.ranged_ability_user, text2ratvar("Kneel, heathens!"));
 		this.ranged_ability_user.visible_message(`<span class='warning'>${this.ranged_ability_user}'s judicial visor fires a stream of energy at ${target}, creating a strange mark!</span>`, `<span class='heavy_brass'>You direct ${this.visor}'s power to ${target}. You must wait for some time before doing this again.</span>`);
@@ -199,13 +196,8 @@ rt.def("/obj/effect/proc_holder/judicial_visor/proc/InterceptClickOn", function*
 		add_logs(this.ranged_ability_user, targetturf, "created a judicial marker");
 		yield* this.ranged_ability_user.update_action_buttons_icon();
 		this.ranged_ability_user.update_inv_glasses();
-		$0 = (yield* new_(T("/datum/callback"), this.visor, P("/obj/item/clothing/glasses/judicial_visor/proc/recharge_visor"), this.ranged_ability_user));
-		if (GLOB.ratvar_awakens) {
-			$1 = this.visor.recharge_cooldown * 0.1;
-		} else {
-			$1 = this.visor.recharge_cooldown;
-		}
-		yield* addtimer($0, $1);
+		callback = (yield* new_(T("/datum/callback"), this.visor, P("/obj/item/clothing/glasses/judicial_visor/proc/recharge_visor"), this.ranged_ability_user));
+		yield* addtimer(callback, GLOB.ratvar_awakens ? (this.visor.recharge_cooldown * 0.1) : this.visor.recharge_cooldown);
 		yield* this.remove_ranged_ability();
 		return 1;
 	}
@@ -234,8 +226,9 @@ rt.def("/obj/effect/clockwork/judicial_marker/proc/Initialize", function Initial
 
 // judicial_visor.dm:166
 rt.def("/obj/effect/clockwork/judicial_marker/proc/judicialblast", function* judicialblast(f: Frame) {
-	let L: Value = null, I: Value = null, C: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let L: Value = null;
+	let I: Value = null;
+	let C: Value = null;
 	playsound(this, rt.rsc("sound/magic/magic_missile.ogg"), 50, 1, 1, 1);
 	flick("judicial_marker", this);
 	yield* sleep(16);
@@ -256,14 +249,7 @@ rt.def("/obj/effect/clockwork/judicial_marker/proc/judicialblast", function* jud
 			continue;
 		}
 		if (!iscultist(L)) {
-			$0 = L;
-			$1 = `<span class='warning'>${L} is struck by a judicial explosion!</span>`;
-			if (!rt.istype(L, T("/mob/living/silicon"))) {
-				$2 = "An unseen force slams you into the ground!";
-			} else {
-				$2 = "ERROR: Motor servos disabled by external source!";
-			}
-			$0.visible_message($1, `<span class='userdanger'>${$2}</span>`);
+			L.visible_message(`<span class='warning'>${L} is struck by a judicial explosion!</span>`, `<span class='userdanger'>${(!rt.istype(L, T("/mob/living/silicon"))) ? "An unseen force slams you into the ground!" : "ERROR: Motor servos disabled by external source!"}</span>`);
 			yield* L.Knockdown(160);
 		} else {
 			L.visible_message(`<span class='warning'>${L} is struck by a judicial explosion!</span>`, "<span class='heavy_brass'>\"Keep an eye out, filth.\"</span>\n<span class='userdanger'>A burst of heat crushes you against the ground!</span>");
@@ -278,13 +264,7 @@ rt.def("/obj/effect/clockwork/judicial_marker/proc/judicialblast", function* jud
 		yield* L.adjustBruteLoss(10);
 		add_logs(this.user, L, "struck with a judicial blast");
 	}
-	$0 = this.user;
-	if (targetsjudged) {
-		$1 = `Successfully judged <span class='neovgre'>${targetsjudged}</span>`;
-	} else {
-		$1 = "Judged no";
-	}
-	to_chat($0, `<span class='brass'><b>${$1} heretic${targetsjudged == 1 ? "" : "s"}.</b></span>`);
+	to_chat(this.user, `<span class='brass'><b>${targetsjudged ? `Successfully judged <span class='neovgre'>${targetsjudged}</span>` : "Judged no"} heretic${targetsjudged == 1 ? "" : "s"}.</b></span>`);
 	yield* sleep(3);
 	yield* qdel(this);
 	return f.dot;

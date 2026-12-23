@@ -98,9 +98,7 @@ rt.def("/obj/machinery/portable_atmospherics/scrubber/proc/ui_interact", functio
 rt.def("/obj/machinery/portable_atmospherics/scrubber/proc/ui_data", function ui_data(f: Frame) {
 	let data: Value = null;
 	rt.setAt((data = list()), "on", this.on);
-	let $0: any = data;
-	let $1: any = "connected";
-	rt.setAt($0, $1, this.connected_port ? 1 : 0);
+	rt.setAt(data, "connected", this.connected_port ? 1 : 0);
 	rt.setAt(data, "pressure", round(this.air_contents.return_pressure() ? this.air_contents.return_pressure() : 0));
 	if (this.holding) {
 		rt.setAt(data, "holding", list());
@@ -149,7 +147,6 @@ rt.def("/obj/machinery/portable_atmospherics/scrubber/huge/proc/update_icon", fu
 // scrubber.dm:117
 rt.def("/obj/machinery/portable_atmospherics/scrubber/huge/proc/process_atmos", function* process_atmos(f: Frame) {
 	let AT: Value = null;
-	let $e: any;
 	if (!this.anchored && !this.movable || !this.is_operational()) {
 		this.on = 0;
 		yield* this.update_icon();

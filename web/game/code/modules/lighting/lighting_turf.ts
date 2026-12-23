@@ -6,7 +6,8 @@ const { T } = rt;
 
 // lighting_turf.dm:16
 rt.def("/turf/proc/reconsider_lights", function reconsider_lights(f: Frame) {
-	let L: Value = null, thing: Value = null;
+	let L: Value = null;
+	let thing: Value = null;
 	for (thing of each(this.affecting_lights)) {
 		(L = thing).vis_update();
 	}
@@ -15,7 +16,8 @@ rt.def("/turf/proc/reconsider_lights", function reconsider_lights(f: Frame) {
 
 // lighting_turf.dm:22
 rt.def("/turf/proc/lighting_clear_overlay", function* lighting_clear_overlay(f: Frame) {
-	let C: Value = null, thing: Value = null;
+	let C: Value = null;
+	let thing: Value = null;
 	if (this.lighting_object) {
 		yield* qdel(this.lighting_object, 1);
 	}
@@ -30,7 +32,10 @@ rt.def("/turf/proc/lighting_clear_overlay", function* lighting_clear_overlay(f: 
 
 // lighting_turf.dm:37
 rt.def("/turf/proc/lighting_build_overlay", function* lighting_build_overlay(f: Frame) {
-	let A: Value = null, thing: Value = null, C: Value = null, S: Value = null;
+	let A: Value = null;
+	let thing: Value = null;
+	let C: Value = null;
+	let S: Value = null;
 	if (this.lighting_object) {
 		return f.dot;
 	}
@@ -57,7 +62,8 @@ rt.def("/turf/proc/lighting_build_overlay", function* lighting_build_overlay(f: 
 
 // lighting_turf.dm:61
 rt.def("/turf/proc/get_lumcount", function get_lumcount(f: Frame, minlum: Value, maxlum: Value) {
-	let thing: Value = null, L: Value = null;
+	let thing: Value = null;
+	let L: Value = null;
 	minlum ??= 0;
 	maxlum ??= 1;
 	if (!this.lighting_object) {

@@ -18,7 +18,12 @@ rt.type(12276, "/obj/structure/closet/crate/secure/loot", "/obj/structure/closet
 
 // abandoned_crates.dm:15
 rt.def("/obj/structure/closet/crate/secure/loot/proc/New", function* New(f: Frame) {
-	let dig: Value = null, loot: Value = null, i_2: Value = null, newitem: Value = null, newcoin: Value = null, newitem_3: Value = null;
+	let dig: Value = null;
+	let loot: Value = null;
+	let i_2: Value = null;
+	let newitem: Value = null;
+	let newcoin: Value = null;
+	let newitem_3: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	let digits: Value = list("1", "2", "3", "4", "5", "6", "7", "8", "9", "0");
@@ -204,7 +209,11 @@ rt.def("/obj/structure/closet/crate/secure/loot/proc/New", function* New(f: Fram
 
 // abandoned_crates.dm:157
 rt.def("/obj/structure/closet/crate/secure/loot/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let input: Value = null, sanitised: Value = null, sanitycheck: Value = null, i: Value = null, j: Value = null;
+	let input: Value = null;
+	let sanitised: Value = null;
+	let sanitycheck: Value = null;
+	let i: Value = null;
+	let j: Value = null;
 	if (this.locked) {
 		to_chat(user, "<span class='notice'>The crate is locked with a Deca-code lock.</span>");
 		input = (yield* g.op(f, "Prompt", [2], ["", "Deca-Code Lock", `Enter ${this.codelen} digits. All digits must be unique.`, f.usr, null]));
@@ -260,7 +269,11 @@ rt.def("/obj/structure/closet/crate/secure/loot/proc/AltClick", function* AltCli
 
 // abandoned_crates.dm:191
 rt.def("/obj/structure/closet/crate/secure/loot/proc/attackby", function* attackby(f: Frame, W: Value, user: Value) {
-	let guess: Value = null, answer: Value = null, bulls: Value = null, cows: Value = null, i: Value = null;
+	let guess: Value = null;
+	let answer: Value = null;
+	let bulls: Value = null;
+	let cows: Value = null;
+	let i: Value = null;
 	if (this.locked) {
 		if (rt.istype(W, T("/obj/item/weapon/card/emag"))) {
 			yield* this.boom(user);

@@ -102,7 +102,8 @@ rt.def("/atom/proc/compile_overlays", function compile_overlays(f: Frame) {
 
 // overlays.dm:60
 rt.def("/proc/iconstate2appearance", function iconstate2appearance(f: Frame, icon: Value, iconstate: Value) {
-	let cached_icon: Value = null, cached_appearance: Value = null;
+	let cached_icon: Value = null;
+	let cached_appearance: Value = null;
 	let icon_states_cache: Value = GLOB.SSoverlays.overlay_icon_state_caches;
 	if (cached_icon = rt.index(icon_states_cache, icon)) {
 		if (cached_appearance = rt.index(cached_icon, `${iconstate}`)) {
@@ -133,7 +134,8 @@ rt.def("/proc/icon2appearance", function icon2appearance(f: Frame, icon: Value) 
 
 // overlays.dm:85
 rt.def("/atom/proc/build_appearance_list", function build_appearance_list(f: Frame, new_overlays: Value) {
-	let i: Value = null, cached_overlay: Value = null;
+	let i: Value = null;
+	let cached_overlay: Value = null;
 	let $e: any;
 	if (!rt.istype(new_overlays, T("/list"))) {
 		new_overlays = list(new_overlays);

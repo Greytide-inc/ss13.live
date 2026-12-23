@@ -88,13 +88,13 @@ rt.def("/obj/machinery/computer/monitor/proc/ui_interact", function* ui_interact
 
 // monitor.dm:61
 rt.def("/obj/machinery/computer/monitor/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, term: Value = null, A: Value = null, cell_charge: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let term: Value = null;
+	let A: Value = null;
+	let cell_charge: Value = null;
 	rt.setAt((data = list()), "stored", this.record_size);
 	rt.setAt(data, "interval", this.record_interval / 10);
-	let $0: any = data;
-	let $1: any = "attached";
-	rt.setAt($0, $1, this.attached ? 1 : 0);
+	rt.setAt(data, "attached", this.attached ? 1 : 0);
 	rt.setAt(data, "history", this.history);
 	rt.setAt(data, "areas", list());
 	if (this.attached) {

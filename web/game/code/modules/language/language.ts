@@ -7,9 +7,6 @@ const { P } = rt;
 rt.type(2775, "/datum/language", "/datum", {
 	name: "an unknown language",
 	desc: "A language.",
-	speech_verb: "says",
-	ask_verb: "asks",
-	exclaim_verb: "exclaims",
 	whisper_verb: "whispers",
 	signlang_verb: null,
 	key: null,
@@ -73,7 +70,11 @@ rt.def("/datum/language/proc/add_to_cache", function add_to_cache(f: Frame, inpu
 
 // language.dm:74
 rt.def("/datum/language/proc/scramble", function scramble(f: Frame, input: Value) {
-	let lookup: Value = null, next: Value = null, chance: Value = null, ending: Value = null, input_ending: Value = null;
+	let lookup: Value = null;
+	let next: Value = null;
+	let chance: Value = null;
+	let ending: Value = null;
+	let input_ending: Value = null;
 	if (!this.syllables || !rt.len(f, this.syllables)) {
 		return stars(input);
 	}

@@ -47,7 +47,8 @@ rt.def("/obj/mecha/proc/take_damage", function* take_damage(f: Frame) {
 
 // mecha_defense.dm:27
 rt.def("/obj/mecha/proc/run_obj_armor", function* run_obj_armor(f: Frame) {
-	let B: Value = null, facing_modifier: Value = null;
+	let B: Value = null;
+	let facing_modifier: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 0;
 	}
@@ -112,7 +113,8 @@ rt.def("/obj/mecha/proc/attack_alien", function* attack_alien(f: Frame, user: Va
 
 // mecha_defense.dm:73
 rt.def("/obj/mecha/proc/attack_animal", function* attack_animal(f: Frame, user: Value) {
-	let play_soundeffect: Value = null, animal_damage: Value = null;
+	let play_soundeffect: Value = null;
+	let animal_damage: Value = null;
 	this.log_message(`Attack by simple animal. Attacker - ${user}.`, 1);
 	if (!user.melee_damage_upper && !user.obj_damage) {
 		yield* user.emote("custom", { message: `${user.friendly} ${this}.` });
@@ -176,7 +178,10 @@ rt.def("/obj/mecha/proc/ex_act", function ex_act(f: Frame) {
 
 // mecha_defense.dm:123
 rt.def("/obj/mecha/proc/contents_explosion", function contents_explosion(f: Frame, severity: Value, target: Value) {
-	let X: Value = null, ME: Value = null, Y: Value = null, MT: Value = null;
+	let X: Value = null;
+	let ME: Value = null;
+	let Y: Value = null;
+	let MT: Value = null;
 	severity++;
 	for (X of each(this.equipment)) {
 		(ME = X).ex_act(severity, target);
@@ -219,7 +224,12 @@ rt.def("/obj/mecha/proc/temperature_expose", function* temperature_expose(f: Fra
 
 // mecha_defense.dm:153
 rt.def("/obj/mecha/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let E: Value = null, id_card: Value = null, pda: Value = null, CC: Value = null, C: Value = null, WT: Value = null;
+	let E: Value = null;
+	let id_card: Value = null;
+	let pda: Value = null;
+	let CC: Value = null;
+	let C: Value = null;
+	let WT: Value = null;
 	if (rt.istype(W, T("/obj/item/device/mmi"))) {
 		if (yield* this.mmi_move_inside(W, user)) {
 			to_chat(user, `${this}-${W} interface initialized successfully.`);

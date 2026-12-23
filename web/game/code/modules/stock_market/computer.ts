@@ -44,8 +44,16 @@ rt.def("/obj/machinery/computer/stockexchange/proc/attack_robot", function* atta
 
 // computer.dm:30
 rt.def("/obj/machinery/computer/stockexchange/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let S: Value = null, LR: Value = null, mystocks: Value = null, prod: Value = null, news: Value = null, LR_5: Value = null, lrt: Value = null, A: Value = null, E: Value = null, popup: Value = null;
-	let $1: any, $2: any, $e: any;
+	let S: Value = null;
+	let LR: Value = null;
+	let mystocks: Value = null;
+	let prod: Value = null;
+	let news: Value = null;
+	let LR_5: Value = null;
+	let lrt: Value = null;
+	let A: Value = null;
+	let E: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -59,8 +67,7 @@ rt.def("/obj/machinery/computer/stockexchange/proc/attack_hand", function* attac
 			rt.setAt(LR, this.logged_in, 0);
 		}
 	}
-	let $0: any = this;
-	dat += fmt("<b>View mode:</b> <a href='?src=＃;cycleview=1'>＀</a> ", [$0, this.vmode ? "Compact" : "Full"]);
+	dat += fmt("<b>View mode:</b> <a href='?src=＃;cycleview=1'>＀</a> ", [this, this.vmode ? "Compact" : "Full"]);
 	dat += fmt("<b>Stock Transaction Log:</b> <a href='?src=＃;show_logs=1'>Check</a><br>", [this]);
 	dat += "<i>This is a work in progress. Certain features may not be available.</i>";
 	dat += "<h3>Listed stocks</h3>";
@@ -71,14 +78,7 @@ rt.def("/obj/machinery/computer/stockexchange/proc/attack_hand", function* attac
 			if (this.logged_in && rt.isIn(f, this.logged_in, S.shareholders)) {
 				mystocks = rt.index(S.shareholders, this.logged_in);
 			}
-			$0 = S.name;
-			$1 = S.short_name;
-			if (S.bankrupt) {
-				$2 = " <b style='color:red'>BANKRUPT</b>";
-			} else {
-				$2 = null;
-			}
-			dat += `<hr /><div class='stock'><span class='company'>${$0}</span> <span class='s_company'>(${$1})</span>${$2}<br>`;
+			dat += `<hr /><div class='stock'><span class='company'>${S.name}</span> <span class='s_company'>(${S.short_name})</span>${S.bankrupt ? " <b style='color:red'>BANKRUPT</b>" : null}<br>`;
 			if (S.last_unification) {
 				dat += `<b>Unified shares</b> ${(rt.worldTime(f) - S.last_unification) / 600} minutes ago.<br>`;
 			}
@@ -115,15 +115,7 @@ rt.def("/obj/machinery/computer/stockexchange/proc/attack_hand", function* attac
 					}
 				}
 			}
-			$0 = this;
-			$1 = S;
-			if (news) {
-
-				$2 = " <span style='color:red'>(updated)</span>";
-			} else {
-				$2 = null;
-			}
-			dat += fmt("<a href='?src=＃;archive=＃'>View news archives</a>＀</div>", [$0, $1, $2]);
+			dat += fmt("<a href='?src=＃;archive=＃'>View news archives</a>＀</div>", [this, S, news ? " <span style='color:red'>(updated)</span>" : null]);
 		}
 	} else if (this.vmode == 1) {
 		dat += "<b>Actions:</b> + Buy, - Sell, (A)rchives, (H)istory<br><br>";
@@ -187,15 +179,7 @@ rt.def("/obj/machinery/computer/stockexchange/proc/attack_hand", function* attac
 			} else {
 				dat += fmt("<a href='?src=＃;buyshares=＃'>+</a> <a href='?src=＃;sellshares=＃'>-</a> ", [this, S, this, S]);
 			}
-			$0 = this;
-			$1 = S;
-			if (news) {
-
-				$2 = "updated";
-			} else {
-				$2 = "default";
-			}
-			dat += fmt("<a href='?src=＃;archive=＃' class='＀'>(A)</a> <a href='?src=＃;viewhistory=＃'>(H)</a></td>", [$0, $1, $2, this, S]);
+			dat += fmt("<a href='?src=＃;archive=＃' class='＀'>(A)</a> <a href='?src=＃;viewhistory=＃'>(H)</a></td>", [this, S, news ? "updated" : "default", this, S]);
 			dat += "</tr>";
 		}
 		dat += "</table>";
@@ -209,7 +193,9 @@ rt.def("/obj/machinery/computer/stockexchange/proc/attack_hand", function* attac
 
 // computer.dm:177
 rt.def("/obj/machinery/computer/stockexchange/proc/sell_some_shares", function* sell_some_shares(f: Frame, S: Value, user: Value) {
-	let li: Value = null, avail: Value = null, amt: Value = null;
+	let li: Value = null;
+	let avail: Value = null;
+	let amt: Value = null;
 	if (!user || !S) {
 		return f.dot;
 	}
@@ -249,7 +235,8 @@ rt.def("/obj/machinery/computer/stockexchange/proc/sell_some_shares", function* 
 
 // computer.dm:211
 rt.def("/obj/machinery/computer/stockexchange/proc/buy_some_shares", function* buy_some_shares(f: Frame, S: Value, user: Value) {
-	let li: Value = null, b: Value = null;
+	let li: Value = null;
+	let b: Value = null;
 	if (!user || !S) {
 		return f.dot;
 	}
@@ -301,7 +288,17 @@ rt.def("/obj/machinery/computer/stockexchange/proc/do_borrowing_deal", function*
 
 // computer.dm:253
 rt.def("/obj/machinery/computer/stockexchange/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let S: Value = null, dat: Value = null, D: Value = null, L: Value = null, popup: Value = null, LR: Value = null, dat_1: Value = null, p: Value = null, E: Value = null, A: Value = null, popup_3: Value = null;
+	let S: Value = null;
+	let dat: Value = null;
+	let D: Value = null;
+	let L: Value = null;
+	let popup: Value = null;
+	let LR: Value = null;
+	let dat_1: Value = null;
+	let p: Value = null;
+	let E: Value = null;
+	let A: Value = null;
+	let popup_3: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}

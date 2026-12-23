@@ -21,7 +21,8 @@ rt.type(10806, "/obj/machinery/mass_driver", "/obj/machinery", {
 
 // mass_driver.dm:17
 rt.def("/obj/machinery/mass_driver/proc/drive", function* drive(f: Frame, amount: Value) {
-	let O_limit: Value = null, O: Value = null;
+	let O_limit: Value = null;
+	let O: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}

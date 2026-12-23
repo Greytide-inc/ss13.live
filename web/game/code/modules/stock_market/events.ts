@@ -98,26 +98,29 @@ rt.def("/datum/stockEvent/bankruptcy/proc/New", function New(f: Frame, S: Value)
 
 // events.dm:82
 rt.def("/datum/stockEvent/bankruptcy/proc/transition", function* transition(f: Frame) {
-	let A: Value = null, X: Value = null, amt: Value = null, bailout: Value = null;
-	let $1: any, $e: any;
-	let $0: any = this.phase_id;
-	if ($0 === 0) {
+	let A: Value = null;
+	let X: Value = null;
+	let amt: Value = null;
+	let bailout: Value = null;
+	let $1: any;
+	let phase_id: any = this.phase_id;
+	if (phase_id === 0) {
 		this.next_phase = rt.worldTime(f) + rand(210, 420) * 7;
 		if (!(A = this.generateBankruptcyArticle()).opinion) {
-			$0 = rand(5);
+			phase_id = rand(5);
 			if (prob(50)) {
 				$1 = -1;
 			} else {
 				$1 = 1;
 			}
-			this.effect = $0 * $1;
+			this.effect = phase_id * $1;
 		} else {
 			if (prob(25)) {
-				$0 = -A.opinion * rand(8);
+				phase_id = -A.opinion * rand(8);
 			} else {
-				$0 = A.opinion * rand(4);
+				phase_id = A.opinion * rand(4);
 			}
-			this.effect = $0;
+			this.effect = phase_id;
 		}
 		this.company.addArticle(A);
 		this.company.affectPublicOpinion(rand(-6, -3));
@@ -125,7 +128,7 @@ rt.def("/datum/stockEvent/bankruptcy/proc/transition", function* transition(f: F
 		this.current_title = "Bailout pending due to bankruptcy";
 		this.current_desc = `The government prepared a press release, which will occur at spacetime ${this.spacetime(this.next_phase)}.`;
 		this.phase_id = 1;
-	} else if ($0 === 1) {
+	} else if (phase_id === 1) {
 		this.next_phase = rt.worldTime(f) + rand(210, 420) * 7;
 		this.finished = 1;
 		if (this.effect <= -5 && prob(10)) {
@@ -142,14 +145,7 @@ rt.def("/datum/stockEvent/bankruptcy/proc/transition", function* transition(f: F
 			yield* GLOB.stockExchange.generateStocks(1);
 		}
 		bailout = (((this.effect > 0 ? 1 : 0) && prob(80)) || ((this.effect < 0 ? 1 : 0) && prob(20)));
-		$0 = this.company.name;
-		if (bailout) {
-
-			$1 = "bailed out";
-		} else {
-			$1 = "on a painful rebound";
-		}
-		this.current_title = `${$0} ${$1}`;
+		this.current_title = `${this.company.name} ${bailout ? "bailed out" : "on a painful rebound"}`;
 		if (bailout) {
 			this.current_desc = "The company has been bailed out by the government. Investors are highly optimistic.";
 			this.company.affectPublicOpinion(rt.op(f, "Abs", [], [this.effect]) * 2);
@@ -164,7 +160,6 @@ rt.def("/datum/stockEvent/bankruptcy/proc/transition", function* transition(f: F
 
 // events.dm:122
 rt.def("/datum/stockEvent/bankruptcy/proc/generateBankruptcyArticle", function generateBankruptcyArticle(f: Frame) {
-	let $0: any;
 	let A: Value = new_(T("/datum/article"));
 	let bankrupt_reason: Value = list("investor pessimism", "failure of product lines", "economic recession", "overblown inflation", "overblown deflation", "collapsed pyramid schemes", "a Ponzi scheme", "economic terrorism", "extreme hedonism", "unfavourable economic climate", "rampant government corruption", "divine conspiracy", "some total bullshit", "volatile plans");
 	A.about = this.company;
@@ -173,12 +168,7 @@ rt.def("/datum/stockEvent/bankruptcy/proc/generateBankruptcyArticle", function g
 	if (prob(15)) {
 		A.opinion = rand(-1, 1);
 	}
-	if (this.company.current_trend > 0) {
-		$0 = "despite their positive trend";
-	} else {
-		$0 = "in line with their failing model";
-	}
-	let article: Value = `Another one might bite the dust: ${$0}, ${this.company.name} files for bankruptcy citing ${pick(bankrupt_reason)}. The president of %country% has been asked to bail the company out, `;
+	let article: Value = `Another one might bite the dust: ${(this.company.current_trend > 0) ? "despite their positive trend" : "in line with their failing model"}, ${this.company.name} files for bankruptcy citing ${pick(bankrupt_reason)}. The president of %country% has been asked to bail the company out, `;
 	if (!A.opinion) {
 		article += "but no answer has been given by the government to date. Our tip to stay safe is: %sell%";
 	} else if (A.opinion > 0) {
@@ -201,8 +191,11 @@ rt.type(4209, "/datum/stockEvent/arrest", "/datum/stockEvent", {
 
 // events.dm:152
 rt.def("/datum/stockEvent/arrest/proc/New", function New(f: Frame, S: Value) {
-	let mins: Value = null, offense: Value = null;
-	let $0: any, $1: any, $2: any;
+	let mins: Value = null;
+	let offense: Value = null;
+	let $0: any;
+	let $1: any;
+	let $2: any;
 	this.hidden = 1;
 	this.company = S;
 	this.next_phase = (mins = rand(7, 24.5)) * 600 * TIME_MULTIPLIER + rt.worldTime(f);
@@ -256,38 +249,33 @@ rt.def("/datum/stockEvent/arrest/proc/New", function New(f: Frame, S: Value) {
 // events.dm:181
 rt.def("/datum/stockEvent/arrest/proc/transition", function* transition(f: Frame) {
 	let A: Value = null;
-	let $0: any = this.phase_id;
-	if ($0 === 0) {
+	let phase_id: any = this.phase_id;
+	if (phase_id === 0) {
 		if (this.female) {
-			$0 = pick(GLOB.first_names_female);
+			phase_id = pick(GLOB.first_names_female);
 		} else {
-			$0 = pick(GLOB.first_names_male);
+			phase_id = pick(GLOB.first_names_male);
 		}
-		this.tname = `${$0} ${pick(GLOB.last_names)}`;
+		this.tname = `${phase_id} ${pick(GLOB.last_names)}`;
 		this.next_phase = rt.worldTime(f) + rand(210, 420) * 7;
 		if (!(A = this.generateArrestArticle()).opinion) {
-			$0 = rand(5);
-			this.effect = $0 * (prob(50) ? -1 : 1);
+			phase_id = rand(5);
+			this.effect = phase_id * (prob(50) ? -1 : 1);
 		} else {
 			if (prob(25)) {
-				$0 = -A.opinion * rand(5);
+				phase_id = -A.opinion * rand(5);
 			} else {
-				$0 = A.opinion * rand(3);
+				phase_id = A.opinion * rand(3);
 			}
-			this.effect = $0;
+			this.effect = phase_id;
 		}
 		this.company.addArticle(A);
 		this.company.affectPublicOpinion(rand(-3, -1));
 		this.hidden = 0;
 		this.current_title = `Trial of ${this.tname} (${this.position}) scheduled`;
-		if (this.female) {
-			$0 = "She";
-		} else {
-			$0 = "He";
-		}
-		this.current_desc = `${$0} has been charged with ${this.offenses}; the trial is scheduled to occur at spacetime ${this.spacetime(this.next_phase)}.`;
+		this.current_desc = `${this.female ? "She" : "He"} has been charged with ${this.offenses}; the trial is scheduled to occur at spacetime ${this.spacetime(this.next_phase)}.`;
 		this.phase_id = 1;
-	} else if ($0 === 1) {
+	} else if (phase_id === 1) {
 		this.next_phase = rt.worldTime(f) + rand(210, 420) * 7;
 		this.finished = 1;
 		this.current_title = `${this.tname} ${this.effect > 0 ? "acquitted" : "found guilty"}`;

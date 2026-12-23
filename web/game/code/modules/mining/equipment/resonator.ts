@@ -125,7 +125,9 @@ rt.def("/obj/effect/temp_visual/resonance/proc/check_pressure", function check_p
 
 // resonator.dm:98
 rt.def("/obj/effect/temp_visual/resonance/proc/burst", function* burst(f: Frame) {
-	let _T: Value = null, M: Value = null, L: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	yield* new_(T("/obj/effect/temp_visual/resonance_crush"), (_T = rt.getStep(f, this, 0)));
 	if (rt.istype(_T, T("/turf/closed/mineral"))) {
 		yield* (M = _T).gets_drilled(this.creator);

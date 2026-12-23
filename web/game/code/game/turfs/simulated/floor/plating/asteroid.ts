@@ -44,7 +44,13 @@ rt.def("/turf/open/floor/plating/asteroid/proc/ex_act", function* ex_act(f: Fram
 
 // asteroid.dm:41
 rt.def("/turf/open/floor/plating/asteroid/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let S: Value = null, _P: Value = null, _T: Value = null, O: Value = null, Z: Value = null, L: Value = null, F: Value = null;
+	let S: Value = null;
+	let _P: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
+	let Z: Value = null;
+	let L: Value = null;
+	let F: Value = null;
 	if (!W || !user) {
 		return 0;
 	}
@@ -223,7 +229,10 @@ rt.def("/turf/open/floor/plating/asteroid/airless/cave/proc/produce_tunnel_from_
 
 // asteroid.dm:219
 rt.def("/turf/open/floor/plating/asteroid/airless/cave/proc/make_tunnel", function* make_tunnel(f: Frame, dir: Value) {
-	let L: Value = null, edge_angle: Value = null, edge: Value = null, C: Value = null;
+	let L: Value = null;
+	let edge_angle: Value = null;
+	let edge: Value = null;
+	let C: Value = null;
 	let tunnel: Value = this;
 	let next_angle: Value = pick(45, -45);
 	let i: Value = 0;
@@ -265,7 +274,8 @@ rt.def("/turf/open/floor/plating/asteroid/airless/cave/proc/make_tunnel", functi
 
 // asteroid.dm:261
 rt.def("/turf/open/floor/plating/asteroid/airless/cave/proc/SpawnFloor", function* SpawnFloor(f: Frame, _T: Value) {
-	let S: Value = null, NT: Value = null;
+	let S: Value = null;
+	let NT: Value = null;
 	for (S of each(block(rt.locate(max(this.x - 1, 1), max(this.y - 1, 1), this.z), rt.locate(min(this.x + 1, rt.world().maxx), min(this.y + 1, rt.world().maxy), this.z)))) {
 		if (!(NT = S) || rt.istype(NT, T("/turf/open/space")) || rt.istype(NT.loc, T("/area/mine/explored")) || rt.istype(NT.loc, T("/area/lavaland/surface/outdoors/explored"))) {
 			this.sanity = 0;
@@ -287,7 +297,9 @@ rt.def("/turf/open/floor/plating/asteroid/airless/cave/proc/SpawnFloor", functio
 
 // asteroid.dm:274
 rt.def("/turf/open/floor/plating/asteroid/airless/cave/proc/SpawnMonster", function* SpawnMonster(f: Frame, _T: Value) {
-	let randumb: Value = null, maybe_boss: Value = null, H: Value = null;
+	let randumb: Value = null;
+	let maybe_boss: Value = null;
+	let H: Value = null;
 	if (prob(30)) {
 		if (rt.istype(this.loc, T("/area/mine/explored")) || !rt.istype(this.loc, T("/area/lavaland/surface/outdoors/unexplored"))) {
 			return f.dot;

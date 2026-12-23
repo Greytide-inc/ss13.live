@@ -6,8 +6,11 @@ const { g } = rt;
 
 // suicide.dm:5
 rt.def("/mob/living/carbon/human/verb/suicide", function* suicide(f: Frame) {
-	let held_item: Value = null, damagetype: Value = null, damage_mod: Value = null, _T: Value = null, suicide_message: Value = null;
-	let $e: any;
+	let held_item: Value = null;
+	let damagetype: Value = null;
+	let damage_mod: Value = null;
+	let _T: Value = null;
+	let suicide_message: Value = null;
 	if (!this.canSuicide()) {
 		return f.dot;
 	}
@@ -21,8 +24,8 @@ rt.def("/mob/living/carbon/human/verb/suicide", function* suicide(f: Frame) {
 	}
 	if (confirm != "Yes") return f.dot;
 	this.suiciding = 1;
-	let $0: any = key_name(this);
-	log_game(`${$0} (job: ${this.job ? `${this.job}` : "None"}) committed suicide at ${get_area(this)}.`);
+	let key_text: any = key_name(this);
+	log_game(`${key_text} (job: ${this.job ? `${this.job}` : "None"}) committed suicide at ${get_area(this)}.`);
 	if (held_item = this.get_active_held_item()) {
 		if (damagetype = (yield* held_item.suicide_act(this))) {
 			if (rt.bitAnd(damagetype, 16)) {
@@ -129,7 +132,8 @@ rt.def("/mob/living/silicon/robot/verb/suicide", function* suicide(f: Frame) {
 
 // suicide.dm:120
 rt.def("/mob/living/silicon/pai/verb/suicide", function* suicide(f: Frame) {
-	let answer: Value = null, _T: Value = null;
+	let answer: Value = null;
+	let _T: Value = null;
 	if ((answer = (yield* g.op(f, "Prompt", [0], [null, "No", "Suicide", "REALLY kill yourself? This action can't be undone.", list("Yes", "No")]))) == "Yes") {
 		(_T = rt.getStep(f, this.loc, 0)).visible_message(`<span class='notice'>${this} flashes a message across its screen, "Wiping core files. Please acquire a new personality to continue using pAI device functions."</span>`, null, `<span class='notice'>${this} bleeps electronically.</span>`);
 		yield* this.death(0);

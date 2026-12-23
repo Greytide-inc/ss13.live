@@ -41,7 +41,14 @@ rt.def("/obj/machinery/computer/aifixer/proc/attack_hand", function* attack_hand
 
 // aifixer.dm:28
 rt.def("/obj/machinery/computer/aifixer/proc/interact", function* interact(f: Frame, user: Value) {
-	let laws: Value = null, index: Value = null, law: Value = null, num: Value = null, number: Value = null, index_3: Value = null, law_4: Value = null, popup: Value = null;
+	let laws: Value = null;
+	let index: Value = null;
+	let law: Value = null;
+	let num: Value = null;
+	let number: Value = null;
+	let index_3: Value = null;
+	let law_4: Value = null;
+	let popup: Value = null;
 	let dat: Value = "";
 	if (this.occupier) {
 		dat += `<h3>Stored AI: ${this.occupier.name}</h3>`;

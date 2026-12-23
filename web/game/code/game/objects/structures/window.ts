@@ -10,7 +10,6 @@ rt.type(12207, "/obj/structure/window", "/obj/structure", {
 	reinf: 0,
 	heat_resistance: 800,
 	decon_speed: 30,
-	wtype: "glass",
 	fulltile: 0,
 	glass_type: rt.typePath("/obj/item/stack/sheet/glass"),
 	glass_amount: 1,
@@ -263,8 +262,8 @@ rt.def("/obj/structure/window/proc/attack_generic", function* attack_generic(f: 
 
 // window.dm:174
 rt.def("/obj/structure/window/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WT: Value = null, G: Value = null;
-	let $0: any, $1: any;
+	let WT: Value = null;
+	let G: Value = null;
 	if (!(yield* this.can_be_reached(user))) {
 		return 1;
 	}
@@ -292,82 +291,34 @@ rt.def("/obj/structure/window/proc/attackby", function* attackby(f: Frame, I: Va
 			playsound(this, I.usesound, 75, 1);
 			if (this.reinf) {
 				if (this.state == WINDOW_SCREWED_TO_FRAME || this.state == WINDOW_IN_FRAME) {
-					$0 = user;
-					if (this.state == WINDOW_SCREWED_TO_FRAME) {
-						$1 = "unscrew the window from";
-					} else {
-						$1 = "screw the window to";
-					}
-					to_chat($0, `<span class='notice'>You begin to ${$1} the frame...</span>`);
+					to_chat(user, `<span class='notice'>You begin to ${(this.state == WINDOW_SCREWED_TO_FRAME) ? "unscrew the window from" : "screw the window to"} the frame...</span>`);
 					if (yield* do_after(user, this.decon_speed * I.toolspeed, { target: this, extra_checks: (yield* new_(T("/datum/callback"), this, P("/obj/structure/window/proc/check_state_and_anchored"), this.state, this.anchored)) })) {
 						this.state = this.state == WINDOW_IN_FRAME ? WINDOW_SCREWED_TO_FRAME : 1;
-						$0 = user;
-						if (this.state == 1) {
-							$1 = "unfasten the window from";
-						} else {
-							$1 = "fasten the window to";
-						}
-						to_chat($0, `<span class='notice'>You ${$1} the frame.</span>`);
+						to_chat(user, `<span class='notice'>You ${(this.state == 1) ? "unfasten the window from" : "fasten the window to"} the frame.</span>`);
 					}
 				} else if (this.state == 0) {
-					$0 = user;
-					if (this.anchored) {
-						$1 = "unscrew the frame from";
-					} else {
-						$1 = "screw the frame to";
-					}
-					to_chat($0, `<span class='notice'>You begin to ${$1} the floor...</span>`);
+					to_chat(user, `<span class='notice'>You begin to ${this.anchored ? "unscrew the frame from" : "screw the frame to"} the floor...</span>`);
 					if (yield* do_after(user, this.decon_speed * I.toolspeed, { target: this, extra_checks: (yield* new_(T("/datum/callback"), this, P("/obj/structure/window/proc/check_state_and_anchored"), this.state, this.anchored)) })) {
 						this.anchored = (!this.anchored ? WINDOW_IN_FRAME : WINDOW_OUT_OF_FRAME);
 						this.update_nearby_icons();
-						$0 = user;
-						if (this.anchored) {
-							$1 = "fasten the frame to";
-						} else {
-							$1 = "unfasten the frame from";
-						}
-						to_chat($0, `<span class='notice'>You ${$1} the floor.</span>`);
+						to_chat(user, `<span class='notice'>You ${this.anchored ? "fasten the frame to" : "unfasten the frame from"} the floor.</span>`);
 					}
 				}
 			} else {
-				$0 = user;
-				if (this.anchored) {
-					$1 = "unscrew the window from";
-				} else {
-					$1 = "screw the window to";
-				}
-				to_chat($0, `<span class='notice'>You begin to ${$1} the floor...</span>`);
+				to_chat(user, `<span class='notice'>You begin to ${this.anchored ? "unscrew the window from" : "screw the window to"} the floor...</span>`);
 				if (yield* do_after(user, this.decon_speed * I.toolspeed, { target: this, extra_checks: (yield* new_(T("/datum/callback"), this, P("/obj/structure/window/proc/check_anchored"), this.anchored)) })) {
 					this.anchored = (!this.anchored ? 1 : 0);
 					this.update_nearby_icons();
-					$0 = user;
-					if (this.anchored) {
-						$1 = "fasten the window to";
-					} else {
-						$1 = "unfasten the window from";
-					}
-					to_chat($0, `<span class='notice'>You ${$1} the floor.</span>`);
+					to_chat(user, `<span class='notice'>You ${this.anchored ? "fasten the window to" : "unfasten the window from"} the floor.</span>`);
 				}
 			}
 			return f.dot;
 		} else if (rt.istype(I, T("/obj/item/weapon/crowbar")) && this.reinf && (this.state == 0 || this.state == WINDOW_IN_FRAME)) {
-			$0 = user;
-			if (this.state == WINDOW_OUT_OF_FRAME) {
-				$1 = "into";
-			} else {
-				$1 = "out of";
-			}
-			to_chat($0, `<span class='notice'>You begin to lever the window ${$1} the frame...</span>`);
+			to_chat(user, `<span class='notice'>You begin to lever the window ${(this.state == WINDOW_OUT_OF_FRAME) ? "into" : "out of"} the frame...</span>`);
 			playsound(this, I.usesound, 75, WINDOW_IN_FRAME);
 			if (yield* do_after(user, this.decon_speed * I.toolspeed, { target: this, extra_checks: (yield* new_(T("/datum/callback"), this, P("/obj/structure/window/proc/check_state_and_anchored"), this.state, this.anchored)) })) {
 				this.state = this.state == WINDOW_OUT_OF_FRAME ? WINDOW_IN_FRAME : WINDOW_OUT_OF_FRAME;
-				$0 = user;
-				if (this.state == WINDOW_IN_FRAME) {
-					$1 = "into";
-				} else {
-					$1 = "out of";
-				}
-				to_chat($0, `<span class='notice'>You pry the window ${$1} the frame.</span>`);
+				to_chat(user, `<span class='notice'>You pry the window ${(this.state == WINDOW_IN_FRAME) ? "into" : "out of"} the frame.</span>`);
 			}
 			return f.dot;
 		} else if (rt.istype(I, T("/obj/item/weapon/wrench")) && !this.anchored) {
@@ -461,7 +412,9 @@ rt.def("/obj/structure/window/proc/play_attack_sound", function play_attack_soun
 
 // window.dm:278
 rt.def("/obj/structure/window/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value) {
-	let _T: Value = null, i: Value = null, I: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	disassembled ??= 1;
 	if (!this || this.gc_destroyed) {
 		return f.dot;
@@ -733,7 +686,6 @@ rt.def("/obj/structure/window/reinforced/fulltile/ice/proc/<init>", function _in
 });
 
 rt.type(12226, "/obj/structure/window/shuttle", "/obj/structure/window", {
-	wtype: "shuttle",
 	fulltile: 1,
 	flags: 32768,
 	reinf: 1,
@@ -791,7 +743,8 @@ rt.def("/obj/structure/window/reinforced/clockwork/proc/<init>", function _init_
 
 // window.dm:551
 rt.def("/obj/structure/window/reinforced/clockwork/proc/Initialize", function* Initialize(f: Frame, mapload: Value, direct: Value) {
-	let I: Value = null, i: Value = null;
+	let I: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (this.fulltile) {
 		this.made_glow = 1;
@@ -888,7 +841,8 @@ rt.def("/obj/structure/window/paperframe/proc/<init>", function _init_(f: Frame)
 
 // window.dm:628
 rt.def("/obj/structure/window/paperframe/proc/Initialize", function* Initialize(f: Frame) {
-	let I: Value = null, i: Value = null;
+	let I: Value = null;
+	let i: Value = null;
 	let $e: any;
 	f.dot = (yield* parent_proc());
 	if (this.debris) {

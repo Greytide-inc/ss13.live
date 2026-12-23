@@ -20,7 +20,8 @@ rt.type(1100, "/datum/game_mode/wizard", "/datum/game_mode", {
 
 // wizard.dm:23
 rt.def("/datum/game_mode/wizard/proc/pre_setup", function pre_setup(f: Frame) {
-	let wizard: Value = null, wiz: Value = null;
+	let wizard: Value = null;
+	let wiz: Value = null;
 	this.wizards += (wizard = pick(this.antag_candidates));
 	this.modePlayer += wizard;
 	wizard.assigned_role = "Wizard";
@@ -54,7 +55,12 @@ rt.def("/datum/game_mode/wizard/proc/post_setup", function* post_setup(f: Frame)
 
 // wizard.dm:51
 rt.def("/datum/game_mode/proc/forge_wizard_objectives", function* forge_wizard_objectives(f: Frame, wizard: Value) {
-	let hijack_objective: Value = null, kill_objective: Value = null, escape_objective: Value = null, steal_objective: Value = null, steal_objective_1: Value = null, survive_objective: Value = null;
+	let hijack_objective: Value = null;
+	let kill_objective: Value = null;
+	let escape_objective: Value = null;
+	let steal_objective: Value = null;
+	let steal_objective_1: Value = null;
+	let survive_objective: Value = null;
 	const die = rand(1, 100);
 	if (rt.inRange(die, 1, 30)) {
 		(kill_objective = (yield* new_(T("/datum/objective/assassinate")))).owner = wizard;
@@ -129,7 +135,8 @@ rt.def("/datum/game_mode/proc/greet_wizard", function greet_wizard(f: Frame, wiz
 
 // wizard.dm:137
 rt.def("/datum/game_mode/proc/equip_wizard", function* equip_wizard(f: Frame, wizard_mob: Value) {
-	let I: Value = null, spellbook: Value = null;
+	let I: Value = null;
+	let spellbook: Value = null;
 	if (!rt.istype(wizard_mob, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}
@@ -176,16 +183,11 @@ rt.def("/datum/game_mode/wizard/proc/check_finished", function* check_finished(f
 
 // wizard.dm:183
 rt.def("/datum/game_mode/wizard/proc/declare_completion", function declare_completion(f: Frame) {
-	let $0: any, $1: any;
+	let target: Value = null;
 	if (this.finished) {
 		GLOB.SSticker.mode_result = "loss - wizard killed";
-		$0 = rt.world();
-		if (rt.len(f, this.wizards) > 1) {
-			$1 = "s";
-		} else {
-			$1 = "";
-		}
-		to_chat($0, `<span class='userdanger'>The wizard${$1} has been killed by the crew! The Space Wizards Federation has been taught a lesson they will not soon forget!</span>`);
+		target = rt.world();
+		to_chat(target, `<span class='userdanger'>The wizard${(rt.len(f, this.wizards) > 1) ? "s" : ""} has been killed by the crew! The Space Wizards Federation has been taught a lesson they will not soon forget!</span>`);
 		GLOB.SSticker.news_report = WIZARD_KILLED;
 	}
 	parent_proc();
@@ -194,7 +196,13 @@ rt.def("/datum/game_mode/wizard/proc/declare_completion", function declare_compl
 
 // wizard.dm:193
 rt.def("/datum/game_mode/proc/auto_declare_completion_wizard", function auto_declare_completion_wizard(f: Frame) {
-	let text: Value = null, wizard: Value = null, count: Value = null, wizardwin: Value = null, objective: Value = null, i: Value = null, S: Value = null;
+	let text: Value = null;
+	let wizard: Value = null;
+	let count: Value = null;
+	let wizardwin: Value = null;
+	let objective: Value = null;
+	let i: Value = null;
+	let S: Value = null;
 	if (rt.len(f, this.wizards)) {
 		text = "<br><font size=3><b>the wizards/witches were:</b></font>";
 		for (wizard of each(this.wizards, T("/datum/mind"))) {
@@ -250,7 +258,8 @@ rt.def("/datum/game_mode/proc/auto_declare_completion_wizard", function auto_dec
 
 // wizard.dm:245
 rt.def("/mob/proc/spellremove", function* spellremove(f: Frame, M: Value) {
-	let X: Value = null, spell_to_remove: Value = null;
+	let X: Value = null;
+	let spell_to_remove: Value = null;
 	if (!this.mind) {
 		return f.dot;
 	}
@@ -270,8 +279,8 @@ rt.def("/proc/iswizard", function iswizard(f: Frame, M: Value) {
 rt.def("/datum/game_mode/proc/update_wiz_icons_added", function update_wiz_icons_added(f: Frame, wiz_mind: Value) {
 	let wizhud: Value = null;
 	(wizhud = rt.index(GLOB.huds, ANTAG_HUD_WIZ)).join_hud(wiz_mind.current);
-	let $0: any = wiz_mind.current;
-	this.set_antag_hud($0, rt.isIn(f, wiz_mind, this.wizards) ? "wizard" : "apprentice");
+	let current: any = wiz_mind.current;
+	this.set_antag_hud(current, rt.isIn(f, wiz_mind, this.wizards) ? "wizard" : "apprentice");
 	return f.dot;
 });
 

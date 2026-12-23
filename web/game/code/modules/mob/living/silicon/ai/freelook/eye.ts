@@ -125,8 +125,7 @@ rt.def("/mob/living/silicon/ai/verb/toggle_acceleration", function toggle_accele
 		return f.dot;
 	}
 	this.acceleration = (!this.acceleration ? 1 : 0);
-	let $0: any = f.usr;
-	to_chat($0, `Camera acceleration has been toggled ${this.acceleration ? "on" : "off"}.`);
+	to_chat(f.usr, `Camera acceleration has been toggled ${this.acceleration ? "on" : "off"}.`);
 	return f.dot;
 }, false, { verb: { name: "Toggle Camera Acceleration", category: "AI Commands" } });
 

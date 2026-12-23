@@ -92,7 +92,8 @@ rt.def("/mob/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Val
 // /mob/living/carbon/proc/strip_rows  (tg_js; carbon.dm:184 show_inv)  monkeys and other carbons
 rt.def("/mob/living/carbon/proc/strip_rows", function* strip_rows(f: Frame, user: Value) {
 	const rows = list();
-	const mask = this.wear_mask, back = this.back;
+	const mask = this.wear_mask;
+	const back = this.back;
 	addRow(f, rows, "Head", this.head, slotBtns(f, this.head, "item", 11));
 	addRow(f, rows, "Mask", mask, slotBtns(f, mask, "item", 2));
 	addRow(f, rows, "Neck", this.wear_neck, slotBtns(f, this.wear_neck, "item", 10));

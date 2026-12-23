@@ -27,7 +27,10 @@ rt.def("/obj/machinery/computer/mecha/proc/<init>", function _init_(f: Frame) {
 
 // mecha_control_console.dm:13
 rt.def("/obj/machinery/computer/mecha/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let trackerlist: Value = null, MC: Value = null, TR: Value = null, answer: Value = null;
+	let trackerlist: Value = null;
+	let MC: Value = null;
+	let TR: Value = null;
+	let answer: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -59,7 +62,9 @@ rt.def("/obj/machinery/computer/mecha/proc/attack_hand", function* attack_hand(f
 
 // mecha_control_console.dm:42
 rt.def("/obj/machinery/computer/mecha/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let MT: Value = null, message: Value = null, M: Value = null;
+	let MT: Value = null;
+	let message: Value = null;
+	let M: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -106,14 +111,14 @@ rt.def("/obj/item/mecha_parts/mecha_tracking/proc/get_mecha_info", function get_
 	}
 	let M: Value = this.loc;
 	let cell_charge: Value = M.get_charge();
-	let $0: any = M.name;
+	let name_value: any = M.name;
 	let $1: any = M.obj_integrity / M.max_integrity * 100;
 	if (cell_charge === null) {
 		$2 = "Not found";
 	} else {
 		$2 = `${M.cell.percent()}%`;
 	}
-	let answer: Value = `<b>Name:</b> ${$0}\n<b>Integrity:</b> ${$1}%\n<b>Cell charge:</b> ${$2}\n<b>Airtank:</b> ${M.return_pressure()}kPa\n<b>Pilot:</b> ${(M.occupant || "None")}\n<b>Location:</b> ${(get_area(M) || "Unknown")}\n<b>Active equipment:</b> ${(M.selected || "None")} `;
+	let answer: Value = `<b>Name:</b> ${name_value}\n<b>Integrity:</b> ${$1}%\n<b>Cell charge:</b> ${$2}\n<b>Airtank:</b> ${M.return_pressure()}kPa\n<b>Pilot:</b> ${(M.occupant || "None")}\n<b>Location:</b> ${(get_area(M) || "Unknown")}\n<b>Active equipment:</b> ${(M.selected || "None")} `;
 	if (rt.istype(M, T("/obj/mecha/working/ripley"))) {
 		answer += `<b>Used cargo space:</b> ${rt.len(f, (RM = M).cargo) / RM.cargo_capacity * 100}%<br>`;
 	}

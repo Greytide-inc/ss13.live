@@ -98,7 +98,9 @@ rt.def("/datum/surgery_step/close/proc/preop", function preop(f: Frame, user: Va
 
 // generic_steps.dm:60
 rt.def("/datum/surgery_step/close/proc/tool_check", function tool_check(f: Frame, user: Value, tool: Value) {
-	let WT: Value = null, L: Value = null, M: Value = null;
+	let WT: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	if (rt.istype(tool, T("/obj/item/weapon/cautery"))) {
 		return 1;
 	}

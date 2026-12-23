@@ -21,7 +21,8 @@ rt.type(1097, "/datum/game_mode/nuclear", "/datum/game_mode", {
 
 // nuclear.dm:26
 rt.def("/datum/game_mode/nuclear/proc/pre_setup", function pre_setup(f: Frame) {
-	let new_syndicate: Value = null, synd_mind: Value = null;
+	let new_syndicate: Value = null;
+	let synd_mind: Value = null;
 	let n_players: Value = this.num_players();
 	let n_agents: Value = min(round(n_players / 10, 1), 5);
 	if (rt.len(f, this.antag_candidates) < n_agents) {
@@ -58,7 +59,9 @@ rt.def("/datum/game_mode/proc/update_synd_icons_removed", function update_synd_i
 
 // nuclear.dm:63
 rt.def("/datum/game_mode/nuclear/proc/post_setup", function* post_setup(f: Frame) {
-	let A: Value = null, synd_mind: Value = null, nuke: Value = null;
+	let A: Value = null;
+	let synd_mind: Value = null;
+	let nuke: Value = null;
 	let synd_spawn: Value = list();
 	for (A of each(GLOB.landmarks_list, T("/obj/effect/landmark"))) {
 		if (A.name == "Syndicate-Spawn") {
@@ -101,7 +104,12 @@ rt.def("/datum/game_mode/nuclear/proc/post_setup", function* post_setup(f: Frame
 
 // nuclear.dm:105
 rt.def("/datum/game_mode/proc/prepare_syndicate_leader", function* prepare_syndicate_leader(f: Frame, synd_mind: Value, nuke_code: Value) {
-	let challenge: Value = null, foundIDs: Value = null, ID: Value = null, A: Value = null, _P: Value = null, H: Value = null;
+	let challenge: Value = null;
+	let foundIDs: Value = null;
+	let ID: Value = null;
+	let A: Value = null;
+	let _P: Value = null;
+	let H: Value = null;
 	let leader_title: Value = pick("Czar", "Boss", "Commander", "Chief", "Kingpin", "Director", "Overlord");
 	rt.spawnTail(f, 1, "/datum/game_mode/proc/prepare_syndicate_leader: spawn at game/gamemodes/nuclear/nuclear.dm:106", synd_mind, nuke_code, leader_title, challenge, foundIDs, ID, A, _P, H);
 	synd_mind.current.real_name = `${syndicate_name()} ${leader_title}`;
@@ -277,7 +285,11 @@ rt.def("/datum/game_mode/nuclear/proc/declare_completion", function declare_comp
 
 // nuclear.dm:278
 rt.def("/datum/game_mode/proc/auto_declare_completion_nuclear", function auto_declare_completion_nuclear(f: Frame) {
-	let text: Value = null, purchases: Value = null, TC_uses: Value = null, syndicate: Value = null, H: Value = null;
+	let text: Value = null;
+	let purchases: Value = null;
+	let TC_uses: Value = null;
+	let syndicate: Value = null;
+	let H: Value = null;
 	if (rt.len(f, this.syndicates) || GLOB.SSticker && rt.istype(GLOB.SSticker.mode, T("/datum/game_mode/nuclear"))) {
 		text = "<br><FONT size=3><B>The syndicate operatives were:</B></FONT>";
 		purchases = "";
@@ -317,7 +329,8 @@ rt.def("/proc/nukelastname", function* nukelastname(f: Frame, M: Value) {
 
 // nuclear.dm:311
 rt.def("/proc/NukeNameAssign", function NukeNameAssign(f: Frame, lastname: Value, syndicates: Value) {
-	let synd_mind: Value = null, H: Value = null;
+	let synd_mind: Value = null;
+	let H: Value = null;
 	for (synd_mind of each(syndicates, T("/datum/mind"))) {
 		H = synd_mind.current;
 		synd_mind.name = H.dna.species.random_name(H.gender, 0, lastname);
@@ -354,7 +367,10 @@ rt.def("/datum/outfit/syndicate/proc/<init>", function _init_(f: Frame) {
 
 // nuclear.dm:341
 rt.def("/datum/outfit/syndicate/proc/post_equip", function* post_equip(f: Frame, H: Value) {
-	let R: Value = null, U: Value = null, W: Value = null, E: Value = null;
+	let R: Value = null;
+	let U: Value = null;
+	let W: Value = null;
+	let E: Value = null;
 	yield* (R = H.ears).set_frequency(1213);
 	R.freqlock = 1;
 	if (this.tc) {

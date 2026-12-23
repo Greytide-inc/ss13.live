@@ -60,7 +60,8 @@ rt.def("/mob/living/silicon/robot/proc/show_laws", function* show_laws(f: Frame,
 
 // laws.dm:48
 rt.def("/mob/living/silicon/robot/proc/lawsync", function* lawsync(f: Frame) {
-	let temp: Value = null, index: Value = null;
+	let temp: Value = null;
+	let index: Value = null;
 	yield* this.laws_sanity_check();
 	let master: Value = this.connected_ai ? this.connected_ai.laws : null;
 	if (master) {

@@ -49,7 +49,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/quantumpad/proc/<init>", function 
 
 // quantum_pad.dm:36
 rt.def("/obj/machinery/quantumpad/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	let E: Value = 0;
 	for (C of each(this.component_parts, T("/obj/item/weapon/stock_parts/capacitor"))) {
 		E += C.rating;
@@ -142,7 +143,8 @@ rt.def("/obj/machinery/quantumpad/proc/attack_ghost", function* attack_ghost(f: 
 
 // quantum_pad.dm:111
 rt.def("/obj/machinery/quantumpad/proc/doteleport", function doteleport(f: Frame, user: Value) {
-	let ROI: Value = null, L: Value = null;
+	let ROI: Value = null;
+	let L: Value = null;
 	if (!this.linked_pad) return f.dot;
 	playsound(rt.getStep(f, this, 0), rt.rsc("sound/weapons/flash.ogg"), 25, 1);
 	this.teleporting = 1;

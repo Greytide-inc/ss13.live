@@ -111,7 +111,8 @@ rt.def("/datum/dna/proc/remove_mutation_group", function* remove_mutation_group(
 
 // dna.dm:65
 rt.def("/datum/dna/proc/generate_uni_identity", function* generate_uni_identity(f: Frame) {
-	let L: Value = null, H: Value = null;
+	let L: Value = null;
+	let H: Value = null;
 	f.dot = "";
 	rt.setAt((L = (yield* new_(T("/list"), DNA_UNI_IDENTITY_BLOCKS))), DNA_GENDER_BLOCK, construct_block((this.holder.gender != "male" ? 1 : 0) + DNA_HAIR_COLOR_BLOCK, DNA_FACIAL_HAIR_COLOR_BLOCK));
 	if (rt.istype(this.holder, T("/mob/living/carbon/human"))) {
@@ -143,7 +144,8 @@ rt.def("/datum/dna/proc/generate_uni_identity", function* generate_uni_identity(
 
 // dna.dm:90
 rt.def("/datum/dna/proc/generate_struc_enzymes", function generate_struc_enzymes(f: Frame) {
-	let A: Value = null, B: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	let sorting: Value = new_(T("/list"), DNA_STRUC_ENZYMES_BLOCKS);
 	let result: Value = "";
 	for (A of each(GLOB.good_mutations + GLOB.bad_mutations + GLOB.not_good_mutations, T("/datum/mutation/human"))) {

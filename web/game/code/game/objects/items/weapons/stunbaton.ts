@@ -132,18 +132,9 @@ rt.def("/obj/item/weapon/melee/baton/proc/attackby", function* attackby(f: Frame
 
 // stunbaton.dm:96
 rt.def("/obj/item/weapon/melee/baton/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let $0: any, $1: any, $2: any;
 	if (this.cell && this.cell.charge > this.hitcost) {
 		this.status = (!this.status ? 1 : 0);
-		$0 = user;
-		$1 = this;
-		if (this.status) {
-
-			$2 = "on";
-		} else {
-			$2 = "off";
-		}
-		to_chat($0, `<span class='notice'>${$1} is now ${$2}.</span>`);
+		to_chat(user, `<span class='notice'>${this} is now ${this.status ? "on" : "off"}.</span>`);
 		playsound(this.loc, "sparks", 75, 1, -1);
 	} else {
 		this.status = 0;
@@ -196,7 +187,8 @@ rt.def("/obj/item/weapon/melee/baton/proc/attack", function* attack(f: Frame, M:
 
 // stunbaton.dm:142
 rt.def("/obj/item/weapon/melee/baton/proc/baton_stun", function* baton_stun(f: Frame, L: Value, user: Value) {
-	let H: Value = null, R: Value = null;
+	let H: Value = null;
+	let R: Value = null;
 	if (rt.istype(L, T("/mob/living/carbon/human"))) {
 		if (yield* (H = L).check_shields(this, 0, `${user}'s ${this.name}`, 1)) {
 			playsound(L, rt.rsc("sound/weapons/genhit.ogg"), 50, 1);

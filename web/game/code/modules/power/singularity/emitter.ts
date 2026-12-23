@@ -66,7 +66,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/emitter/proc/<init>", function _in
 
 // emitter.dm:56
 rt.def("/obj/machinery/power/emitter/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	let max_firedelay: Value = 120;
 	let firedelay: Value = 120;
 	let min_firedelay: Value = 24;
@@ -160,7 +161,7 @@ rt.def("/obj/machinery/power/emitter/proc/update_icon", function update_icon(f: 
 
 // emitter.dm:116
 rt.def("/obj/machinery/power/emitter/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let $0: any, $1: any;
+	let $0: any;
 	yield* this.add_fingerprint(user);
 	if (this.state == 2) {
 		if (!this.powernet) {
@@ -172,12 +173,7 @@ rt.def("/obj/machinery/power/emitter/proc/attack_hand", function* attack_hand(f:
 				this.active = 0;
 				to_chat(user, fmt("<span class='notice'>You turn off ％！.</span>", [this]));
 				$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-				if (this) {
-					$1 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-				} else {
-					$1 = "nonexistent location";
-				}
-				message_admins(`Emitter turned off by ${$0} in ${`${$1}`}`, 0, 1);
+				message_admins(`Emitter turned off by ${$0} in ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 				log_game(`Emitter turned off by ${key_name(user)} in ${`(${this.x},${this.y},${this.z})`}`);
 				this.investigate_log(`turned <font color='red'>off</font> by ${key_name(user)} at ${get_area(this)}`, "singulo");
 			} else {
@@ -533,7 +529,10 @@ rt.type(170, "/datum/action/innate/protoemitter/firing", "/datum/action/innate/p
 
 // emitter.dm:412
 rt.def("/datum/action/innate/protoemitter/firing/proc/Activate", function* Activate(f: Frame) {
-	let I: Value = null, V: Value = null, I_1: Value = null, TC: Value = null;
+	let I: Value = null;
+	let V: Value = null;
+	let I_1: Value = null;
+	let TC: Value = null;
 	if (this.PE.manual) {
 		playsound(this.PE, rt.rsc("sound/mecha/mechmove01.ogg"), 50, 1);
 		this.PE.manual = 0;

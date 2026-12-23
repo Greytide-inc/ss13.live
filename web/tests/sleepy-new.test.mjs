@@ -21,14 +21,19 @@ const REVIEWED = new Map([
 ]);
 
 let bad = 0;
-const fail = (t) => { bad++; console.log(`FAIL sleepy-new: ${t}`); };
+const fail = (t) => {
+	bad++;
+	console.log(`FAIL sleepy-new: ${t}`);
+};
 
 // planted: a plain proc news /datum/a (its New calls a function* that sleeps) and /datum/b (its New only calls a list's Copy,
 // and src.wait() resolves to /datum/c's wait only on /datum/c's own type line)
 const dir = mkdtempSync(join(tmpdir(), "sleepy-new-"));
 try {
 	mkdirSync(join(dir, "code"));
-	writeFileSync(join(dir, "code/t.ts"), `import * as rt from "#runtime";
+	writeFileSync(
+		join(dir, "code/t.ts"),
+		`import * as rt from "#runtime";
 rt.type(1, "/datum/a", "/datum", {});
 rt.type(2, "/datum/b", "/datum", {});
 rt.type(3, "/datum/c", "/datum", {});
@@ -39,14 +44,21 @@ rt.def("/proc/nap", function* nap(f) { yield* sleep(1); return f.dot; });
 rt.def("/datum/b/proc/New", function New(f) { this.wait(); f.argsList.Copy(1); return f.dot; });
 rt.def("/proc/boom", function boom(f) { new_(T("/datum/a")); new_(T("/datum/b")); return f.dot; });
 rt.def("/proc/boom2", function* boom2(f) { yield* new_(T("/datum/a")); return f.dot; });
-`);
+`,
+	);
 	const got = sleepyNews(dir).map((h) => `${h.proc} | ${h.type}`);
 	if (got.join() !== "/proc/boom | /datum/a") fail(`planted: got [${got.join(", ")}], want [/proc/boom | /datum/a]`);
-} finally { rmSync(dir, { recursive: true, force: true }); }
+} finally {
+	rmSync(dir, { recursive: true, force: true });
+}
 
 const hits = sleepyNews();
 const keys = new Set(hits.map((h) => `${h.proc} | ${h.type}`));
-for (const h of hits) if (!REVIEWED.has(`${h.proc} | ${h.type}`)) fail(`${h.file}:${h.line} ${h.proc} news ${h.type}, whose New can wait (a plain proc can't: make it a function* with yield* new_, or review it here)\n    ${h.trail}`);
+for (const h of hits)
+	if (!REVIEWED.has(`${h.proc} | ${h.type}`))
+		fail(
+			`${h.file}:${h.line} ${h.proc} news ${h.type}, whose New can wait (a plain proc can't: make it a function* with yield* new_, or review it here)\n    ${h.trail}`,
+		);
 for (const k of REVIEWED.keys()) if (!keys.has(k)) fail(`reviewed "${k}" no longer found: take it off the list`);
 console.log(bad ? `sleepy-new: ${bad} FAILED` : `sleepy-new: OK (${hits.length} reviewed)`);
 process.exit(bad ? 1 : 0);

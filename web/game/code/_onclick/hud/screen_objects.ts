@@ -148,7 +148,8 @@ rt.type(11161, "/obj/screen/inventory/hand", "/obj/screen/inventory", {
 
 // screen_objects.dm:141
 rt.def("/obj/screen/inventory/hand/proc/update_icon", function update_icon(f: Frame) {
-	let state: Value = null, C: Value = null;
+	let state: Value = null;
+	let C: Value = null;
 	parent_proc();
 	if (!this.handcuff_overlay) {
 		state = !(this.held_index % 2) ? "markus" : "gabrielle";
@@ -236,7 +237,8 @@ rt.type(11165, "/obj/screen/act_intent/segmented", "/obj/screen/act_intent", {})
 
 // screen_objects.dm:210
 rt.def("/obj/screen/act_intent/segmented/proc/Click", function Click(f: Frame, location: Value, control: Value, params: Value) {
-	let _x: Value = null, _y: Value = null;
+	let _x: Value = null;
+	let _y: Value = null;
 	if (rt.bitAnd(f.usr.client.prefs.toggles, 32)) {
 		_x = text2num(rt.index(params2list(params), "icon-x"));
 		_y = text2num(rt.index(params2list(params), "icon-y"));
@@ -263,7 +265,10 @@ rt.type(11168, "/obj/screen/internals", "/obj/screen", {
 
 // screen_objects.dm:242
 rt.def("/obj/screen/internals/proc/Click", function* Click(f: Frame) {
-	let C: Value = null, M: Value = null, I: Value = null, H: Value = null;
+	let C: Value = null;
+	let M: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	if (!rt.istype(f.usr, T("/mob/living/carbon"))) {
 		return f.dot;
 	}

@@ -70,7 +70,9 @@ rt.def("/datum/clockwork_scripture/fellowship_armory/proc/run_scripture", functi
 
 // scripture_applications.dm:62
 rt.def("/datum/clockwork_scripture/fellowship_armory/proc/scripture_effects", function* scripture_effects(f: Frame) {
-	let L: Value = null, do_message: Value = null, I: Value = null;
+	let L: Value = null;
+	let do_message: Value = null;
+	let I: Value = null;
 	let affected: Value = 0;
 	for (L of each(view(7, rt.getStep(f, this.invoker, 0)), T("/mob/living"))) {
 		if (L.stat == 2 || !is_servant_of_ratvar(L)) {

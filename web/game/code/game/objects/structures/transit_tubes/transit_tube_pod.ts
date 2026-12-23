@@ -68,7 +68,8 @@ rt.def("/obj/structure/transit_tube_pod/proc/attackby", function* attackby(f: Fr
 
 // transit_tube_pod.dm:43
 rt.def("/obj/structure/transit_tube_pod/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value, user: Value) {
-	let location: Value = null, R: Value = null;
+	let location: Value = null;
+	let R: Value = null;
 	disassembled ??= 1;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		location = rt.getStep(f, this, 0);
@@ -145,7 +146,12 @@ rt.def("/obj/structure/transit_tube_pod/proc/Process_Spacemove", function Proces
 
 // transit_tube_pod.dm:102
 rt.def("/obj/structure/transit_tube_pod/proc/follow_tube", function* follow_tube(f: Frame) {
-	let current_tube: Value = null, next_dir: Value = null, next_loc: Value = null, exit_delay: Value = null, tube: Value = null, TT: Value = null;
+	let current_tube: Value = null;
+	let next_dir: Value = null;
+	let next_loc: Value = null;
+	let exit_delay: Value = null;
+	let tube: Value = null;
+	let TT: Value = null;
 	if (this.moving) {
 		return f.dot;
 	}
@@ -205,7 +211,8 @@ rt.def("/obj/structure/transit_tube_pod/proc/remove_air", function* remove_air(f
 
 // transit_tube_pod.dm:158
 rt.def("/obj/structure/transit_tube_pod/proc/relaymove", function* relaymove(f: Frame, mob: Value, direction: Value) {
-	let station: Value = null, TT: Value = null;
+	let station: Value = null;
+	let TT: Value = null;
 	if (!(rt.istype(mob, T("/mob")) && mob.client)) return f.dot;
 	if (this.moving) return f.dot;
 	for (station of each(this.loc, T("/obj/structure/transit_tube/station"))) {

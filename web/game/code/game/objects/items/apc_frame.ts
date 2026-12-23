@@ -51,7 +51,8 @@ rt.def("/obj/item/wallframe/proc/try_build", function try_build(f: Frame, on_wal
 
 // apc_frame.dm:34
 rt.def("/obj/item/wallframe/proc/attach", function* attach(f: Frame, on_wall: Value, user: Value) {
-	let ndir: Value = null, O: Value = null;
+	let ndir: Value = null;
+	let O: Value = null;
 	if (this.result_path) {
 		playsound(this.loc, rt.rsc("sound/machines/click.ogg"), 75, 1);
 		user.visible_message(`${user.name} attaches ${this} to the wall.`, `<span class='notice'>You attach ${this} to the wall.</span>`, "<span class='italics'>You hear clicking.</span>");
@@ -116,7 +117,9 @@ rt.type(9546, "/obj/item/wallframe/apc", "/obj/item/wallframe", {
 
 // apc_frame.dm:91
 rt.def("/obj/item/wallframe/apc/proc/try_build", function* try_build(f: Frame, on_wall: Value, user: Value) {
-	let A: Value = null, E: Value = null, C: Value = null;
+	let A: Value = null;
+	let E: Value = null;
+	let C: Value = null;
 	if (!(yield* parent_proc())) {
 		return f.dot;
 	}

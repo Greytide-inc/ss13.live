@@ -79,18 +79,12 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/set_custom_texts", function 
 
 // floorbot.dm:74
 rt.def("/mob/living/simple_animal/bot/floorbot/proc/get_controls", function get_controls(f: Frame, user: Value) {
-	let dat: Value = null, bmode: Value = null;
-	let $1: any;
+	let dat: Value = null;
+	let bmode: Value = null;
 	dat += this.hack(user);
 	dat += this.showpai(user);
 	dat += "<TT><B>Floor Repairer Controls v1.1</B></TT><BR><BR>";
-	let $0: any = this;
-	if (this.on) {
-		$1 = "On";
-	} else {
-		$1 = "Off";
-	}
-	dat += fmt("Status: <A href='?src=＃;power=1'>＀</A><BR>", [$0, $1]);
+	dat += fmt("Status: <A href='?src=＃;power=1'>＀</A><BR>", [this, this.on ? "On" : "Off"]);
 	dat += `Maintenance panel panel is ${this.open ? "opened" : "closed"}<BR>`;
 	dat += "Special tiles: ";
 	if (this.specialtiles) {
@@ -100,41 +94,11 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/get_controls", function get_
 	}
 	dat += `Behaviour controls are ${this.locked ? "locked" : "unlocked"}<BR>`;
 	if (!this.locked || rt.istype(user, T("/mob/living/silicon")) || IsAdminGhost(user)) {
-		$0 = this;
-		if (this.autotile) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Add tiles to new hull plating: <A href='?src=＃;operation=autotile'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.placetiles) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Place floor tiles: <A href='?src=＃;operation=place'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.replacetiles) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Replace existing floor tiles with custom tiles: <A href='?src=＃;operation=replace'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.fixfloors) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Repair damaged tiles and platings: <A href='?src=＃;operation=fix'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.anchored) {
-			$1 = "Engaged";
-		} else {
-			$1 = "Disengaged";
-		}
-		dat += fmt("Traction Magnets: <A href='?src=＃;operation=anchor'>＀</A><BR>", [$0, $1]);
+		dat += fmt("Add tiles to new hull plating: <A href='?src=＃;operation=autotile'>＀</A><BR>", [this, this.autotile ? "Yes" : "No"]);
+		dat += fmt("Place floor tiles: <A href='?src=＃;operation=place'>＀</A><BR>", [this, this.placetiles ? "Yes" : "No"]);
+		dat += fmt("Replace existing floor tiles with custom tiles: <A href='?src=＃;operation=replace'>＀</A><BR>", [this, this.replacetiles ? "Yes" : "No"]);
+		dat += fmt("Repair damaged tiles and platings: <A href='?src=＃;operation=fix'>＀</A><BR>", [this, this.fixfloors ? "Yes" : "No"]);
+		dat += fmt("Traction Magnets: <A href='?src=＃;operation=anchor'>＀</A><BR>", [this, this.anchored ? "Engaged" : "Disengaged"]);
 		dat += fmt("Patrol Station: <A href='?src=＃;operation=patrol'>＀</A><BR>", [this, this.auto_patrol ? "Yes" : "No"]);
 		if (this.targetdirection) {
 			bmode = dir2text(this.targetdirection);
@@ -148,7 +112,9 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/get_controls", function get_
 
 // floorbot.dm:103
 rt.def("/mob/living/simple_animal/bot/floorbot/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let usedtile: Value = null, tiles: Value = null, loaded: Value = null;
+	let usedtile: Value = null;
+	let tiles: Value = null;
+	let loaded: Value = null;
 	if (rt.istype(W, T("/obj/item/stack/tile/plasteel"))) {
 		to_chat(user, "<span class='notice'>The floorbot can produce normal tiles itself.</span>");
 		return f.dot;
@@ -242,7 +208,9 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/empty_tiles", function* empt
 
 // floorbot.dm:177
 rt.def("/mob/living/simple_animal/bot/floorbot/proc/handle_automated_action", function* handle_automated_action(f: Frame) {
-	let _T: Value = null, TL: Value = null, F: Value = null;
+	let _T: Value = null;
+	let TL: Value = null;
+	let F: Value = null;
 	if (!(yield* parent_proc())) {
 		return f.dot;
 	}
@@ -359,7 +327,8 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/is_hull_breach", function is
 
 // floorbot.dm:279
 rt.def("/mob/living/simple_animal/bot/floorbot/proc/process_scan", function process_scan(f: Frame, scan_target: Value) {
-	let result: Value = null, F: Value = null;
+	let result: Value = null;
+	let F: Value = null;
 	if (this.process_type === HULL_BREACH) {
 		if (this.is_hull_breach(scan_target)) {
 			result = scan_target;
@@ -395,7 +364,6 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/process_scan", function proc
 // floorbot.dm:310
 rt.def("/mob/living/simple_animal/bot/floorbot/proc/repair", function* repair(f: Frame, target_turf: Value) {
 	let F: Value = null;
-	let $0: any;
 	if (rt.istype(target_turf, T("/turf/open/space"))) {
 		if (!this.is_hull_breach(target_turf) && !this.targetdirection) {
 			this.target = null;
@@ -407,12 +375,7 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/repair", function* repair(f:
 	if (rt.istype(target_turf, T("/turf/open/space"))) {
 		this.anchored = 1;
 		this.icon_state = "floorbot-c";
-		if (this.targetdirection) {
-			$0 = `${this} begins installing a bridge plating.`;
-		} else {
-			$0 = `${this} begins to repair the hole.`;
-		}
-		this.visible_message(`<span class='notice'>${$0} </span>`);
+		this.visible_message(`<span class='notice'>${this.targetdirection ? `${this} begins installing a bridge plating.` : `${this} begins to repair the hole.`} </span>`);
 		this.mode = BOT_REPAIRING;
 		yield* sleep(50);
 		if (this.mode == BOT_REPAIRING && this.loc == target_turf) {
@@ -467,7 +430,8 @@ rt.def("/mob/living/simple_animal/bot/floorbot/proc/update_icon", function updat
 
 // floorbot.dm:367
 rt.def("/mob/living/simple_animal/bot/floorbot/proc/explode", function* explode(f: Frame) {
-	let N: Value = null, _T: Value = null;
+	let N: Value = null;
+	let _T: Value = null;
 	this.on = 0;
 	this.visible_message(`<span class='boldannounce'>${this} blows apart!</span>`);
 	let Tsec: Value = rt.getStep(f, this, 0);

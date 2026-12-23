@@ -131,7 +131,9 @@ rt.def("/obj/item/weapon/pen/proc/attack", function* attack(f: Frame, M: Value, 
 
 // pen.dm:133
 rt.def("/obj/item/weapon/pen/proc/afterattack", function* afterattack(f: Frame, O: Value, user: Value, proximity: Value) {
-	let penchoice: Value = null, input: Value = null, oldname: Value = null;
+	let penchoice: Value = null;
+	let input: Value = null;
+	let oldname: Value = null;
 	if (rt.istype(O, T("/obj")) && proximity) {
 		if (O.unique_rename) {
 			penchoice = (yield* g.op(f, "Prompt", [1], [null, "Rename or change description?", "What would you like to edit?", user, list("Rename", "Change description")]));

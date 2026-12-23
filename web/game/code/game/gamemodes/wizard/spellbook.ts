@@ -42,7 +42,6 @@ rt.def("/datum/spellbook_entry/proc/CanBuy", function CanBuy(f: Frame, user: Val
 // spellbook.dm:31
 rt.def("/datum/spellbook_entry/proc/Buy", function* Buy(f: Frame, user: Value, book: Value) {
 	let aspell: Value = null;
-	let $e: any;
 	if (!this.S || !this.S || this.S.gc_destroyed) {
 		this.S = (yield* new_(this.spell_type));
 	}
@@ -418,7 +417,8 @@ rt.def("/obj/item/weapon/spellbook/proc/Initialize", function* Initialize(f: Fra
 
 // spellbook.dm:560
 rt.def("/obj/item/weapon/spellbook/proc/prepare_spells", function* prepare_spells(f: Frame) {
-	let _T: Value = null, E: Value = null;
+	let _T: Value = null;
+	let E: Value = null;
 	let entry_types: Value = typesof(T("/datum/spellbook_entry")) - T("/datum/spellbook_entry") - T("/datum/spellbook_entry/item") - T("/datum/spellbook_entry/summon");
 	for (_T of each(entry_types)) {
 		if ((E = (yield* new_(_T))).IsAvailible()) {
@@ -434,7 +434,9 @@ rt.def("/obj/item/weapon/spellbook/proc/prepare_spells", function* prepare_spell
 
 // spellbook.dm:571
 rt.def("/obj/item/weapon/spellbook/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let contract: Value = null, CT: Value = null, BB: Value = null;
+	let contract: Value = null;
+	let CT: Value = null;
+	let BB: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/antag_spawner/contract"))) {
 		if ((contract = O).used) {
 			to_chat(user, "<span class='warning'>The contract has been used, you can't get your points back now!</span>");
@@ -504,8 +506,10 @@ rt.def("/obj/item/weapon/spellbook/proc/wrap", function wrap(f: Frame, content: 
 
 // spellbook.dm:641
 rt.def("/obj/item/weapon/spellbook/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let category: Value = null, E: Value = null, spell_info: Value = null, category_3: Value = null;
-	let $0: any, $e: any;
+	let category: Value = null;
+	let E: Value = null;
+	let spell_info: Value = null;
+	let category_3: Value = null;
 	if (!this.owner) {
 		to_chat(user, "<span class='notice'>You bind the spellbook to yourself.</span>");
 		this.owner = user;
@@ -521,12 +525,7 @@ rt.def("/obj/item/weapon/spellbook/proc/attack_self", function* attack_self(f: F
 	let cat_dat: Value = list();
 	for (category of each(this.categories)) {
 		rt.setAt(cat_dat, category, "<hr>");
-		if (this.tab == category) {
-			$0 = "class=selected";
-		} else {
-			$0 = "";
-		}
-		dat += fmt("<li><a ＀ href='byond://?src=＃;page=＀'>＀</a></li>", [$0, this, category, category]);
+		dat += fmt("<li><a ＀ href='byond://?src=＃;page=＀'>＀</a></li>", [(this.tab == category) ? "class=selected" : "", this, category, category]);
 	}
 	dat += `<li><a><b>Points remaining : ${this.uses}</b></a></li>`;
 	dat += "</ul>";
@@ -561,7 +560,9 @@ rt.def("/obj/item/weapon/spellbook/proc/attack_self", function* attack_self(f: F
 
 // spellbook.dm:686
 rt.def("/obj/item/weapon/spellbook/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let H: Value = null, E: Value = null, result: Value = null;
+	let H: Value = null;
+	let E: Value = null;
+	let result: Value = null;
 	yield* parent_proc();
 	if ((H = f.usr).stat || H.restrained()) {
 		return f.dot;

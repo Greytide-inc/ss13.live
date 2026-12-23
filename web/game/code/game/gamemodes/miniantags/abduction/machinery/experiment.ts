@@ -89,7 +89,11 @@ rt.def("/obj/machinery/abductor/experiment/proc/container_resist", function* con
 
 // experiment.dm:64
 rt.def("/obj/machinery/abductor/experiment/proc/dissection_icon", function dissection_icon(f: Frame, H: Value) {
-	let photo: Value = null, eyes: Value = null, S: Value = null, hair: Value = null, facial: Value = null;
+	let photo: Value = null;
+	let eyes: Value = null;
+	let S: Value = null;
+	let hair: Value = null;
+	let facial: Value = null;
 	let _g: Value = H.gender == "female" ? "f" : "m";
 	if (!GLOB.config.mutant_races || H.dna.species.use_skintones) {
 		photo = icon({ icon: rt.rsc("icons/mob/human.dmi"), icon_state: `${H.skin_tone}_${_g}` });
@@ -117,7 +121,10 @@ rt.def("/obj/machinery/abductor/experiment/proc/dissection_icon", function disse
 
 // experiment.dm:99
 rt.def("/obj/machinery/abductor/experiment/proc/experimentUI", function* experimentUI(f: Frame, user: Value) {
-	let dat: Value = null, _P: Value = null, mob_occupant: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let _P: Value = null;
+	let mob_occupant: Value = null;
+	let popup: Value = null;
 	dat += "<h3> Experiment </h3>";
 	if (this.occupant) {
 		(_P = (yield* new_(T("/obj/item/weapon/photo")))).photocreate(null, (yield* icon(this.dissection_icon(this.occupant), { dir: 2 })));
@@ -137,10 +144,10 @@ rt.def("/obj/machinery/abductor/experiment/proc/experimentUI", function* experim
 	} else {
 		dat += "<h3>Subject Status : </h3>";
 		dat += `${this.occupant.name} => `;
-		const stat_2 = (mob_occupant = this.occupant).stat;
-		if (stat_2 === 0) {
+		const stat_value = (mob_occupant = this.occupant).stat;
+		if (stat_value === 0) {
 			dat += "<span class='good'>Conscious</span>";
-		} else if (stat_2 === 1) {
+		} else if (stat_value === 1) {
 			dat += "<span class='average'>Unconscious</span>";
 		} else {
 			dat += "<span class='bad'>Deceased</span>";
@@ -150,8 +157,7 @@ rt.def("/obj/machinery/abductor/experiment/proc/experimentUI", function* experim
 	dat += `${this.flash}`;
 	dat += "<br>";
 	dat += fmt("<a href='?src=＃;refresh=1'>Scan</a>", [this]);
-	let $0: any = this;
-	dat += fmt("<a href='?src=＃;＀", [$0, this.state_open ? "close=1'>Close</a>" : "open=1'>Open</a>"]);
+	dat += fmt("<a href='?src=＃;＀", [this, this.state_open ? "close=1'>Close</a>" : "open=1'>Open</a>"]);
 	(popup = (yield* new_(T("/datum/browser"), user, "experiment", "Probing Console", 300, 300))).set_title_image(user.browse_rsc_icon(this.icon, this.icon_state));
 	popup.set_content(dat);
 	yield* popup.open();
@@ -191,8 +197,11 @@ rt.def("/obj/machinery/abductor/experiment/proc/Topic", function* Topic(f: Frame
 
 // experiment.dm:159
 rt.def("/obj/machinery/abductor/experiment/proc/Experiment", function* Experiment(f: Frame, occupant: Value, type: Value) {
-	let GlandTest: Value = null, objtype: Value = null, O: Value = null, G: Value = null;
-	let $0: any, $e: any;
+	let GlandTest: Value = null;
+	let objtype: Value = null;
+	let O: Value = null;
+	let G: Value = null;
+	let $0: any;
 	if (!this.history) {
 		this.history = list();
 	}

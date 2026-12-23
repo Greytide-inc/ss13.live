@@ -43,7 +43,10 @@ rt.def("/obj/structure/bigDelivery/proc/contents_explosion", function contents_e
 
 // sortingmachinery.dm:26
 rt.def("/obj/structure/bigDelivery/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let O: Value = null, tag: Value = null, str: Value = null, WP: Value = null;
+	let O: Value = null;
+	let tag: Value = null;
+	let str: Value = null;
+	let WP: Value = null;
 	if (rt.istype(W, T("/obj/item/device/destTagger"))) {
 		O = W;
 		if (this.sortTag != O.currTag) {
@@ -116,7 +119,8 @@ rt.def("/obj/item/smallDelivery/proc/contents_explosion", function contents_expl
 
 // sortingmachinery.dm:85
 rt.def("/obj/item/smallDelivery/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let X: Value = null, AM: Value = null;
+	let X: Value = null;
+	let AM: Value = null;
 	yield* user.temporarilyRemoveItemFromInventory(this, 1);
 	for (X of each(this.contents)) {
 		AM = X;
@@ -129,7 +133,11 @@ rt.def("/obj/item/smallDelivery/proc/attack_self", function* attack_self(f: Fram
 
 // sortingmachinery.dm:93
 rt.def("/obj/item/smallDelivery/proc/attack_self_tk", function* attack_self_tk(f: Frame, user: Value) {
-	let M: Value = null, X: Value = null, AM: Value = null, X_0: Value = null, AM_1: Value = null;
+	let M: Value = null;
+	let X: Value = null;
+	let AM: Value = null;
+	let X_0: Value = null;
+	let AM_1: Value = null;
 	if (ismob(this.loc)) {
 		yield* (M = this.loc).temporarilyRemoveItemFromInventory(this, 1);
 		for (X of each(this.contents)) {
@@ -148,7 +156,10 @@ rt.def("/obj/item/smallDelivery/proc/attack_self_tk", function* attack_self_tk(f
 
 // sortingmachinery.dm:107
 rt.def("/obj/item/smallDelivery/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let O: Value = null, tag: Value = null, str: Value = null, WP: Value = null;
+	let O: Value = null;
+	let tag: Value = null;
+	let str: Value = null;
+	let WP: Value = null;
 	if (rt.istype(W, T("/obj/item/device/destTagger"))) {
 		O = W;
 		if (this.sortTag != O.currTag) {

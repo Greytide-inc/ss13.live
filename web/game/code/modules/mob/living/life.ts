@@ -75,7 +75,8 @@ rt.def("/mob/living/proc/handle_diginvis", function handle_diginvis(f: Frame) {
 
 // life.dm:81
 rt.def("/mob/living/proc/handle_fire", function* handle_fire(f: Frame) {
-	let G: Value = null, location: Value = null;
+	let G: Value = null;
+	let location: Value = null;
 	if (this.fire_stacks < 0) {
 		this.fire_stacks = min(0, this.fire_stacks + 1);
 	}

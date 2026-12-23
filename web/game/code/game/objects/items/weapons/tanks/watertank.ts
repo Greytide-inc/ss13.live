@@ -238,15 +238,8 @@ rt.def("/obj/item/weapon/watertank/janitor/proc/make_noz", function* make_noz(f:
 
 // watertank.dm:175
 rt.def("/obj/item/weapon/reagent_containers/spray/mister/janitor/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $0: any, $1: any;
 	this.amount_per_transfer_from_this = this.amount_per_transfer_from_this == 10 ? 5 : 10;
-	$0 = user;
-	if (this.amount_per_transfer_from_this == 10) {
-		$1 = "remove";
-	} else {
-		$1 = "fix";
-	}
-	to_chat($0, `<span class='notice'>You ${$1} the nozzle. You'll now use ${this.amount_per_transfer_from_this} units per spray.</span>`);
+	to_chat(user, `<span class='notice'>You ${(this.amount_per_transfer_from_this == 10) ? "remove" : "fix"} the nozzle. You'll now use ${this.amount_per_transfer_from_this} units per spray.</span>`);
 	return f.dot;
 });
 
@@ -353,7 +346,12 @@ rt.def("/obj/item/weapon/extinguisher/mini/nozzle/proc/dropped", function* dropp
 
 // watertank.dm:266
 rt.def("/obj/item/weapon/extinguisher/mini/nozzle/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value) {
-	let Adj: Value = null, R: Value = null, A: Value = null, a: Value = null, S: Value = null, F: Value = null;
+	let Adj: Value = null;
+	let R: Value = null;
+	let A: Value = null;
+	let a: Value = null;
+	let S: Value = null;
+	let F: Value = null;
 	if (this.nozzle_mode == EXTINGUISHER) {
 		yield* parent_proc();
 		return f.dot;

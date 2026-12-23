@@ -49,7 +49,10 @@ rt.def("/obj/machinery/computer/holodeck/proc/Initialize", function* Initialize(
 
 // computer.dm:55
 rt.def("/obj/machinery/computer/holodeck/proc/LateInitialize", function* LateInitialize(f: Frame) {
-	let possible: Value = null, AS: Value = null, typekey: Value = null, A: Value = null;
+	let possible: Value = null;
+	let AS: Value = null;
+	let typekey: Value = null;
+	let A: Value = null;
 	if (ispath(this.holodeck_type, T("/area"))) {
 		this.linked = pop((possible = (yield* get_areas(this.holodeck_type, { subtypes: 0 }))));
 	}
@@ -143,7 +146,11 @@ rt.def("/obj/machinery/computer/holodeck/proc/emergency_shutdown", function* eme
 
 // computer.dm:118
 rt.def("/obj/machinery/computer/holodeck/proc/process", function* process(f: Frame) {
-	let _T: Value = null, s: Value = null, M: Value = null, item: Value = null, HE: Value = null;
+	let _T: Value = null;
+	let s: Value = null;
+	let M: Value = null;
+	let item: Value = null;
+	let HE: Value = null;
 	if (this.damaged) {
 		if (prob(10)) {
 			for (_T of each(this.linked, T("/turf"))) {
@@ -201,7 +208,9 @@ rt.def("/obj/machinery/computer/holodeck/proc/floorcheck", function floorcheck(f
 
 // computer.dm:159
 rt.def("/obj/machinery/computer/holodeck/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let areapath: Value = null, area: Value = null, safe: Value = null;
+	let areapath: Value = null;
+	let area: Value = null;
+	let safe: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -237,8 +246,8 @@ rt.def("/obj/machinery/computer/holodeck/proc/Topic", function* Topic(f: Frame, 
 
 // computer.dm:185
 rt.def("/obj/machinery/computer/holodeck/proc/nerf", function nerf(f: Frame, active: Value) {
-	let I: Value = null, HE: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let HE: Value = null;
 	for (I of each(this.spawned, T("/obj/item"))) {
 		I.damtype = active ? "stamina" : rt.initial(f, I, "damtype");
 	}

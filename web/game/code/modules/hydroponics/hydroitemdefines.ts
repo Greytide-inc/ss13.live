@@ -155,7 +155,8 @@ rt.type(7510, "/obj/item/weapon/scythe", "/obj/item/weapon", {
 
 // hydroitemdefines.dm:115
 rt.def("/obj/item/weapon/scythe/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
-	let C: Value = null, BP: Value = null;
+	let C: Value = null;
+	let BP: Value = null;
 	user.visible_message(`<span class='suicide'>${user} is beheading ${user.p_them()}self with ${this}! It looks like ${user.p_theyre()} trying to commit suicide!</span>`);
 	if (rt.istype(user, T("/mob/living/carbon"))) {
 		C = user;

@@ -28,7 +28,8 @@ rt.def("/obj/item/weapon/papercutter/proc/New", function* New(f: Frame) {
 
 // paper_cutter.dm:23
 rt.def("/obj/item/weapon/papercutter/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
-	let C: Value = null, BP: Value = null;
+	let C: Value = null;
+	let BP: Value = null;
 	if (this.storedcutter) {
 		user.visible_message(`<span class='suicide'>${user} is beheading ${user.p_them()}self with ${this.name}! It looks like ${user.p_theyre()} trying to commit suicide!</span>`);
 		if (rt.istype(user, T("/mob/living/carbon"))) {
@@ -48,15 +49,9 @@ rt.def("/obj/item/weapon/papercutter/proc/suicide_act", function* suicide_act(f:
 
 // paper_cutter.dm:38
 rt.def("/obj/item/weapon/papercutter/proc/update_icon", function update_icon(f: Frame) {
-	let $0: any;
 	parent_proc();
 	this.cut_overlays();
-	if (this.storedcutter) {
-		$0 = `${rt.initial(f, this, "icon_state")}-cutter`;
-	} else {
-		$0 = `${rt.initial(f, this, "icon_state")}`;
-	}
-	this.icon_state = $0;
+	this.icon_state = this.storedcutter ? `${rt.initial(f, this, "icon_state")}-cutter` : `${rt.initial(f, this, "icon_state")}`;
 	if (!this.storedpaper) return f.dot;
 	this.add_overlay("paper");
 	return f.dot;
@@ -64,7 +59,6 @@ rt.def("/obj/item/weapon/papercutter/proc/update_icon", function update_icon(f: 
 
 // paper_cutter.dm:46
 rt.def("/obj/item/weapon/papercutter/proc/attackby", function* attackby(f: Frame) {
-	let $0: any, $1: any, $2: any;
 	if (rt.istype(f.args[0], T("/obj/item/weapon/paper")) && !this.storedpaper) {
 		if (!(yield* f.args[1].drop_item())) {
 			return f.dot;
@@ -88,15 +82,7 @@ rt.def("/obj/item/weapon/papercutter/proc/attackby", function* attackby(f: Frame
 	}
 	if (rt.istype(f.args[0], T("/obj/item/weapon/screwdriver")) && this.storedcutter) {
 		playsound(this, f.args[0].usesound, 50, 1);
-		$0 = f.args[1];
-		$1 = this.storedcutter;
-		if (this.cuttersecured) {
-
-			$2 = "unsecured";
-		} else {
-			$2 = "secured";
-		}
-		to_chat($0, `<span class='notice'>${$1} has been ${$2}.</span>`);
+		to_chat(f.args[1], `<span class='notice'>${this.storedcutter} has been ${this.cuttersecured ? "unsecured" : "secured"}.</span>`);
 		this.cuttersecured = (!this.cuttersecured ? 1 : 0);
 		return f.dot;
 	}
@@ -130,7 +116,8 @@ rt.def("/obj/item/weapon/papercutter/proc/attack_hand", function* attack_hand(f:
 
 // paper_cutter.dm:94
 rt.def("/obj/item/weapon/papercutter/proc/MouseDrop", function* MouseDrop(f: Frame, over_object: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	if ((M = f.usr).incapacitated() || !this.Adjacent(M)) {
 		return f.dot;
 	}

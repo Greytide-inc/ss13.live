@@ -145,7 +145,8 @@ rt.type(1290, "/datum/module_picker", "/datum", {
 
 // Malf_Modules.dm:116
 rt.def("/datum/module_picker/proc/New", function* New(f: Frame) {
-	let type: Value = null, AM: Value = null;
+	let type: Value = null;
+	let AM: Value = null;
 	this.possible_modules = list();
 	for (type of each(typesof(T("/datum/AI_Module")))) {
 		if ((AM = (yield* new_(type))).power_type && AM.power_type != T("/datum/action/innate/ai") || AM.upgrade) {
@@ -157,7 +158,8 @@ rt.def("/datum/module_picker/proc/New", function* New(f: Frame) {
 
 // Malf_Modules.dm:123
 rt.def("/datum/module_picker/proc/remove_malf_verbs", function* remove_malf_verbs(f: Frame, AI: Value) {
-	let AM: Value = null, A: Value = null;
+	let AM: Value = null;
+	let A: Value = null;
 	for (AM of each(this.possible_modules, T("/datum/AI_Module"))) {
 		A = null;
 		for (A of each(AI.actions, T("/datum/action"))) {
@@ -171,7 +173,8 @@ rt.def("/datum/module_picker/proc/remove_malf_verbs", function* remove_malf_verb
 
 // Malf_Modules.dm:129
 rt.def("/datum/module_picker/proc/use", function* use(f: Frame, user: Value) {
-	let module: Value = null, popup: Value = null;
+	let module: Value = null;
+	let popup: Value = null;
 	let dat: Value = list();
 	dat += `<B>Select use of processing time: (currently #${this.processing_time} left.)</B><BR>`;
 	dat += "<HR>";
@@ -195,8 +198,10 @@ rt.def("/datum/module_picker/proc/use", function* use(f: Frame, user: Value) {
 
 // Malf_Modules.dm:146
 rt.def("/datum/module_picker/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let A: Value = null, AM: Value = null, action: Value = null, AC: Value = null;
-	let $e: any;
+	let A: Value = null;
+	let AM: Value = null;
+	let action: Value = null;
+	let AC: Value = null;
 	yield* parent_proc();
 	if (!rt.istype(f.usr, T("/mob/living/silicon/ai"))) {
 		return f.dot;
@@ -272,7 +277,9 @@ rt.def("/datum/action/innate/ai/nuke_station/proc/Activate", function* Activate(
 
 // Malf_Modules.dm:245
 rt.def("/datum/action/innate/ai/nuke_station/proc/set_us_up_the_bomb", function* set_us_up_the_bomb(f: Frame, owner: Value) {
-	let i: Value = null, pinpointer: Value = null, _P: Value = null;
+	let i: Value = null;
+	let pinpointer: Value = null;
+	let _P: Value = null;
 	let $e: any;
 	to_chat(owner, "<span class='small boldannounce'>run -o -a 'selfdestruct'</span>");
 	yield* sleep(5);
@@ -389,7 +396,8 @@ rt.def("/obj/machinery/doomsday_device/proc/Initialize", function* Initialize(f:
 
 // Malf_Modules.dm:336
 rt.def("/obj/machinery/doomsday_device/proc/Destroy", function* Destroy(f: Frame) {
-	let A: Value = null, AI: Value = null;
+	let A: Value = null;
+	let AI: Value = null;
 	yield* qdel(this.countdown);
 	this.countdown = null;
 	this.isprocessing = 0;
@@ -426,7 +434,9 @@ rt.def("/obj/machinery/doomsday_device/proc/seconds_remaining", function seconds
 
 // Malf_Modules.dm:358
 rt.def("/obj/machinery/doomsday_device/proc/process", function* process(f: Frame) {
-	let _T: Value = null, sec_left: Value = null, key: Value = null;
+	let _T: Value = null;
+	let sec_left: Value = null;
+	let key: Value = null;
 	if (!(_T = rt.getStep(f, this, 0)) || _T.z != ZLEVEL_STATION) {
 		minor_announce("DOOMSDAY DEVICE OUT OF STATION RANGE, ABORTING", "ERROR ER0RR $R0RRO$!R41.%%!!(%$^^__+ @#F0E4", 1);
 		yield* GLOB.SSshuttle.clearHostileEnvironment(this);
@@ -452,7 +462,9 @@ rt.def("/obj/machinery/doomsday_device/proc/process", function* process(f: Frame
 
 // Malf_Modules.dm:378
 rt.def("/obj/machinery/doomsday_device/proc/detonate", function* detonate(f: Frame, z_level: Value) {
-	let M: Value = null, L: Value = null, _T: Value = null;
+	let M: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
 	z_level ??= ZLEVEL_STATION;
 	for (M of each(GLOB.player_list, T("/mob"))) {
 		rt.op(f, "Output", [], [M, rt.rsc("sound/machines/alarm.ogg")], false);
@@ -503,7 +515,8 @@ rt.type(107, "/datum/action/innate/ai/lockdown", "/datum/action/innate/ai", {
 
 // Malf_Modules.dm:429
 rt.def("/datum/action/innate/ai/lockdown/proc/Activate", function* Activate(f: Frame) {
-	let D: Value = null, C: Value = null;
+	let D: Value = null;
+	let C: Value = null;
 	for (D of each(GLOB.airlocks, T("/obj/machinery/door"))) {
 		if (D.z != ZLEVEL_STATION) {
 			continue;
@@ -530,7 +543,8 @@ rt.type(108, "/datum/action/innate/ai/destroy_rcds", "/datum/action/innate/ai", 
 
 // Malf_Modules.dm:465
 rt.def("/datum/action/innate/ai/destroy_rcds/proc/Activate", function* Activate(f: Frame) {
-	let I: Value = null, RCD: Value = null;
+	let I: Value = null;
+	let RCD: Value = null;
 	for (I of each(GLOB.rcd_list)) {
 		if (!rt.istype(I, T("/obj/item/weapon/construction/rcd/borg"))) {
 			yield* (RCD = I).detonate_pulse();
@@ -706,7 +720,8 @@ rt.type(111, "/datum/action/innate/ai/place_transformer", "/datum/action/innate/
 
 // Malf_Modules.dm:658
 rt.def("/datum/action/innate/ai/place_transformer/proc/New", function* New(f: Frame) {
-	let i: Value = null, I: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	rt.forRange(f, 0, 1, 3, 1);
@@ -754,7 +769,11 @@ rt.def("/mob/living/silicon/ai/proc/remove_transformer_image", function remove_t
 
 // Malf_Modules.dm:685
 rt.def("/mob/living/silicon/ai/proc/can_place_transformer", function* can_place_transformer(f: Frame, action: Value) {
-	let n: Value = null, _T: Value = null, C: Value = null, AM: Value = null, I: Value = null;
+	let n: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
+	let AM: Value = null;
+	let I: Value = null;
 	let $e: any;
 	if (!this.eyeobj || !isturf(this.loc) || !this.canUseTopic() || !action) {
 		return f.dot;
@@ -833,7 +852,8 @@ rt.def("/datum/action/innate/ai/reactivate_cameras/proc/New", function* New(f: F
 
 // Malf_Modules.dm:765
 rt.def("/datum/action/innate/ai/reactivate_cameras/proc/Activate", function* Activate(f: Frame) {
-	let V: Value = null, C: Value = null;
+	let V: Value = null;
+	let C: Value = null;
 	let fixed_cameras: Value = 0;
 	for (V of each(GLOB.cameranet.cameras)) {
 		if (!this.uses) {
@@ -867,7 +887,9 @@ rt.type(1301, "/datum/AI_Module/large/upgrade_cameras", "/datum/AI_Module/large"
 
 // Malf_Modules.dm:794
 rt.def("/datum/AI_Module/large/upgrade_cameras/proc/upgrade", function* upgrade(f: Frame, AI: Value) {
-	let V: Value = null, C: Value = null, upgraded: Value = null;
+	let V: Value = null;
+	let C: Value = null;
+	let upgraded: Value = null;
 	AI.see_override = 5;
 	yield* AI.update_sight();
 	let upgraded_cameras: Value = 0;

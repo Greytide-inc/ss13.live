@@ -83,7 +83,9 @@ rt.def("/obj/machinery/atmospherics/components/unary/vent_pump/proc/update_icon_
 
 // vent_pump.dm:106
 rt.def("/obj/machinery/atmospherics/components/unary/vent_pump/proc/process_atmos", function* process_atmos(f: Frame) {
-	let pressure_delta: Value = null, transfer_moles: Value = null, removed: Value = null;
+	let pressure_delta: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
 	yield* parent_proc();
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
@@ -147,31 +149,15 @@ rt.def("/obj/machinery/atmospherics/components/unary/vent_pump/proc/set_frequenc
 
 // vent_pump.dm:165
 rt.def("/obj/machinery/atmospherics/components/unary/vent_pump/proc/broadcast_status", function* broadcast_status(f: Frame) {
-	let signal: Value = null, A: Value = null;
-	let $12: any;
+	let signal: Value = null;
+	let A: Value = null;
 	if (!this.radio_connection) {
 		return 0;
 	}
 	(signal = (yield* new_(T("/datum/signal")))).transmission_method = 1;
 	signal.source = this;
-	let $0: any = signal;
-	let $1: any = "tag";
-	let $2: any = this.id_tag;
-	let $3: any = "frequency";
-	let $4: any = this.frequency;
-	let $5: any = "device";
-	let $6: any = "VP";
-	let $7: any = "timestamp";
 	let $8: any = rt.worldTime(f);
-	let $9: any = "power";
-	let $10: any = this.on;
-	let $11: any = "direction";
-	if (this.pump_direction) {
-		$12 = "release";
-	} else {
-		$12 = "siphon";
-	}
-	$0.data = rt.alist(f, [$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, "checks", this.pressure_checks, "internal", this.internal_pressure_bound, "external", this.external_pressure_bound, "sigtype", "status"]);
+	signal.data = rt.alist(f, ["tag", this.id_tag, "frequency", this.frequency, "device", "VP", "timestamp", $8, "power", this.on, "direction", this.pump_direction ? "release" : "siphon", "checks", this.pressure_checks, "internal", this.internal_pressure_bound, "external", this.external_pressure_bound, "sigtype", "status"]);
 	if (!rt.index((A = get_area(this)).air_vent_names, this.id_tag)) {
 		this.name = `ÿ\u0016${A.name} vent pump #${rt.len(f, A.air_vent_names) + 1}`;
 		rt.setAt(A.air_vent_names, this.id_tag, this.name);

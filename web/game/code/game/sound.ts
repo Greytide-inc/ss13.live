@@ -6,7 +6,9 @@ const { T } = rt;
 
 // sound.dm:3
 rt.def("/proc/playsound", function playsound(f: Frame, source: Value, soundin: Value, vol: Value, vary: Value, extrarange: Value, falloff: Value, surround: Value, frequency: Value, channel: Value, pressure_affected: Value) {
-	let _P: Value = null, M: Value = null, _T: Value = null;
+	let _P: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	surround ??= 1;
 	channel ??= 0;
 	pressure_affected ??= 1;
@@ -35,7 +37,15 @@ rt.def("/proc/playsound", function playsound(f: Frame, source: Value, soundin: V
 
 // sound.dm:27
 rt.def("/mob/proc/playsound_local", function playsound_local(f: Frame, turf_source: Value, soundin: Value, vol: Value, vary: Value, frequency: Value, falloff: Value, surround: Value, channel: Value, pressure_affected: Value) {
-	let S: Value = null, _T: Value = null, pressure_factor: Value = null, hearer_env: Value = null, source_env: Value = null, pressure: Value = null, distance: Value = null, dx: Value = null, dz: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
+	let pressure_factor: Value = null;
+	let hearer_env: Value = null;
+	let source_env: Value = null;
+	let pressure: Value = null;
+	let distance: Value = null;
+	let dx: Value = null;
+	let dz: Value = null;
 	surround ??= 1;
 	channel ??= 0;
 	pressure_affected ??= 1;
@@ -89,7 +99,8 @@ rt.def("/mob/proc/playsound_local", function playsound_local(f: Frame, turf_sour
 
 // sound.dm:84
 rt.def("/proc/sound_to_playing_players", function sound_to_playing_players(f: Frame, sound: Value, volume: Value, vary: Value) {
-	let M: Value = null, MO: Value = null;
+	let M: Value = null;
+	let MO: Value = null;
 	volume ??= 100;
 	sound = get_sfx(sound);
 	for (M of each(GLOB.player_list)) {

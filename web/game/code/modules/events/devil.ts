@@ -19,7 +19,8 @@ rt.def("/datum/round_event/ghost_role/devil/proc/kill", function kill(f: Frame) 
 
 // devil.dm:17
 rt.def("/datum/round_event/ghost_role/devil/proc/spawn_role", function* spawn_role(f: Frame) {
-	let candidates: Value = null, Mind: Value = null;
+	let candidates: Value = null;
+	let Mind: Value = null;
 	if (!rt.len(f, GLOB.SSjob.latejoin_trackers)) {
 		return MAP_ERROR;
 	}

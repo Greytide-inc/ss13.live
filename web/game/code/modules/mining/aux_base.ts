@@ -36,8 +36,14 @@ rt.def("/obj/machinery/computer/auxillary_base/proc/New", function* New(f: Frame
 
 // aux_base.dm:35
 rt.def("/obj/machinery/computer/auxillary_base/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let destination_found: Value = null, S: Value = null, PDT: Value = null, _T: Value = null, integrity: Value = null, status: Value = null, popup: Value = null;
-	let $0: any, $e: any;
+	let destination_found: Value = null;
+	let S: Value = null;
+	let PDT: Value = null;
+	let _T: Value = null;
+	let integrity: Value = null;
+	let status: Value = null;
+	let popup: Value = null;
+	let $0: any;
 	if (yield* parent_proc(user)) {
 		return f.dot;
 	}
@@ -97,7 +103,9 @@ rt.def("/obj/machinery/computer/auxillary_base/proc/attack_hand", function* atta
 
 // aux_base.dm:81
 rt.def("/obj/machinery/computer/auxillary_base/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let shuttle_error: Value = null, LZ: Value = null, _T: Value = null;
+	let shuttle_error: Value = null;
+	let LZ: Value = null;
+	let _T: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -174,7 +182,10 @@ rt.def("/obj/machinery/computer/auxillary_base/proc/set_mining_mode", function s
 
 // aux_base.dm:145
 rt.def("/obj/machinery/computer/auxillary_base/proc/set_landing_zone", function* set_landing_zone(f: Frame, _T: Value, user: Value, no_restrictions: Value) {
-	let base_dock: Value = null, colony_radius: Value = null, area_counter: Value = null, landing_zone: Value = null;
+	let base_dock: Value = null;
+	let colony_radius: Value = null;
+	let area_counter: Value = null;
+	let landing_zone: Value = null;
 	if (!(base_dock = rt.locateIn(f, T("/obj/docking_port/mobile/auxillary_base"), GLOB.SSshuttle.mobile))) {
 		to_chat(user, "<span class='warning'>This station is not equipped with an auxillary base. Please contact your Nanotrasen contractor.</span>");
 		return f.dot;
@@ -221,8 +232,8 @@ rt.type(9395, "/obj/item/device/assault_pod/mining", "/obj/item/device/assault_p
 
 // aux_base.dm:197
 rt.def("/obj/item/device/assault_pod/mining/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let AB: Value = null, A: Value = null;
-	let $e: any;
+	let AB: Value = null;
+	let A: Value = null;
 	if (this.setting) {
 		return f.dot;
 	}
@@ -272,7 +283,6 @@ rt.def("/obj/docking_port/stationary/public_mining_dock/proc/onShuttleMove", fun
 });
 
 rt.type(12954, "/obj/structure/mining_shuttle_beacon", "/obj/structure", {
-	shuttle_ID: "landing_zone_dock",
 	Mport: null,
 	anti_spam_cd: 0,
 	console_range: 15,
@@ -287,7 +297,16 @@ rt.type(12954, "/obj/structure/mining_shuttle_beacon", "/obj/structure", {
 
 // aux_base.dm:268
 rt.def("/obj/structure/mining_shuttle_beacon/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let landing_spot: Value = null, aux_base_console: Value = null, ABC: Value = null, S: Value = null, SM: Value = null, A: Value = null, mining_shuttle: Value = null, S_4: Value = null, MS: Value = null, L: Value = null;
+	let landing_spot: Value = null;
+	let aux_base_console: Value = null;
+	let ABC: Value = null;
+	let S: Value = null;
+	let SM: Value = null;
+	let A: Value = null;
+	let mining_shuttle: Value = null;
+	let S_4: Value = null;
+	let MS: Value = null;
+	let L: Value = null;
 	if (this.anchored) {
 		to_chat(user, "<span class='warning'>Landing zone already set.</span>");
 		return f.dot;

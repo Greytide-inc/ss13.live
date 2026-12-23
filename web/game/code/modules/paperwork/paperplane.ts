@@ -57,7 +57,8 @@ rt.def("/obj/item/weapon/paperplane/proc/suicide_act", function* suicide_act(f: 
 
 // paperplane.dm:44
 rt.def("/obj/item/weapon/paperplane/proc/update_icon", function update_icon(f: Frame) {
-	let stamped: Value = null, S: Value = null;
+	let stamped: Value = null;
+	let S: Value = null;
 	this.cut_overlays();
 	if (!(stamped = this.internalPaper.stamped)) return f.dot;
 	for (S of each(stamped)) {

@@ -16,7 +16,8 @@ rt.type(1010, "/datum/symptom/vitiligo", "/datum/symptom", {
 
 // skin.dm:28
 rt.def("/datum/symptom/vitiligo/proc/Activate", function* Activate(f: Frame, A: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	yield* parent_proc();
 	if (prob(GLOB.SYMPTOM_ACTIVATION_PROB)) {
 		if (rt.istype((M = A.affected_mob), T("/mob/living/carbon/human"))) {
@@ -46,7 +47,8 @@ rt.type(1011, "/datum/symptom/revitiligo", "/datum/symptom", {
 
 // skin.dm:72
 rt.def("/datum/symptom/revitiligo/proc/Activate", function* Activate(f: Frame, A: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	yield* parent_proc();
 	if (prob(GLOB.SYMPTOM_ACTIVATION_PROB)) {
 		if (rt.istype((M = A.affected_mob), T("/mob/living/carbon/human"))) {

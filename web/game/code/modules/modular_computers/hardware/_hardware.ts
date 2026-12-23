@@ -68,18 +68,7 @@ rt.def("/obj/item/weapon/computer_hardware/proc/attackby", function* attackby(f:
 
 // _hardware.dm:60
 rt.def("/obj/item/weapon/computer_hardware/proc/diagnostics", function diagnostics(f: Frame, user: Value) {
-	let $3: any;
-	let $0: any = user;
-	let $1: any = this.damage;
-	let $2: any = this.max_damage;
-	if (this.damage > this.damage_failure) {
-		$3 = "FAIL";
-	} else if (this.damage > this.damage_malfunction) {
-		$3 = "WARN";
-	} else {
-		$3 = "PASS";
-	}
-	to_chat($0, `Hardware Integrity Test... (Corruption: ${$1}/${$2}) ${$3}`);
+	to_chat(user, `Hardware Integrity Test... (Corruption: ${this.damage}/${this.max_damage}) ${(this.damage > this.damage_failure) ? "FAIL" : ((this.damage > this.damage_malfunction) ? "WARN" : "PASS")}`);
 	return f.dot;
 });
 

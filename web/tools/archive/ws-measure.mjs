@@ -3,7 +3,7 @@
 // walks back and forth, Beta watches). Prints a table of KB per type per phase and of what the `view` bytes are made of (per update key).
 // "wire KB" is what really came over the socket (after the server's deflate, step 2); "deflate ms" re-compresses Alpha's messages the way the
 // server does (one stream per player, flushed per message) and times it: the server's compression cost for one player.
-//   node tools/ws-measure.mjs PORT [--walk-seconds 60]      (start the server with --spawn-near)
+//   node tools/archive/ws-measure.mjs PORT [--walk-seconds 60]      (start the server with --spawn-near)
 import { WebSocket } from "ws";
 import zlib from "node:zlib";
 const argv = process.argv.slice(2);

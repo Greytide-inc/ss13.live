@@ -28,8 +28,17 @@ rt.def("/obj/machinery/computer/telecomms/server/proc/<init>", function _init_(f
 
 // logbrowser.dm:20
 rt.def("/obj/machinery/computer/telecomms/server/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let _T: Value = null, i: Value = null, C: Value = null, race: Value = null, language: Value = null, mobtype: Value = null, humans: Value = null, monkeys: Value = null, silicons: Value = null, slimes: Value = null, animals: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let i: Value = null;
+	let C: Value = null;
+	let race: Value = null;
+	let language: Value = null;
+	let mobtype: Value = null;
+	let humans: Value = null;
+	let monkeys: Value = null;
+	let silicons: Value = null;
+	let slimes: Value = null;
+	let animals: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -116,8 +125,9 @@ rt.def("/obj/machinery/computer/telecomms/server/proc/attack_hand", function* at
 
 // logbrowser.dm:147
 rt.def("/obj/machinery/computer/telecomms/server/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let _T: Value = null, D: Value = null, newnet: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let D: Value = null;
+	let newnet: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

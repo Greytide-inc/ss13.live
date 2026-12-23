@@ -89,7 +89,9 @@ rt.def("/obj/machinery/icecream_vat/proc/attack_hand", function* attack_hand(f: 
 
 // icecream_vat.dm:76
 rt.def("/obj/machinery/icecream_vat/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, R: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let R: Value = null;
+	let popup: Value = null;
 	dat += "<b>ICE CREAM</b><br><div class='statusDisplay'>";
 	dat += `<b>Dispensing: ${this.flavour_name} icecream </b> <br><br>`;
 	dat += fmt("<b>Vanilla ice cream:</b> <a href='?src=＃;select=＀'><b>Select</b></a> <a href='?src=＃;make=＀;amount=1'><b>Make</b></a> <a href='?src=＃;make=＀;amount=5'><b>x5</b></a> ＀ scoops left. (Ingredients: milk, ice)<br>", [this, ICECREAM_VANILLA, this, ICECREAM_VANILLA, this, ICECREAM_VANILLA, rt.index(this.product_types, ICECREAM_VANILLA)]);
@@ -139,7 +141,8 @@ rt.def("/obj/machinery/icecream_vat/proc/attackby", function* attackby(f: Frame,
 
 // icecream_vat.dm:119
 rt.def("/obj/machinery/icecream_vat/proc/make", function* make(f: Frame, user: Value, make_type: Value, amount: Value) {
-	let R: Value = null, flavour: Value = null;
+	let R: Value = null;
+	let flavour: Value = null;
 	for (R of each(this.get_ingredient_list(make_type))) {
 		if (this.reagents.has_reagent(R, amount)) {
 			continue;
@@ -167,7 +170,11 @@ rt.def("/obj/machinery/icecream_vat/proc/make", function* make(f: Frame, user: V
 
 // icecream_vat.dm:137
 rt.def("/obj/machinery/icecream_vat/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let dispense_cone: Value = null, cone_name: Value = null, I: Value = null, amount: Value = null, C: Value = null;
+	let dispense_cone: Value = null;
+	let cone_name: Value = null;
+	let I: Value = null;
+	let amount: Value = null;
+	let C: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

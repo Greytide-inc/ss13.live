@@ -23,7 +23,8 @@ rt.type(301, "/datum/round_event/falsealarm", "/datum/round_event", {
 
 // false_alarm.dm:15
 rt.def("/datum/round_event/falsealarm/proc/announce", function* announce(f: Frame) {
-	let event_control: Value = null, Event: Value = null;
+	let event_control: Value = null;
+	let Event: Value = null;
 	let players_amt: Value = (yield* get_active_player_count({ alive_check: 1, afk_check: 1, human_check: 1 }));
 	let gamemode: Value = GLOB.SSticker.mode.config_tag;
 	let events_list: Value = gather_false_events(players_amt, gamemode);
@@ -36,7 +37,8 @@ rt.def("/datum/round_event/falsealarm/proc/announce", function* announce(f: Fram
 
 // false_alarm.dm:27
 rt.def("/proc/gather_false_events", function gather_false_events(f: Frame, players_amt: Value, gamemode: Value) {
-	let E: Value = null, event: Value = null;
+	let E: Value = null;
+	let event: Value = null;
 	f.dot = list();
 	for (E of each(GLOB.SSevents.control, T("/datum/round_event_control"))) {
 		if (rt.istype(E, T("/datum/round_event_control/falsealarm"))) {

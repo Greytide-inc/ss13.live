@@ -85,7 +85,12 @@ rt.def("/obj/item/weapon/grown/log/proc/Initialize", function* Initialize(f: Fra
 
 // towercap.dm:58
 rt.def("/obj/item/weapon/grown/log/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let seed_modifier: Value = null, plank: Value = null, old_plank_amount: Value = null, ST: Value = null, leaf: Value = null, _T: Value = null;
+	let seed_modifier: Value = null;
+	let plank: Value = null;
+	let old_plank_amount: Value = null;
+	let ST: Value = null;
+	let leaf: Value = null;
+	let _T: Value = null;
 	if (W.sharpness) {
 		user.show_message(fmt("<span class='notice'>You make ＀ out of ％！!</span>", [this.plank_name, this]), 1);
 		seed_modifier = 0;
@@ -154,7 +159,11 @@ rt.type(12941, "/obj/structure/bonfire", "/obj/structure", {
 
 // towercap.dm:117
 rt.def("/obj/structure/bonfire/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let R: Value = null, choice: Value = null, rod_underlay: Value = null, grill_overlay: Value = null, click_params: Value = null;
+	let R: Value = null;
+	let choice: Value = null;
+	let rod_underlay: Value = null;
+	let grill_overlay: Value = null;
+	let click_params: Value = null;
 	if (rt.istype(W, T("/obj/item/stack/rods")) && !this.can_buckle && !this.grill) {
 		R = W;
 		const subject = (choice = (yield* g.op(f, "Prompt", [1], [null, "Bonfire", "What would you like to construct?", user, list("Stake", "Grill")])));
@@ -195,7 +204,8 @@ rt.def("/obj/structure/bonfire/proc/attackby", function* attackby(f: Frame, W: V
 
 // towercap.dm:156
 rt.def("/obj/structure/bonfire/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let I: Value = null, L: Value = null;
+	let I: Value = null;
+	let L: Value = null;
 	let $e: any;
 	if (this.burning) {
 		to_chat(user, `<span class='warning'>You need to extinguish ${this} before removing the logs!`);
@@ -218,7 +228,8 @@ rt.def("/obj/structure/bonfire/proc/attack_hand", function* attack_hand(f: Frame
 
 // towercap.dm:169
 rt.def("/obj/structure/bonfire/proc/CheckOxygen", function CheckOxygen(f: Frame) {
-	let O: Value = null, G: Value = null;
+	let O: Value = null;
+	let G: Value = null;
 	if (rt.istype(this.loc, T("/turf/open"))) {
 		if ((O = this.loc).air) {
 			if (rt.index(rt.index((G = O.air.gases), "o2"), 1) > 13) {
@@ -257,7 +268,10 @@ rt.def("/obj/structure/bonfire/proc/Crossed", function* Crossed(f: Frame, AM: Va
 
 // towercap.dm:193
 rt.def("/obj/structure/bonfire/proc/Burn", function* Burn(f: Frame) {
-	let current_location: Value = null, A: Value = null, O: Value = null, L: Value = null;
+	let current_location: Value = null;
+	let A: Value = null;
+	let O: Value = null;
+	let L: Value = null;
 	yield* (current_location = rt.getStep(f, this, 0)).hotspot_expose(1000, 500, 1);
 	for (A of each(current_location)) {
 		if (A == this) {
@@ -275,7 +289,9 @@ rt.def("/obj/structure/bonfire/proc/Burn", function* Burn(f: Frame) {
 
 // towercap.dm:207
 rt.def("/obj/structure/bonfire/proc/Cook", function* Cook(f: Frame) {
-	let A: Value = null, L: Value = null, O: Value = null;
+	let A: Value = null;
+	let L: Value = null;
+	let O: Value = null;
 	let current_location: Value = rt.getStep(f, this, 0);
 	for (A of each(current_location)) {
 		if (A == this) {

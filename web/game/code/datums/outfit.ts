@@ -33,7 +33,13 @@ rt.type(615, "/datum/outfit", "/datum", {
 
 // outfit.dm:38
 rt.def("/datum/outfit/proc/equip", function* equip(f: Frame, H: Value, visualsOnly: Value) {
-	let U: Value = null, path: Value = null, number: Value = null, i: Value = null, HS: Value = null, implant_type: Value = null, I: Value = null;
+	let U: Value = null;
+	let path: Value = null;
+	let number: Value = null;
+	let i: Value = null;
+	let HS: Value = null;
+	let implant_type: Value = null;
+	let I: Value = null;
 	visualsOnly ??= 0;
 	yield* this.pre_equip(H, visualsOnly);
 	if (this.uniform) {

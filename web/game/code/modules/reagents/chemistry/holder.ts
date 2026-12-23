@@ -27,7 +27,12 @@ rt.def("/datum/reagents/proc/<init>", function _init_(f: Frame) {
 
 // holder.dm:17
 rt.def("/datum/reagents/proc/New", function* New(f: Frame, maximum: Value) {
-	let paths: Value = null, path: Value = null, D: Value = null, reaction_ids: Value = null, reaction: Value = null, id: Value = null;
+	let paths: Value = null;
+	let path: Value = null;
+	let D: Value = null;
+	let reaction_ids: Value = null;
+	let reaction: Value = null;
+	let id: Value = null;
 	let $e: any;
 	maximum ??= 100;
 	this.maximum_volume = maximum;
@@ -74,7 +79,8 @@ rt.def("/datum/reagents/proc/New", function* New(f: Frame, maximum: Value) {
 
 // holder.dm:56
 rt.def("/datum/reagents/proc/Destroy", function* Destroy(f: Frame) {
-	let reagent: Value = null, R: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	f.dot = (yield* parent_proc());
 	this.isprocessing = 0;
 	GLOB.SSobj.processing -= this;
@@ -117,7 +123,8 @@ rt.def("/datum/reagents/proc/remove_any", function* remove_any(f: Frame, amount:
 
 // holder.dm:94
 rt.def("/datum/reagents/proc/remove_all", function* remove_all(f: Frame, amount: Value) {
-	let reagent: Value = null, R: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	amount ??= 1;
 	let cached_reagents: Value = this.reagent_list;
 	if (!(this.total_volume > 0)) return f.dot;
@@ -132,7 +139,9 @@ rt.def("/datum/reagents/proc/remove_all", function* remove_all(f: Frame, amount:
 
 // holder.dm:106
 rt.def("/datum/reagents/proc/get_master_reagent_name", function get_master_reagent_name(f: Frame) {
-	let name: Value = null, reagent: Value = null, R: Value = null;
+	let name: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	let max_volume: Value = 0;
 	for (reagent of each(cached_reagents)) {
@@ -146,7 +155,9 @@ rt.def("/datum/reagents/proc/get_master_reagent_name", function get_master_reage
 
 // holder.dm:118
 rt.def("/datum/reagents/proc/get_master_reagent_id", function get_master_reagent_id(f: Frame) {
-	let id: Value = null, reagent: Value = null, R: Value = null;
+	let id: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	let max_volume: Value = 0;
 	for (reagent of each(cached_reagents)) {
@@ -160,7 +171,9 @@ rt.def("/datum/reagents/proc/get_master_reagent_id", function get_master_reagent
 
 // holder.dm:130
 rt.def("/datum/reagents/proc/get_master_reagent", function get_master_reagent(f: Frame) {
-	let master: Value = null, reagent: Value = null, R: Value = null;
+	let master: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	let max_volume: Value = 0;
 	for (reagent of each(cached_reagents)) {
@@ -174,7 +187,11 @@ rt.def("/datum/reagents/proc/get_master_reagent", function get_master_reagent(f:
 
 // holder.dm:142
 rt.def("/datum/reagents/proc/trans_to", function* trans_to(f: Frame, target: Value, amount: Value, multiplier: Value, preserve_data: Value, no_react: Value) {
-	let R: Value = null, trans_data: Value = null, reagent: Value = null, _T: Value = null, transfer_amount: Value = null;
+	let R: Value = null;
+	let trans_data: Value = null;
+	let reagent: Value = null;
+	let _T: Value = null;
+	let transfer_amount: Value = null;
 	amount ??= 1;
 	multiplier ??= 1;
 	preserve_data ??= 1;
@@ -216,7 +233,11 @@ rt.def("/datum/reagents/proc/trans_to", function* trans_to(f: Frame, target: Val
 
 // holder.dm:174
 rt.def("/datum/reagents/proc/copy_to", function* copy_to(f: Frame, target: Value, amount: Value, multiplier: Value, preserve_data: Value) {
-	let R: Value = null, trans_data: Value = null, reagent: Value = null, _T: Value = null, copy_amount: Value = null;
+	let R: Value = null;
+	let trans_data: Value = null;
+	let reagent: Value = null;
+	let _T: Value = null;
+	let copy_amount: Value = null;
 	amount ??= 1;
 	multiplier ??= 1;
 	preserve_data ??= 1;
@@ -254,7 +275,9 @@ rt.def("/datum/reagents/proc/copy_to", function* copy_to(f: Frame, target: Value
 
 // holder.dm:205
 rt.def("/datum/reagents/proc/trans_id_to", function* trans_id_to(f: Frame, target: Value, reagent: Value, amount: Value, preserve_data: Value) {
-	let trans_data: Value = null, CR: Value = null, current_reagent: Value = null;
+	let trans_data: Value = null;
+	let CR: Value = null;
+	let current_reagent: Value = null;
 	amount ??= 1;
 	preserve_data ??= 1;
 	let cached_reagents: Value = this.reagent_list;
@@ -290,8 +313,12 @@ rt.def("/datum/reagents/proc/trans_id_to", function* trans_id_to(f: Frame, targe
 
 // holder.dm:233
 rt.def("/datum/reagents/proc/metabolize", function* metabolize(f: Frame, C: Value, can_overdose: Value) {
-	let reagent: Value = null, R: Value = null, new_reagent: Value = null, addiction: Value = null, A: Value = null, addiction_3: Value = null;
-	let $e: any;
+	let reagent: Value = null;
+	let R: Value = null;
+	let new_reagent: Value = null;
+	let addiction: Value = null;
+	let A: Value = null;
+	let addiction_3: Value = null;
 	can_overdose ??= 0;
 	let cached_reagents: Value = this.reagent_list;
 	let cached_addictions: Value = this.addiction_list;
@@ -374,7 +401,8 @@ rt.def("/datum/reagents/proc/metabolize", function* metabolize(f: Frame, C: Valu
 
 // holder.dm:292
 rt.def("/datum/reagents/proc/process", function* process(f: Frame) {
-	let reagent: Value = null, R: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	if (rt.bitAnd(this.flags, 1)) {
 		this.isprocessing = 0;
@@ -406,7 +434,8 @@ rt.def("/datum/reagents/proc/set_reacting", function set_reacting(f: Frame, reac
 
 // holder.dm:319
 rt.def("/datum/reagents/proc/conditional_update", function* conditional_update(f: Frame, A: Value) {
-	let reagent: Value = null, R: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	for (reagent of each(cached_reagents)) {
 		(R = reagent).on_update(A);
@@ -417,7 +446,32 @@ rt.def("/datum/reagents/proc/conditional_update", function* conditional_update(f
 
 // holder.dm:326
 rt.def("/datum/reagents/proc/handle_reactions", function* handle_reactions(f: Frame) {
-	let reagent: Value = null, R: Value = null, reaction: Value = null, C: Value = null, cached_required_reagents: Value = null, total_required_reagents: Value = null, total_matching_reagents: Value = null, cached_required_catalysts: Value = null, total_required_catalysts: Value = null, total_matching_catalysts: Value = null, matching_container: Value = null, matching_other: Value = null, multipliers: Value = null, required_temp: Value = null, is_cold_recipe: Value = null, meets_temp_requirement: Value = null, cached_results: Value = null, B: Value = null, M: Value = null, multiplier: Value = null, B_22: Value = null, _P: Value = null, seen: Value = null, M_23: Value = null, ME2: Value = null, M_24: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
+	let reaction: Value = null;
+	let C: Value = null;
+	let cached_required_reagents: Value = null;
+	let total_required_reagents: Value = null;
+	let total_matching_reagents: Value = null;
+	let cached_required_catalysts: Value = null;
+	let total_required_catalysts: Value = null;
+	let total_matching_catalysts: Value = null;
+	let matching_container: Value = null;
+	let matching_other: Value = null;
+	let multipliers: Value = null;
+	let required_temp: Value = null;
+	let is_cold_recipe: Value = null;
+	let meets_temp_requirement: Value = null;
+	let cached_results: Value = null;
+	let B: Value = null;
+	let M: Value = null;
+	let multiplier: Value = null;
+	let B_22: Value = null;
+	let _P: Value = null;
+	let seen: Value = null;
+	let M_23: Value = null;
+	let ME2: Value = null;
+	let M_24: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	let cached_reactions: Value = GLOB.chemical_reactions_list;
 	let cached_my_atom: Value = this.my_atom;
@@ -541,7 +595,9 @@ rt.def("/datum/reagents/proc/handle_reactions", function* handle_reactions(f: Fr
 
 // holder.dm:437
 rt.def("/datum/reagents/proc/del_reagent", function* del_reagent(f: Frame, reagent: Value) {
-	let _reagent: Value = null, R: Value = null, M: Value = null;
+	let _reagent: Value = null;
+	let R: Value = null;
+	let M: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	for (_reagent of each(cached_reagents)) {
 		if ((R = _reagent).id == reagent) {
@@ -598,7 +654,8 @@ rt.def("/datum/reagents/proc/check_goreallyfast", function check_goreallyfast(f:
 
 // holder.dm:476
 rt.def("/datum/reagents/proc/update_total", function* update_total(f: Frame) {
-	let reagent: Value = null, R: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	this.total_volume = 0;
 	for (reagent of each(cached_reagents)) {
@@ -613,7 +670,8 @@ rt.def("/datum/reagents/proc/update_total", function* update_total(f: Frame) {
 
 // holder.dm:488
 rt.def("/datum/reagents/proc/clear_reagents", function* clear_reagents(f: Frame) {
-	let reagent: Value = null, R: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	for (reagent of each(cached_reagents)) {
 		yield* this.del_reagent((R = reagent).id);
@@ -623,8 +681,12 @@ rt.def("/datum/reagents/proc/clear_reagents", function* clear_reagents(f: Frame)
 
 // holder.dm:496
 rt.def("/datum/reagents/proc/reaction", function* reaction(f: Frame, A: Value, method: Value, volume_modifier: Value, show_message: Value) {
-	let react_type: Value = null, L: Value = null, reagent: Value = null, R: Value = null, touch_protection: Value = null, L_5: Value = null;
-	let $e: any;
+	let react_type: Value = null;
+	let L: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
+	let touch_protection: Value = null;
+	let L_5: Value = null;
 	method ??= TOUCH;
 	volume_modifier ??= 1;
 	show_message ??= 1;
@@ -668,7 +730,9 @@ rt.def("/datum/reagents/proc/holder_full", function holder_full(f: Frame) {
 
 // holder.dm:528
 rt.def("/datum/reagents/proc/add_reagent", function* add_reagent(f: Frame, reagent: Value, amount: Value, data: Value, reagtemp: Value, no_react: Value) {
-	let A: Value = null, R: Value = null, D: Value = null;
+	let A: Value = null;
+	let R: Value = null;
+	let D: Value = null;
 	reagtemp ??= 300;
 	no_react ??= 0;
 	if (!isnum(amount) || !amount) {
@@ -721,7 +785,8 @@ rt.def("/datum/reagents/proc/add_reagent", function* add_reagent(f: Frame, reage
 
 // holder.dm:575
 rt.def("/datum/reagents/proc/add_reagent_list", function* add_reagent_list(f: Frame, list_reagents: Value, data: Value) {
-	let r_id: Value = null, amt: Value = null;
+	let r_id: Value = null;
+	let amt: Value = null;
 	for (r_id of each(list_reagents)) {
 		amt = rt.index(list_reagents, r_id);
 		yield* this.add_reagent(r_id, amt, data);
@@ -731,7 +796,8 @@ rt.def("/datum/reagents/proc/add_reagent_list", function* add_reagent_list(f: Fr
 
 // holder.dm:581
 rt.def("/datum/reagents/proc/remove_reagent", function* remove_reagent(f: Frame, reagent: Value, amount: Value, safety: Value) {
-	let A: Value = null, R: Value = null;
+	let A: Value = null;
+	let R: Value = null;
 	if (amount === null) {
 		amount = 0;
 		CRASH("null amount passed to reagent code");
@@ -763,7 +829,8 @@ rt.def("/datum/reagents/proc/remove_reagent", function* remove_reagent(f: Frame,
 
 // holder.dm:611
 rt.def("/datum/reagents/proc/has_reagent", function has_reagent(f: Frame, reagent: Value, amount: Value) {
-	let _reagent: Value = null, R: Value = null;
+	let _reagent: Value = null;
+	let R: Value = null;
 	amount ??= -1;
 	let cached_reagents: Value = this.reagent_list;
 	for (_reagent of each(cached_reagents)) {
@@ -782,7 +849,8 @@ rt.def("/datum/reagents/proc/has_reagent", function has_reagent(f: Frame, reagen
 
 // holder.dm:626
 rt.def("/datum/reagents/proc/get_reagent_amount", function get_reagent_amount(f: Frame, reagent: Value) {
-	let _reagent: Value = null, R: Value = null;
+	let _reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	for (_reagent of each(cached_reagents)) {
 		if ((R = _reagent).id == reagent) {
@@ -794,7 +862,9 @@ rt.def("/datum/reagents/proc/get_reagent_amount", function get_reagent_amount(f:
 
 // holder.dm:644
 rt.def("/datum/reagents/proc/remove_all_type", function* remove_all_type(f: Frame, reagent_type: Value, amount: Value, strict: Value, safety: Value) {
-	let reagent: Value = null, R: Value = null, matches: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
+	let matches: Value = null;
 	strict ??= 0;
 	safety ??= 1;
 	if (!isnum(amount)) {
@@ -821,7 +891,8 @@ rt.def("/datum/reagents/proc/remove_all_type", function* remove_all_type(f: Fram
 
 // holder.dm:667
 rt.def("/datum/reagents/proc/get_data", function get_data(f: Frame, reagent_id: Value) {
-	let reagent: Value = null, R: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
 	let cached_reagents: Value = this.reagent_list;
 	for (reagent of each(cached_reagents)) {
 		if ((R = reagent).id == reagent_id) {
@@ -833,7 +904,8 @@ rt.def("/datum/reagents/proc/get_data", function get_data(f: Frame, reagent_id: 
 
 // holder.dm:683
 rt.def("/datum/reagents/proc/copy_data", function copy_data(f: Frame, current_reagent: Value) {
-	let trans_data: Value = null, v: Value = null;
+	let trans_data: Value = null;
+	let v: Value = null;
 	if (!current_reagent || !current_reagent.data) {
 		return null;
 	}
@@ -856,7 +928,16 @@ rt.def("/datum/reagents/proc/get_reagent", function get_reagent(f: Frame, type: 
 
 // holder.dm:709
 rt.def("/datum/reagents/proc/generate_taste_message", function generate_taste_message(f: Frame, minimum_percent: Value) {
-	let R: Value = null, taste_data: Value = null, taste: Value = null, ratio: Value = null, amount: Value = null, taste_desc: Value = null, taste_amount: Value = null, total_taste: Value = null, percent: Value = null, intensity_desc: Value = null;
+	let R: Value = null;
+	let taste_data: Value = null;
+	let taste: Value = null;
+	let ratio: Value = null;
+	let amount: Value = null;
+	let taste_desc: Value = null;
+	let taste_amount: Value = null;
+	let total_taste: Value = null;
+	let percent: Value = null;
+	let intensity_desc: Value = null;
 	minimum_percent ??= 15;
 	let out: Value = list();
 	let tastes: Value = list();
@@ -922,7 +1003,9 @@ rt.def("/atom/proc/create_reagents", function* create_reagents(f: Frame, max_vol
 
 // holder.dm:765
 rt.def("/proc/get_random_reagent_id", function get_random_reagent_id(f: Frame) {
-	let thing: Value = null, R: Value = null, picked_reagent: Value = null;
+	let thing: Value = null;
+	let R: Value = null;
+	let picked_reagent: Value = null;
 	if (!rt.len(f, GLOB.random_reagents)) {
 		for (thing of each(typesof(T("/datum/reagent")) - T("/datum/reagent"))) {
 			if (rt.initial(f, (R = thing), "can_synth")) {

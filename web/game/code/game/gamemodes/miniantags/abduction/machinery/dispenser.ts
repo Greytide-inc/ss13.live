@@ -39,7 +39,9 @@ rt.def("/obj/machinery/abductor/gland_dispenser/proc/New", function* New(f: Fram
 
 // dispenser.dm:27
 rt.def("/obj/machinery/abductor/gland_dispenser/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let g_color: Value = null, amount: Value = null, popup: Value = null;
+	let g_color: Value = null;
+	let amount: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

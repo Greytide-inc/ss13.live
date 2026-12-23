@@ -30,7 +30,13 @@ rt.def("/obj/machinery/computer/prisoner/proc/<init>", function _init_(f: Frame)
 
 // prisoner.dm:19
 rt.def("/obj/machinery/computer/prisoner/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let Tr: Value = null, C: Value = null, _T: Value = null, loc_display: Value = null, M: Value = null, mob_loc: Value = null, popup: Value = null;
+	let Tr: Value = null;
+	let C: Value = null;
+	let _T: Value = null;
+	let loc_display: Value = null;
+	let M: Value = null;
+	let mob_loc: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -107,7 +113,11 @@ rt.def("/obj/machinery/computer/prisoner/proc/process", function* process(f: Fra
 
 // prisoner.dm:86
 rt.def("/obj/machinery/computer/prisoner/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let I: Value = null, num: Value = null, warning: Value = null, I_1: Value = null, R: Value = null;
+	let I: Value = null;
+	let num: Value = null;
+	let warning: Value = null;
+	let I_1: Value = null;
+	let R: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

@@ -59,7 +59,10 @@ rt.def("/datum/controller/global_vars/proc/vv_edit_var", function vv_edit_var(f:
 
 // globals.dm:53
 rt.def("/datum/controller/global_vars/proc/Initialize", function* Initialize(f: Frame) {
-	let I: Value = null, CLEANBOT_RETURNS: Value = null, start_tick: Value = null, end_tick: Value = null;
+	let I: Value = null;
+	let CLEANBOT_RETURNS: Value = null;
+	let start_tick: Value = null;
+	let end_tick: Value = null;
 	this.gvars_datum_init_order = list();
 	this.gvars_datum_protected_varlist = list("gvars_datum_protected_varlist");
 	for (I of each(typesof("/datum/controller/global_vars/proc"))) {

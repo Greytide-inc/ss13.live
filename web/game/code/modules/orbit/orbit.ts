@@ -85,7 +85,9 @@ rt.def("/datum/orbit/proc/Check", function* Check(f: Frame, targetloc: Value) {
 
 // orbit.dm:71
 rt.def("/atom/movable/proc/orbit", function* orbit(f: Frame, A: Value, radius: Value, clockwise: Value, rotation_speed: Value, rotation_segments: Value, pre_rotation: Value, lockinorbit: Value) {
-	let M: Value = null, pre_rot: Value = null, shift: Value = null;
+	let M: Value = null;
+	let pre_rot: Value = null;
+	let shift: Value = null;
 	radius ??= 10;
 	clockwise ??= 0;
 	rotation_speed ??= 20;
@@ -125,7 +127,8 @@ rt.def("/atom/movable/proc/stop_orbit", function* stop_orbit(f: Frame) {
 
 // orbit.dm:102
 rt.def("/atom/proc/Destroy", function* Destroy(f: Frame) {
-	let thing: Value = null, O: Value = null;
+	let thing: Value = null;
+	let O: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 0;
 	}

@@ -8,7 +8,9 @@ rt.type(348, "/datum/round_event/wizard/race", "/datum/round_event/wizard", {});
 
 // race.dm:11
 rt.def("/datum/round_event/wizard/race/proc/start", function* start(f: Frame) {
-	let speciestype: Value = null, S: Value = null, H: Value = null;
+	let speciestype: Value = null;
+	let S: Value = null;
+	let H: Value = null;
 	let all_the_same: Value = 0;
 	let all_species: Value = list();
 	for (speciestype of each(typesof(T("/datum/species")) - T("/datum/species"))) {

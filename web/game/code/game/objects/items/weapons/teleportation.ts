@@ -45,7 +45,13 @@ rt.def("/obj/item/weapon/locator/proc/attack_self", function* attack_self(f: Fra
 
 // teleportation.dm:51
 rt.def("/obj/item/weapon/locator/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let current_location: Value = null, sr: Value = null, W: Value = null, tr: Value = null, direct: Value = null, M: Value = null, M_1: Value = null;
+	let current_location: Value = null;
+	let sr: Value = null;
+	let W: Value = null;
+	let tr: Value = null;
+	let direct: Value = null;
+	let M: Value = null;
+	let M_1: Value = null;
 	yield* parent_proc();
 	if (f.usr.stat || f.usr.restrained()) {
 		return f.dot;
@@ -167,7 +173,13 @@ rt.def("/obj/item/weapon/hand_tele/proc/afterattack", function* afterattack(f: F
 
 // teleportation.dm:158
 rt.def("/obj/item/weapon/hand_tele/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let com: Value = null, A: Value = null, _T: Value = null, A_5: Value = null, t1: Value = null, A_6: Value = null, created: Value = null;
+	let com: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let A_5: Value = null;
+	let t1: Value = null;
+	let A_6: Value = null;
+	let created: Value = null;
 	let current_location: Value = rt.getStep(f, user, 0);
 	let current_area: Value = current_location.loc;
 	if (!current_location || current_area.noteleport || current_location.z > ZLEVEL_SPACEMAX || !isturf(user.loc)) {

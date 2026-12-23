@@ -47,7 +47,8 @@ rt.def("/obj/machinery/r_n_d/experimentor/proc/ConvertReqString2List", function 
 
 // experimentor.dm:59
 rt.def("/obj/machinery/r_n_d/experimentor/proc/SetTypeReactions", function SetTypeReactions(f: Frame) {
-	let I: Value = null, tempCheck: Value = null;
+	let I: Value = null;
+	let tempCheck: Value = null;
 	let probWeight: Value = 0;
 	for (I of each(typesof(T("/obj/item")))) {
 		if (rt.istype(I, T("/obj/item/weapon/relic"))) {
@@ -171,7 +172,9 @@ rt.def("/obj/machinery/r_n_d/experimentor/proc/default_deconstruction_crowbar", 
 
 // experimentor.dm:147
 rt.def("/obj/machinery/r_n_d/experimentor/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let D: Value = null, _T: Value = null, popup: Value = null;
+	let D: Value = null;
+	let _T: Value = null;
+	let popup: Value = null;
 	yield* user.set_machine(this);
 	let dat: Value = "<center>";
 	if (!this.linked_console) {
@@ -208,7 +211,8 @@ rt.def("/obj/machinery/r_n_d/experimentor/proc/attack_hand", function* attack_ha
 
 // experimentor.dm:178
 rt.def("/obj/machinery/r_n_d/experimentor/proc/matchReaction", function matchReaction(f: Frame, matching: Value, reaction: Value) {
-	let D: Value = null, tor: Value = null;
+	let D: Value = null;
+	let tor: Value = null;
 	if (D = matching) {
 		if (this.item_reactions.Find(`${D.type}`)) {
 			if ((tor = rt.index(this.item_reactions, `${D.type}`)) == text2num(reaction)) {
@@ -226,7 +230,8 @@ rt.def("/obj/machinery/r_n_d/experimentor/proc/matchReaction", function matchRea
 
 // experimentor.dm:193
 rt.def("/obj/machinery/r_n_d/experimentor/proc/ejectItem", function* ejectItem(f: Frame, _delete: Value) {
-	let type_to_make: Value = null, dropturf: Value = null;
+	let type_to_make: Value = null;
+	let dropturf: Value = null;
 	_delete ??= 0;
 	if (!this.loaded_item) return f.dot;
 	if (this.cloneMode && this.cloneCount > 0) {
@@ -279,8 +284,37 @@ rt.def("/obj/machinery/r_n_d/experimentor/proc/pickWeighted", function pickWeigh
 
 // experimentor.dm:229
 rt.def("/obj/machinery/r_n_d/experimentor/proc/experiment", function* experiment(f: Frame, exp: Value, exp_on: Value) {
-	let chosenchem: Value = null, m: Value = null, target: Value = null, throwing: Value = null, _T: Value = null, reagentdecal: Value = null, savedName: Value = null, newPath: Value = null, CG: Value = null, R: Value = null, smoke: Value = null, C: Value = null, start: Value = null, M: Value = null, MT: Value = null, FB: Value = null, env: Value = null, transfer_moles: Value = null, removed: Value = null, heat_capacity: Value = null, smoke_2: Value = null, material: Value = null, AM: Value = null, throwAt: Value = null, AM_3: Value = null, counter: Value = null, cast: Value = null, a: Value = null, b: Value = null, globalMalf: Value = null, m_3: Value = null;
-	let $e: any;
+	let chosenchem: Value = null;
+	let m: Value = null;
+	let target: Value = null;
+	let throwing: Value = null;
+	let _T: Value = null;
+	let reagentdecal: Value = null;
+	let savedName: Value = null;
+	let newPath: Value = null;
+	let CG: Value = null;
+	let R: Value = null;
+	let smoke: Value = null;
+	let C: Value = null;
+	let start: Value = null;
+	let M: Value = null;
+	let MT: Value = null;
+	let FB: Value = null;
+	let env: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
+	let heat_capacity: Value = null;
+	let smoke_2: Value = null;
+	let material: Value = null;
+	let AM: Value = null;
+	let throwAt: Value = null;
+	let AM_3: Value = null;
+	let counter: Value = null;
+	let cast: Value = null;
+	let a: Value = null;
+	let b: Value = null;
+	let globalMalf: Value = null;
+	let m_3: Value = null;
 	this.recentlyExperimented = 1;
 	this.icon_state = "h_lathe_wloop";
 	let criticalReaction: Value = rt.isIn(f, exp_on.type, this.critical_items) ? 1 : 0;
@@ -588,7 +622,10 @@ rt.tail("/obj/machinery/r_n_d/experimentor/proc/experiment: spawn at modules/res
 
 // experimentor.dm:512
 rt.def("/obj/machinery/r_n_d/experimentor/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let D: Value = null, dotype: Value = null, temp_tech: Value = null, _T: Value = null;
+	let D: Value = null;
+	let dotype: Value = null;
+	let temp_tech: Value = null;
+	let _T: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -641,16 +678,9 @@ rt.def("/obj/machinery/r_n_d/experimentor/proc/Topic", function* Topic(f: Frame,
 
 // experimentor.dm:559
 rt.def("/obj/machinery/r_n_d/experimentor/proc/warn_admins", function warn_admins(f: Frame, user: Value, ReactionName: Value) {
-	let $2: any;
 	let _T: Value = rt.getStep(f, this, 0);
-	let $0: any = ReactionName;
 	let $1: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	if (_T) {
-		$2 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`Experimentor reaction: ${$0} generated by ${$1} at ${`${$2}`}`, 0, 1);
+	message_admins(`Experimentor reaction: ${ReactionName} generated by ${$1} at ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	log_game(`Experimentor reaction: ${ReactionName} generated by ${key_name(user)} in (${_T.x},${_T.y},${_T.z})`);
 	return f.dot;
 });
@@ -748,7 +778,8 @@ rt.def("/obj/item/weapon/relic/proc/flash", function* flash(f: Frame, user: Valu
 
 // experimentor.dm:647
 rt.def("/obj/item/weapon/relic/proc/petSpray", function* petSpray(f: Frame, user: Value) {
-	let message: Value = null, mobType: Value = null;
+	let message: Value = null;
+	let mobType: Value = null;
 	this.visible_message((message = `<span class='danger'>${this} begans to shake, and in the distance the sound of rampaging animals arises!</span>`));
 	to_chat(user, message);
 	let animals: Value = rand(1, 25);
@@ -840,19 +871,13 @@ rt.tail("/obj/item/weapon/relic/proc/teleport: spawn at modules/research/experim
 
 // experimentor.dm:704
 rt.def("/obj/item/weapon/relic/proc/warn_admins", function warn_admins(f: Frame, user: Value, RelicType: Value, priority: Value) {
-	let $0: any, $1: any, $2: any;
+	let $1: any;
 	priority ??= 1;
 	let _T: Value = rt.getStep(f, this, 0);
 	let log_msg: Value = `${RelicType} relic used by ${key_name(user)} in (${_T.x},${_T.y},${_T.z})`;
 	if (priority) {
-		$0 = RelicType;
 		$1 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (_T) {
-			$2 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$2 = "nonexistent location";
-		}
-		message_admins(`${$0} relic activated by ${$1} in ${`${$2}`}`, 0, 1);
+		message_admins(`${RelicType} relic activated by ${$1} in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	}
 	log_game(log_msg);
 	this.investigate_log(log_msg, "experimentor");

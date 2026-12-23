@@ -6,7 +6,8 @@ const { T, g, fmt } = rt;
 
 // computer_funcs.dm:2
 rt.def("/obj/machinery/computer/holodeck/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let A: Value = null, popup: Value = null;
+	let A: Value = null;
+	let popup: Value = null;
 	yield* user.set_machine(this);
 	let dat: Value = "<h3>Current Loaded Programs</h3>";
 	dat += fmt("<a href='?src=＃;loadarea=＀'>Power Off</a><br>", [this, this.offline_program.type]);
@@ -28,7 +29,8 @@ rt.def("/obj/machinery/computer/holodeck/proc/attack_hand", function* attack_han
 
 // computer_funcs.dm:20
 rt.def("/obj/machinery/computer/holodeck/proc/attack_ai", function* attack_ai(f: Frame, user: Value) {
-	let A: Value = null, popup: Value = null;
+	let A: Value = null;
+	let popup: Value = null;
 	let dat: Value = "<h3>Current Loaded Programs</h3>";
 	dat += fmt("<a href='?src=＃;loadarea=＀'>Power Off</a><br>", [this, this.offline_program.type]);
 	for (A of each(this.program_cache, T("/area"))) {
@@ -54,8 +56,15 @@ rt.def("/obj/machinery/computer/holodeck/proc/attack_ai", function* attack_ai(f:
 
 // computer_funcs.dm:43
 rt.def("/obj/machinery/computer/holodeck/proc/load_program", function* load_program(f: Frame, A: Value, force: Value, delay: Value) {
-	let HE: Value = null, item: Value = null, M: Value = null, S: Value = null, added: Value = null, HE_1: Value = null, x: Value = null, M_1: Value = null, S_1: Value = null;
-	let $e: any;
+	let HE: Value = null;
+	let item: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let added: Value = null;
+	let HE_1: Value = null;
+	let x: Value = null;
+	let M_1: Value = null;
+	let S_1: Value = null;
 	force ??= 0;
 	delay ??= 0;
 	if (this.stat) {
@@ -132,7 +141,8 @@ rt.tail("/obj/machinery/computer/holodeck/proc/load_program: spawn at modules/ho
 
 // computer_funcs.dm:95
 rt.def("/obj/machinery/computer/holodeck/proc/derez", function* derez(f: Frame, obj: Value, silent: Value, forced: Value) {
-	let _T: Value = null, AM: Value = null;
+	let _T: Value = null;
+	let AM: Value = null;
 	silent ??= 1;
 	forced ??= 0;
 	if (obj && this.emagged && !this.stat && !forced) {

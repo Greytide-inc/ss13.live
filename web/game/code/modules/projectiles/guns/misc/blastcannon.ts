@@ -94,7 +94,8 @@ rt.def("/obj/item/weapon/gun/blastcannon/proc/attackby", function* attackby(f: F
 
 // blastcannon.dm:68
 rt.def("/obj/item/weapon/gun/blastcannon/proc/calculate_bomb", function* calculate_bomb(f: Frame) {
-	let temp: Value = null, i: Value = null;
+	let temp: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (!rt.istype(this.bomb, T("/obj/item/device/transfer_valve")) || !rt.istype(this.bomb.tank_one, T("/obj/item/weapon/tank")) || !rt.istype(this.bomb.tank_two, T("/obj/item/weapon/tank"))) {
 		return 0;
@@ -121,7 +122,6 @@ rt.def("/obj/item/weapon/gun/blastcannon/proc/calculate_bomb", function* calcula
 // blastcannon.dm:85
 rt.def("/obj/item/weapon/gun/blastcannon/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, flag: Value, params: Value) {
 	let log_str: Value = null;
-	let $0: any;
 	if (!this.bomb || target == user || target.loc == user || !target || target.loc == user.loc || rt.isIn(f, target.loc, range(user, 2)) || rt.isIn(f, target, range(user, 2))) {
 		return (yield* parent_proc());
 	}
@@ -135,12 +135,7 @@ rt.def("/obj/item/weapon/gun/blastcannon/proc/afterattack", function* afterattac
 	playsound(user, "explosion", 100, 1);
 	let starting: Value = rt.getStep(f, user, 0);
 	let A: Value = get_area(user);
-	if (starting) {
-		$0 = `${`(${starting.x},${starting.y},${starting.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${starting.x};Y=${starting.y};Z=${starting.z}'>JMP</a>)`}`;
-	} else {
-		$0 = "nonexistent location";
-	}
-	message_admins((log_str = `Blast wave fired at ${`${$0}`} (${A.name}) by ${user.name}(${user.ckey}) with power ${heavy}/${medium}/${light}.`));
+	message_admins((log_str = `Blast wave fired at ${`${starting ? `${`(${starting.x},${starting.y},${starting.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${starting.x};Y=${starting.y};Z=${starting.z}'>JMP</a>)`}` : "nonexistent location"}`} (${A.name}) by ${user.name}(${user.ckey}) with power ${heavy}/${medium}/${light}.`));
 	log_game(log_str);
 	return f.dot;
 }, true);

@@ -18,7 +18,8 @@ type Screen = readonly [number, string, unknown][];
 const isHand = (t: string) => t.startsWith("/obj/screen/inventory/hand");
 /** The throw button while throw mode is on (its icon state act_throw_on), else undefined. Shared with live-items: no pick-up or put-down in throw mode. */
 export const throwOn = (screen: Screen, apps: Map<number, BuiltAppearance>): { id: number; a: BuiltAppearance } | undefined => {
-	const th = screen.find((s) => s[1] === "/obj/screen/throw_catch"), a = th && apps.get(th[0]);
+	const th = screen.find((s) => s[1] === "/obj/screen/throw_catch"),
+		a = th && apps.get(th[0]);
 	return th && a && a.iconState === "act_throw_on" ? { id: th[0], a } : undefined;
 };
 /** The active hand's slot on the screen list (the hand with the hand_active overlay). */
@@ -35,21 +36,33 @@ export function makePredictHud(ctx: PredictHudCtx) {
 		"/obj/screen/mov_intent": { running: "walking", walking: "running" },
 	};
 	const hidden = new Map<number, number>(); // screen objects the page hides until the server answers (id -> when)
-	const put = (i: number, na: BuiltAppearance) => { apps.set(i, na); viewStats.predToggle++; schedule(); };
+	const put = (i: number, na: BuiltAppearance) => {
+		apps.set(i, na);
+		viewStats.predToggle++;
+		schedule();
+	};
 	const predictClick = (id: number, params: string): void => {
-		const type = ctx.screen.find((s) => s[0] === id)?.[1], a = apps.get(id);
+		const type = ctx.screen.find((s) => s[0] === id)?.[1],
+			a = apps.get(id);
 		if (!type || !a) return;
 		const flip = FLIP[type];
-		if (flip) { if (flip[a.iconState]) put(id, { ...a, iconState: flip[a.iconState] }); return; }
-		if (type.startsWith("/obj/screen/act_intent")) { // a_intent_change: the quarter clicked (human icon, preference on) or the next intent
-			const ia = hudHint.ia, n = ia.length;
+		if (flip) {
+			if (flip[a.iconState]) put(id, { ...a, iconState: flip[a.iconState] });
+			return;
+		}
+		if (type.startsWith("/obj/screen/act_intent")) {
+			// a_intent_change: the quarter clicked (human icon, preference on) or the next intent
+			const ia = hudHint.ia,
+				n = ia.length;
 			if (!n) return;
 			let next: string | undefined;
 			if (type === "/obj/screen/act_intent/segmented" && hudHint.iq) {
-				const x = /icon-x=(\d+)/.exec(params), y = /icon-y=(\d+)/.exec(params);
+				const x = /icon-x=(\d+)/.exec(params),
+					y = /icon-y=(\d+)/.exec(params);
 				if (!x || !y) return;
-				const l = +x[1] <= 16, d = +y[1] <= 16;
-				next = l ? (d ? "harm" : "help") : (d ? "grab" : "disarm");
+				const l = +x[1] <= 16,
+					d = +y[1] <= 16;
+				next = l ? (d ? "harm" : "help") : d ? "grab" : "disarm";
 				if (!ia.includes(next)) return;
 			} else {
 				const at = (ia.indexOf(a.iconState) + 1 || 1) + 1;
@@ -79,13 +92,24 @@ export function makePredictHud(ctx: PredictHudCtx) {
 		const hands = ctx.screen.filter((s) => isHand(s[1]) && apps.has(s[0]));
 		if (hands.length !== 2) return;
 		const active = (i: number) => apps.get(i)!.overlays.find((o) => o.iconState === "hand_active");
-		const from = hands.find((h) => active(h[0])), to = hands.find((h) => h !== from);
+		const from = hands.find((h) => active(h[0])),
+			to = hands.find((h) => h !== from);
 		if (!from || !to || active(to[0]) || (onlyTo !== null && onlyTo !== to[0])) return;
-		const mark = active(from[0])!, fa = apps.get(from[0])!, ta = apps.get(to[0])!;
+		const mark = active(from[0])!,
+			fa = apps.get(from[0])!,
+			ta = apps.get(to[0])!;
 		apps.set(from[0], { ...fa, overlays: fa.overlays.filter((o) => o !== mark) });
 		apps.set(to[0], { ...ta, overlays: [...ta.overlays, mark].sort((p, q) => p.plane - q.plane || p.layer - q.layer) });
 		viewStats.predToggle += 2;
 		schedule();
 	};
-	return { predictClick, predictThrow, swapHands, hidden, setHudHint: (h: { ia: string[]; iq: number }) => { hudHint = h; } };
+	return {
+		predictClick,
+		predictThrow,
+		swapHands,
+		hidden,
+		setHudHint: (h: { ia: string[]; iq: number }) => {
+			hudHint = h;
+		},
+	};
 }

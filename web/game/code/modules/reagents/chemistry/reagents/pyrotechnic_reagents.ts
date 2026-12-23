@@ -57,7 +57,8 @@ rt.def("/datum/reagent/clf3/proc/on_mob_life", function* on_mob_life(f: Frame, M
 
 // pyrotechnic_reagents.dm:57
 rt.def("/datum/reagent/clf3/proc/reaction_turf", function* reaction_turf(f: Frame, _T: Value, reac_volume: Value) {
-	let F: Value = null, turf: Value = null;
+	let F: Value = null;
+	let turf: Value = null;
 	if (rt.istype(_T, T("/turf/open/floor/plating"))) {
 		F = _T;
 		if (prob(10 + F.burnt + 5 * F.broken)) {

@@ -6,8 +6,10 @@ const { T, add } = rt;
 
 // blob_report.dm:4
 rt.def("/datum/game_mode/blob/proc/send_intercept", function* send_intercept(f: Frame) {
-	let nukecode: Value = null, bomb: Value = null, aiPlayer: Value = null, law: Value = null;
-	let $e: any;
+	let nukecode: Value = null;
+	let bomb: Value = null;
+	let aiPlayer: Value = null;
+	let law: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 0;
 	}
@@ -67,7 +69,13 @@ rt.type(1193, "/datum/station_state", "/datum", {
 
 // blob_report.dm:55
 rt.def("/datum/station_state/proc/count", function count(f: Frame, count_territories: Value) {
-	let _T: Value = null, TF: Value = null, TW: Value = null, TRW: Value = null, O: Value = null, GR: Value = null, A: Value = null;
+	let _T: Value = null;
+	let TF: Value = null;
+	let TW: Value = null;
+	let TRW: Value = null;
+	let O: Value = null;
+	let GR: Value = null;
+	let A: Value = null;
 	for (_T of each(block(rt.locate(1, 1, 1), rt.locate(rt.world().maxx, rt.world().maxy, 1)), T("/turf"))) {
 		if (rt.istype(_T, T("/turf/open/floor"))) {
 			if (!(TF = _T).burnt) {

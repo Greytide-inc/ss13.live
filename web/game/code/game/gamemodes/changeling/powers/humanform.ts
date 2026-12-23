@@ -13,7 +13,10 @@ rt.type(11235, "/obj/effect/proc_holder/changeling/humanform", "/obj/effect/proc
 
 // humanform.dm:9
 rt.def("/obj/effect/proc_holder/changeling/humanform/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let prof: Value = null, chosen_name: Value = null, chosen_prof: Value = null, newmob: Value = null;
+	let prof: Value = null;
+	let chosen_name: Value = null;
+	let chosen_prof: Value = null;
+	let newmob: Value = null;
 	let changeling: Value = user.mind.changeling;
 	let names: Value = list();
 	for (prof of each(changeling.stored_profiles, T("/datum/changelingprofile"))) {

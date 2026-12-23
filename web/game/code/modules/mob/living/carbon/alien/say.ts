@@ -6,7 +6,8 @@ const { T, fmt } = rt;
 
 // say.dm:2
 rt.def("/mob/living/proc/alien_talk", function alien_talk(f: Frame, message: Value, shown_name: Value) {
-	let S: Value = null, link: Value = null;
+	let S: Value = null;
+	let link: Value = null;
 	shown_name ??= this.real_name;
 	log_say(`${key_name(this)} : ${message}`);
 	if (!(message = trim(message))) {

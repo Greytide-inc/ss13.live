@@ -77,7 +77,6 @@ rt.def("/mob/living/carbon/human/proc/prepare_data_huds", function* prepare_data
 // human.dm:74
 rt.def("/mob/living/carbon/human/proc/Stat", function* Stat(f: Frame) {
 	let D: Value = null;
-	let $e: any;
 	yield* parent_proc();
 	if (statpanel("Status")) {
 		stat(null, `Intent: ${this.a_intent}`);
@@ -101,8 +100,7 @@ rt.def("/mob/living/carbon/human/proc/Stat", function* Stat(f: Frame) {
 	if (!rt.istype(this.wear_suit, T("/obj/item/clothing/suit/space/space_ninja"))) return f.dot;
 	let SN: Value = this.wear_suit;
 	if (!statpanel("SpiderOS")) return f.dot;
-	let $0: any = "SpiderOS Status:";
-	stat($0, `${SN.s_initialized ? "Initialized" : "Disabled"}`);
+	stat("SpiderOS Status:", `${SN.s_initialized ? "Initialized" : "Disabled"}`);
 	stat("Current Time:", `${worldtime2text()}`);
 	if (!SN.s_initialized) return f.dot;
 	stat("Energy Charge:", `${round(SN.cell.charge / 100)}%`);
@@ -145,8 +143,33 @@ rt.def("/mob/living/carbon/human/proc/Crossed", function* Crossed(f: Frame, AM: 
 
 // human.dm:225
 rt.def("/mob/living/carbon/human/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let L: Value = null, I: Value = null, time_taken: Value = null, slot: Value = null, pocket_side: Value = null, pocket_id: Value = null, pocket_item: Value = null, place_item: Value = null, delay_denominator: Value = null, _P: Value = null, health_status: Value = null, span: Value = null, status: Value = null, X: Value = null, BP: Value = null, brutedamage: Value = null, burndamage: Value = null, allowed_access: Value = null, G: Value = null, access: Value = null, setcriminal: Value = null, c: Value = null, t1: Value = null, t2: Value = null, crime: Value = null, counter: Value = null, counter_6: Value = null;
-	let $e: any;
+	let L: Value = null;
+	let I: Value = null;
+	let time_taken: Value = null;
+	let slot: Value = null;
+	let pocket_side: Value = null;
+	let pocket_id: Value = null;
+	let pocket_item: Value = null;
+	let place_item: Value = null;
+	let delay_denominator: Value = null;
+	let _P: Value = null;
+	let health_status: Value = null;
+	let span: Value = null;
+	let status: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let brutedamage: Value = null;
+	let burndamage: Value = null;
+	let allowed_access: Value = null;
+	let G: Value = null;
+	let access: Value = null;
+	let setcriminal: Value = null;
+	let c: Value = null;
+	let t1: Value = null;
+	let t2: Value = null;
+	let crime: Value = null;
+	let counter: Value = null;
+	let counter_6: Value = null;
 	if (f.usr.canUseTopic(this, 1, 1)) {
 		if (rt.at(href_list, "embedded_object")) {
 			if (!(L = rt.locateIn(f, rt.at(href_list, "embedded_limb"), this.bodyparts))) {
@@ -244,7 +267,7 @@ rt.def("/mob/living/carbon/human/proc/Topic", function* Topic(f: Frame, href: Va
 	}
 	if (rt.at(href_list, "hud") == "m") {
 		if (rt.istype(H.glasses, T("/obj/item/clothing/glasses/hud/health")) || rt.istype(H.getorganslot("eye_hud"), T("/obj/item/organ/cyberimp/eyes/hud/medical"))) {
-			if (rt.at(href_list, "p_stat")) {
+			if (rt.at(href_list, "p_stat") && R) { // tg_js: tg read R.fields before its if (R)
 				health_status = (yield* g.op(f, "Prompt", [0], [rt.index(R.fields, "p_stat"), "Medical HUD", "Specify a new physical status for this person.", f.usr, list("Active", "Physically Unfit", "*Unconscious*", "*Deceased*", "Cancel")]));
 				if (R) {
 					if (!H.canUseHUD()) {
@@ -258,7 +281,7 @@ rt.def("/mob/living/carbon/human/proc/Topic", function* Topic(f: Frame, href: Va
 				}
 				return f.dot;
 			}
-			if (rt.at(href_list, "m_stat")) {
+			if (rt.at(href_list, "m_stat") && R) {
 				health_status = (yield* g.op(f, "Prompt", [0], [rt.index(R.fields, "m_stat"), "Medical HUD", "Specify a new mental status for this person.", f.usr, list("Stable", "*Watch*", "*Unstable*", "*Insane*", "Cancel")]));
 				if (R) {
 					if (!H.canUseHUD()) {
@@ -336,7 +359,7 @@ rt.def("/mob/living/carbon/human/proc/Topic", function* Topic(f: Frame, href: Va
 	if (f.usr.stat || f.usr == this) {
 		return f.dot;
 	}
-	if (!(G = H.glasses).emagged) {
+	if (!((G = H.glasses) && G.emagged)) { // tg_js: an eye implant with no glasses read null.emagged
 		if (H.wear_id) {
 			access = H.wear_id.GetAccess();
 			if (rt.isIn(f, 63, access)) {
@@ -500,13 +523,12 @@ rt.def("/mob/living/carbon/human/proc/can_inject", function can_inject(f: Frame,
 		f.dot = 0;
 	}
 	if (!(!f.dot && error_msg && user)) return f.dot;
-	let $0: any = user;
 	if (above_neck(target_zone)) {
 		$1 = `on ${this.p_their()} head`;
 	} else {
 		$1 = `on ${this.p_their()} body`;
 	}
-	to_chat($0, `<span class='alert'>There is no exposed flesh or thin material ${$1}.</span>`);
+	to_chat(user, `<span class='alert'>There is no exposed flesh or thin material ${$1}.</span>`);
 	return f.dot;
 });
 
@@ -549,8 +571,9 @@ rt.def("/mob/living/carbon/human/proc/check_obscured_slots", function check_obsc
 
 // human.dm:550
 rt.def("/mob/living/carbon/human/proc/assess_threat", function* assess_threat(f: Frame, judgement_criteria: Value, lasercolor: Value, weaponcheck: Value) {
-	let I: Value = null, perpname: Value = null, R: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let perpname: Value = null;
+	let R: Value = null;
 	lasercolor ??= "";
 	if (rt.bitAnd(judgement_criteria, JUDGE_EMAGGED)) {
 		return 10;
@@ -810,7 +833,8 @@ rt.def("/mob/living/carbon/human/proc/resist_restraints", function* resist_restr
 
 // human.dm:767
 rt.def("/mob/living/carbon/human/proc/replace_records_name", function replace_records_name(f: Frame, oldname: Value, newname: Value) {
-	let L: Value = null, R: Value = null;
+	let L: Value = null;
+	let R: Value = null;
 	for (L of each(list(GLOB.data_core.general, GLOB.data_core.medical, GLOB.data_core.security, GLOB.data_core.locked), T("/list"))) {
 		if (R = find_record("name", oldname, L)) {
 			rt.setAt(R.fields, "name", newname);
@@ -829,8 +853,13 @@ rt.def("/mob/living/carbon/human/proc/get_total_tint", function get_total_tint(f
 
 // human.dm:778
 rt.def("/mob/living/carbon/human/proc/update_health_hud", function update_health_hud(f: Frame) {
-	let health_amount: Value = null, X: Value = null, BP: Value = null, damage: Value = null, comparison: Value = null, icon_num: Value = null, t: Value = null;
-	let $e: any;
+	let health_amount: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let damage: Value = null;
+	let comparison: Value = null;
+	let icon_num: Value = null;
+	let t: Value = null;
 	if (!this.client || !this.hud_used) {
 		return f.dot;
 	}

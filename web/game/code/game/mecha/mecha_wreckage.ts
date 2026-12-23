@@ -53,7 +53,12 @@ rt.def("/obj/structure/mecha_wreckage/proc/examine", function examine(f: Frame, 
 
 // mecha_wreckage.dm:36
 rt.def("/obj/structure/mecha_wreckage/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WT: Value = null, type: Value = null, N: Value = null, type_0: Value = null, N_1: Value = null, S: Value = null;
+	let WT: Value = null;
+	let type: Value = null;
+	let N: Value = null;
+	let type_0: Value = null;
+	let N_1: Value = null;
+	let S: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/weldingtool"))) {
 		if (this.salvage_num <= 0) {
 			to_chat(user, `<span class='warning'>You don't see anything that can be cut with ${I}!</span>`);

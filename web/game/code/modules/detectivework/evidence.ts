@@ -30,7 +30,8 @@ rt.def("/obj/item/weapon/evidencebag/proc/attackby", function* attackby(f: Frame
 
 // evidence.dm:21
 rt.def("/obj/item/weapon/evidencebag/proc/evidencebagEquip", function* evidencebagEquip(f: Frame, I: Value, user: Value) {
-	let U: Value = null, in_evidence: Value = null;
+	let U: Value = null;
+	let in_evidence: Value = null;
 	if (!rt.istype(I, T("/obj/item")) || I.anchored == 1) {
 		return f.dot;
 	}

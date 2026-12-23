@@ -6,30 +6,32 @@ const { T, fmt } = rt;
 
 // suit_attackby.dm:4
 rt.def("/obj/item/clothing/suit/space/space_ninja/proc/attackby", function* attackby(f: Frame, I: Value, U: Value, params: Value) {
-	let total_reagent_transfer: Value = null, reagent_id: Value = null, R: Value = null, amount_to_transfer: Value = null, CELL: Value = null, old_cell: Value = null, TD: Value = null, has_research: Value = null, V: Value = null, V1: Value = null, new_data: Value = null, V2: Value = null, current_data: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let total_reagent_transfer: Value = null;
+	let reagent_id: Value = null;
+	let R: Value = null;
+	let amount_to_transfer: Value = null;
+	let CELL: Value = null;
+	let old_cell: Value = null;
+	let TD: Value = null;
+	let has_research: Value = null;
+	let V: Value = null;
+	let V1: Value = null;
+	let new_data: Value = null;
+	let V2: Value = null;
+	let current_data: Value = null;
+	let reagent_amount: Value;
+	let $e: any;
 	if (U == this.affecting) {
 		if (rt.istype(I, T("/obj/item/weapon/reagent_containers/glass"))) {
 			for (reagent_id of each(this.reagent_list)) {
-				$0 = (R = I.reagents.has_reagent(reagent_id));
-				if ($0) {
-					$0 = this.reagents.get_reagent_amount(reagent_id);
-					$1 = this.r_maxamount;
-					if (reagent_id == "radium") {
-						$2 = this.a_boost * this.a_transfer;
-					} else {
-						$2 = 0;
-					}
-					$0 = ($0 < $1 + $2 ? 1 : 0);
+				reagent_amount = (R = I.reagents.has_reagent(reagent_id));
+				if (reagent_amount) {
+					reagent_amount = this.reagents.get_reagent_amount(reagent_id);
+					reagent_amount = (reagent_amount < this.r_maxamount + ((reagent_id == "radium") ? (this.a_boost * this.a_transfer) : 0) ? 1 : 0);
 				}
-				if ($0 && R.volume >= this.a_transfer) {
-					$0 = this.r_maxamount;
-					if (reagent_id == "radium") {
-						$1 = this.a_boost * this.a_transfer;
-					} else {
-						$1 = 0;
-					}
-					amount_to_transfer = min($0 + $1 - this.reagents.get_reagent_amount(reagent_id), round(R.volume / this.a_transfer) * this.a_transfer);
+				if (reagent_amount && R.volume >= this.a_transfer) {
+					reagent_amount = this.r_maxamount;
+					amount_to_transfer = min(reagent_amount + ((reagent_id == "radium") ? (this.a_boost * this.a_transfer) : 0) - this.reagents.get_reagent_amount(reagent_id), round(R.volume / this.a_transfer) * this.a_transfer);
 					R.volume -= amount_to_transfer;
 					yield* this.reagents.add_reagent(reagent_id, amount_to_transfer);
 					total_reagent_transfer += amount_to_transfer;

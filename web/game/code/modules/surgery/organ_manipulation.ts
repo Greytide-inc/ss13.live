@@ -85,7 +85,9 @@ rt.def("/datum/surgery_step/manipulate_organs/proc/New", function New(f: Frame) 
 
 // organ_manipulation.dm:38
 rt.def("/datum/surgery_step/manipulate_organs/proc/tool_check", function tool_check(f: Frame, user: Value, tool: Value) {
-	let WT: Value = null, L: Value = null, M: Value = null;
+	let WT: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	if (rt.istype(tool, T("/obj/item/weapon/weldingtool"))) {
 		if (!(WT = tool).isOn()) {
 			return 0;
@@ -104,7 +106,8 @@ rt.def("/datum/surgery_step/manipulate_organs/proc/tool_check", function tool_ch
 
 // organ_manipulation.dm:58
 rt.def("/datum/surgery_step/manipulate_organs/proc/preop", function* preop(f: Frame, user: Value, target: Value, target_zone: Value, tool: Value, surgery: Value) {
-	let organs: Value = null, O: Value = null;
+	let organs: Value = null;
+	let O: Value = null;
 	this.I = null;
 	if (rt.istype(tool, T("/obj/item/weapon/organ_storage"))) {
 		if (!rt.len(f, tool.contents)) {

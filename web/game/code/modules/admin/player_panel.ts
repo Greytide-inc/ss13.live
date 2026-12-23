@@ -6,7 +6,14 @@ const { T, fmt } = rt;
 
 // player_panel.dm:2
 rt.def("/datum/admins/proc/player_panel_new", function* player_panel_new(f: Frame) {
-	let M: Value = null, color: Value = null, is_antagonist: Value = null, M_job: Value = null, O: Value = null, M_name: Value = null, M_rname: Value = null, M_key: Value = null;
+	let M: Value = null;
+	let color: Value = null;
+	let is_antagonist: Value = null;
+	let M_job: Value = null;
+	let O: Value = null;
+	let M_name: Value = null;
+	let M_rname: Value = null;
+	let M_key: Value = null;
 	if (!check_rights()) {
 		return f.dot;
 	}
@@ -84,8 +91,47 @@ rt.def("/datum/admins/proc/player_panel_new", function* player_panel_new(f: Fram
 
 // player_panel.dm:313
 rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Frame) {
-	let dat: Value = null, timeleft: Value = null, connected_players: Value = null, lobby_players: Value = null, observers: Value = null, observers_connected: Value = null, living_players: Value = null, living_players_connected: Value = null, living_players_antagonist: Value = null, brains: Value = null, other_players: Value = null, living_skipped: Value = null, drones: Value = null, M: Value = null, N: Value = null, M_13: Value = null, disk_loc: Value = null, M_14: Value = null, O: Value = null, mob_loc: Value = null, G: Value = null, N_13: Value = null, changeling: Value = null, wizard: Value = null, apprentice: Value = null, traitor: Value = null, abductor: Value = null, E: Value = null, abductee: Value = null, X: Value = null, devil: Value = null, devilinfo: Value = null, sintouched: Value = null, blob_minds: Value = null, B: Value = null, mode: Value = null, blob: Value = null, eek: Value = null, M_15: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $e: any;
+	let dat: Value = null;
+	let timeleft: Value = null;
+	let connected_players: Value = null;
+	let lobby_players: Value = null;
+	let observers: Value = null;
+	let observers_connected: Value = null;
+	let living_players: Value = null;
+	let living_players_connected: Value = null;
+	let living_players_antagonist: Value = null;
+	let brains: Value = null;
+	let other_players: Value = null;
+	let living_skipped: Value = null;
+	let drones: Value = null;
+	let M: Value = null;
+	let N: Value = null;
+	let M_13: Value = null;
+	let disk_loc: Value = null;
+	let M_14: Value = null;
+	let O: Value = null;
+	let mob_loc: Value = null;
+	let G: Value = null;
+	let N_13: Value = null;
+	let changeling: Value = null;
+	let wizard: Value = null;
+	let apprentice: Value = null;
+	let traitor: Value = null;
+	let abductor: Value = null;
+	let E: Value = null;
+	let abductee: Value = null;
+	let X: Value = null;
+	let devil: Value = null;
+	let devilinfo: Value = null;
+	let sintouched: Value = null;
+	let blob_minds: Value = null;
+	let B: Value = null;
+	let mode: Value = null;
+	let blob: Value = null;
+	let eek: Value = null;
+	let M_15: Value = null;
+	let real_name: Value = null;
+	let $2: any;
 	if (GLOB.SSticker.HasRoundStarted()) {
 		dat = "<html><head><title>Round Status</title></head><body><h1><B>Round Status</B></h1>";
 		if (GLOB.SSticker.mode.replacementmode) {
@@ -108,39 +154,19 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			}
 		}
 		dat += "<B>Continuous Round Status</B><BR>";
+		dat += `<a href='?_src_=holder;toggle_continuous=1'>${rt.index(GLOB.config.continuous, GLOB.SSticker.mode.config_tag) ? "Continue if antagonists die" : "End on antagonist death"}</a>`;
 		if (rt.index(GLOB.config.continuous, GLOB.SSticker.mode.config_tag)) {
-			$0 = "Continue if antagonists die";
-		} else {
-			$0 = "End on antagonist death";
-		}
-		dat += `<a href='?_src_=holder;toggle_continuous=1'>${$0}</a>`;
-		if (rt.index(GLOB.config.continuous, GLOB.SSticker.mode.config_tag)) {
-			if (rt.index(GLOB.config.midround_antag, GLOB.SSticker.mode.config_tag)) {
-				$0 = "creating replacement antagonists";
-			} else {
-				$0 = "not creating new antagonists";
-			}
-			dat += `, <a href='?_src_=holder;toggle_midround_antag=1'>${$0}</a><BR>`;
+			dat += `, <a href='?_src_=holder;toggle_midround_antag=1'>${rt.index(GLOB.config.midround_antag, GLOB.SSticker.mode.config_tag) ? "creating replacement antagonists" : "not creating new antagonists"}</a><BR>`;
 		} else {
 			dat += "<BR>";
 		}
 		if (rt.index(GLOB.config.midround_antag, GLOB.SSticker.mode.config_tag)) {
 			dat += `Time limit: <a href='?_src_=holder;alter_midround_time_limit=1'>${GLOB.config.midround_antag_time_check} minutes into round</a><BR>`;
 			dat += `Living crew limit: <a href='?_src_=holder;alter_midround_life_limit=1'>${GLOB.config.midround_antag_life_check * 100}% of crew alive</a><BR>`;
-			if (GLOB.SSticker.mode.round_ends_with_antag_death) {
-				$0 = "End The Round";
-			} else {
-				$0 = "Continue As Extended";
-			}
-			dat += `If limits past: <a href='?_src_=holder;toggle_noncontinuous_behavior=1'>${$0}</a><BR>`;
+			dat += `If limits past: <a href='?_src_=holder;toggle_noncontinuous_behavior=1'>${GLOB.SSticker.mode.round_ends_with_antag_death ? "End The Round" : "Continue As Extended"}</a><BR>`;
 		}
 		dat += fmt("<a href='?_src_=holder;end_round=＃'>End Round Now</a><br>", [f.usr]);
-		if (GLOB.SSticker.delay_end) {
-			$0 = "End Round Normally";
-		} else {
-			$0 = "Delay Round End";
-		}
-		dat += `<a href='?_src_=holder;delay_round_end=1'>${$0}</a>`;
+		dat += `<a href='?_src_=holder;delay_round_end=1'>${GLOB.SSticker.delay_end ? "End Round Normally" : "Delay Round End"}</a>`;
 		connected_players = rt.len(f, GLOB.clients);
 		lobby_players = 0;
 		observers = 0;
@@ -198,19 +224,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			dat += "<br><table cellspacing=5><tr><td><B>Syndicates</B></td><td></td></tr>";
 			for (N of each(GLOB.SSticker.mode.syndicates, T("/datum/mind"))) {
 				if (M_13 = N.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_13]);
 				} else {
@@ -244,19 +258,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 					dat += fmt("<tr><td><a href='?_src_=vars;Vars=＃'>＀(＀)</a><i>Head Revolutionary body destroyed!</i></td>", [N, N.name, N.key]);
 					dat += `<td><A href='?priv_msg=${N.key}'>PM</A></td></tr>`;
 				} else {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a> <b>(Leader)</b>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a> <b>(Leader)</b>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_13]);
 				}
@@ -264,19 +266,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			N = null;
 			for (N of each(GLOB.SSticker.mode.revolutionaries, T("/datum/mind"))) {
 				if (M_13 = N.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_13]);
 				}
@@ -285,19 +275,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			N = null;
 			for (N of each(GLOB.SSticker.mode.get_living_heads(), T("/datum/mind"))) {
 				if (M_13 = N.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td>", [M_13]);
 					dat += `<td>${(mob_loc = rt.getStep(f, M_13, 0)).loc}</td></tr>`;
@@ -316,19 +294,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 					dat += fmt("<tr><td><a href='?_src_=vars;Vars=＃'>＀(＀)</a><i>Gang Boss body destroyed!</i></td>", [N_13, N_13.name, N_13.key]);
 					dat += `<td><A href='?priv_msg=${N_13.key}'>PM</A></td></tr>`;
 				} else {
-					$0 = M_14;
-					$1 = M_14.real_name;
-					if (M_14.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_14.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a> <b>(Boss)</b>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a> <b>(Boss)</b>＀＀</td>", [M_14, M_14.real_name, M_14.client ? "" : " <i>(No Client)</i>", (M_14.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_14.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_14]);
 				}
@@ -336,19 +302,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			N_13 = null;
 			for (N_13 of each(G.gangsters, T("/datum/mind"))) {
 				if (M_14 = N_13.current) {
-					$0 = M_14;
-					$1 = M_14.real_name;
-					if (M_14.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_14.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_14, M_14.real_name, M_14.client ? "" : " <i>(No Client)</i>", (M_14.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_14.ckey}'>PM</A></td></tr>`;
 				}
 			}
@@ -358,20 +312,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			dat += "<br><table cellspacing=5><tr><td><B>Changelings</B></td><td></td><td></td></tr>";
 			for (changeling of each(GLOB.SSticker.mode.changelings, T("/datum/mind"))) {
 				if (M_13 = changeling.current) {
-					$0 = M_13.mind.changeling.changelingID;
-					$1 = M_13;
-					$2 = M_13.real_name;
-					if (M_13.client) {
-						$3 = "";
-					} else {
-						$3 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$4 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$4 = "";
-					}
-					dat += fmt("<tr><td>＀ as <a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3, $4]);
+					dat += fmt("<tr><td>＀ as <a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13.mind.changeling.changelingID, M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td>", [M_13]);
 					dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_13]);
@@ -386,19 +327,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			dat += "<br><table cellspacing=5><tr><td><B>Wizards</B></td><td></td><td></td></tr>";
 			for (wizard of each(GLOB.SSticker.mode.wizards, T("/datum/mind"))) {
 				if (M_13 = wizard.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td>", [M_13]);
 					dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_13]);
@@ -413,19 +342,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			dat += "<br><table cellspacing=5><tr><td><B>Apprentice</B></td><td></td><td></td></tr>";
 			for (apprentice of each(GLOB.SSticker.mode.apprentices, T("/datum/mind"))) {
 				if (M_13 = apprentice.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td>", [M_13]);
 					dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_13]);
@@ -441,24 +358,13 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			N = null;
 			for (N of each(GLOB.SSticker.mode.cult, T("/datum/mind"))) {
 				if (M_13 = N.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
+					real_name = M_13.real_name;
 					if (N.has_antag_datum(T("/datum/antagonist/cult/master"))) {
 						$2 = "<i><font color=red> [Master]</font></i>";
 					} else {
 						$2 = "";
 					}
-					if (M_13.client) {
-						$3 = "";
-					} else {
-						$3 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$4 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$4 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀＀</td>", [$0, $1, $2, $3, $4]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀＀</td>", [M_13, real_name, $2, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_13]);
 				}
@@ -470,19 +376,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			N = null;
 			for (N of each(GLOB.SSticker.mode.servants_of_ratvar, T("/datum/mind"))) {
 				if (M_13 = N.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(ghost)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(ghost)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_13]);
 				}
@@ -493,19 +387,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			dat += "<br><table cellspacing=5><tr><td><B>Traitors</B></td><td></td><td></td></tr>";
 			for (traitor of each(GLOB.SSticker.mode.traitors, T("/datum/mind"))) {
 				if (M_13 = traitor.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td>", [M_13]);
 					dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_13]);
@@ -520,19 +402,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			dat += "<br><table cellspacing=5><tr><td><B>Abductors</B></td><td></td><td></td></tr>";
 			for (abductor of each(GLOB.SSticker.mode.abductors, T("/datum/mind"))) {
 				if (M_13 = abductor.current) {
-					$0 = M_13;
-					$1 = M_13.real_name;
-					if (M_13.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_13.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_13, M_13.real_name, M_13.client ? "" : " <i>(No Client)</i>", (M_13.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_13.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td>", [M_13]);
 					dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_13]);
@@ -547,19 +417,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 				abductee = null;
 				for (abductee of each(E.abductee_minds, T("/datum/mind"))) {
 					if (M_14 = abductee.current) {
-						$0 = M_14;
-						$1 = M_14.real_name;
-						if (M_14.client) {
-							$2 = "";
-						} else {
-							$2 = " <i>(No Client)</i>";
-						}
-						if (M_14.stat == 2) {
-							$3 = " <b><font color=red>(DEAD)</font></b>";
-						} else {
-							$3 = "";
-						}
-						dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+						dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_14, M_14.real_name, M_14.client ? "" : " <i>(No Client)</i>", (M_14.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 						dat += `<td><A href='?priv_msg=${M_14.ckey}'>PM</A></td>`;
 						dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td>", [M_14]);
 						dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_14]);
@@ -578,20 +436,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 				M_14 = devil.current;
 				devilinfo = devil.has_antag_datum(T("/datum/antagonist/devil"));
 				if (M_14) {
-					$0 = M_14;
-					$1 = M_14.real_name;
-					$2 = devilinfo.truename;
-					if (M_14.client) {
-						$3 = "";
-					} else {
-						$3 = " <i>(No Client)</i>";
-					}
-					if (M_14.stat == 2) {
-						$4 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$4 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀ : ＀</a>＀＀</td>", [$0, $1, $2, $3, $4]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀ : ＀</a>＀＀</td>", [M_14, M_14.real_name, devilinfo.truename, M_14.client ? "" : " <i>(No Client)</i>", (M_14.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_14.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_14]);
 					dat += fmt("<td><A HREF='?_src_=holder;admincheckdevilinfo=＃'>Show all devil info</A></td></tr>", [M_14]);
@@ -608,19 +453,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			for (X of each(GLOB.SSticker.mode.sintouched)) {
 				sintouched = X;
 				if (M_14 = sintouched.current) {
-					$0 = M_14;
-					$1 = M_14.real_name;
-					if (M_14.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_14.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_14, M_14.real_name, M_14.client ? "" : " <i>(No Client)</i>", (M_14.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_14.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A HREF='?_src_=holder;traitor=＃'>Show Objective</A></td></tr>", [M_14]);
 				} else {
@@ -642,19 +475,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			}
 			for (blob of each(blob_minds, T("/datum/mind"))) {
 				if (M_14 = blob.current) {
-					$0 = M_14;
-					$1 = M_14.real_name;
-					if (M_14.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_14.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_14, M_14.real_name, M_14.client ? "" : " <i>(No Client)</i>", (M_14.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_14.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_14]);
 				} else {
@@ -669,19 +490,7 @@ rt.def("/datum/admins/proc/check_antagonists", function* check_antagonists(f: Fr
 			dat += "<br><table cellspacing=5><tr><td><B>Monkey</B></td><td></td><td></td></tr>";
 			for (eek of each(mode.ape_infectees, T("/datum/mind"))) {
 				if (M_15 = eek.current) {
-					$0 = M_15;
-					$1 = M_15.real_name;
-					if (M_15.client) {
-						$2 = "";
-					} else {
-						$2 = " <i>(No Client)</i>";
-					}
-					if (M_15.stat == 2) {
-						$3 = " <b><font color=red>(DEAD)</font></b>";
-					} else {
-						$3 = "";
-					}
-					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [$0, $1, $2, $3]);
+					dat += fmt("<tr><td><a href='?_src_=holder;adminplayeropts=＃'>＀</a>＀＀</td>", [M_15, M_15.real_name, M_15.client ? "" : " <i>(No Client)</i>", (M_15.stat == 2) ? " <b><font color=red>(DEAD)</font></b>" : ""]);
 					dat += `<td><A href='?priv_msg=${M_15.ckey}'>PM</A></td>`;
 					dat += fmt("<td><A href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a></td></tr>", [M_15]);
 				} else {

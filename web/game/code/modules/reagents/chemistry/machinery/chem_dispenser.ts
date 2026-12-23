@@ -106,12 +106,12 @@ rt.def("/obj/machinery/chem_dispenser/proc/ui_interact", function* ui_interact(f
 
 // chem_dispenser.dm:107
 rt.def("/obj/machinery/chem_dispenser/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, R: Value = null, re: Value = null, temp: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let R: Value = null;
+	let re: Value = null;
+	let temp: Value = null;
 	rt.setAt((data = list()), "amount", this.amount);
-	let $0: any = data;
-	let $1: any = "energy";
-	rt.setAt($0, $1, this.cell.charge ? this.cell.charge * this.powerefficiency : "0");
+	rt.setAt(data, "energy", this.cell.charge ? this.cell.charge * this.powerefficiency : "0");
 	rt.setAt(data, "maxEnergy", this.cell.maxcharge * this.powerefficiency);
 	rt.setAt(data, "isBeakerLoaded", this.beaker ? 1 : 0);
 	let beakerContents: Value = rt.op(f, "CreateMultidimensionalList", [1], [0]);
@@ -144,7 +144,12 @@ rt.def("/obj/machinery/chem_dispenser/proc/ui_data", function ui_data(f: Frame) 
 
 // chem_dispenser.dm:139
 rt.def("/obj/machinery/chem_dispenser/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let target: Value = null, reagent: Value = null, R: Value = null, free: Value = null, actual: Value = null, amount: Value = null;
+	let target: Value = null;
+	let reagent: Value = null;
+	let R: Value = null;
+	let free: Value = null;
+	let actual: Value = null;
+	let amount: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -285,7 +290,10 @@ rt.def("/obj/item/weapon/circuitboard/machine/chem_dispenser/proc/<init>", funct
 
 // chem_dispenser.dm:287
 rt.def("/obj/machinery/chem_dispenser/constructable/proc/RefreshParts", function* RefreshParts(f: Frame) {
-	let i: Value = null, _P: Value = null, M: Value = null, C: Value = null;
+	let i: Value = null;
+	let _P: Value = null;
+	let M: Value = null;
+	let C: Value = null;
 	let time: Value = 0;
 	for (_P of each(this.component_parts, T("/obj/item/weapon/stock_parts/cell"))) {
 		this.cell = _P;

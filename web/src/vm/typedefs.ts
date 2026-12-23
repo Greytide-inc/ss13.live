@@ -156,10 +156,15 @@ export function gameProgram(): CompiledJson {
 	const globalProcs: number[] = [];
 	const verbHolder = new Uint8Array(byId.length); // the type is /atom, /client or under them
 	byId.forEach((d, i) => {
-		for (let p: string | null = d.path; p !== null; p = byId[idOf.get(p)!].parent) if (p === "/atom" || p === "/client") { verbHolder[i] = 1; break; }
+		for (let p: string | null = d.path; p !== null; p = byId[idOf.get(p)!].parent)
+			if (p === "/atom" || p === "/client") {
+				verbHolder[i] = 1;
+				break;
+			}
 	});
 	declPaths.forEach((path, i) => {
-		const id = i, { owner, name, verb } = parseProcPath(path);
+		const id = i,
+			{ owner, name, verb } = parseProcPath(path);
 		const o = idOf.get(owner);
 		if (o === undefined) throw new Error(`rt.def("${path}"): no type ${owner}`);
 		if (name === "<init>") {

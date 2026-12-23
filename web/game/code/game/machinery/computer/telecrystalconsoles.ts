@@ -211,7 +211,9 @@ rt.def("/obj/machinery/computer/telecrystals/boss/proc/scaleTC", function scaleT
 
 // telecrystalconsoles.dm:165
 rt.def("/obj/machinery/computer/telecrystals/boss/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let A: Value = null, entry: Value = null, popup: Value = null;
+	let A: Value = null;
+	let entry: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -245,7 +247,9 @@ rt.def("/obj/machinery/computer/telecrystals/boss/proc/attack_hand", function* a
 
 // telecrystalconsoles.dm:200
 rt.def("/obj/machinery/computer/telecrystals/boss/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let tcamt: Value = null, A: Value = null, sanity: Value = null;
+	let tcamt: Value = null;
+	let A: Value = null;
+	let sanity: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

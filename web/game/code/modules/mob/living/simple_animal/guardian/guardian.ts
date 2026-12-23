@@ -112,7 +112,6 @@ rt.def("/mob/living/simple_animal/hostile/guardian/proc/Destroy", function* Dest
 // guardian.dm:79
 rt.def("/mob/living/simple_animal/hostile/guardian/proc/setthemename", function* setthemename(f: Frame, pickedtheme: Value) {
 	let type: Value = null;
-	let $e: any;
 	if (!pickedtheme) {
 		pickedtheme = pick("magic", "tech", "carp");
 	}
@@ -371,7 +370,9 @@ rt.def("/mob/living/simple_animal/hostile/guardian/proc/remove_overlay", functio
 
 // guardian.dm:273
 rt.def("/mob/living/simple_animal/hostile/guardian/proc/update_inv_hands", function update_inv_hands(f: Frame) {
-	let r_hand: Value = null, r_state: Value = null, l_state: Value = null;
+	let r_hand: Value = null;
+	let r_state: Value = null;
+	let l_state: Value = null;
 	this.remove_overlay(GUARDIAN_HANDS_LAYER);
 	let hands_overlays: Value = list();
 	let l_hand: Value = this.get_item_for_held_index(1);
@@ -463,7 +464,10 @@ rt.def("/mob/living/simple_animal/hostile/guardian/verb/ShowType", function Show
 
 // guardian.dm:353
 rt.def("/mob/living/simple_animal/hostile/guardian/proc/Communicate", function* Communicate(f: Frame) {
-	let input: Value = null, para: Value = null, M: Value = null, link: Value = null;
+	let input: Value = null;
+	let para: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	if (!this.summoner) return f.dot;
 	if (!(input = (yield* stripped_input(this, "Please enter a message to tell your summoner.", "Guardian", "")))) {
 		return f.dot;
@@ -485,7 +489,11 @@ rt.def("/mob/living/simple_animal/hostile/guardian/proc/Communicate", function* 
 
 // guardian.dm:374
 rt.def("/mob/living/proc/guardian_comm", function* guardian_comm(f: Frame) {
-	let input: Value = null, para: Value = null, G: Value = null, M: Value = null, link: Value = null;
+	let input: Value = null;
+	let para: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	if (!(input = (yield* stripped_input(this, "Please enter a message to tell your guardian.", "Message", "")))) {
 		return f.dot;
 	}
@@ -506,7 +514,8 @@ rt.def("/mob/living/proc/guardian_comm", function* guardian_comm(f: Frame) {
 
 // guardian.dm:398
 rt.def("/mob/living/proc/guardian_recall", function* guardian_recall(f: Frame) {
-	let para: Value = null, G: Value = null;
+	let para: Value = null;
+	let G: Value = null;
 	let guardians: Value = this.hasparasites();
 	for (para of each(guardians)) {
 		yield* (G = para).Recall();
@@ -516,8 +525,11 @@ rt.def("/mob/living/proc/guardian_recall", function* guardian_recall(f: Frame) {
 
 // guardian.dm:408
 rt.def("/mob/living/proc/guardian_reset", function* guardian_reset(f: Frame) {
-	let para: Value = null, _P: Value = null, G: Value = null, candidates: Value = null, new_stand: Value = null;
-	let $0: any, $1: any, $e: any;
+	let para: Value = null;
+	let _P: Value = null;
+	let G: Value = null;
+	let candidates: Value = null;
+	let new_stand: Value = null;
 	let guardians: Value = this.hasparasites();
 	for (para of each(guardians)) {
 		if ((_P = para).reset) {
@@ -550,13 +562,7 @@ rt.def("/mob/living/proc/guardian_reset", function* guardian_reset(f: Frame) {
 				to_chat(this, `<span class='holoparasite'>There were no ghosts willing to take control of <font color="${G.namedatum.colour}"><b>${G.real_name}</b></font>. Looks like you're stuck with it for now.</span>`);
 			}
 		} else {
-			$0 = this;
-			if (rt.len(f, guardians) > 1) {
-				$1 = "any of your guardians";
-			} else {
-				$1 = "your guardian";
-			}
-			to_chat($0, `<span class='holoparasite'>You decide not to reset ${$1}.</span>`);
+			to_chat(this, `<span class='holoparasite'>You decide not to reset ${(rt.len(f, guardians) > 1) ? "any of your guardians" : "your guardian"}.</span>`);
 		}
 	} else {
 		this.verbs -= P("/mob/living/proc/guardian_reset");
@@ -566,7 +572,8 @@ rt.def("/mob/living/proc/guardian_reset", function* guardian_reset(f: Frame) {
 
 // guardian.dm:446
 rt.def("/mob/living/proc/hasparasites", function hasparasites(f: Frame) {
-	let _P: Value = null, G: Value = null;
+	let _P: Value = null;
+	let G: Value = null;
 	f.dot = list();
 	for (_P of each(GLOB.parasites)) {
 		if ((G = _P).summoner == this) {
@@ -602,7 +609,8 @@ rt.type(7568, "/obj/item/weapon/guardiancreator", "/obj/item/weapon", {
 
 // guardian.dm:477
 rt.def("/obj/item/weapon/guardiancreator/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let guardians: Value = null, theghost: Value = null;
+	let guardians: Value = null;
+	let theghost: Value = null;
 	if (rt.istype(user, T("/mob/living/simple_animal/hostile/guardian")) && !this.allowguardian) {
 		to_chat(user, `<span class='holoparasite'>${this.mob_name} chains are not allowed.</span>`);
 		return f.dot;
@@ -634,7 +642,8 @@ rt.def("/obj/item/weapon/guardiancreator/proc/attack_self", function* attack_sel
 
 // guardian.dm:504
 rt.def("/obj/item/weapon/guardiancreator/proc/spawn_guardian", function* spawn_guardian(f: Frame, user: Value, key: Value) {
-	let guardians: Value = null, G: Value = null;
+	let guardians: Value = null;
+	let G: Value = null;
 	let guardiantype: Value = "Standard";
 	if (this.random) {
 		guardiantype = pick(this.possible_guardians);

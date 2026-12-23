@@ -66,18 +66,18 @@ rt.def("/obj/machinery/power/rad_collector/proc/process", function process(f: Fr
 // collector.dm:42
 rt.def("/obj/machinery/power/rad_collector/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
 	let fuel: Value = null;
-	let $0: any, $1: any, $2: any;
+	let name_value: Value;
+	let $0: any;
+	let $2: any;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
 	if (!this.anchored) return f.dot;
 	if (!this.locked) {
 		yield* this.toggle_power();
-		$0 = user;
-		$1 = user.name;
-		$1 = `${$1} turns the ${this.name} ${this.active ? "on" : "off"}.`;
-		$2 = this.name;
-		$0.visible_message($1, `<span class='notice'>You turn the ${$2} ${this.active ? "on" : "off"}.</span>`);
+		name_value = user.name;
+		name_value = `${name_value} turns the ${this.name} ${this.active ? "on" : "off"}.`;
+		user.visible_message(name_value, `<span class='notice'>You turn the ${this.name} ${this.active ? "on" : "off"}.</span>`);
 		if (this.loaded_tank) {
 			fuel = rt.index(this.loaded_tank.air_contents.gases, "plasma");
 		}
@@ -92,13 +92,13 @@ rt.def("/obj/machinery/power/rad_collector/proc/attack_hand", function* attack_h
 		} else {
 			$0 = "<font color='red'>off</font>";
 		}
-		$1 = user.key;
+		name_value = user.key;
 		if (this.loaded_tank) {
 			$2 = `Fuel: ${round(fuel / 0.29)}%`;
 		} else {
 			$2 = "<font color='red'>It is empty</font>";
 		}
-		this.investigate_log(`turned ${$0} by ${$1}. ${$2}.`, "singulo");
+		this.investigate_log(`turned ${$0} by ${name_value}. ${$2}.`, "singulo");
 		return f.dot;
 	} else {
 		to_chat(user, "<span class='warning'>The controls are locked!</span>");

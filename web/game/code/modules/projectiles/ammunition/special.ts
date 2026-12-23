@@ -23,7 +23,9 @@ rt.type(8786, "/obj/item/ammo_casing/syringegun", "/obj/item/ammo_casing", {
 
 // special.dm:50
 rt.def("/obj/item/ammo_casing/syringegun/proc/ready_proj", function* ready_proj(f: Frame) {
-	let SG: Value = null, S: Value = null, D: Value = null;
+	let SG: Value = null;
+	let S: Value = null;
+	let D: Value = null;
 	if (f.args[3] === null) {
 		f.args[3] = "";
 	}
@@ -53,7 +55,9 @@ rt.type(8787, "/obj/item/ammo_casing/dnainjector", "/obj/item/ammo_casing", {
 
 // special.dm:74
 rt.def("/obj/item/ammo_casing/dnainjector/proc/ready_proj", function* ready_proj(f: Frame) {
-	let SG: Value = null, S: Value = null, D: Value = null;
+	let SG: Value = null;
+	let S: Value = null;
+	let D: Value = null;
 	if (f.args[3] === null) {
 		f.args[3] = "";
 	}

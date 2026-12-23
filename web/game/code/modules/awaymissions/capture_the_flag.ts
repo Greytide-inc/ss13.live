@@ -47,7 +47,8 @@ rt.def("/obj/item/weapon/twohanded/ctf/proc/Initialize", function* Initialize(f:
 
 // capture_the_flag.dm:42
 rt.def("/obj/item/weapon/twohanded/ctf/proc/process", function* process(f: Frame) {
-	let M: Value = null, mob_area: Value = null;
+	let M: Value = null;
+	let mob_area: Value = null;
 	if (!(rt.worldTime(f) > this.reset_cooldown)) return f.dot;
 	yield* this.forceMove(rt.getStep(f, this.reset, 0));
 	for (M of each(GLOB.player_list, T("/mob"))) {
@@ -62,7 +63,8 @@ rt.def("/obj/item/weapon/twohanded/ctf/proc/process", function* process(f: Frame
 
 // capture_the_flag.dm:51
 rt.def("/obj/item/weapon/twohanded/ctf/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let M: Value = null, mob_area: Value = null;
+	let M: Value = null;
+	let mob_area: Value = null;
 	if (!is_ctf_target(user)) {
 		to_chat(user, "Non players shouldn't be moving the flag!");
 		return f.dot;
@@ -95,7 +97,8 @@ rt.def("/obj/item/weapon/twohanded/ctf/proc/attack_hand", function* attack_hand(
 
 // capture_the_flag.dm:73
 rt.def("/obj/item/weapon/twohanded/ctf/proc/dropped", function* dropped(f: Frame, user: Value) {
-	let M: Value = null, mob_area: Value = null;
+	let M: Value = null;
+	let mob_area: Value = null;
 	yield* parent_proc();
 	user.anchored = 0;
 	this.reset_cooldown = rt.worldTime(f) + 200;
@@ -115,19 +118,13 @@ rt.def("/obj/item/weapon/twohanded/ctf/proc/dropped", function* dropped(f: Frame
 // capture_the_flag.dm:122
 rt.def("/proc/toggle_all_ctf", function* toggle_all_ctf(f: Frame, user: Value) {
 	let CTF: Value = null;
-	let $e: any;
 	let ctf_enabled: Value = 0;
 	for (CTF of each(GLOB.machines, T("/obj/machinery/capture_the_flag"))) {
 		ctf_enabled = (yield* CTF.toggle_ctf());
 	}
-	let $0: any = key_name_admin(user);
-	message_admins(`${$0} has ${ctf_enabled ? "enabled" : "disabled"} CTF!`);
-	if (ctf_enabled) {
-		$0 = "enabled";
-	} else {
-		$0 = "disabled";
-	}
-	yield* notify_ghosts(`CTF has been ${$0}!`, rt.rsc("sound/effects/ghost2.ogg"));
+	let admin_key_text: any = key_name_admin(user);
+	message_admins(`${admin_key_text} has ${ctf_enabled ? "enabled" : "disabled"} CTF!`);
+	yield* notify_ghosts(`CTF has been ${ctf_enabled ? "enabled" : "disabled"}!`, rt.rsc("sound/effects/ghost2.ogg"));
 	return f.dot;
 }, true);
 
@@ -143,7 +140,6 @@ rt.type(10887, "/obj/machinery/capture_the_flag", "/obj/machinery", {
 	recently_dead_ckeys: null,
 	ctf_enabled: 0,
 	ctf_gear: rt.typePath("/datum/outfit/ctf"),
-	instagib_gear: rt.typePath("/datum/outfit/ctf/instagib"),
 	dead_barricades: null,
 	anchored: 1,
 	name: "CTF Controller",
@@ -185,7 +181,8 @@ rt.def("/obj/machinery/capture_the_flag/proc/Destroy", function* Destroy(f: Fram
 
 // capture_the_flag.dm:173
 rt.def("/obj/machinery/capture_the_flag/proc/process", function* process(f: Frame) {
-	let i: Value = null, M: Value = null;
+	let i: Value = null;
+	let M: Value = null;
 	for (i of each(this.spawned_mobs)) {
 		if (!i) {
 			this.spawned_mobs -= i;
@@ -203,7 +200,9 @@ rt.def("/obj/machinery/capture_the_flag/proc/process", function* process(f: Fram
 
 // capture_the_flag.dm:202
 rt.def("/obj/machinery/capture_the_flag/proc/attack_ghost", function* attack_ghost(f: Frame, user: Value) {
-	let response: Value = null, new_team_member: Value = null, CTF: Value = null;
+	let response: Value = null;
+	let new_team_member: Value = null;
+	let CTF: Value = null;
 	if (this.ctf_enabled == 0) {
 		if (user.client && user.client.holder) {
 			if ((response = (yield* alert("Enable CTF?", "CTF", "Yes", "No"))) == "Yes") {
@@ -289,7 +288,9 @@ rt.def("/obj/machinery/capture_the_flag/proc/Topic", function* Topic(f: Frame, h
 
 // capture_the_flag.dm:263
 rt.def("/obj/machinery/capture_the_flag/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let flag: Value = null, M: Value = null, mob_area: Value = null;
+	let flag: Value = null;
+	let M: Value = null;
+	let mob_area: Value = null;
 	if (!rt.istype(I, T("/obj/item/weapon/twohanded/ctf"))) return f.dot;
 	if ((flag = I).team != this.team) {
 		yield* user.transferItemToLoc(flag, rt.getStep(f, flag.reset, 0), 1);
@@ -307,7 +308,11 @@ rt.def("/obj/machinery/capture_the_flag/proc/attackby", function* attackby(f: Fr
 
 // capture_the_flag.dm:276
 rt.def("/obj/machinery/capture_the_flag/proc/victory", function* victory(f: Frame) {
-	let M: Value = null, mob_area: Value = null, W: Value = null, control: Value = null, CTF: Value = null;
+	let M: Value = null;
+	let mob_area: Value = null;
+	let W: Value = null;
+	let control: Value = null;
+	let CTF: Value = null;
 	for (M of each(GLOB.mob_list, T("/mob"))) {
 		if (rt.istype((mob_area = get_area(M)), T("/area/ctf"))) {
 			to_chat(M, `<span class='narsie'>${this.team} team wins!</span>`);
@@ -350,7 +355,8 @@ rt.def("/obj/machinery/capture_the_flag/proc/toggle_ctf", function* toggle_ctf(f
 
 // capture_the_flag.dm:306
 rt.def("/obj/machinery/capture_the_flag/proc/start_ctf", function* start_ctf(f: Frame) {
-	let d: Value = null, D: Value = null;
+	let d: Value = null;
+	let D: Value = null;
 	let $e: any;
 	this.ctf_enabled = 1;
 	// ss13.live: the arena's energy cannons fire only during a game (emitter Initialize turns them off)
@@ -375,7 +381,8 @@ rt.def("/obj/machinery/capture_the_flag/proc/start_ctf", function* start_ctf(f: 
 
 // capture_the_flag.dm:319
 rt.def("/obj/machinery/capture_the_flag/proc/reset_the_arena", function* reset_the_arena(f: Frame) {
-	let atm: Value = null, S: Value = null;
+	let atm: Value = null;
+	let S: Value = null;
 	let A: Value = get_area(this);
 	for (atm of each(A)) {
 		if (!is_type_in_typecache(atm, GLOB.ctf_object_typecache)) {
@@ -390,7 +397,8 @@ rt.def("/obj/machinery/capture_the_flag/proc/reset_the_arena", function* reset_t
 
 // capture_the_flag.dm:330
 rt.def("/obj/machinery/capture_the_flag/proc/stop_ctf", function* stop_ctf(f: Frame) {
-	let i: Value = null, M: Value = null;
+	let i: Value = null;
+	let M: Value = null;
 	let $e: any;
 	this.ctf_enabled = 0;
 	GLOB.arena_reset = 0;
@@ -528,7 +536,9 @@ rt.type(631, "/datum/outfit/ctf", "/datum/outfit", {
 
 // capture_the_flag.dm:470
 rt.def("/datum/outfit/ctf/proc/post_equip", function post_equip(f: Frame, H: Value, visualsOnly: Value) {
-	let W: Value = null, i: Value = null, I: Value = null;
+	let W: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	visualsOnly ??= 0;
 	if (visualsOnly) {
 		return f.dot;
@@ -655,7 +665,10 @@ rt.def("/obj/effect/ctf/ammo/proc/Bumped", function* Bumped(f: Frame, AM: Value)
 
 // capture_the_flag.dm:595
 rt.def("/obj/effect/ctf/ammo/proc/reload", function* reload(f: Frame, M: Value) {
-	let CTF: Value = null, outfit: Value = null, O: Value = null, G: Value = null;
+	let CTF: Value = null;
+	let outfit: Value = null;
+	let O: Value = null;
+	let G: Value = null;
 	if (!rt.istype(M, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}
@@ -737,7 +750,9 @@ rt.def("/obj/machinery/control_point/proc/attack_hand", function* attack_hand(f:
 
 // capture_the_flag.dm:652
 rt.def("/obj/machinery/control_point/proc/capture", function* capture(f: Frame, user: Value) {
-	let CTF: Value = null, M: Value = null, mob_area: Value = null;
+	let CTF: Value = null;
+	let M: Value = null;
+	let mob_area: Value = null;
 	if (!(yield* do_after(user, 30, { target: this }))) return f.dot;
 	for (CTF of each(GLOB.machines, T("/obj/machinery/capture_the_flag"))) {
 		if (CTF.ctf_enabled && rt.isIn(f, user.ckey, CTF.team_members)) {

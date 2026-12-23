@@ -23,7 +23,10 @@ rt.def("/obj/effect/dummy/slaughter/proc/relaymove", function* relaymove(f: Fram
 
 // bloodcrawl.dm:25
 rt.def("/mob/living/proc/phaseout", function* phaseout(f: Frame, B: Value) {
-	let C: Value = null, I: Value = null, B1: Value = null, B2: Value = null;
+	let C: Value = null;
+	let I: Value = null;
+	let B1: Value = null;
+	let B2: Value = null;
 	if (rt.istype(this, T("/mob/living/carbon"))) {
 		C = this;
 		for (I of each(C.held_items, T("/obj/item"))) {
@@ -89,7 +92,11 @@ rt.def("/mob/living/proc/bloodpool_sink", function* bloodpool_sink(f: Frame, B: 
 
 // bloodcrawl.dm:91
 rt.def("/mob/living/proc/bloodcrawl_consume", function* bloodcrawl_consume(f: Frame, victim: Value) {
-	let sound: Value = null, SD: Value = null, i: Value = null, found_bloodpool: Value = null, target: Value = null;
+	let sound: Value = null;
+	let SD: Value = null;
+	let i: Value = null;
+	let found_bloodpool: Value = null;
+	let target: Value = null;
 	let $e: any;
 	to_chat(this, `<span class='danger'>You begin to feast on ${victim}. You can not move while you are doing this.</span>`);
 	if (rt.istype(this, T("/mob/living/simple_animal/slaughter"))) {
@@ -160,7 +167,8 @@ rt.tail("/mob/living/proc/exit_blood_effect: spawn at modules/mob/living/bloodcr
 
 // bloodcrawl.dm:155
 rt.def("/mob/living/proc/phasein", function* phasein(f: Frame, B: Value) {
-	let C: Value = null, BC: Value = null;
+	let C: Value = null;
+	let BC: Value = null;
 	if (this.notransform) {
 		to_chat(this, "<span class='warning'>Finish eating first!</span>");
 		return 0;

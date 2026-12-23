@@ -167,19 +167,21 @@ rt.def("/obj/machinery/camera/proc/shock", function* shock(f: Frame, user: Value
 
 // camera.dm:122
 rt.def("/obj/machinery/camera/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _P: Value = null, U: Value = null, X: Value = null, _P_4: Value = null, itemname: Value = null, info: Value = null, O: Value = null, AI: Value = null, cable: Value = null;
-	let $0: any, $1: any, $e: any;
+	let _P: Value = null;
+	let U: Value = null;
+	let X: Value = null;
+	let _P_4: Value = null;
+	let itemname: Value = null;
+	let info: Value = null;
+	let O: Value = null;
+	let AI: Value = null;
+	let cable: Value = null;
+	let num: Value = null;
 	let msg: Value = `<span class='notice'>You attach ${W} into the assembly's inner circuits.</span>`;
 	let msg2: Value = `<span class='notice'>${this} already has that upgrade!</span>`;
 	if (rt.istype(W, T("/obj/item/weapon/screwdriver"))) {
 		this.panel_open = (!this.panel_open ? 1 : 0);
-		$0 = user;
-		if (this.panel_open) {
-			$1 = "open";
-		} else {
-			$1 = "closed";
-		}
-		to_chat($0, `<span class='notice'>You screw the camera's panel ${$1}.</span>`);
+		to_chat(user, `<span class='notice'>You screw the camera's panel ${this.panel_open ? "open" : "closed"}.</span>`);
 		playsound(this.loc, W.usesound, 50, 1);
 		return f.dot;
 	}
@@ -190,18 +192,12 @@ rt.def("/obj/machinery/camera/proc/attackby", function* attackby(f: Frame, W: Va
 			return f.dot;
 		} else if (rt.istype(W, T("/obj/item/device/multitool"))) {
 			if (this.view_range == rt.initial(f, this, "view_range")) {
-				$0 = this.short_range;
+				num = this.short_range;
 			} else {
-				$0 = rt.initial(f, this, "view_range");
+				num = rt.initial(f, this, "view_range");
 			}
-			this.setViewRange($0);
-			$0 = user;
-			if (this.view_range == rt.initial(f, this, "view_range")) {
-				$1 = "restore";
-			} else {
-				$1 = "mess up";
-			}
-			to_chat($0, `<span class='notice'>You ${$1} the camera's focus.</span>`);
+			this.setViewRange(num);
+			to_chat(user, `<span class='notice'>You ${(this.view_range == rt.initial(f, this, "view_range")) ? "restore" : "mess up"} the camera's focus.</span>`);
 			return f.dot;
 		} else if (rt.istype(W, T("/obj/item/weapon/weldingtool"))) {
 			if (yield* this.weld(W, user)) {
@@ -453,7 +449,8 @@ rt.def("/obj/machinery/camera/proc/weld", function* weld(f: Frame, WT: Value, us
 
 // camera.dm:377
 rt.def("/obj/machinery/camera/proc/Togglelight", function Togglelight(f: Frame, on: Value) {
-	let A: Value = null, cam: Value = null;
+	let A: Value = null;
+	let cam: Value = null;
 	on ??= 0;
 	for (A of each(GLOB.ai_list, T("/mob/living/silicon/ai"))) {
 		cam = null;

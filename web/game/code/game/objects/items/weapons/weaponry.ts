@@ -160,8 +160,7 @@ rt.def("/obj/item/weapon/claymore/highlander/proc/dropped", function* dropped(f:
 // weaponry.dm:110
 rt.def("/obj/item/weapon/claymore/highlander/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `It has ${!this.notches ? "nothing" : `${this.notches} notches`} scratched into the blade.`);
+	to_chat(user, `It has ${!this.notches ? "nothing" : `${this.notches} notches`} scratched into the blade.`);
 	if (!this.nuke_disk) return f.dot;
 	to_chat(user, "<span class='boldwarning'>It's holding the nuke disk!</span>");
 	return f.dot;
@@ -180,7 +179,8 @@ rt.def("/obj/item/weapon/claymore/highlander/proc/attack", function* attack(f: F
 
 // weaponry.dm:126
 rt.def("/obj/item/weapon/claymore/highlander/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let closest_victim: Value = null, H: Value = null;
+	let closest_victim: Value = null;
+	let H: Value = null;
 	let closest_distance: Value = 255;
 	for (H of each(GLOB.player_list - user, T("/mob/living/carbon/human"))) {
 		if (H.client && H.mind.special_role == "highlander" && (!closest_victim || get_dist(user, closest_victim) < closest_distance)) {
@@ -306,7 +306,8 @@ rt.def("/obj/item/weapon/wirerod/proc/<init>", function _init_(f: Frame) {
 
 // weaponry.dm:229
 rt.def("/obj/item/weapon/wirerod/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let S: Value = null, _P: Value = null;
+	let S: Value = null;
+	let _P: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/shard"))) {
 		S = (yield* new_(T("/obj/item/weapon/twohanded/spear")));
 		yield* this.remove_item_from_storage(user);
@@ -484,7 +485,9 @@ rt.type(7396, "/obj/item/weapon/mounted_chainsaw", "/obj/item/weapon", {
 
 // weaponry.dm:405
 rt.def("/obj/item/weapon/mounted_chainsaw/proc/Destroy", function* Destroy(f: Frame) {
-	let part: Value = null, holder: Value = null, index: Value = null;
+	let part: Value = null;
+	let holder: Value = null;
+	let index: Value = null;
 	yield* new_(T("/obj/item/weapon/twohanded/required/chainsaw"), rt.getStep(f, this, 0));
 	if (rt.istype(this.loc, T("/mob/living/carbon"))) {
 		holder = this.loc;

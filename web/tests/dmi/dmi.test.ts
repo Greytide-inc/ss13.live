@@ -170,10 +170,13 @@ delay = 1,2
 
 // the browser-safe png.ts (stored zlib, JS crc32) makes a .dmi that node:zlib reads back the same.
 {
-	const bytes = readFileSync(icon("mob/underwear.dmi")), png = decodePng(bytes)!;
+	const bytes = readFileSync(icon("mob/underwear.dmi")),
+		png = decodePng(bytes)!;
 	const img = iconFromSheet(parseDmiBytes(bytes)!, png.rgba, png.width);
-	const a = encodeDmi(img), b = encodeDmiStored(img);
-	const pa = decodePng(a)!, pb = decodePng(b)!;
+	const a = encodeDmi(img),
+		b = encodeDmiStored(img);
+	const pa = decodePng(a)!,
+		pb = decodePng(b)!;
 	check("png.ts stored-zlib .dmi: same pixels as the zlib one", Buffer.compare(Buffer.from(pa.rgba), Buffer.from(pb.rgba)), 0);
 	check("png.ts stored-zlib .dmi: same states", JSON.stringify(parseDmiBytes(b)!.states), JSON.stringify(parseDmiBytes(a)!.states));
 	check("zlibStored round trip (70 KB, 2 blocks)", Buffer.compare(inflateSync(zlibStored(new Uint8Array(70000).fill(7))), Buffer.alloc(70000, 7)), 0);
@@ -183,8 +186,10 @@ delay = 1,2
 // tEXt instead leaves the game drawing the whole sheet for each sprite (screen_ghost.dmi, 2026-11-09).
 {
 	const noList = (readdirSync(join(repoRoot, "icons"), { recursive: true }) as string[])
-		.filter((p) => p.endsWith(".dmi")).map((p) => [p, readPngChunks(readFileSync(join(repoRoot, "icons", p)))] as const)
-		.filter(([, png]) => png && !png.compressedDescription).map(([p]) => p); // png null: pipes/large.dmi, tg's unused pre-PNG file
+		.filter((p) => p.endsWith(".dmi"))
+		.map((p) => [p, readPngChunks(readFileSync(join(repoRoot, "icons", p)))] as const)
+		.filter(([, png]) => png && !png.compressedDescription)
+		.map(([p]) => p); // png null: pipes/large.dmi, tg's unused pre-PNG file
 	check("every icons/ .dmi has a zTXt Description", noList, []);
 }
 

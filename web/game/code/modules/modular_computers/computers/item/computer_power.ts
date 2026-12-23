@@ -6,7 +6,9 @@ const { T } = rt;
 
 // computer_power.dm:3
 rt.def("/obj/item/device/modular_computer/proc/use_power", function* use_power(f: Frame, amount: Value) {
-	let recharger: Value = null, battery_module: Value = null, cell: Value = null;
+	let recharger: Value = null;
+	let battery_module: Value = null;
+	let cell: Value = null;
 	amount ??= 0;
 	if (this.check_power_override()) {
 		return 1;
@@ -45,7 +47,8 @@ rt.def("/obj/item/device/modular_computer/proc/get_cell", function get_cell(f: F
 
 // computer_power.dm:38
 rt.def("/obj/item/device/modular_computer/proc/power_failure", function* power_failure(f: Frame) {
-	let I: Value = null, PRG: Value = null;
+	let I: Value = null;
+	let PRG: Value = null;
 	if (!this.enabled) return f.dot;
 	if (this.active_program) {
 		this.active_program.event_powerfailure(0);
@@ -59,8 +62,8 @@ rt.def("/obj/item/device/modular_computer/proc/power_failure", function* power_f
 
 // computer_power.dm:47
 rt.def("/obj/item/device/modular_computer/proc/handle_power", function* handle_power(f: Frame) {
-	let recharger: Value = null, H: Value = null;
-	let $e: any;
+	let recharger: Value = null;
+	let H: Value = null;
 	if (recharger = rt.at(this.all_components, "CHARGE")) {
 		yield* recharger.process();
 	}

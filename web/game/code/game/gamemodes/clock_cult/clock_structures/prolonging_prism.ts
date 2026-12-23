@@ -54,7 +54,8 @@ rt.def("/obj/structure/destructible/clockwork/powered/prolonging_prism/proc/forc
 
 // prolonging_prism.dm:42
 rt.def("/obj/structure/destructible/clockwork/powered/prolonging_prism/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let i: Value = null, _T: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
 	if (!(user.canUseTopic(this, (!rt.istype(user, T("/mob/living/silicon")) ? 1 : 0), 1) && is_servant_of_ratvar(user))) return f.dot;
 	if (GLOB.SSshuttle.emergency.mode == "docked" || GLOB.SSshuttle.emergency.mode == "igniting" || GLOB.SSshuttle.emergency.mode == "stranded" || GLOB.SSshuttle.emergency.mode == "escape") {
 		to_chat(user, `<span class='brass'>You break ${this} apart, refunding some of the components used.</span>`);
@@ -87,7 +88,16 @@ rt.def("/obj/structure/destructible/clockwork/powered/prolonging_prism/proc/atta
 
 // prolonging_prism.dm:66
 rt.def("/obj/structure/destructible/clockwork/powered/prolonging_prism/proc/process", function* process(f: Frame) {
-	let delay_amount: Value = null, highest_y: Value = null, highest_x: Value = null, lowest_y: Value = null, lowest_x: Value = null, t: Value = null, _T: Value = null, t_11: Value = null, t_12: Value = null, _T_13: Value = null;
+	let delay_amount: Value = null;
+	let highest_y: Value = null;
+	let highest_x: Value = null;
+	let lowest_y: Value = null;
+	let lowest_x: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let t_11: Value = null;
+	let t_12: Value = null;
+	let _T_13: Value = null;
 	let own_turf: Value = rt.getStep(f, this, 0);
 	if (GLOB.SSshuttle.emergency.mode != "call" || GLOB.delay_remaining <= 0 || !own_turf || own_turf.z != ZLEVEL_STATION) {
 		yield* this.forced_disable(0);
@@ -158,7 +168,8 @@ rt.def("/obj/structure/destructible/clockwork/powered/prolonging_prism/proc/get_
 
 // prolonging_prism.dm:125
 rt.def("/obj/structure/destructible/clockwork/powered/prolonging_prism/proc/seven_random_hexes", function* seven_random_hexes(f: Frame, _T: Value, efficiency: Value) {
-	let hex_combo: Value = null, n: Value = null;
+	let hex_combo: Value = null;
+	let n: Value = null;
 	for (n of each(GLOB.hex_states)) {
 		if (prob(50 * efficiency)) {
 			if (!hex_combo) {

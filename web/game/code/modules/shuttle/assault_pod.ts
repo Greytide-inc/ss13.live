@@ -41,7 +41,10 @@ rt.type(9394, "/obj/item/device/assault_pod", "/obj/item/device", {
 
 // assault_pod.dm:35
 rt.def("/obj/item/device/assault_pod/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let target_area: Value = null, _T: Value = null, landing_zone: Value = null, S: Value = null;
+	let target_area: Value = null;
+	let _T: Value = null;
+	let landing_zone: Value = null;
+	let S: Value = null;
 	target_area = (yield* g.op(f, "Prompt", [0], [null, target_area, "Select a Landing Zone", "Area to land", GLOB.teleportlocs]));
 	let picked_area: Value = rt.index(GLOB.teleportlocs, target_area);
 	if (!this || !this || this.gc_destroyed) {

@@ -27,7 +27,8 @@ rt.def("/obj/item/weapon/implant/gang/proc/get_data", function get_data(f: Frame
 
 // implant_gang.dm:25
 rt.def("/obj/item/weapon/implant/gang/proc/implant", function* implant(f: Frame) {
-	let I: Value = null, success: Value = null;
+	let I: Value = null;
+	let success: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 0;
 	}

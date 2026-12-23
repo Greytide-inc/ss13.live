@@ -31,7 +31,8 @@ rt.def("/obj/machinery/gulag_item_reclaimer/proc/<init>", function _init_(f: Fra
 
 // gulag_item_reclaimer.dm:17
 rt.def("/obj/machinery/gulag_item_reclaimer/proc/Destroy", function* Destroy(f: Frame) {
-	let i: Value = null, I: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	for (i of each(this.contents)) {
 		yield* (I = i).forceMove(rt.getStep(f, this, 0));
 	}
@@ -83,7 +84,9 @@ rt.def("/obj/machinery/gulag_item_reclaimer/proc/ui_interact", function* ui_inte
 
 // gulag_item_reclaimer.dm:53
 rt.def("/obj/machinery/gulag_item_reclaimer/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let i: Value = null, thismob: Value = null, mob_info: Value = null;
+	let i: Value = null;
+	let thismob: Value = null;
+	let mob_info: Value = null;
 	let data: Value = list();
 	let can_reclaim: Value = 0;
 	if (this.allowed(user)) {
@@ -110,7 +113,8 @@ rt.def("/obj/machinery/gulag_item_reclaimer/proc/ui_data", function ui_data(f: F
 
 // gulag_item_reclaimer.dm:81
 rt.def("/obj/machinery/gulag_item_reclaimer/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value, ui: Value) {
-	let I: Value = null, M: Value = null;
+	let I: Value = null;
+	let M: Value = null;
 	// An href can reach this with the window closed or out of reach: only an interactive window may act.
 	if (!ui || ui.status != 2) {
 		return 1;
@@ -143,7 +147,8 @@ rt.def("/obj/machinery/gulag_item_reclaimer/proc/ui_act", function* ui_act(f: Fr
 
 // gulag_item_reclaimer.dm:105
 rt.def("/obj/machinery/gulag_item_reclaimer/proc/drop_items", function* drop_items(f: Frame, user: Value) {
-	let i: Value = null, W: Value = null;
+	let i: Value = null;
+	let W: Value = null;
 	if (!rt.index(this.stored_items, user)) {
 		return f.dot;
 	}

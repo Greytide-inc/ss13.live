@@ -111,7 +111,8 @@ rt.def("/datum/atom_hud/proc/add_to_single_hud", function add_to_single_hud(f: F
 
 // hud.dm:77
 rt.def("/mob/proc/reload_huds", function reload_huds(f: Frame) {
-	let G: Value = null, hud: Value = null;
+	let G: Value = null;
+	let hud: Value = null;
 	let gang_huds: Value = list();
 	if (GLOB.SSticker.mode) {
 		for (G of each(GLOB.SSticker.mode.gangs, T("/datum/gang"))) {

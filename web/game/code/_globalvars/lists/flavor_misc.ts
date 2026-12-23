@@ -321,7 +321,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalnumbers_as_words", function
 
 // flavor_misc.dm:158
 rt.def("/proc/generate_number_strings", function generate_number_strings(f: Frame) {
-	let L: Value = null, i: Value = null;
+	let L: Value = null;
+	let i: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, 99, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {

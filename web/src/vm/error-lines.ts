@@ -71,7 +71,8 @@ export function errorSource(err: unknown, procPath: string): string | null {
 	if (!stack) return null;
 	// a file loaded into the running world (runtime.hotSwap) is its own script, hot/FILE.ts, with the game file's lines.
 	// The build's line table doesn't fit an edited file, so the innermost such frame is reported as it stands.
-	const h = HOT_RE.exec(stack), b = stack.indexOf("translated-tg.js");
+	const h = HOT_RE.exec(stack),
+		b = stack.indexOf("translated-tg.js");
 	if (h !== null && (b < 0 || h.index < b)) return `game/${h[1]}:${h[2]} (hot-loaded)`;
 	for (const m of stack.matchAll(STACK_RE)) {
 		if (table === undefined) table = load(m[1]);
@@ -85,14 +86,16 @@ export function errorSource(err: unknown, procPath: string): string | null {
 /** "game/FILE:line" for bundle line b, if that's in proc procPath. */
 function at(table: LinesFile, b: number, procPath: string): string | null {
 	const starts = table.starts;
-	let lo = 0, hi = starts.length - 1;
+	let lo = 0,
+		hi = starts.length - 1;
 	while (lo < hi) {
 		const mid = (lo + hi + 1) >> 1;
 		if (starts[mid] <= b) lo = mid;
 		else hi = mid - 1;
 	}
 	if (starts[lo] > b) return null;
-	const line = b - starts[lo] + 1, defs = table.defs[lo];
+	const line = b - starts[lo] + 1,
+		defs = table.defs[lo];
 	let d = -1;
 	for (let i = 0; i < defs.length && (defs[i] as number) <= line; i += 2) d = i;
 	if (d < 0 || defs[d + 1] !== procPath) return null;

@@ -27,7 +27,8 @@ rt.type(547, "/datum/holocall", "/datum", {
 
 // holocall.dm:25
 rt.def("/datum/holocall/proc/New", function* New(f: Frame, caller: Value, calling_pad: Value, callees: Value) {
-	let I: Value = null, H: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	this.call_start_time = rt.worldTime(f);
 	this.user = caller;
 	calling_pad.outgoing_call = this;
@@ -51,7 +52,10 @@ rt.def("/datum/holocall/proc/New", function* New(f: Frame, caller: Value, callin
 
 // holocall.dm:46
 rt.def("/datum/holocall/proc/Destroy", function* Destroy(f: Frame) {
-	let user_good: Value = null, chunk: Value = null, I: Value = null, H: Value = null;
+	let user_good: Value = null;
+	let chunk: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	yield* qdel(this.hangup);
 	this.hangup = null;
 	if (user_good = (!(!this.user || this.user.gc_destroyed) ? 1 : 0)) {
@@ -131,7 +135,8 @@ rt.def("/datum/holocall/proc/ConnectionFailure", function* ConnectionFailure(f: 
 
 // holocall.dm:113
 rt.def("/datum/holocall/proc/Answer", function* Answer(f: Frame, H: Value) {
-	let I: Value = null, HC: Value = null;
+	let I: Value = null;
+	let HC: Value = null;
 	if (H == this.calling_holopad) {
 		CRASH("How cute, a holopad tried to answer itself.");
 	}
@@ -173,7 +178,8 @@ rt.def("/datum/holocall/proc/Answer", function* Answer(f: Frame, H: Value) {
 
 // holocall.dm:154
 rt.def("/datum/holocall/proc/Check", function* Check(f: Frame) {
-	let I: Value = null, H: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	for (I of each(this.dialed_holopads)) {
 		if (!(H = I).is_operational()) {
 			yield* this.ConnectionFailure(H);

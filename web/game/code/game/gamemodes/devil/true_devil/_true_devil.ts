@@ -90,18 +90,12 @@ rt.def("/mob/living/carbon/true_devil/proc/death", function* death(f: Frame, gib
 // _true_devil.dm:64
 rt.def("/mob/living/carbon/true_devil/proc/examine", function examine(f: Frame, user: Value) {
 	let I: Value = null;
-	let $0: any, $1: any, $e: any;
 	let msg: Value = `<span class='info'>*---------*\nThis is ${bicon(this)} <b>${this}</b>!\n`;
 	for (I of each(this.held_items, T("/obj/item"))) {
 		if (!rt.bitAnd(I.flags, ABSTRACT)) {
 			if (I.blood_DNA) {
-				$0 = bicon(I);
-				if (I.gender == "plural") {
-					$1 = "some";
-				} else {
-					$1 = "a";
-				}
-				msg += `<span class='warning'>It is holding ${$0} ${$1} blood-stained ${I.name} in its ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
+				const icon_html = bicon(I);
+				msg += `<span class='warning'>It is holding ${icon_html} ${(I.gender == "plural") ? "some" : "a"} blood-stained ${I.name} in its ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
 			} else {
 				msg += fmt("It is holding ＀ ＇！ in its ＀.\n", [bicon(I), I, this.get_held_index_name(this.get_held_index_of_item(I))]);
 			}
@@ -191,7 +185,8 @@ rt.def("/mob/living/carbon/true_devil/proc/singularity_act", function* singulari
 
 // _true_devil.dm:147
 rt.def("/mob/living/carbon/true_devil/proc/attack_ghost", function* attack_ghost(f: Frame, user: Value) {
-	let S: Value = null, newobjective: Value = null;
+	let S: Value = null;
+	let newobjective: Value = null;
 	if (this.ascended || user.mind.soulOwner == this.mind) {
 		(S = (yield* new_(T("/mob/living/simple_animal/imp"), rt.getStep(f, this.loc, 0)))).key = user.key;
 		S.mind.assigned_role = "Imp";

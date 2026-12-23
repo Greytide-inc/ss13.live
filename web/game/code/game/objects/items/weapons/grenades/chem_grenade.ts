@@ -48,7 +48,9 @@ rt.def("/obj/item/weapon/grenade/chem_grenade/proc/examine", function examine(f:
 
 // chem_grenade.dm:33
 rt.def("/obj/item/weapon/grenade/chem_grenade/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let bombturf: Value = null, A: Value = null, C: Value = null;
+	let bombturf: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	if (!(this.stage == 3 && !this.active)) return f.dot;
 	if (this.nadeassembly) {
 		yield* this.nadeassembly.attack_self(user);
@@ -72,8 +74,9 @@ rt.def("/obj/item/weapon/grenade/chem_grenade/proc/attack_self", function* attac
 
 // chem_grenade.dm:53
 rt.def("/obj/item/weapon/grenade/chem_grenade/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let A: Value = null, C: Value = null, O: Value = null;
-	let $e: any;
+	let A: Value = null;
+	let C: Value = null;
+	let O: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		if (this.stage == 2) {
 			if (rt.len(f, this.beakers)) {
@@ -196,7 +199,13 @@ rt.def("/obj/item/weapon/grenade/chem_grenade/proc/on_found", function* on_found
 
 // chem_grenade.dm:159
 rt.def("/obj/item/weapon/grenade/chem_grenade/proc/prime", function* prime(f: Frame) {
-	let G: Value = null, O: Value = null, M: Value = null, last: Value = null, _T: Value = null, A: Value = null, DA: Value = null;
+	let G: Value = null;
+	let O: Value = null;
+	let M: Value = null;
+	let last: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let DA: Value = null;
 	if (this.stage != 3) {
 		return f.dot;
 	}
@@ -250,7 +259,8 @@ rt.def("/obj/item/weapon/grenade/chem_grenade/large/proc/<init>", function _init
 
 // chem_grenade.dm:204
 rt.def("/obj/item/weapon/grenade/chem_grenade/large/proc/prime", function* prime(f: Frame) {
-	let S: Value = null, G: Value = null;
+	let S: Value = null;
+	let G: Value = null;
 	if (this.stage != 3) {
 		return f.dot;
 	}
@@ -318,7 +328,14 @@ rt.def("/obj/item/weapon/grenade/chem_grenade/adv_release/proc/attackby", functi
 
 // chem_grenade.dm:273
 rt.def("/obj/item/weapon/grenade/chem_grenade/adv_release/proc/prime", function* prime(f: Frame) {
-	let RC: Value = null, reactants: Value = null, RC_3: Value = null, M: Value = null, last: Value = null, _T: Value = null, A: Value = null, DA: Value = null;
+	let RC: Value = null;
+	let reactants: Value = null;
+	let RC_3: Value = null;
+	let M: Value = null;
+	let last: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let DA: Value = null;
 	if (this.stage != 3) {
 		return f.dot;
 	}

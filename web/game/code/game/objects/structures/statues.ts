@@ -176,7 +176,7 @@ rt.def("/obj/structure/statue/plasma/proc/temperature_expose", function* tempera
 // statues.dm:159
 rt.def("/obj/structure/statue/plasma/proc/bullet_act", function* bullet_act(f: Frame, Proj: Value) {
 	let _T: Value = null;
-	let $0: any, $1: any;
+	let $0: any;
 	let burn: Value = 0;
 	if (rt.istype(Proj, T("/obj/item/projectile/beam"))) {
 		yield* this.PlasmaBurn(2500);
@@ -189,21 +189,10 @@ rt.def("/obj/structure/statue/plasma/proc/bullet_act", function* bullet_act(f: F
 		_T = rt.getStep(f, this, 0);
 		if (Proj.firer) {
 			$0 = `${key_name_admin(Proj.firer)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [Proj.firer])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [Proj.firer])}`;
-			if (_T) {
-				$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-			} else {
-				$1 = "nonexistent location";
-			}
-			message_admins(`Plasma statue ignited by ${$0} in ${`${$1}`}`, 0, 1);
+			message_admins(`Plasma statue ignited by ${$0} in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 			log_game(`Plasma statue ignited by ${key_name(Proj.firer)} in ${`(${_T.x},${_T.y},${_T.z})`}`);
 		} else {
-			$0 = Proj;
-			if (_T) {
-				$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-			} else {
-				$1 = "nonexistent location";
-			}
-			message_admins(`Plasma statue ignited by ${$0}. No known firer, in ${`${$1}`}`, 0, 1);
+			message_admins(`Plasma statue ignited by ${Proj}. No known firer, in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 			log_game(`Plasma statue ignited by ${Proj} in ${`(${_T.x},${_T.y},${_T.z})`}. No known firer.`);
 		}
 	}
@@ -214,16 +203,11 @@ rt.def("/obj/structure/statue/plasma/proc/bullet_act", function* bullet_act(f: F
 // statues.dm:176
 rt.def("/obj/structure/statue/plasma/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
 	let _T: Value = null;
-	let $0: any, $1: any;
+	let $0: any;
 	if (W.is_hot() > 300) {
 		_T = rt.getStep(f, this, 0);
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (_T) {
-			$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$1 = "nonexistent location";
-		}
-		message_admins(`Plasma statue ignited by ${$0} in ${`${$1}`}`, 0, 1);
+		message_admins(`Plasma statue ignited by ${$0} in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 		log_game(`Plasma statue ignited by ${key_name(user)} in ${`(${_T.x},${_T.y},${_T.z})`}`);
 		yield* this.ignite(W.is_hot());
 	} else {

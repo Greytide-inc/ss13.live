@@ -17,7 +17,8 @@ rt.type(10580, "/obj/machinery/atmospherics/components/trinary/mixer", "/obj/mac
 
 // mixer.dm:21
 rt.def("/obj/machinery/atmospherics/components/trinary/mixer/proc/update_icon", function update_icon(f: Frame) {
-	let direction: Value = null, node: Value = null;
+	let direction: Value = null;
+	let node: Value = null;
 	this.cut_overlays();
 	for (direction of each(GLOB.cardinal)) {
 		if (rt.bitAnd(direction, this.initialize_directions)) {
@@ -64,7 +65,13 @@ rt.def("/obj/machinery/atmospherics/components/trinary/mixer/proc/New", function
 
 // mixer.dm:53
 rt.def("/obj/machinery/atmospherics/components/trinary/mixer/proc/process_atmos", function* process_atmos(f: Frame) {
-	let output_starting_pressure: Value = null, ratio: Value = null, removed1: Value = null, removed2: Value = null, parent1: Value = null, parent2: Value = null, parent3: Value = null;
+	let output_starting_pressure: Value = null;
+	let ratio: Value = null;
+	let removed1: Value = null;
+	let removed2: Value = null;
+	let parent1: Value = null;
+	let parent2: Value = null;
+	let parent3: Value = null;
 	yield* parent_proc();
 	if (!this.on) {
 		return 0;
@@ -144,21 +151,16 @@ rt.def("/obj/machinery/atmospherics/components/trinary/mixer/proc/ui_data", func
 
 // mixer.dm:136
 rt.def("/obj/machinery/atmospherics/components/trinary/mixer/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let pressure: Value = null, value: Value = null;
+	let pressure: Value = null;
+	let value: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "power") {
+	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
-		if (this.on) {
-			$0 = "on";
-		} else {
-			$0 = "off";
-		}
-		this.investigate_log(`was turned ${$0} by ${key_name(f.usr)}`, "atmos");
+		this.investigate_log(`was turned ${this.on ? "on" : "off"} by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "pressure") {
+	} else if (action === "pressure") {
 		if ((pressure = rt.at(params, "pressure")) == "max") {
 			pressure = MAX_OUTPUT_PRESSURE;
 			f.dot = 1;
@@ -174,13 +176,13 @@ rt.def("/obj/machinery/atmospherics/components/trinary/mixer/proc/ui_act", funct
 			this.target_pressure = max(0, min(pressure, MAX_OUTPUT_PRESSURE));
 			this.investigate_log(`was set to ${this.target_pressure} kPa by ${key_name(f.usr)}`, "atmos");
 		}
-	} else if ($0 === "node1") {
+	} else if (action === "node1") {
 		value = text2num(rt.at(params, "concentration"));
 		this.node1_concentration = max(0, min(1, this.node1_concentration + value));
 		this.node2_concentration = max(0, min(1, this.node2_concentration - value));
 		this.investigate_log(`was set to ${this.node1_concentration} % on node 1 by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "node2") {
+	} else if (action === "node2") {
 		value = text2num(rt.at(params, "concentration"));
 		this.node2_concentration = max(0, min(1, this.node2_concentration + value));
 		this.node1_concentration = max(0, min(1, this.node1_concentration - value));

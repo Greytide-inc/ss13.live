@@ -68,7 +68,8 @@ rt.def("/obj/structure/closet/crate/secure/proc/take_damage", function* take_dam
 
 // secure.dm:34
 rt.def("/obj/structure/closet/crate/secure/proc/boom", function* boom(f: Frame, user: Value) {
-	let message: Value = null, AM: Value = null;
+	let message: Value = null;
+	let AM: Value = null;
 	if (user) {
 		to_chat(user, "<span class='danger'>The crate's anti-tamper system activates!</span>");
 		GLOB.bombers += (message = `${`${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`} has detonated ${this.name}.`);

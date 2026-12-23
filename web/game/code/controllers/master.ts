@@ -86,8 +86,9 @@ rt.def("/proc/Recreate_MC", function* Recreate_MC(f: Frame) {
 
 // master.dm:109
 rt.def("/datum/controller/master/proc/Recover", function* Recover(f: Frame) {
-	let varname: Value = null, varval: Value = null, D: Value = null;
-	let $e: any;
+	let varname: Value = null;
+	let varval: Value = null;
+	let D: Value = null;
 	let msg: Value = `## DEBUG: ${time2text(rt.world().timeofday)} MC restarted. Reports:\n`;
 	for (varname of each(GLOB.Master.vars)) {
 		if (varname === "name" || varname === "tag" || varname === "bestF" || varname === "type" || varname === "parent_type" || varname === "vars" || varname === "statclick") {
@@ -104,11 +105,11 @@ rt.def("/datum/controller/master/proc/Recover", function* Recover(f: Frame) {
 	let FireHim: Value = 0;
 	if (rt.istype(BadBoy, T("/datum/controller/subsystem"))) {
 		msg = null;
-		const incGl_2 = rt.incGl("failure_strikes", 1, false);
-		if (incGl_2 === 2) {
+		const incGl = rt.incGl("failure_strikes", 1, false);
+		if (incGl === 2) {
 			msg = `The ${BadBoy.name} subsystem was the last to fire for 2 controller restarts. It will be recovered now and disabled if it happens again.`;
 			FireHim = 1;
-		} else if (incGl_2 === 3) {
+		} else if (incGl === 3) {
 			msg = `The ${BadBoy.name} subsystem seems to be destabilizing the MC and will be offlined.`;
 			(rt.modField(f, BadBoy, "flags", SS_NO_FIRE, rt.bitOr));
 		}
@@ -134,7 +135,8 @@ rt.def("/datum/controller/master/proc/Recover", function* Recover(f: Frame) {
 // master.dm:155
 rt.def("/datum/controller/master/proc/Initialize", function* Initialize(f: Frame, delay: Value, init_sss: Value) {
 	let SS: Value = null;
-	let $2: any, $3: any, $e: any;
+	let $2: any;
+	let $3: any;
 	if (delay) {
 		yield* sleep(delay);
 	}
@@ -143,41 +145,38 @@ rt.def("/datum/controller/master/proc/Initialize", function* Initialize(f: Frame
 	}
 	to_chat(rt.world(), "<span class='boldannounce'>Initializing subsystems...</span>");
 	yield* sortTim(this.subsystems, P("/proc/cmp_subsystem_init"));
-	let $0: any = rt.world().timeofday;
+	let timeofday: any = rt.world().timeofday;
 	let $1: any = 864000;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let start_timeofday: Value = $0 + $1 * $2;
+	let start_timeofday: Value = timeofday + $1 * $2;
 	GLOB.current_ticklimit = GLOB.config.tick_limit_mc_init;
 	for (SS of each(this.subsystems, T("/datum/controller/subsystem"))) {
 		if (rt.bitAnd(SS.flags, 1)) {
 			continue;
 		}
-		$0 = SS;
 		$1 = rt.world().timeofday;
-		$2 = 864000;
 		if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 			$3 = update_midnight_rollover();
 		} else {
 			$3 = GLOB.midnight_rollovers;
 		}
-		yield* $0.Initialize($1 + $2 * $3);
+		yield* SS.Initialize($1 + 864000 * $3);
 		if (rt.tickUsage(f) > GLOB.current_ticklimit) {
 			yield* stoplag();
 		}
 	}
 	GLOB.current_ticklimit = 60;
-	$0 = rt.world().timeofday;
-	$1 = 864000;
+	timeofday = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let time: Value = ($0 + $1 * $2 - start_timeofday) / 10;
+	let time: Value = (timeofday + 864000 * $2 - start_timeofday) / 10;
 	let msg: Value = `Initializations complete within ${time} second${time == 1 ? "" : "s"}!`;
 	to_chat(rt.world(), `<span class='boldannounce'>${msg}</span>`);
 	log_world(msg);
@@ -187,29 +186,26 @@ rt.def("/datum/controller/master/proc/Initialize", function* Initialize(f: Frame
 	yield* sortTim(this.subsystems, P("/proc/cmp_subsystem_display"));
 	rt.world().sleep_offline = 1;
 	rt.world().fps = GLOB.config.fps;
-	$0 = rt.world().timeofday;
-	$1 = 864000;
+	timeofday = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let initialized_tod: Value = $0 + $1 * $2;
+	let initialized_tod: Value = timeofday + 864000 * $2;
 	return yield* rt.sleepThen(f, 1, "Master.Initialize after sleep(1)", [initialized_tod]); // the lobby snapshot is saved during this sleep
 }, true, { waitfor: false });
 
 // the end of /datum/controller/master/proc/Initialize (master.dm:190-192), run in its frame after its sleep(1).
 rt.tail("Master.Initialize after sleep(1)", function* (f: Frame, initialized_tod: Value) {
 	let $3: any;
-	let $0: any = initialized_tod;
-	let $1: any = rt.world().timeofday;
-	let $2: any = 864000;
+	let timeofday: any = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$3 = update_midnight_rollover();
 	} else {
 		$3 = GLOB.midnight_rollovers;
 	}
-	this.initializations_finished_with_no_players_logged_in = ($0 < $1 + $2 * $3 - 10 ? 1 : 0);
+	this.initializations_finished_with_no_players_logged_in = (initialized_tod < timeofday + 864000 * $3 - 10 ? 1 : 0);
 	yield* GLOB.Master.StartProcessing(0);
 	return f.dot;
 });
@@ -231,8 +227,14 @@ rt.def("/datum/controller/master/proc/SetRunLevel", function SetRunLevel(f: Fram
 // /proc/Loop, and its sleeps are rt.sleepKeep, so the sleeping MC is one frame holding its loop state as tail data
 // ("Master.Loop"). Loop is otherwise unchanged; it returned -1 on a crash and is never called from anywhere else.
 rt.def("/datum/controller/master/proc/StartProcessing", function* StartProcessing(f: Frame, delay: Value) {
-	let thing: Value = null, SS: Value = null, ss_runlevels: Value = null, added_to_any: Value = null, I: Value = null, I_3: Value = null;
-	let $2: any, $e: any;
+	let thing: Value = null;
+	let SS: Value = null;
+	let ss_runlevels: Value = null;
+	let added_to_any: Value = null;
+	let I: Value = null;
+	let I_3: Value = null;
+	let $2: any;
+	let $e: any;
 	if (delay) {
 		yield* sleep(delay);
 	}
@@ -281,14 +283,13 @@ rt.def("/datum/controller/master/proc/StartProcessing", function* StartProcessin
 	}
 	let cached_runlevel: Value = this.current_runlevel;
 	let current_runlevel_subsystems: Value = rt.index(runlevel_sorted_subsystems, cached_runlevel);
-	let $0: any = rt.world().timeofday;
-	let $1: any = 864000;
+	let timeofday: any = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	this.init_timeofday = $0 + $1 * $2;
+	this.init_timeofday = timeofday + 864000 * $2;
 	this.init_time = rt.worldTime(f);
 	this.iteration = 1;
 	let error_level: Value = 0;
@@ -423,7 +424,9 @@ function* masterAfterLoop(f: Frame, rtn: Value) {
 
 // master.dm:363
 rt.def("/datum/controller/master/proc/CheckQueue", function CheckQueue(f: Frame, subsystemstocheck: Value) {
-	let SS: Value = null, SS_flags: Value = null, thing: Value = null;
+	let SS: Value = null;
+	let SS_flags: Value = null;
+	let thing: Value = null;
 	f.dot = 0;
 	for (thing of each(subsystemstocheck)) {
 		if (!thing) {
@@ -454,8 +457,16 @@ rt.def("/datum/controller/master/proc/CheckQueue", function CheckQueue(f: Frame,
 
 // master.dm:401
 rt.def("/datum/controller/master/proc/RunQueue", function RunQueue(f: Frame) {
-	let queue_node: Value = null, queue_node_flags: Value = null, queue_node_priority: Value = null, queue_node_paused: Value = null, current_tick_budget: Value = null, tick_precentage: Value = null, tick_remaining: Value = null, bg_calc: Value = null, tick_usage: Value = null, state: Value = null;
-	let $0: any, $1: any, $2: any;
+	let queue_node: Value = null;
+	let queue_node_flags: Value = null;
+	let queue_node_priority: Value = null;
+	let queue_node_paused: Value = null;
+	let current_tick_budget: Value = null;
+	let tick_precentage: Value = null;
+	let tick_remaining: Value = null;
+	let bg_calc: Value = null;
+	let tick_usage: Value = null;
+	let state: Value = null;
 	f.dot = 0;
 	let ran: Value = 1;
 	let ran_non_ticker: Value = 0;
@@ -509,14 +520,7 @@ rt.def("/datum/controller/master/proc/RunQueue", function RunQueue(f: Frame) {
 			if (tick_usage < 0) {
 				tick_usage = 0;
 			}
-			$0 = queue_node;
-			$1 = 0;
-			if (queue_node.tick_overrun > tick_usage - tick_precentage) {
-				$2 = 0.9 * queue_node.tick_overrun + 0.1 * (tick_usage - tick_precentage);
-			} else {
-				$2 = 0.7 * queue_node.tick_overrun + 0.3 * (tick_usage - tick_precentage);
-			}
-			$0.tick_overrun = max($1, $2);
+			queue_node.tick_overrun = max(0, (queue_node.tick_overrun > tick_usage - tick_precentage) ? (0.9 * queue_node.tick_overrun + 0.1 * (tick_usage - tick_precentage)) : (0.7 * queue_node.tick_overrun + 0.3 * (tick_usage - tick_precentage)));
 			queue_node.state = state;
 			if (state == SS_PAUSED) {
 				queue_node.paused_ticks++;
@@ -557,7 +561,10 @@ rt.def("/datum/controller/master/proc/RunQueue", function RunQueue(f: Frame) {
 
 // master.dm:510
 rt.def("/datum/controller/master/proc/SoftReset", function SoftReset(f: Frame, ticker_SS: Value, runlevel_SS: Value) {
-	let I: Value = null, thing: Value = null, SS: Value = null, I_3: Value = null;
+	let I: Value = null;
+	let thing: Value = null;
+	let SS: Value = null;
+	let I_3: Value = null;
 	f.dot = 0;
 	log_world("MC: SoftReset called, resetting MC queue state.");
 	if (!rt.istype(this.subsystems, T("/list")) || !rt.istype(ticker_SS, T("/list")) || !rt.istype(runlevel_SS, T("/list"))) {
@@ -618,7 +625,8 @@ rt.def("/datum/controller/master/proc/stat_entry", function* stat_entry(f: Frame
 
 // master.dm:560
 rt.def("/datum/controller/master/proc/StartLoadingMap", function* StartLoadingMap(f: Frame) {
-	let S: Value = null, SS: Value = null;
+	let S: Value = null;
+	let SS: Value = null;
 	while (this.map_loading) {
 		yield* stoplag();
 	}
@@ -631,7 +639,8 @@ rt.def("/datum/controller/master/proc/StartLoadingMap", function* StartLoadingMa
 
 // master.dm:568
 rt.def("/datum/controller/master/proc/StopLoadingMap", function StopLoadingMap(f: Frame, bounds: Value) {
-	let S: Value = null, SS: Value = null;
+	let S: Value = null;
+	let SS: Value = null;
 	this.map_loading = 0;
 	for (S of each(this.subsystems)) {
 		(SS = S).StopLoadingMap();

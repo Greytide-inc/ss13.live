@@ -20,8 +20,9 @@ rt.type(4163, "/datum/computer_file/program/computerconfig", "/datum/computer_fi
 
 // configurator.dm:21
 rt.def("/datum/computer_file/program/computerconfig/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, I: Value = null, H: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	this.movable = this.computer;
 	let hard_drive: Value = rt.index(this.movable.all_components, "HDD");
 	let battery_module: Value = rt.index(this.movable.all_components, "CELL");
@@ -34,9 +35,7 @@ rt.def("/datum/computer_file/program/computerconfig/proc/ui_data", function ui_d
 	rt.setAt((data = this.get_header_data()), "disk_size", hard_drive.max_capacity);
 	rt.setAt(data, "disk_used", hard_drive.used_capacity);
 	rt.setAt(data, "power_usage", this.movable.last_power_usage);
-	let $0: any = data;
-	let $1: any = "battery_exists";
-	rt.setAt($0, $1, battery_module ? 1 : 0);
+	rt.setAt(data, "battery_exists", battery_module ? 1 : 0);
 	if (battery_module && battery_module.battery) {
 		rt.setAt(data, "battery_rating", battery_module.battery.maxcharge);
 		rt.setAt(data, "battery_percent", round(battery_module.battery.percent()));

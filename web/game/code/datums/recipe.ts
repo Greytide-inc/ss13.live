@@ -13,8 +13,8 @@ rt.type(738, "/datum/recipe", "/datum", {
 
 // recipe.dm:45
 rt.def("/datum/recipe/proc/check_reagents", function check_reagents(f: Frame, avail_reagents: Value) {
-	let r_r: Value = null, aval_r_amnt: Value = null;
-	let $e: any;
+	let r_r: Value = null;
+	let aval_r_amnt: Value = null;
 	f.dot = 1;
 	for (r_r of each(this.reagents_list)) {
 		if (!(rt.op(f, "Abs", [], [(aval_r_amnt = avail_reagents.get_reagent_amount(r_r)) - rt.index(this.reagents_list, r_r)]) < 0.5)) {
@@ -33,7 +33,9 @@ rt.def("/datum/recipe/proc/check_reagents", function check_reagents(f: Frame, av
 
 // recipe.dm:57
 rt.def("/datum/recipe/proc/check_items", function check_items(f: Frame, container: Value) {
-	let O: Value = null, found: Value = null, type: Value = null;
+	let O: Value = null;
+	let found: Value = null;
+	let type: Value = null;
 	if (!this.items) {
 		if (rt.locateIn(f, T("/obj"), container)) {
 			return -1;
@@ -77,8 +79,10 @@ rt.def("/datum/recipe/proc/make", function* make(f: Frame, container: Value) {
 
 // recipe.dm:99
 rt.def("/proc/select_recipe", function select_recipe(f: Frame, avaiable_recipes: Value, obj: Value, exact: Value) {
-	let recipe: Value = null, recipe_3: Value = null, N_i: Value = null, N_r: Value = null;
-	let $0: any, $e: any;
+	let recipe: Value = null;
+	let recipe_3: Value = null;
+	let N_i: Value = null;
+	let N_r: Value = null;
 	exact ??= 1;
 	if (!exact) {
 		exact = -1;
@@ -99,18 +103,8 @@ rt.def("/proc/select_recipe", function select_recipe(f: Frame, avaiable_recipes:
 	let i_count: Value = 0;
 	f.dot = rt.index(possible_recipes, 1);
 	for (recipe_3 of each(possible_recipes, T("/datum/recipe"))) {
-		if (recipe_3.items) {
-			$0 = rt.len(f, recipe_3.items);
-		} else {
-			$0 = 0;
-		}
-		N_i = $0;
-		if (recipe_3.reagents_list) {
-			$0 = rt.len(f, recipe_3.reagents_list);
-		} else {
-			$0 = 0;
-		}
-		N_r = $0;
+		N_i = recipe_3.items ? rt.len(f, recipe_3.items) : 0;
+		N_r = recipe_3.reagents_list ? rt.len(f, recipe_3.reagents_list) : 0;
 		if (N_i > i_count || N_i == i_count && N_r > r_count) {
 			r_count = N_r;
 			i_count = N_i;

@@ -32,8 +32,40 @@ rt.type(545, "/datum/explosion", "/datum", {
 
 // explosion.dm:38
 rt.def("/datum/explosion/proc/New", function* New(f: Frame, epicenter: Value, devastation_range: Value, heavy_impact_range: Value, light_impact_range: Value, flash_range: Value, adminlog: Value, ignorecap: Value, flame_range: Value, silent: Value, smoke: Value) {
-	let id: Value = null, frequency: Value = null, ex_sound: Value = null, M: Value = null, M_turf: Value = null, dist: Value = null, far_volume: Value = null, E: Value = null, L: Value = null, cached_exp_block: Value = null, TI: Value = null, _T: Value = null, init_dist: Value = null, dist_20: Value = null, Trajectory: Value = null, flame_dist: Value = null, throw_dist: Value = null, throw_dir: Value = null, I: Value = null, throw_range: Value = null, throw_at: Value = null, break_condition: Value = null, circumference: Value = null, Unexplode: Value = null, UnexplodeT: Value = null, Unexplode_17: Value = null, UnexplodeT_18: Value = null, array: Value = null, A: Value = null, near: Value = null, C: Value = null;
-	let $2: any, $3: any, $4: any, $5: any, $e: any;
+	let id: Value = null;
+	let frequency: Value = null;
+	let ex_sound: Value = null;
+	let M: Value = null;
+	let M_turf: Value = null;
+	let dist: Value = null;
+	let far_volume: Value = null;
+	let E: Value = null;
+	let L: Value = null;
+	let cached_exp_block: Value = null;
+	let TI: Value = null;
+	let _T: Value = null;
+	let init_dist: Value = null;
+	let dist_20: Value = null;
+	let Trajectory: Value = null;
+	let flame_dist: Value = null;
+	let throw_dist: Value = null;
+	let throw_dir: Value = null;
+	let I: Value = null;
+	let throw_range: Value = null;
+	let throw_at: Value = null;
+	let break_condition: Value = null;
+	let circumference: Value = null;
+	let Unexplode: Value = null;
+	let UnexplodeT: Value = null;
+	let Unexplode_17: Value = null;
+	let UnexplodeT_18: Value = null;
+	let array: Value = null;
+	let A: Value = null;
+	let near: Value = null;
+	let C: Value = null;
+	let area: Value = null;
+	let $2: any;
+	let $e: any;
 	this.explosion_id = (id = rt.incGl("id_counter", 1, false));
 	if (!(epicenter = rt.getStep(f, epicenter, 0))) {
 		return f.dot;
@@ -57,27 +89,17 @@ rt.def("/datum/explosion/proc/New", function* New(f: Frame, epicenter: Value, de
 		yield* qdel(this);
 		return f.dot;
 	}
-	let $0: any = rt.world().timeofday;
-	let $1: any = 864000;
+	let timeofday: any = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	this.started_at = $0 + $1 * $2;
+	this.started_at = timeofday + 864000 * $2;
 	let max_range: Value = max(devastation_range, heavy_impact_range, light_impact_range, flame_range);
 	if (adminlog) {
-		$0 = devastation_range;
-		$1 = heavy_impact_range;
-		$2 = light_impact_range;
-		$3 = flame_range;
-		$4 = get_area(epicenter);
-		if (epicenter) {
-			$5 = `${`(${epicenter.x},${epicenter.y},${epicenter.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${epicenter.x};Y=${epicenter.y};Z=${epicenter.z}'>JMP</a>)`}`;
-		} else {
-			$5 = "nonexistent location";
-		}
-		message_admins(`Explosion with size (${$0}, ${$1}, ${$2}, ${$3}) in area: ${$4} ${`${$5}`}`);
+		area = get_area(epicenter);
+		message_admins(`Explosion with size (${devastation_range}, ${heavy_impact_range}, ${light_impact_range}, ${flame_range}) in area: ${area} ${`${epicenter ? `${`(${epicenter.x},${epicenter.y},${epicenter.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${epicenter.x};Y=${epicenter.y};Z=${epicenter.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 		log_game(`Explosion with size (${devastation_range}, ${heavy_impact_range}, ${light_impact_range}, ${flame_range}) in area ${epicenter.loc.name} (${epicenter.x},${epicenter.y},${epicenter.z})`);
 	}
 	let far_dist: Value = 0;
@@ -271,14 +293,13 @@ rt.def("/datum/explosion/proc/New", function* New(f: Frame, epicenter: Value, de
 		(UnexplodeT_18 = Unexplode_17).explosion_level = 0;
 	}
 	exploded_this_tick.Cut();
-	$0 = rt.world().timeofday;
-	$1 = 864000;
+	timeofday = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let took: Value = ($0 + $1 * $2 - this.started_at) / 10;
+	let took: Value = (timeofday + 864000 * $2 - this.started_at) / 10;
 	if (GLOB.Debug2) {
 		log_world(`## DEBUG: Explosion(${x0},${y0},${z0})(d${devastation_range},h${heavy_impact_range},l${light_impact_range}): Took ${took} seconds.`);
 	}
@@ -302,8 +323,13 @@ rt.def("/datum/explosion/proc/GatherSpiralTurfs", function* GatherSpiralTurfs(f:
 
 // explosion.dm:274
 rt.def("/datum/explosion/proc/CaculateExplosionBlock", function* CaculateExplosionBlock(f: Frame, affected_turfs: Value) {
-	let I: Value = null, _T: Value = null, current_exp_block: Value = null, O: Value = null, the_block: Value = null;
-	let $0: any, $e: any;
+	let I: Value = null;
+	let _T: Value = null;
+	let current_exp_block: Value = null;
+	let O: Value = null;
+	let the_block: Value = null;
+	let $0: any;
+	let $e: any;
 	f.dot = list();
 	let processed: Value = 0;
 	while (!this.stopped && this.running) {
@@ -312,12 +338,7 @@ rt.def("/datum/explosion/proc/CaculateExplosionBlock", function* CaculateExplosi
 		while (($e = rt.next(f, 0)) !== undefined) {
 			I = $e;
 			_T = rt.index(affected_turfs, I);
-			if (_T.density) {
-				$0 = _T.explosion_block;
-			} else {
-				$0 = 0;
-			}
-			current_exp_block = $0;
+			current_exp_block = _T.density ? _T.explosion_block : 0;
 			O = null;
 			for (O of each(_T, T("/obj"))) {
 				if ((the_block = O.explosion_block) == EXPLOSION_BLOCK_PROC) {
@@ -351,8 +372,13 @@ rt.def("/datum/explosion/proc/Destroy", function* Destroy(f: Frame) {
 
 // explosion.dm:305
 rt.def("/client/proc/check_bomb_impacts", function* check_bomb_impacts(f: Frame) {
-	let epicenter: Value = null, choice: Value = null, _T: Value = null, dist: Value = null, TT: Value = null, O: Value = null, the_block: Value = null;
-	let $e: any;
+	let epicenter: Value = null;
+	let choice: Value = null;
+	let _T: Value = null;
+	let dist: Value = null;
+	let TT: Value = null;
+	let O: Value = null;
+	let the_block: Value = null;
 	let newmode: Value = (yield* alert("Use reactionary explosions?", "Check Bomb Impact", "Yes", "No"));
 	if (!(epicenter = rt.getStep(f, this.mob, 0))) {
 		return f.dot;

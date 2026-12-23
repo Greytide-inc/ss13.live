@@ -48,7 +48,10 @@ rt.def("/obj/machinery/computer/cargo/proc/ui_interact", function* ui_interact(f
 
 // console.dm:48
 rt.def("/obj/machinery/computer/cargo/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, pack: Value = null, _P: Value = null, SO: Value = null;
+	let data: Value = null;
+	let pack: Value = null;
+	let _P: Value = null;
+	let SO: Value = null;
 	rt.setAt((data = list()), "requestonly", this.requestonly);
 	rt.setAt(data, "location", GLOB.SSshuttle.supply.getStatusText());
 	rt.setAt(data, "points", GLOB.SSshuttle.points);
@@ -82,8 +85,16 @@ rt.def("/obj/machinery/computer/cargo/proc/ui_data", function ui_data(f: Frame) 
 
 // console.dm:95
 rt.def("/obj/machinery/computer/cargo/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value, ui: Value) {
-	let id: Value = null, pack: Value = null, name: Value = null, rank: Value = null, ckey: Value = null, H: Value = null, reason: Value = null, _T: Value = null, SO: Value = null, SO_1: Value = null;
-	let $e: any;
+	let id: Value = null;
+	let pack: Value = null;
+	let name: Value = null;
+	let rank: Value = null;
+	let ckey: Value = null;
+	let H: Value = null;
+	let reason: Value = null;
+	let _T: Value = null;
+	let SO: Value = null;
+	let SO_1: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -195,7 +206,8 @@ rt.def("/obj/machinery/computer/cargo/proc/ui_act", function* ui_act(f: Frame, a
 
 // console.dm:192
 rt.def("/obj/machinery/computer/cargo/proc/post_signal", function* post_signal(f: Frame, command: Value) {
-	let frequency: Value = null, status_signal: Value = null;
+	let frequency: Value = null;
+	let status_signal: Value = null;
 	if (!(frequency = GLOB.SSradio.return_frequency(1435))) {
 		return f.dot;
 	}

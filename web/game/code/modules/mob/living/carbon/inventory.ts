@@ -39,8 +39,11 @@ rt.def("/mob/living/carbon/proc/equip_in_one_of_slots", function* equip_in_one_o
 
 // inventory.dm:27
 rt.def("/mob/living/carbon/proc/equip_to_slot", function* equip_to_slot(f: Frame, I: Value, slot: Value) {
-	let index: Value = null, M: Value = null, observe: Value = null, B: Value = null, prev_jimmies: Value = null;
-	let $e: any;
+	let index: Value = null;
+	let M: Value = null;
+	let observe: Value = null;
+	let B: Value = null;
+	let prev_jimmies: Value = null;
 	if (!slot) {
 		return f.dot;
 	}

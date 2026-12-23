@@ -78,17 +78,8 @@ rt.def("/obj/machinery/space_heater/proc/on_deconstruction", function on_deconst
 
 // spaceheater.dm:60
 rt.def("/obj/machinery/space_heater/proc/examine", function examine(f: Frame, user: Value) {
-	let $2: any;
 	parent_proc();
-	let $0: any = user;
-	let $1: any = this;
-	if (this.on) {
-
-		$2 = "on";
-	} else {
-		$2 = "off";
-	}
-	to_chat($0, fmt("＄！ is ＀, and the hatch is ＀.", [$1, $2, this.panel_open ? "open" : "closed"]));
+	to_chat(user, fmt("＄！ is ＀, and the hatch is ＀.", [this, this.on ? "on" : "off", this.panel_open ? "open" : "closed"]));
 	if (this.cell) {
 		to_chat(user, `The charge meter reads ${this.cell ? round(this.cell.percent(), 1) : 0}%.`);
 	} else {
@@ -112,7 +103,12 @@ rt.def("/obj/machinery/space_heater/proc/update_icon", function update_icon(f: F
 
 // spaceheater.dm:78
 rt.def("/obj/machinery/space_heater/proc/process", function* process(f: Frame) {
-	let L: Value = null, env: Value = null, newMode: Value = null, heat_capacity: Value = null, requiredPower: Value = null, deltaTemperature: Value = null;
+	let L: Value = null;
+	let env: Value = null;
+	let newMode: Value = null;
+	let heat_capacity: Value = null;
+	let requiredPower: Value = null;
+	let deltaTemperature: Value = null;
 	if (!this.on || !this.is_operational()) {
 		return f.dot;
 	}
@@ -193,7 +189,7 @@ rt.def("/obj/machinery/space_heater/proc/emp_act", function* emp_act(f: Frame, s
 // spaceheater.dm:148
 rt.def("/obj/machinery/space_heater/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
 	let C: Value = null;
-	let $0: any, $1: any, $2: any;
+	let $1: any;
 	yield* this.add_fingerprint(user);
 	if (rt.istype(I, T("/obj/item/weapon/stock_parts/cell"))) {
 		if (this.panel_open) {
@@ -216,21 +212,9 @@ rt.def("/obj/machinery/space_heater/proc/attackby", function* attackby(f: Frame,
 		}
 	} else if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		this.panel_open = (!this.panel_open ? 1 : 0);
-		$0 = user;
 		$1 = user;
-		if (this.panel_open) {
-
-			$2 = "opens";
-		} else {
-			$2 = "closes";
-		}
-		$1 = fmt("＄！ ＀ the hatch on ％！.", [$1, $2, this]);
-		if (this.panel_open) {
-			$2 = "open";
-		} else {
-			$2 = "close";
-		}
-		$0.visible_message($1, fmt("<span class='notice'>You ＀ the hatch on ％！.</span>", [$2, this]));
+		$1 = fmt("＄！ ＀ the hatch on ％！.", [$1, this.panel_open ? "opens" : "closes", this]);
+		user.visible_message($1, fmt("<span class='notice'>You ＀ the hatch on ％！.</span>", [this.panel_open ? "open" : "close", this]));
 		yield* this.update_icon();
 		if (this.panel_open) {
 			yield* this.interact(user);
@@ -255,7 +239,9 @@ rt.def("/obj/machinery/space_heater/proc/ui_interact", function* ui_interact(f: 
 
 // spaceheater.dm:188
 rt.def("/obj/machinery/space_heater/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, curTemp: Value = null, env: Value = null;
+	let data: Value = null;
+	let curTemp: Value = null;
+	let env: Value = null;
 	rt.setAt((data = list()), "open", this.panel_open);
 	rt.setAt(data, "on", this.on);
 	rt.setAt(data, "mode", this.setMode);
@@ -282,24 +268,18 @@ rt.def("/obj/machinery/space_heater/proc/ui_data", function ui_data(f: Frame) {
 
 // spaceheater.dm:213
 rt.def("/obj/machinery/space_heater/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let target: Value = null, adjust: Value = null;
-	let $0: any, $1: any, $2: any;
+	let target: Value = null;
+	let adjust: Value = null;
+	let usr_value: Value;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
 	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
 		this.mode = "standby";
-		$0 = f.usr;
-		$1 = f.usr;
-		if (this.on) {
-
-			$2 = "on";
-		} else {
-			$2 = "off";
-		}
-		$1 = fmt("＀ switches ＀ ％！.", [$1, $2, this]);
-		$0.visible_message($1, fmt("<span class='notice'>You switch ＀ ％！.</span>", [this.on ? "on" : "off", this]));
+		usr_value = f.usr;
+		usr_value = fmt("＀ switches ＀ ％！.", [usr_value, this.on ? "on" : "off", this]);
+		f.usr.visible_message(usr_value, fmt("<span class='notice'>You switch ＀ ％！.</span>", [this.on ? "on" : "off", this]));
 		yield* this.update_icon();
 		f.dot = 1;
 	} else if (action === "mode") {

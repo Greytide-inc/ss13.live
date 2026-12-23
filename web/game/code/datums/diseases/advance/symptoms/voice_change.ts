@@ -16,7 +16,8 @@ rt.type(1018, "/datum/symptom/voice_change", "/datum/symptom", {
 
 // voice_change.dm:29
 rt.def("/datum/symptom/voice_change/proc/Activate", function Activate(f: Frame, A: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	parent_proc();
 	if (prob(GLOB.SYMPTOM_ACTIVATION_PROB)) {
 		M = A.affected_mob;

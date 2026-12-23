@@ -27,7 +27,8 @@ rt.type(4805, "/atom/movable/lighting_object", "/atom/movable", {
 
 // lighting_object.dm:21
 rt.def("/atom/movable/lighting_object/proc/Initialize", function Initialize(f: Frame, mapload: Value) {
-	let _T: Value = null, S: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	f.dot = parent_proc();
 	this.verbs.Cut();
 	(_T = this.loc).lighting_object = this;

@@ -18,7 +18,8 @@ rt.def("/datum/admins/proc/create_object", function create_object(f: Frame, user
 
 // create_object.dm:17
 rt.def("/datum/admins/proc/quick_create_object", function* quick_create_object(f: Frame, user: Value) {
-	let html_form: Value = null, objectjs: Value = null;
+	let html_form: Value = null;
+	let objectjs: Value = null;
 	let path: Value = (yield* g.op(f, "Prompt", [0], [null, T("/obj"), "Path", "Select the path of the object you wish to create.", GLOB.create_object_forms]));
 	if (!(html_form = rt.index(GLOB.create_object_forms, path))) {
 		objectjs = jointext(typesof(path), ";");

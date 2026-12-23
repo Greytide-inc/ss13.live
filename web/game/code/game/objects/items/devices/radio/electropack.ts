@@ -137,7 +137,8 @@ rt.def("/obj/item/device/electropack/proc/Topic", function* Topic(f: Frame, href
 
 // electropack.dm:100
 rt.def("/obj/item/device/electropack/proc/receive_signal", function* receive_signal(f: Frame, signal: Value) {
-	let L: Value = null, s: Value = null;
+	let L: Value = null;
+	let s: Value = null;
 	if (!signal || signal.encryption != this.code) {
 		return f.dot;
 	}
@@ -167,17 +168,11 @@ rt.tail("/obj/item/device/electropack/proc/receive_signal: spawn at game/objects
 
 // electropack.dm:125
 rt.def("/obj/item/device/electropack/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let $0: any;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}
 	yield* user.set_machine(this);
-	if (this.on) {
-		$0 = "On";
-	} else {
-		$0 = "Off";
-	}
-	let dat: Value = fmt("<TT>Turned ＀ -\n<A href='?src=＃;power=1'>Toggle</A><BR>\n<B>Frequency/Code</B> for electropack:<BR>\nFrequency:\n<A href='byond://?src=＃;freq=-10'>-</A>\n<A href='byond://?src=＃;freq=-2'>-</A> ＀\n<A href='byond://?src=＃;freq=2'>+</A>\n<A href='byond://?src=＃;freq=10'>+</A><BR>\n\nCode:\n<A href='byond://?src=＃;code=-5'>-</A>\n<A href='byond://?src=＃;code=-1'>-</A> ＀\n<A href='byond://?src=＃;code=1'>+</A>\n<A href='byond://?src=＃;code=5'>+</A><BR>\n</TT>", [$0, this, this, this, format_frequency(this.frequency), this, this, this, this, this.code, this, this]);
+	let dat: Value = fmt("<TT>Turned ＀ -\n<A href='?src=＃;power=1'>Toggle</A><BR>\n<B>Frequency/Code</B> for electropack:<BR>\nFrequency:\n<A href='byond://?src=＃;freq=-10'>-</A>\n<A href='byond://?src=＃;freq=-2'>-</A> ＀\n<A href='byond://?src=＃;freq=2'>+</A>\n<A href='byond://?src=＃;freq=10'>+</A><BR>\n\nCode:\n<A href='byond://?src=＃;code=-5'>-</A>\n<A href='byond://?src=＃;code=-1'>-</A> ＀\n<A href='byond://?src=＃;code=1'>+</A>\n<A href='byond://?src=＃;code=5'>+</A><BR>\n</TT>", [this.on ? "On" : "Off", this, this, this, format_frequency(this.frequency), this, this, this, this, this.code, this, this]);
 	rt.op(f, "Browse", [], [user, dat, "window=radio"], false);
 	onclose(user, "radio");
 	return f.dot;

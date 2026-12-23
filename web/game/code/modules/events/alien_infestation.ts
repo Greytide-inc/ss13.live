@@ -37,7 +37,12 @@ rt.def("/datum/round_event/ghost_role/alien_infestation/proc/announce", function
 
 // alien_infestation.dm:38
 rt.def("/datum/round_event/ghost_role/alien_infestation/proc/spawn_role", function* spawn_role(f: Frame) {
-	let temp_vent: Value = null, temp_vent_parent: Value = null, candidates: Value = null, vent: Value = null, C: Value = null, new_xeno: Value = null;
+	let temp_vent: Value = null;
+	let temp_vent_parent: Value = null;
+	let candidates: Value = null;
+	let vent: Value = null;
+	let C: Value = null;
+	let new_xeno: Value = null;
 	let vents: Value = list();
 	for (temp_vent of each(GLOB.machines, T("/obj/machinery/atmospherics/components/unary/vent_pump"))) {
 		if (!temp_vent || temp_vent.gc_destroyed) {

@@ -29,7 +29,12 @@ rt.def("/obj/machinery/zvent/proc/Destroy", function* Destroy(f: Frame) {
 
 // zvent.dm:23
 rt.def("/obj/machinery/zvent/proc/process_atmos", function process_atmos(f: Frame) {
-	let new_z: Value = null, zturf_conn: Value = null, zvent_conn: Value = null, myturf: Value = null, conn_air: Value = null, my_air: Value = null;
+	let new_z: Value = null;
+	let zturf_conn: Value = null;
+	let zvent_conn: Value = null;
+	let myturf: Value = null;
+	let conn_air: Value = null;
+	let my_air: Value = null;
 	if (!isturf(this.loc)) return f.dot;
 	for (new_z of each(list(-1, 1))) {
 		if (rt.istype((zturf_conn = rt.locate(this.x, this.y, this.z + new_z)), T("/turf/open"))) {

@@ -41,10 +41,35 @@ export class DMAppearance extends DMObject {
 
 /** The look vars copied by a snapshot, in key order (overlays/underlays are handled apart). */
 const FIELDS = [
-	"icon", "icon_state", "dir", "layer", "plane", "color", "alpha", "blend_mode", "transform",
-	"pixel_x", "pixel_y", "pixel_w", "pixel_z", "invisibility", "mouse_opacity", "name", "desc",
-	"suffix", "text", "gender", "opacity", "luminosity", "infra_luminosity", "maptext",
-	"maptext_width", "maptext_height", "maptext_x", "maptext_y", "appearance_flags",
+	"icon",
+	"icon_state",
+	"dir",
+	"layer",
+	"plane",
+	"color",
+	"alpha",
+	"blend_mode",
+	"transform",
+	"pixel_x",
+	"pixel_y",
+	"pixel_w",
+	"pixel_z",
+	"invisibility",
+	"mouse_opacity",
+	"name",
+	"desc",
+	"suffix",
+	"text",
+	"gender",
+	"opacity",
+	"luminosity",
+	"infra_luminosity",
+	"maptext",
+	"maptext_width",
+	"maptext_height",
+	"maptext_x",
+	"maptext_y",
+	"appearance_flags",
 ] as const;
 const DIR = FIELDS.indexOf("dir");
 const ICON = FIELDS.indexOf("icon");
@@ -60,7 +85,10 @@ const MATRIX_VARS = ["a", "b", "c", "d", "e", "f"] as const;
 export class OverlayList extends DMList {
 	// The 5th field is the owner (an atom or /image), not Appearances (mem3 keeps lists at 5 fields): the
 	// owner's type finds its Appearances in appearancesOf, and an atom owner is marked on every change (view-dirty).
-	constructor(readonly owner: DMObject, items: readonly Value[] = []) {
+	constructor(
+		readonly owner: DMObject,
+		items: readonly Value[] = [],
+	) {
 		super();
 		for (const v of items) this.push(v);
 	}
@@ -158,7 +186,8 @@ export class Appearances {
 		if (img) {
 			// Measured /image defaults DMStandard gets wrong: name null (and "[I]" is ""), icon_state "",
 			// dir SOUTH, invisibility 0. /mutable_appearance: plane 0 (FLOAT_PLANE only on /image).
-			const dmsName = img.vars.get("name"), dmsPlane = img.vars.get("plane");
+			const dmsName = img.vars.get("name"),
+				dmsPlane = img.vars.get("plane");
 			for (const t of tree.types) {
 				if (!t.isSubtypeOf(img)) continue;
 				t.textEmpty = true;

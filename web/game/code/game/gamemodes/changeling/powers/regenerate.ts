@@ -16,7 +16,10 @@ rt.type(11247, "/obj/effect/proc_holder/changeling/regenerate", "/obj/effect/pro
 
 // regenerate.dm:14
 rt.def("/obj/effect/proc_holder/changeling/regenerate/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let C: Value = null, missing: Value = null, B: Value = null, H: Value = null;
+	let C: Value = null;
+	let missing: Value = null;
+	let B: Value = null;
+	let H: Value = null;
 	to_chat(user, "<span class='notice'>You feel an itching, both inside and outside as your tissues knit and reknit.</span>");
 	if (rt.istype(user, T("/mob/living/carbon"))) {
 		C = user;

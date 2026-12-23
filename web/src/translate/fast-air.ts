@@ -14,7 +14,24 @@
 // update_visuals, process_cell) and code/modules/atmospherics/gasmixtures/gas_mixture.dm (archive, heat_capacity,
 // share, compare, react).
 import * as rt from "./runtime.js";
-import { add, bitAnd, divide, lessThan, multiply, subtract, type VM, type Frame, DMList, DMObject, FieldIC, live, isEqual, type Value, type DMProc, type DMType } from "../vm/index.js";
+import {
+	add,
+	bitAnd,
+	divide,
+	lessThan,
+	multiply,
+	subtract,
+	type VM,
+	type Frame,
+	DMList,
+	DMObject,
+	FieldIC,
+	live,
+	isEqual,
+	type Value,
+	type DMProc,
+	type DMType,
+} from "../vm/index.js";
 
 let vm: VM;
 const gt = (a: Value, b: Value): boolean => lessThan(b, a);
@@ -54,13 +71,37 @@ function is(o: Value, name: string, p: DMProc | undefined): o is DMObject {
 
 // ---- /datum/gas_mixture ------------------------------------------------------------------------------------
 
-const G = { gases: ic("gases"), gases2: ic("gases"), gases3: ic("gases"), gases4: ic("gases"), gases5: ic("gases"), gases6: ic("gases"), gases7: ic("gases"),
-	temperature: ic("temperature"), temperature2: ic("temperature"), temperature3: ic("temperature"), temperature4: ic("temperature"), temperature5: ic("temperature"),
-	temperature6: ic("temperature"), temperature7: ic("temperature"), temperature8: ic("temperature"),
-	tarch: ic("temperature_archived"), tarch2: ic("temperature_archived"), tarch3: ic("temperature_archived"), tarch4: ic("temperature_archived"),
-	tarch5: ic("temperature_archived"), tarch6: ic("temperature_archived"), tarch7: ic("temperature_archived"), tarch8: ic("temperature_archived"), tarch9: ic("temperature_archived"),
-	last_share: ic("last_share"), volume: ic("volume"), reaction_results: ic("reaction_results"), gas_reactions: ic("gas_reactions"),
-	min_requirements: ic("min_requirements") };
+const G = {
+	gases: ic("gases"),
+	gases2: ic("gases"),
+	gases3: ic("gases"),
+	gases4: ic("gases"),
+	gases5: ic("gases"),
+	gases6: ic("gases"),
+	gases7: ic("gases"),
+	temperature: ic("temperature"),
+	temperature2: ic("temperature"),
+	temperature3: ic("temperature"),
+	temperature4: ic("temperature"),
+	temperature5: ic("temperature"),
+	temperature6: ic("temperature"),
+	temperature7: ic("temperature"),
+	temperature8: ic("temperature"),
+	tarch: ic("temperature_archived"),
+	tarch2: ic("temperature_archived"),
+	tarch3: ic("temperature_archived"),
+	tarch4: ic("temperature_archived"),
+	tarch5: ic("temperature_archived"),
+	tarch6: ic("temperature_archived"),
+	tarch7: ic("temperature_archived"),
+	tarch8: ic("temperature_archived"),
+	tarch9: ic("temperature_archived"),
+	last_share: ic("last_share"),
+	volume: ic("volume"),
+	reaction_results: ic("reaction_results"),
+	gas_reactions: ic("gas_reactions"),
+	min_requirements: ic("min_requirements"),
+};
 
 /** heat_capacity(): sum of moles * specific heat. */
 function heatCapacity(src: DMObject): Value {
@@ -96,12 +137,16 @@ function share(f: Frame, src: DMObject, sharer: Value, n: Value): Value {
 	const tDelta = subtract(rd(src, G.tarch2), rd(live(sharer), G.tarch3));
 	const absTD = abs(tDelta);
 	const hot = gt(absTD, 0.5);
-	let oldSelfHC: Value = 0, oldSharerHC: Value = 0;
+	let oldSelfHC: Value = 0,
+		oldSharerHC: Value = 0;
 	if (hot) {
 		oldSelfHC = callHeatCapacity(f, src);
 		oldSharerHC = callHeatCapacity(f, live(sharer));
 	}
-	let s2s: Value = 0, sh2s: Value = 0, moved: Value = 0, absMoved: Value = 0;
+	let s2s: Value = 0,
+		sh2s: Value = 0,
+		moved: Value = 0,
+		absMoved: Value = 0;
 	// for(var/id in sharer_gases - cached_gases) add_gas(id)
 	let missing: Value[] | null = null;
 	for (const id of sg.items) if (!cached.contains(id)) (missing ??= []).push(id);
@@ -128,9 +173,26 @@ function share(f: Frame, src: DMObject, sharer: Value, n: Value): Value {
 		const newSelfHC = subtract(add(oldSelfHC, sh2s), s2s);
 		const newSharerHC = subtract(add(oldSharerHC, s2s), sh2s);
 		if (gt(newSelfHC, 0.0003))
-			wr(src, G.temperature, divide(add(subtract(multiply(oldSelfHC, rd(src, G.temperature2)), multiply(s2s, rd(src, G.tarch4))), multiply(sh2s, rd(live(sharer), G.tarch5))), newSelfHC));
+			wr(
+				src,
+				G.temperature,
+				divide(
+					add(subtract(multiply(oldSelfHC, rd(src, G.temperature2)), multiply(s2s, rd(src, G.tarch4))), multiply(sh2s, rd(live(sharer), G.tarch5))),
+					newSelfHC,
+				),
+			);
 		if (gt(newSharerHC, 0.0003)) {
-			wr(live(sharer), G.temperature3, divide(add(subtract(multiply(oldSharerHC, rd(live(sharer), G.temperature4)), multiply(sh2s, rd(live(sharer), G.tarch6))), multiply(s2s, rd(src, G.tarch7))), newSharerHC));
+			wr(
+				live(sharer),
+				G.temperature3,
+				divide(
+					add(
+						subtract(multiply(oldSharerHC, rd(live(sharer), G.temperature4)), multiply(sh2s, rd(live(sharer), G.tarch6))),
+						multiply(s2s, rd(src, G.tarch7)),
+					),
+					newSharerHC,
+				),
+			);
 			if (gt(abs(oldSharerHC), 0.0003) && lt(abs(subtract(divide(newSharerHC, oldSharerHC), 1)), 0.1))
 				rt.callName(f, src, "temperature_share", [live(sharer), 0.4]);
 		}
@@ -144,10 +206,14 @@ function share(f: Frame, src: DMObject, sharer: Value, n: Value): Value {
 	if (!(sh instanceof DMObject && gm.after_share_base !== undefined && sh.type.procs.get("after_share") === gm.after_share_base && !rt.traceHooked()))
 		rt.callName(f, sh, "after_share", [src, live(n)]); // the base one is an empty proc
 	if (!(gt(tDelta, 393.15) || gt(abs(moved), 0.1039838))) return null;
-	let our: Value = 0, their: Value = 0;
+	let our: Value = 0,
+		their: Value = 0;
 	for (let i = 0, k = cached.items, cn = k.length; i < cn; i++) our = add(our, idx(idx(cached, k[i]), 1));
 	for (let i = 0, k = sg.items, sn = k.length; i < sn; i++) their = add(their, idx(idx(sg, k[i]), 1));
-	return divide(multiply(subtract(multiply(rd(src, G.tarch8), add(our, moved)), multiply(rd(live(sharer), G.tarch9), subtract(their, moved))), 8.31), rd(src, G.volume));
+	return divide(
+		multiply(subtract(multiply(rd(src, G.tarch8), add(our, moved)), multiply(rd(live(sharer), G.tarch9), subtract(their, moved))), 8.31),
+		rd(src, G.volume),
+	);
 }
 /** (a ^ b).len == 0 for lists without repeated items (gas lists). */
 function sameItems(a: DMList, b: DMList): boolean {
@@ -172,7 +238,8 @@ function compare(src: DMObject, sample: Value): Value {
 	const cached = rd(src, G.gases6);
 	if (!(cached instanceof DMList) || !(sgs instanceof DMList)) return undefined as unknown as Value; // caller falls back
 	// for(var/id in cached_gases | sample_gases)
-	const CK = cached.items, SK = sgs.items;
+	const CK = cached.items,
+		SK = sgs.items;
 	for (let i = 0, n = CK.length; i < n; i++) if (differs(cached, sgs, CK[i])) return CK[i];
 	for (let i = 0, n = SK.length; i < n; i++) if (!cached.contains(SK[i]) && differs(cached, sgs, SK[i])) return SK[i];
 	let our: Value = 0;
@@ -205,7 +272,10 @@ function reactQuiet(src: DMObject): boolean {
 		let met = true;
 		for (const id of mr.items) {
 			if (id === "TEMP" || id === "ENER") continue;
-			if (!idx(cached, id) || lt(idx(idx(cached, id), 1), idx(mr, id))) { met = false; break; }
+			if (!idx(cached, id) || lt(idx(idx(cached, id), 1), idx(mr, id))) {
+				met = false;
+				break;
+			}
 		}
 		if (met) return false;
 	}
@@ -216,12 +286,30 @@ function reactQuiet(src: DMObject): boolean {
 
 // ---- /turf/open --------------------------------------------------------------------------------------------
 
-const TU = { air: ic("air"), air2: ic("air"), air3: ic("air"), archived_cycle: ic("archived_cycle"), times_fired: ic("times_fired"),
-	temperature: ic("temperature"), temperature_archived: ic("temperature_archived"), atmos_overlay_types: ic("atmos_overlay_types"),
-	atmos_overlay_types2: ic("atmos_overlay_types"), current_cycle: ic("current_cycle"), current_cycle2: ic("current_cycle"),
-	atmos_adjacent_turfs: ic("atmos_adjacent_turfs"), excited_group: ic("excited_group"), atmos_cooldown: ic("atmos_cooldown"),
-	planetary_atmos: ic("planetary_atmos"), excited: ic("excited"), recently_active: ic("recently_active"), recently_active2: ic("recently_active"),
-	last_share: ic("last_share"), dismantle_cooldown: ic("dismantle_cooldown"), airTemp: ic("temperature"), gases: ic("gases") };
+const TU = {
+	air: ic("air"),
+	air2: ic("air"),
+	air3: ic("air"),
+	archived_cycle: ic("archived_cycle"),
+	times_fired: ic("times_fired"),
+	temperature: ic("temperature"),
+	temperature_archived: ic("temperature_archived"),
+	atmos_overlay_types: ic("atmos_overlay_types"),
+	atmos_overlay_types2: ic("atmos_overlay_types"),
+	current_cycle: ic("current_cycle"),
+	current_cycle2: ic("current_cycle"),
+	atmos_adjacent_turfs: ic("atmos_adjacent_turfs"),
+	excited_group: ic("excited_group"),
+	atmos_cooldown: ic("atmos_cooldown"),
+	planetary_atmos: ic("planetary_atmos"),
+	excited: ic("excited"),
+	recently_active: ic("recently_active"),
+	recently_active2: ic("recently_active"),
+	last_share: ic("last_share"),
+	dismantle_cooldown: ic("dismantle_cooldown"),
+	airTemp: ic("temperature"),
+	gases: ic("gases"),
+};
 
 /** turf/open archive(): air.archive(), archived_cycle = SSair.times_fired, temperature_archived = temperature. */
 function turfArchive(f: Frame, src: DMObject): void {
@@ -260,7 +348,13 @@ function quickCompare(ourAir: Value, enemyAir: Value): Value | undefined {
 function* processCell(f: Frame, fire_count: Value): Generator<any, Value, Value> {
 	const src = f.src;
 	if (!(src instanceof DMObject) || rt.traceHooked()) return yield* origProcessCell.call(src, f, fire_count);
-	let adjacent: Value = null, oeg: Value = null, our_air: Value = null, enemy: Value = null, enemy_air: Value = null, eeg: Value = null, EG: Value = null;
+	let adjacent: Value = null,
+		oeg: Value = null,
+		our_air: Value = null,
+		enemy: Value = null,
+		enemy_air: Value = null,
+		eeg: Value = null,
+		EG: Value = null;
 	f.vars = () => [fire_count, adjacent, oeg, our_air, enemy, enemy_air, eeg, EG];
 	if (lt(rd(src, TU.archived_cycle), live(fire_count))) {
 		if (is(src, "archive", turf.archive)) turfArchive(f, src);
@@ -295,17 +389,26 @@ function* processCell(f: Frame, fire_count: Value): Generator<any, Value, Value>
 						oeg = rd(src, TU.excited_group);
 					}
 					share_air = true;
-				} else if (isEqual(rd(src, TU.recently_active), 1) && isEqual(rd(live(enemy), TU.recently_active2), 1) || ((c = quickCompare(our_air, enemy_air)) !== undefined ? c : yield* rt.g.callName(f, live(our_air), "compare", [live(enemy_air)]))) {
+				} else if (
+					(isEqual(rd(src, TU.recently_active), 1) && isEqual(rd(live(enemy), TU.recently_active2), 1)) ||
+					((c = quickCompare(our_air, enemy_air)) !== undefined ? c : yield* rt.g.callName(f, live(our_air), "compare", [live(enemy_air)]))
+				) {
 					yield* rt.g.callName(f, live(oeg), "add_turf", [live(enemy)]);
 					share_air = true;
 				}
 			} else if (live(eeg)) {
-				if (isEqual(rd(src, TU.recently_active), 1) && isEqual(rd(live(enemy), TU.recently_active2), 1) || ((c = quickCompare(our_air, enemy_air)) !== undefined ? c : yield* rt.g.callName(f, live(our_air), "compare", [live(enemy_air)]))) {
+				if (
+					(isEqual(rd(src, TU.recently_active), 1) && isEqual(rd(live(enemy), TU.recently_active2), 1)) ||
+					((c = quickCompare(our_air, enemy_air)) !== undefined ? c : yield* rt.g.callName(f, live(our_air), "compare", [live(enemy_air)]))
+				) {
 					yield* rt.g.callName(f, live(eeg), "add_turf", [src]);
 					oeg = rd(src, TU.excited_group);
 					share_air = true;
 				}
-			} else if (isEqual(rd(src, TU.recently_active), 1) && isEqual(rd(live(enemy), TU.recently_active2), 1) || ((c = quickCompare(our_air, enemy_air)) !== undefined ? c : yield* rt.g.callName(f, live(our_air), "compare", [live(enemy_air)]))) {
+			} else if (
+				(isEqual(rd(src, TU.recently_active), 1) && isEqual(rd(live(enemy), TU.recently_active2), 1)) ||
+				((c = quickCompare(our_air, enemy_air)) !== undefined ? c : yield* rt.g.callName(f, live(our_air), "compare", [live(enemy_air)]))
+			) {
 				EG = yield* rt.g.new_(f, egType, []);
 				yield* rt.g.callName(f, live(EG), "add_turf", [src]);
 				yield* rt.g.callName(f, live(EG), "add_turf", [live(enemy)]);
@@ -339,7 +442,8 @@ function* processCell(f: Frame, fire_count: Value): Generator<any, Value, Value>
 			cooldown = 0;
 		}
 	}
-	if (planet) { // share with the planet's atmosphere (lavaland): as translated
+	if (planet) {
+		// share with the planet's atmosphere (lavaland): as translated
 		const Gm = yield* rt.g.new_(f, gasType, []);
 		yield* rt.g.callName(f, Gm, "copy_from_turf", [src]);
 		yield* rt.g.callName(f, Gm, "archive", []);
@@ -367,7 +471,7 @@ function* processCell(f: Frame, fire_count: Value): Generator<any, Value, Value>
 	if (gt(rd(live(our_air), TU.airTemp), 493.15)) {
 		if (yield* rt.g.callSrc(f, "consider_superconductivity", ["starting", 1], rt.Args.Named)) remove = false;
 	}
-	if (!live(oeg) && remove || gt(cooldown, 32)) yield* rt.g.callName(f, SSair(), "remove_from_active", [src]);
+	if ((!live(oeg) && remove) || gt(cooldown, 32)) yield* rt.g.callName(f, SSair(), "remove_from_active", [src]);
 	wr(src, TU.atmos_cooldown, cooldown);
 	return f.dot;
 }
@@ -377,10 +481,31 @@ function* processCell(f: Frame, fire_count: Value): Generator<any, Value, Value>
 // minus the per-gas runtime machinery (forList/next, rt.index of the same list over and over, a DM call per assert_gas).
 
 let gasListCacheIdx = -1;
-const GM = { gases: ic("gases"), gases2: ic("gases"), gases3: ic("gases"), gases4: ic("gases"), gases5: ic("gases"),
-	temperature: ic("temperature"), temperature2: ic("temperature"), temperature3: ic("temperature"), temperature4: ic("temperature"),
-	temperature5: ic("temperature"), temperature6: ic("temperature"), temperature7: ic("temperature"), temperature8: ic("temperature"), volume: ic("volume"), volume2: ic("volume"), volume3: ic("volume"), volume4: ic("volume"),
-	volume5: ic("volume"), volume6: ic("volume"), volume7: ic("volume"), volume8: ic("volume"), temperature9: ic("temperature"), temperature10: ic("temperature") };
+const GM = {
+	gases: ic("gases"),
+	gases2: ic("gases"),
+	gases3: ic("gases"),
+	gases4: ic("gases"),
+	gases5: ic("gases"),
+	temperature: ic("temperature"),
+	temperature2: ic("temperature"),
+	temperature3: ic("temperature"),
+	temperature4: ic("temperature"),
+	temperature5: ic("temperature"),
+	temperature6: ic("temperature"),
+	temperature7: ic("temperature"),
+	temperature8: ic("temperature"),
+	volume: ic("volume"),
+	volume2: ic("volume"),
+	volume3: ic("volume"),
+	volume4: ic("volume"),
+	volume5: ic("volume"),
+	volume6: ic("volume"),
+	volume7: ic("volume"),
+	volume8: ic("volume"),
+	temperature9: ic("temperature"),
+	temperature10: ic("temperature"),
+};
 
 /** assert_gas(id) on the gas list `cached`: add a copy of the cache's entry when the gas isn't there (truthy test as the DM does). */
 function assertGas(f: Frame, cached: DMList, id: Value): void {
@@ -394,7 +519,8 @@ function mergeFast(f: Frame, src: DMObject, giver0: Value): Value | undefined {
 	const giver = live(giver0);
 	if (!giver) return 0;
 	if (!(giver instanceof DMObject) || giver === src) return undefined;
-	const cached = rd(src, GM.gases), gg = rd(giver, GM.gases2);
+	const cached = rd(src, GM.gases),
+		gg = rd(giver, GM.gases2);
 	if (!(cached instanceof DMList) || !(gg instanceof DMList) || cached === gg) return undefined;
 	if (gt(abs(subtract(rd(src, GM.temperature), rd(giver, GM.temperature2))), 0.5)) {
 		const selfHC = callHeatCapacity(f, src);
@@ -428,7 +554,8 @@ function returnPressureFast(src: DMObject): Value | undefined {
 function copyFromFast(f: Frame, src: DMObject, sample0: Value): boolean {
 	const sample = live(sample0);
 	if (!(sample instanceof DMObject) || sample === src) return false;
-	const cached = rd(src, GM.gases4), sg = rd(sample, GM.gases5);
+	const cached = rd(src, GM.gases4),
+		sg = rd(sample, GM.gases5);
 	if (!(cached instanceof DMList) || !(sg instanceof DMList) || cached === sg) return false;
 	wr(src, GM.temperature8, rd(sample, GM.temperature7));
 	const K = sg.items; // the loop below changes only our list
@@ -466,7 +593,8 @@ function reconcileFrom(f: Frame, total: DMObject, GL: Value): boolean {
 	const K = GL.items;
 	const n = K.length;
 	for (let i = 0; i < n; i++) if (!(live(K[i]) instanceof DMObject)) return false;
-	let tte: Value = 0, thc: Value = 0;
+	let tte: Value = 0,
+		thc: Value = 0;
 	for (let i = 0; i < n; i++) {
 		const G = live(K[i]) as DMObject;
 		wr(total, GM.volume5, add(rd(total, GM.volume6), rd(G, GM.volume7)));
@@ -500,7 +628,9 @@ function enabled(): boolean {
 export function installFastAir(v: VM, only?: (id: number) => boolean): number {
 	vm = v;
 	if (!enabled()) return 0;
-	const gt_ = v.tree.getType("/datum/gas_mixture"), tt = v.tree.getType("/turf/open"), et = v.tree.getType("/datum/excited_group");
+	const gt_ = v.tree.getType("/datum/gas_mixture"),
+		tt = v.tree.getType("/turf/open"),
+		et = v.tree.getType("/datum/excited_group");
 	SSairIdx = v.tree.globalNames.indexOf("SSair");
 	if (!gt_ || !tt || !et || SSairIdx < 0) return 0; // not tg (the DM tests' small worlds)
 	gasType = gt_;
@@ -509,10 +639,27 @@ export function installFastAir(v: VM, only?: (id: number) => boolean): number {
 		const p = t.procs.get(n);
 		return p && (!only || only(p.id)) ? p : undefined;
 	};
-	gm = { heat_capacity: get(gt_, "heat_capacity"), archive: get(gt_, "archive"), share: get(gt_, "share"), compare: get(gt_, "compare"), react: get(gt_, "react"), after_share_base: gt_.procs.get("after_share"),
-		merge: get(gt_, "merge"), return_pressure: get(gt_, "return_pressure"), copy_from: get(gt_, "copy_from"), copy_from_scaled: get(gt_, "copy_from_scaled"), reconcile_from: get(gt_, "reconcile_from"), thermal_energy: gt_.procs.get("thermal_energy") };
+	gm = {
+		heat_capacity: get(gt_, "heat_capacity"),
+		archive: get(gt_, "archive"),
+		share: get(gt_, "share"),
+		compare: get(gt_, "compare"),
+		react: get(gt_, "react"),
+		after_share_base: gt_.procs.get("after_share"),
+		merge: get(gt_, "merge"),
+		return_pressure: get(gt_, "return_pressure"),
+		copy_from: get(gt_, "copy_from"),
+		copy_from_scaled: get(gt_, "copy_from_scaled"),
+		reconcile_from: get(gt_, "reconcile_from"),
+		thermal_energy: gt_.procs.get("thermal_energy"),
+	};
 	gasListCacheIdx = v.tree.globalNames.indexOf("gaslist_cache");
-	turf = { archive: get(tt, "archive"), update_visuals: get(tt, "update_visuals"), tile_graphic: tt.procs.get("tile_graphic"), process_cell: get(tt, "process_cell") };
+	turf = {
+		archive: get(tt, "archive"),
+		update_visuals: get(tt, "update_visuals"),
+		tile_graphic: tt.procs.get("tile_graphic"),
+		process_cell: get(tt, "process_cell"),
+	};
 	let n = 0;
 	const put = (p: DMProc | undefined, fn: Function, gen: boolean): unknown => {
 		if (!p) return undefined;
@@ -520,20 +667,102 @@ export function installFastAir(v: VM, only?: (id: number) => boolean): number {
 		return rt.override(p, fn as never, gen);
 	};
 	// Plain procs: f.src is the gas mixture / turf.
-	put(gm.heat_capacity, function heat_capacity(f: Frame) { return heatCapacity(f.src as DMObject); }, false);
-	put(gm.archive, function archive(f: Frame) { return gasArchive(f.src as DMObject); }, false);
-	origShare = put(gm.share, function share_(f: Frame, sharer: Value, n2: Value) { return share(f, f.src as DMObject, sharer, n2); }, false) as typeof origShare;
-	origCompare = put(gm.compare, function compare_(f: Frame, sample: Value) { const r = compare(f.src as DMObject, sample); return r !== undefined ? r : origCompare.call(f.src, f, sample); }, false) as typeof origCompare;
-	origReact = put(gm.react, function* react(f: Frame, dump: Value): Generator<any, Value, Value> { if (reactQuiet(f.src as DMObject)) return (f.dot = 0); return yield* origReact.call(f.src, f, dump); }, true) as typeof origReact;
+	put(
+		gm.heat_capacity,
+		function heat_capacity(f: Frame) {
+			return heatCapacity(f.src as DMObject);
+		},
+		false,
+	);
+	put(
+		gm.archive,
+		function archive(f: Frame) {
+			return gasArchive(f.src as DMObject);
+		},
+		false,
+	);
+	origShare = put(
+		gm.share,
+		function share_(f: Frame, sharer: Value, n2: Value) {
+			return share(f, f.src as DMObject, sharer, n2);
+		},
+		false,
+	) as typeof origShare;
+	origCompare = put(
+		gm.compare,
+		function compare_(f: Frame, sample: Value) {
+			const r = compare(f.src as DMObject, sample);
+			return r !== undefined ? r : origCompare.call(f.src, f, sample);
+		},
+		false,
+	) as typeof origCompare;
+	origReact = put(
+		gm.react,
+		function* react(f: Frame, dump: Value): Generator<any, Value, Value> {
+			if (reactQuiet(f.src as DMObject)) return (f.dot = 0);
+			return yield* origReact.call(f.src, f, dump);
+		},
+		true,
+	) as typeof origReact;
 	if (gasListCacheIdx >= 0) {
-		const oMerge = put(gm.merge, function merge(f: Frame, giver: Value) { if (rt.traceHooked()) return oMerge!(f, giver); const r = mergeFast(f, f.src as DMObject, giver); return r !== undefined ? r : oMerge!(f, giver); }, false) as (f: Frame, a: Value) => Value;
-		const oPress = put(gm.return_pressure, function return_pressure(f: Frame) { if (rt.traceHooked()) return oPress!(f); const r = returnPressureFast(f.src as DMObject); return r !== undefined ? r : oPress!(f); }, false) as (f: Frame) => Value;
-		const oCopy = put(gm.copy_from, function copy_from(f: Frame, sample: Value) { if (rt.traceHooked() || !copyFromFast(f, f.src as DMObject, sample)) return oCopy!(f, sample); return 1; }, false) as (f: Frame, a: Value) => Value;
-		const oScaled = put(gm.copy_from_scaled, function copy_from_scaled(f: Frame, sample: Value) { if (rt.traceHooked() || !copyFromScaled(f, f.src as DMObject, sample)) return oScaled!(f, sample); return f.dot; }, false) as (f: Frame, a: Value) => Value;
-		const oRecon = put(gm.reconcile_from, function reconcile_from(f: Frame, GL: Value) { if (rt.traceHooked() || !reconcileFrom(f, f.src as DMObject, GL)) return oRecon!(f, GL); return f.dot; }, false) as (f: Frame, a: Value) => Value;
+		const oMerge = put(
+			gm.merge,
+			function merge(f: Frame, giver: Value) {
+				if (rt.traceHooked()) return oMerge!(f, giver);
+				const r = mergeFast(f, f.src as DMObject, giver);
+				return r !== undefined ? r : oMerge!(f, giver);
+			},
+			false,
+		) as (f: Frame, a: Value) => Value;
+		const oPress = put(
+			gm.return_pressure,
+			function return_pressure(f: Frame) {
+				if (rt.traceHooked()) return oPress!(f);
+				const r = returnPressureFast(f.src as DMObject);
+				return r !== undefined ? r : oPress!(f);
+			},
+			false,
+		) as (f: Frame) => Value;
+		const oCopy = put(
+			gm.copy_from,
+			function copy_from(f: Frame, sample: Value) {
+				if (rt.traceHooked() || !copyFromFast(f, f.src as DMObject, sample)) return oCopy!(f, sample);
+				return 1;
+			},
+			false,
+		) as (f: Frame, a: Value) => Value;
+		const oScaled = put(
+			gm.copy_from_scaled,
+			function copy_from_scaled(f: Frame, sample: Value) {
+				if (rt.traceHooked() || !copyFromScaled(f, f.src as DMObject, sample)) return oScaled!(f, sample);
+				return f.dot;
+			},
+			false,
+		) as (f: Frame, a: Value) => Value;
+		const oRecon = put(
+			gm.reconcile_from,
+			function reconcile_from(f: Frame, GL: Value) {
+				if (rt.traceHooked() || !reconcileFrom(f, f.src as DMObject, GL)) return oRecon!(f, GL);
+				return f.dot;
+			},
+			false,
+		) as (f: Frame, a: Value) => Value;
 	}
-	put(turf.archive, function archive(f: Frame) { turfArchive(f, f.src as DMObject); return f.dot; }, false);
-	origUpdateVisuals = put(turf.update_visuals, function update_visuals(f: Frame) { return visualsQuiet(f.src as DMObject) ? f.dot : origUpdateVisuals.call(f.src, f); }, false) as typeof origUpdateVisuals;
+	put(
+		turf.archive,
+		function archive(f: Frame) {
+			turfArchive(f, f.src as DMObject);
+			return f.dot;
+		},
+		false,
+	);
+	origUpdateVisuals = put(
+		turf.update_visuals,
+		function update_visuals(f: Frame) {
+			return visualsQuiet(f.src as DMObject) ? f.dot : origUpdateVisuals.call(f.src, f);
+		},
+		false,
+	) as typeof origUpdateVisuals;
 	origProcessCell = put(turf.process_cell, processCell, true) as typeof origProcessCell;
 	return n;
 }

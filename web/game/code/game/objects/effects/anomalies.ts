@@ -116,7 +116,9 @@ rt.def("/obj/effect/anomaly/grav/proc/New", function* New(f: Frame) {
 
 // anomalies.dm:92
 rt.def("/obj/effect/anomaly/grav/proc/anomalyEffect", function* anomalyEffect(f: Frame) {
-	let O: Value = null, M: Value = null, target: Value = null;
+	let O: Value = null;
+	let M: Value = null;
+	let target: Value = null;
 	yield* parent_proc();
 	this.boing = 1;
 	for (O of each(orange(4, this), T("/obj"))) {
@@ -276,7 +278,15 @@ rt.def("/obj/effect/anomaly/bluespace/proc/Bumped", function* Bumped(f: Frame, A
 
 // anomalies.dm:196
 rt.def("/obj/effect/anomaly/bluespace/proc/detonate", function* detonate(f: Frame) {
-	let _T: Value = null, chosen: Value = null, W: Value = null, TO: Value = null, C: Value = null, A: Value = null, newloc: Value = null, M: Value = null, blueeffect: Value = null;
+	let _T: Value = null;
+	let chosen: Value = null;
+	let W: Value = null;
+	let TO: Value = null;
+	let C: Value = null;
+	let A: Value = null;
+	let newloc: Value = null;
+	let M: Value = null;
+	let blueeffect: Value = null;
 	if (!(_T = safepick(get_area_turfs(this.impact_area)))) return f.dot;
 	let possible: Value = list();
 	for (W of each(GLOB.teleportbeacons, T("/obj/item/device/radio/beacon"))) {
@@ -368,7 +378,8 @@ rt.def("/obj/effect/anomaly/pyro/proc/detonate", function detonate(f: Frame) {
 
 // anomalies.dm:273
 rt.def("/obj/effect/anomaly/pyro/proc/makepyroslime", function* makepyroslime(f: Frame) {
-	let _T: Value = null, S: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	if (rt.istype((_T = rt.getStep(f, this, 0)), T("/turf/open"))) {
 		_T.atmos_spawn_air("o2=500;plasma=500;TEMP=1000");
 	}
@@ -395,7 +406,8 @@ rt.def("/obj/effect/anomaly/bhole/proc/New", function* New(f: Frame) {
 
 // anomalies.dm:295
 rt.def("/obj/effect/anomaly/bhole/proc/anomalyEffect", function* anomalyEffect(f: Frame) {
-	let O: Value = null, target: Value = null;
+	let O: Value = null;
+	let target: Value = null;
 	yield* parent_proc();
 	if (!isturf(this.loc)) {
 		yield* qdel(this);
@@ -432,7 +444,9 @@ rt.def("/obj/effect/anomaly/bhole/proc/grav", function* grav(f: Frame, r: Value,
 
 // anomalies.dm:322
 rt.def("/obj/effect/anomaly/bhole/proc/affect_coord", function* affect_coord(f: Frame, x: Value, y: Value, ex_act_force: Value, pull_chance: Value, turf_removal_chance: Value) {
-	let _T: Value = null, O: Value = null, M: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
+	let M: Value = null;
 	if ((_T = rt.locate(x, y, this.z)) === null) {
 		return f.dot;
 	}

@@ -13,7 +13,9 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalhardcoded_gases", function 
 
 // gas_types.dm:4
 rt.def("/proc/meta_gas_list", function* meta_gas_list(f: Frame) {
-	let gas_path: Value = null, gas_info: Value = null, gas: Value = null;
+	let gas_path: Value = null;
+	let gas_info: Value = null;
+	let gas: Value = null;
 	f.dot = (yield* new_(T("/list")));
 	for (gas_path of each(typesof(T("/datum/gas")) - T("/datum/gas"))) {
 		gas_info = (yield* new_(T("/list"), 5));

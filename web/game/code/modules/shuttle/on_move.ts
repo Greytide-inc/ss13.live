@@ -84,7 +84,8 @@ rt.def("/obj/effect/abstract/proximity_checker/proc/onShuttleMove", function* on
 
 // on_move.dm:65
 rt.def("/atom/proc/shuttleRotate", function* shuttleRotate(f: Frame, rotation: Value) {
-	let oldPX: Value = null, oldPY: Value = null;
+	let oldPX: Value = null;
+	let oldPY: Value = null;
 	yield* this.setDir(angle2dir(rotation + dir2angle(this.dir)));
 	if (this.smooth) {
 		queue_smooth(this);

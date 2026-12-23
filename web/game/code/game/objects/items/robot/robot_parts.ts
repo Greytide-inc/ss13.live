@@ -85,7 +85,15 @@ rt.def("/obj/item/robot_suit/proc/check_completion", function check_completion(f
 
 // robot_parts.dm:67
 rt.def("/obj/item/robot_suit/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let M: Value = null, B: Value = null, holding_this: Value = null, CH: Value = null, HD: Value = null, X: Value = null, BM: Value = null, O: Value = null, O_1: Value = null;
+	let M: Value = null;
+	let B: Value = null;
+	let holding_this: Value = null;
+	let CH: Value = null;
+	let HD: Value = null;
+	let X: Value = null;
+	let BM: Value = null;
+	let O: Value = null;
+	let O_1: Value = null;
 	if (rt.istype(W, T("/obj/item/stack/sheet/metal"))) {
 		M = W;
 		if (!this.l_arm && !this.r_arm && !this.l_leg && !this.r_leg && !this.chest && !this.head) {
@@ -328,21 +336,8 @@ rt.def("/obj/item/robot_suit/proc/attackby", function* attackby(f: Frame, W: Val
 // robot_parts.dm:292
 rt.def("/obj/item/robot_suit/proc/Interact", function* Interact(f: Frame, user: Value) {
 	let popup: Value = null;
-	let $1: any;
-	let $0: any = this;
-	if (this.created_name) {
-		$1 = `${this.created_name}`;
-	} else {
-		$1 = "Default Cyborg";
-	}
-	let t1: Value = fmt("Designation: <A href='?src=＃;Name=1'>＀</a><br>\n", [$0, $1]);
-	$0 = this;
-	if (this.forced_ai) {
-		$1 = `${this.forced_ai.name}`;
-	} else {
-		$1 = "Automatic";
-	}
-	t1 += fmt("Master AI: <A href='?src=＃;Master=1'>＀</a><br><br>\n", [$0, $1]);
+	let t1: Value = fmt("Designation: <A href='?src=＃;Name=1'>＀</a><br>\n", [this, this.created_name ? `${this.created_name}` : "Default Cyborg"]);
+	t1 += fmt("Master AI: <A href='?src=＃;Master=1'>＀</a><br><br>\n", [this, this.forced_ai ? `${this.forced_ai.name}` : "Automatic"]);
 	t1 += fmt("LawSync Port: <A href='?src=＃;Law=1'>＀</a><br>\n", [this, this.lawsync ? "Open" : "Closed"]);
 	t1 += fmt("AI Connection Port: <A href='?src=＃;AI=1'>＀</a><br>\n", [this, this.aisync ? "Open" : "Closed"]);
 	t1 += fmt("Servo Motor Functions: <A href='?src=＃;Loco=1'>＀</a><br>\n", [this, this.locomotion ? "Unlocked" : "Locked"]);
@@ -354,7 +349,8 @@ rt.def("/obj/item/robot_suit/proc/Interact", function* Interact(f: Frame, user: 
 
 // robot_parts.dm:304
 rt.def("/obj/item/robot_suit/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let item_in_hand: Value = null, new_name: Value = null;
+	let item_in_hand: Value = null;
+	let new_name: Value = null;
 	if (f.usr.incapacitated() || !this.Adjacent(f.usr)) {
 		return f.dot;
 	}

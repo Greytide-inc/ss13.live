@@ -35,7 +35,8 @@ rt.def("/area/ai_monitored/proc/Initialize", function* Initialize(f: Frame, mapl
 
 // ai_monitored.dm:17
 rt.def("/area/ai_monitored/proc/Entered", function Entered(f: Frame, O: Value) {
-	let X: Value = null, cam: Value = null;
+	let X: Value = null;
+	let cam: Value = null;
 	parent_proc();
 	if (!(ismob(O) && rt.len(f, this.motioncameras))) return f.dot;
 	for (X of each(this.motioncameras)) {
@@ -47,7 +48,8 @@ rt.def("/area/ai_monitored/proc/Entered", function Entered(f: Frame, O: Value) {
 
 // ai_monitored.dm:25
 rt.def("/area/ai_monitored/proc/Exited", function Exited(f: Frame, O: Value) {
-	let X: Value = null, cam: Value = null;
+	let X: Value = null;
+	let cam: Value = null;
 	parent_proc();
 	if (!(ismob(O) && rt.len(f, this.motioncameras))) return f.dot;
 	for (X of each(this.motioncameras)) {

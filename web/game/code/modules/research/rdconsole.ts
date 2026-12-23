@@ -45,7 +45,8 @@ rt.def("/proc/CallTechName", function CallTechName(f: Frame, ID: Value) {
 
 // rdconsole.dm:64
 rt.def("/proc/CallMaterialName", function CallMaterialName(f: Frame, ID: Value) {
-	let material: Value = null, reagent: Value = null;
+	let material: Value = null;
+	let reagent: Value = null;
 	if (copytext(ID, 1, 2) == "$" && rt.index(GLOB.materials_list, ID)) {
 		return (material = rt.index(GLOB.materials_list, ID)).name;
 	} else if (rt.index(GLOB.chemical_reagents_list, ID)) {
@@ -84,7 +85,10 @@ rt.def("/obj/machinery/computer/rdconsole/proc/SyncRDevices", function SyncRDevi
 
 // rdconsole.dm:93
 rt.def("/obj/machinery/computer/rdconsole/proc/griefProtection", function* griefProtection(f: Frame) {
-	let C: Value = null, v: Value = null, _T: Value = null, D: Value = null;
+	let C: Value = null;
+	let v: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
 	for (C of each(GLOB.machines, T("/obj/machinery/r_n_d/server/centcom"))) {
 		v = null;
 		for (v of each(this.files.known_tech)) {
@@ -180,7 +184,61 @@ rt.def("/obj/machinery/computer/rdconsole/proc/emag_act", function emag_act(f: F
 
 // rdconsole.dm:159
 rt.def("/obj/machinery/computer/rdconsole/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let temp_screen: Value = null, n: Value = null, wait: Value = null, D: Value = null, tech: Value = null, i: Value = null, slot: Value = null, _T: Value = null, D_1: Value = null, autolathe_friendly: Value = null, x: Value = null, temp_tech: Value = null, cancontinue: Value = null, _T_2: Value = null, choice: Value = null, KT: Value = null, material: Value = null, I: Value = null, M: Value = null, S: Value = null, S_0: Value = null, server_processed: Value = null, v: Value = null, _T_3: Value = null, D_3: Value = null, being_built: Value = null, amount: Value = null, coeff: Value = null, power: Value = null, old_screen: Value = null, M_5: Value = null, key: Value = null, g2g: Value = null, enough_materials: Value = null, efficient_mats: Value = null, MAT: Value = null, R: Value = null, _P: Value = null, already_logged: Value = null, i_11: Value = null, new_item: Value = null, coeff_1: Value = null, power_2: Value = null, old_screen_3: Value = null, M_4: Value = null, g2g_4: Value = null, enough_materials_5: Value = null, efficient_mats_6: Value = null, MAT_7: Value = null, R_7: Value = null, _P_7: Value = null, new_item_8: Value = null, choice_0: Value = null, compare: Value = null, v_1: Value = null;
+	let temp_screen: Value = null;
+	let n: Value = null;
+	let wait: Value = null;
+	let D: Value = null;
+	let tech: Value = null;
+	let i: Value = null;
+	let slot: Value = null;
+	let _T: Value = null;
+	let D_1: Value = null;
+	let autolathe_friendly: Value = null;
+	let x: Value = null;
+	let temp_tech: Value = null;
+	let cancontinue: Value = null;
+	let _T_2: Value = null;
+	let choice: Value = null;
+	let KT: Value = null;
+	let material: Value = null;
+	let I: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let S_0: Value = null;
+	let server_processed: Value = null;
+	let v: Value = null;
+	let _T_3: Value = null;
+	let D_3: Value = null;
+	let being_built: Value = null;
+	let amount: Value = null;
+	let coeff: Value = null;
+	let power: Value = null;
+	let old_screen: Value = null;
+	let M_5: Value = null;
+	let key: Value = null;
+	let g2g: Value = null;
+	let enough_materials: Value = null;
+	let efficient_mats: Value = null;
+	let MAT: Value = null;
+	let R: Value = null;
+	let _P: Value = null;
+	let already_logged: Value = null;
+	let i_11: Value = null;
+	let new_item: Value = null;
+	let coeff_1: Value = null;
+	let power_2: Value = null;
+	let old_screen_3: Value = null;
+	let M_4: Value = null;
+	let g2g_4: Value = null;
+	let enough_materials_5: Value = null;
+	let efficient_mats_6: Value = null;
+	let MAT_7: Value = null;
+	let R_7: Value = null;
+	let _P_7: Value = null;
+	let new_item_8: Value = null;
+	let choice_0: Value = null;
+	let compare: Value = null;
+	let v_1: Value = null;
 	let $e: any;
 	if (yield* parent_proc()) {
 		return f.dot;
@@ -709,7 +767,38 @@ rt.def("/obj/machinery/computer/rdconsole/proc/attack_hand", function* attack_ha
 
 // rdconsole.dm:612
 rt.def("/obj/machinery/computer/rdconsole/proc/interact", function* interact(f: Frame, user: Value) {
-	let v: Value = null, _T: Value = null, i: Value = null, tech: Value = null, D: Value = null, all_mats: Value = null, M: Value = null, temp_tech: Value = null, F: Value = null, coeff: Value = null, v_2: Value = null, D_3: Value = null, temp_material: Value = null, c: Value = null, t: Value = null, all_materials: Value = null, M_8: Value = null, temp_material_3: Value = null, c_4: Value = null, t_5: Value = null, all_materials_6: Value = null, M_7: Value = null, mat_id: Value = null, M_2: Value = null, R: Value = null, temp_materials: Value = null, check_materials: Value = null, temp_materials_3: Value = null, check_materials_4: Value = null, all_materials_5: Value = null, M_6: Value = null, popup: Value = null;
+	let v: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
+	let tech: Value = null;
+	let D: Value = null;
+	let all_mats: Value = null;
+	let M: Value = null;
+	let temp_tech: Value = null;
+	let F: Value = null;
+	let coeff: Value = null;
+	let v_2: Value = null;
+	let D_3: Value = null;
+	let temp_material: Value = null;
+	let c: Value = null;
+	let t: Value = null;
+	let all_materials: Value = null;
+	let M_8: Value = null;
+	let temp_material_3: Value = null;
+	let c_4: Value = null;
+	let t_5: Value = null;
+	let all_materials_6: Value = null;
+	let M_7: Value = null;
+	let mat_id: Value = null;
+	let M_2: Value = null;
+	let R: Value = null;
+	let temp_materials: Value = null;
+	let check_materials: Value = null;
+	let temp_materials_3: Value = null;
+	let check_materials_4: Value = null;
+	let all_materials_5: Value = null;
+	let M_6: Value = null;
+	let popup: Value = null;
 	let $e: any;
 	yield* user.set_machine(this);
 	if (this.first_use) {

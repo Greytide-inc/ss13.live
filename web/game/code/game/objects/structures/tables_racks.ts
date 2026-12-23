@@ -132,7 +132,10 @@ rt.def("/obj/structure/table/proc/tablepush", function* tablepush(f: Frame, user
 
 // tables_racks.dm:100
 rt.def("/obj/structure/table/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let _T: Value = null, oldContents: Value = null, C: Value = null, click_params: Value = null;
+	let _T: Value = null;
+	let oldContents: Value = null;
+	let C: Value = null;
+	let click_params: Value = null;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		if (rt.istype(I, T("/obj/item/weapon/screwdriver")) && this.deconstruction_ready) {
 			to_chat(user, `<span class='notice'>You start disassembling ${this}...</span>`);
@@ -272,7 +275,9 @@ rt.def("/obj/structure/table/glass/proc/check_break", function* check_break(f: F
 
 // tables_racks.dm:202
 rt.def("/obj/structure/table/glass/proc/table_shatter", function* table_shatter(f: Frame, L: Value) {
-	let _T: Value = null, I: Value = null, AM: Value = null;
+	let _T: Value = null;
+	let I: Value = null;
+	let AM: Value = null;
 	this.visible_message(`<span class='warning'>${this} breaks!</span>`, "<span class='danger'>You hear breaking glass.</span>");
 	playsound((_T = rt.getStep(f, this, 0)), "shatter", 50, 1);
 	for (I of each(this.debris)) {
@@ -289,7 +294,9 @@ rt.def("/obj/structure/table/glass/proc/table_shatter", function* table_shatter(
 
 // tables_racks.dm:216
 rt.def("/obj/structure/table/glass/proc/deconstruct", function* deconstruct(f: Frame) {
-	let _T: Value = null, X: Value = null, AM: Value = null;
+	let _T: Value = null;
+	let X: Value = null;
+	let AM: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 1;
 	}

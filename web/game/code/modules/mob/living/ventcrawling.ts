@@ -13,7 +13,12 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalventcrawl_machinery", funct
 
 // ventcrawling.dm:9
 rt.def("/mob/living/proc/handle_ventcrawl", function* handle_ventcrawl(f: Frame, A: Value) {
-	let vent_found: Value = null, machine: Value = null, vent_found_parent: Value = null, failed: Value = null, items_list: Value = null, I: Value = null;
+	let vent_found: Value = null;
+	let machine: Value = null;
+	let vent_found_parent: Value = null;
+	let failed: Value = null;
+	let items_list: Value = null;
+	let I: Value = null;
 	let $e: any;
 	if (!this.ventcrawler || !this.Adjacent(A)) {
 		return f.dot;
@@ -102,7 +107,9 @@ rt.def("/mob/living/simple_animal/slime/proc/handle_ventcrawl", function* handle
 
 // ventcrawling.dm:83
 rt.def("/mob/living/proc/add_ventcrawl", function add_ventcrawl(f: Frame, starting_machine: Value) {
-	let _P: Value = null, X: Value = null, A: Value = null;
+	let _P: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (!rt.istype(starting_machine, T("/obj/machinery/atmospherics")) || !starting_machine.can_see_pipes()) {
 		return f.dot;
 	}

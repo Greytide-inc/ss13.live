@@ -119,7 +119,8 @@ rt.def("/mob/living/simple_animal/hostile/poison/bees/proc/CanAttack", function 
 
 // bees.dm:115
 rt.def("/mob/living/simple_animal/hostile/poison/bees/proc/Found", function Found(f: Frame, A: Value) {
-	let Hydro: Value = null, H: Value = null;
+	let Hydro: Value = null;
+	let H: Value = null;
 	if (rt.istype(A, T("/obj/machinery/hydroponics"))) {
 		if ((Hydro = A).myseed && !Hydro.dead && !Hydro.recent_bee_visit) {
 			(rt.modSrcVar(f, "wanted_objects", typecacheof(T("/obj/machinery/hydroponics")), rt.bitOr));
@@ -134,7 +135,9 @@ rt.def("/mob/living/simple_animal/hostile/poison/bees/proc/Found", function Foun
 
 // bees.dm:128
 rt.def("/mob/living/simple_animal/hostile/poison/bees/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let Hydro: Value = null, BB: Value = null, L: Value = null;
+	let Hydro: Value = null;
+	let BB: Value = null;
+	let L: Value = null;
 	if (rt.istype(this.target, T("/obj/machinery/hydroponics"))) {
 		this.pollinate((Hydro = this.target));
 	} else if (this.target == this.beehome) {
@@ -280,7 +283,9 @@ rt.type(10129, "/obj/item/queen_bee", "/obj/item", {
 
 // bees.dm:252
 rt.def("/obj/item/queen_bee/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let S: Value = null, qb: Value = null, R: Value = null;
+	let S: Value = null;
+	let qb: Value = null;
+	let R: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/reagent_containers/syringe"))) {
 		if ((S = I).reagents.has_reagent("royal_bee_jelly")) {
 			if (S.reagents.has_reagent("royal_bee_jelly", 5)) {

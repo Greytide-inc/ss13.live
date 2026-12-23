@@ -187,7 +187,9 @@ rt.def("/datum/newscaster/feed_network/proc/CreateFeedChannel", function CreateF
 
 // newscaster.dm:120
 rt.def("/datum/newscaster/feed_network/proc/SubmitArticle", function* SubmitArticle(f: Frame, msg: Value, author: Value, channel_name: Value, photo: Value, adminMessage: Value, allow_comments: Value) {
-	let newMsg: Value = null, FC: Value = null, NEWSCASTER: Value = null;
+	let newMsg: Value = null;
+	let FC: Value = null;
+	let NEWSCASTER: Value = null;
 	adminMessage ??= 0;
 	allow_comments ??= 1;
 	(newMsg = (yield* new_(T("/datum/newscaster/feed_message")))).author = author;
@@ -301,28 +303,11 @@ rt.def("/obj/machinery/newscaster/proc/<init>", function _init_(f: Frame) {
 // newscaster.dm:202
 rt.def("/obj/machinery/newscaster/proc/New", function* New(f: Frame, loc: Value, ndir: Value, building: Value) {
 	let NEWSCASTER: Value = null;
-	let $0: any, $e: any;
 	yield* parent_proc();
 	if (building) {
 		yield* this.setDir(ndir);
-		if (rt.bitAnd(this.dir, 3)) {
-			$0 = 0;
-		} else if (this.dir == 4) {
-			$0 = -32;
-		} else {
-			$0 = 32;
-		}
-		this.pixel_x = $0;
-		if (rt.bitAnd(this.dir, 3)) {
-			if (this.dir == 1) {
-				$0 = -32;
-			} else {
-				$0 = 32;
-			}
-		} else {
-			$0 = 0;
-		}
-		this.pixel_y = $0;
+		this.pixel_x = rt.bitAnd(this.dir, 3) ? 0 : ((this.dir == 4) ? (-32) : 32);
+		this.pixel_y = rt.bitAnd(this.dir, 3) ? ((this.dir == 1) ? (-32) : 32) : 0;
 	}
 	GLOB.allCasters += this;
 	for (NEWSCASTER of each(GLOB.allCasters, T("/obj/machinery/newscaster"))) {
@@ -414,8 +399,24 @@ rt.def("/obj/machinery/newscaster/proc/attack_ai", function* attack_ai(f: Frame,
 
 // newscaster.dm:261
 rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let dat: Value = null, wanted_already: Value = null, CHANNEL: Value = null, existing_authors: Value = null, FC: Value = null, check: Value = null, FC_4: Value = null, total_num: Value = null, active_num: Value = null, message_num: Value = null, FC_5: Value = null, i: Value = null, MESSAGE: Value = null, comment: Value = null, MESSAGE_2: Value = null, comment_3: Value = null, end_param: Value = null, popup: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $e: any;
+	let dat: Value = null;
+	let wanted_already: Value = null;
+	let CHANNEL: Value = null;
+	let existing_authors: Value = null;
+	let FC: Value = null;
+	let check: Value = null;
+	let FC_4: Value = null;
+	let total_num: Value = null;
+	let active_num: Value = null;
+	let message_num: Value = null;
+	let FC_5: Value = null;
+	let i: Value = null;
+	let MESSAGE: Value = null;
+	let comment: Value = null;
+	let MESSAGE_2: Value = null;
+	let comment_3: Value = null;
+	let end_param: Value = null;
+	let popup: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}
@@ -440,13 +441,7 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 				wanted_already = 1;
 			}
 			dat += "<HR><B>Feed Security functions:</B><BR>";
-			$0 = this;
-			if (wanted_already) {
-				$1 = "Manage";
-			} else {
-				$1 = "Publish";
-			}
-			dat += fmt("<BR><A href='?src=＃;menu_wanted=1'>＀ \"Wanted\" Issue</A>", [$0, $1]);
+			dat += fmt("<BR><A href='?src=＃;menu_wanted=1'>＀ \"Wanted\" Issue</A>", [this, wanted_already ? "Manage" : "Publish"]);
 			dat += fmt("<BR><A href='?src=＃;menu_censor_story=1'>Censor Feed Stories</A>", [this]);
 			dat += fmt("<BR><A href='?src=＃;menu_censor_channel=1'>Mark Feed Channel with Nanotrasen D-Notice</A>", [this]);
 		}
@@ -460,15 +455,7 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 				if (CHANNEL.is_admin_channel) {
 					dat += fmt("<B><FONT style='BACKGROUND-COLOR: LightGreen '><A href='?src=＃;show_channel=＃'>＀</A></FONT></B><BR>", [this, CHANNEL, CHANNEL.channel_name]);
 				} else {
-					$0 = this;
-					$1 = CHANNEL;
-					$2 = CHANNEL.channel_name;
-					if (CHANNEL.censored) {
-						$3 = "<FONT COLOR='red'>***</FONT>";
-					} else {
-						$3 = null;
-					}
-					dat += fmt("<B><A href='?src=＃;show_channel=＃'>＀</A> ＀<BR></B>", [$0, $1, $2, $3]);
+					dat += fmt("<B><A href='?src=＃;show_channel=＃'>＀</A> ＀<BR></B>", [this, CHANNEL, CHANNEL.channel_name, CHANNEL.censored ? "<FONT COLOR='red'>***</FONT>" : null]);
 				}
 			}
 		}
@@ -478,33 +465,15 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 		dat += "Creating new Feed Channel...";
 		dat += fmt("<HR><B><A href='?src=＃;set_channel_name=1'>Channel Name</A>:</B> ＀<BR>", [this, this.channel_name]);
 		dat += `<B>Channel Author:</B> <FONT COLOR='green'>${this.scanned_user}</FONT><BR>`;
-		$0 = this;
-		if (this.c_locked) {
-			$1 = "NO";
-		} else {
-			$1 = "YES";
-		}
-		dat += fmt("<B><A href='?src=＃;set_channel_lock=1'>Will Accept Public Feeds</A>:</B> ＀<BR><BR>", [$0, $1]);
+		dat += fmt("<B><A href='?src=＃;set_channel_lock=1'>Will Accept Public Feeds</A>:</B> ＀<BR><BR>", [this, this.c_locked ? "NO" : "YES"]);
 		dat += fmt("<BR><A href='?src=＃;submit_new_channel=1'>Submit</A><BR><BR><A href='?src=＃;setScreen=＀'>Cancel</A><BR>", [this, this, 0]);
 	} else if (this.screen === 3) {
 		dat += "Creating new Feed Message...";
 		dat += fmt("<HR><B><A href='?src=＃;set_channel_receiving=1'>Receiving Channel</A>:</B> ＀<BR>", [this, this.channel_name]);
 		dat += `<B>Message Author:</B> <FONT COLOR='green'>${this.scanned_user}</FONT><BR>`;
 		dat += fmt("<B><A href='?src=＃;set_new_message=1'>Message Body</A>:</B> <BR><font face=\"＀\">＀</font><BR>", [this, "Verdana", parsepencode(this.msg, user, "Times New Roman")]);
-		$0 = this;
-		if (this.photo) {
-			$1 = "Photo Attached";
-		} else {
-			$1 = "No Photo";
-		}
-		dat += fmt("<B><A href='?src=＃;set_attachment=1'>Attach Photo</A>:</B>  ＀</BR>", [$0, $1]);
-		$0 = this;
-		if (this.allow_comments) {
-			$1 = "Enabled";
-		} else {
-			$1 = "Disabled";
-		}
-		dat += fmt("<B><A href='?src=＃;set_comment=1'>Comments ＀</A></B><BR>", [$0, $1]);
+		dat += fmt("<B><A href='?src=＃;set_attachment=1'>Attach Photo</A>:</B>  ＀</BR>", [this, this.photo ? "Photo Attached" : "No Photo"]);
+		dat += fmt("<B><A href='?src=＃;set_comment=1'>Comments ＀</A></B><BR>", [this, this.allow_comments ? "Enabled" : "Disabled"]);
 		dat += fmt("<BR><A href='?src=＃;submit_new_message=1'>Submit</A><BR><BR><A href='?src=＃;setScreen=＀'>Cancel</A><BR>", [this, this, 0]);
 	} else if (this.screen === 4) {
 		dat += `Feed story successfully submitted to ${this.channel_name}.<BR><BR>`;
@@ -590,13 +559,7 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 					dat += "<BR>";
 				}
 				dat += `<FONT SIZE=1>[Story by <FONT COLOR='maroon'>${MESSAGE.returnAuthor(-1)} </FONT>] - (${MESSAGE.time_stamp})</FONT><BR>`;
-				$0 = rt.len(f, MESSAGE.comments);
-				if (rt.len(f, MESSAGE.comments) > 1) {
-					$1 = "s";
-				} else {
-					$1 = "";
-				}
-				dat += `<b><font size=1>${$0} comment${$1}</font></b><br>`;
+				dat += `<b><font size=1>${rt.len(f, MESSAGE.comments)} comment${(rt.len(f, MESSAGE.comments) > 1) ? "s" : ""}</font></b><br>`;
 				comment = null;
 				for (comment of each(MESSAGE.comments, T("/datum/newscaster/feed_comment"))) {
 					dat += `<font size=1><small>${comment.body}</font><br><font size=1><small><small><small>${comment.author} ${comment.time_stamp}</small></small></small></small></font><br>`;
@@ -620,15 +583,7 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 		} else {
 			CHANNEL = null;
 			for (CHANNEL of each(GLOB.news_network.network_channels, T("/datum/newscaster/feed_channel"))) {
-				$0 = this;
-				$1 = CHANNEL;
-				$2 = CHANNEL.channel_name;
-				if (CHANNEL.censored) {
-					$3 = "<FONT COLOR='red'>***</FONT>";
-				} else {
-					$3 = null;
-				}
-				dat += fmt("<A href='?src=＃;pick_censor_channel=＃'>＀</A> ＀<BR>", [$0, $1, $2, $3]);
+				dat += fmt("<A href='?src=＃;pick_censor_channel=＃'>＀</A> ＀<BR>", [this, CHANNEL, CHANNEL.channel_name, CHANNEL.censored ? "<FONT COLOR='red'>***</FONT>" : null]);
 			}
 		}
 		dat += fmt("<BR><A href='?src=＃;setScreen=＀'>Cancel</A>", [this, 0]);
@@ -642,62 +597,20 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 		} else {
 			CHANNEL = null;
 			for (CHANNEL of each(GLOB.news_network.network_channels, T("/datum/newscaster/feed_channel"))) {
-				$0 = this;
-				$1 = CHANNEL;
-				$2 = CHANNEL.channel_name;
-				if (CHANNEL.censored) {
-					$3 = "<FONT COLOR='red'>***</FONT>";
-				} else {
-					$3 = null;
-				}
-				dat += fmt("<A href='?src=＃;pick_d_notice=＃'>＀</A> ＀<BR>", [$0, $1, $2, $3]);
+				dat += fmt("<A href='?src=＃;pick_d_notice=＃'>＀</A> ＀<BR>", [this, CHANNEL, CHANNEL.channel_name, CHANNEL.censored ? "<FONT COLOR='red'>***</FONT>" : null]);
 			}
 		}
 		dat += fmt("<BR><A href='?src=＃;setScreen=＀'>Back</A>", [this, 0]);
 	} else if (this.screen === 12) {
 		dat += `<B>${this.viewing_channel.channel_name}: </B><FONT SIZE=1>[ created by: <FONT COLOR='maroon'>${this.viewing_channel.returnAuthor(-1)}</FONT> ]</FONT><BR>`;
-		$0 = this;
-		$1 = this.viewing_channel;
-		if (this.viewing_channel.authorCensor) {
-			$2 = "Undo Author censorship";
-		} else {
-			$2 = "Censor channel Author";
-		}
-		dat += fmt("<FONT SIZE=2><A href='?src=＃;censor_channel_author=＃'>＀</A></FONT><HR>", [$0, $1, $2]);
+		dat += fmt("<FONT SIZE=2><A href='?src=＃;censor_channel_author=＃'>＀</A></FONT><HR>", [this, this.viewing_channel, this.viewing_channel.authorCensor ? "Undo Author censorship" : "Censor channel Author"]);
 		if (isemptylist(this.viewing_channel.messages)) {
 			dat += "<I>No feed messages found in channel...</I><BR>";
 		} else {
 			for (MESSAGE_2 of each(this.viewing_channel.messages, T("/datum/newscaster/feed_message"))) {
 				dat += `-${MESSAGE_2.returnBody(-1)} <BR><FONT SIZE=1>[Story by <FONT COLOR='maroon'>${MESSAGE_2.returnAuthor(-1)}</FONT>]</FONT><BR>`;
-				$0 = this;
-				$1 = MESSAGE_2;
-				if (MESSAGE_2.bodyCensor) {
-					$2 = "Undo story censorship";
-				} else {
-					$2 = "Censor story";
-				}
-				$3 = this;
-				$4 = MESSAGE_2;
-				if (MESSAGE_2.authorCensor) {
-					$5 = "Undo Author Censorship";
-				} else {
-					$5 = "Censor message Author";
-				}
-				dat += fmt("<FONT SIZE=2><A href='?src=＃;censor_channel_story_body=＃'>＀</A>  -  <A href='?src=＃;censor_channel_story_author=＃'>＀</A></FONT><BR>", [$0, $1, $2, $3, $4, $5]);
-				$0 = rt.len(f, MESSAGE_2.comments);
-				if (rt.len(f, MESSAGE_2.comments) > 1) {
-					$1 = "s";
-				} else {
-					$1 = "";
-				}
-				$2 = this;
-				$3 = MESSAGE_2;
-				if (MESSAGE_2.locked) {
-					$4 = "Unlock";
-				} else {
-					$4 = "Lock";
-				}
-				dat += fmt("＀ comment＀: <a href='?src=＃;lock_comment=＃'>＀</a><br>", [$0, $1, $2, $3, $4]);
+				dat += fmt("<FONT SIZE=2><A href='?src=＃;censor_channel_story_body=＃'>＀</A>  -  <A href='?src=＃;censor_channel_story_author=＃'>＀</A></FONT><BR>", [this, MESSAGE_2, MESSAGE_2.bodyCensor ? "Undo story censorship" : "Censor story", this, MESSAGE_2, MESSAGE_2.authorCensor ? "Undo Author Censorship" : "Censor message Author"]);
+				dat += fmt("＀ comment＀: <a href='?src=＃;lock_comment=＃'>＀</a><br>", [rt.len(f, MESSAGE_2.comments), (rt.len(f, MESSAGE_2.comments) > 1) ? "s" : "", this, MESSAGE_2, MESSAGE_2.locked ? "Unlock" : "Lock"]);
 				comment_3 = null;
 				for (comment_3 of each(MESSAGE_2.comments, T("/datum/newscaster/feed_comment"))) {
 					dat += fmt("＀ <a href='?src=＃;del_comment=＃;del_comment_msg=＃'>X</a><br><font size=1>＀ ＀</font><br>", [comment_3.body, this, comment_3, MESSAGE_2, comment_3.author, comment_3.time_stamp]);
@@ -734,27 +647,13 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 		dat += "<HR>";
 		dat += fmt("<A href='?src=＃;set_wanted_name=1'>Criminal Name</A>: ＀ <BR>", [this, this.channel_name]);
 		dat += fmt("<A href='?src=＃;set_wanted_desc=1'>Description</A>: ＀ <BR>", [this, this.msg]);
-		$0 = this;
-		if (this.photo) {
-			$1 = "Photo Attached";
-		} else {
-			$1 = "No Photo";
-		}
-		dat += fmt("<A href='?src=＃;set_attachment=1'>Attach Photo</A>: ＀</BR>", [$0, $1]);
+		dat += fmt("<A href='?src=＃;set_attachment=1'>Attach Photo</A>: ＀</BR>", [this, this.photo ? "Photo Attached" : "No Photo"]);
 		if (wanted_already) {
 			dat += `<B>Wanted Issue created by:</B><FONT COLOR='green'>${GLOB.news_network.wanted_issue.scannedUser}</FONT><BR>`;
 		} else {
 			dat += `<B>Wanted Issue will be created under prosecutor:</B><FONT COLOR='green'>${this.scanned_user}</FONT><BR>`;
 		}
-		$0 = this;
-		$1 = end_param;
-		if (wanted_already) {
-
-			$2 = "Edit Issue";
-		} else {
-			$2 = "Submit";
-		}
-		dat += fmt("<BR><A href='?src=＃;submit_wanted=＀'>＀</A>", [$0, $1, $2]);
+		dat += fmt("<BR><A href='?src=＃;submit_wanted=＀'>＀</A>", [this, end_param, wanted_already ? "Edit Issue" : "Submit"]);
 		if (wanted_already) {
 			dat += fmt("<BR><A href='?src=＃;cancel_wanted=1'>Take down Issue</A>", [this]);
 		}
@@ -811,8 +710,23 @@ rt.def("/obj/machinery/newscaster/proc/attack_hand", function* attack_hand(f: Fr
 
 // newscaster.dm:506
 rt.def("/obj/machinery/newscaster/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let existing_authors: Value = null, FC: Value = null, check: Value = null, FC_2: Value = null, choice: Value = null, available_channels: Value = null, F: Value = null, temp_message: Value = null, already_wanted: Value = null, input_param: Value = null, choice_1: Value = null, choice_0: Value = null, FC_0: Value = null, MSG: Value = null, FM: Value = null, cominput: Value = null, FM_1: Value = null;
-	let $0: any, $e: any;
+	let existing_authors: Value = null;
+	let FC: Value = null;
+	let check: Value = null;
+	let FC_2: Value = null;
+	let choice: Value = null;
+	let available_channels: Value = null;
+	let F: Value = null;
+	let temp_message: Value = null;
+	let already_wanted: Value = null;
+	let input_param: Value = null;
+	let choice_1: Value = null;
+	let choice_0: Value = null;
+	let FC_0: Value = null;
+	let MSG: Value = null;
+	let FM: Value = null;
+	let cominput: Value = null;
+	let FM_1: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -923,12 +837,7 @@ rt.def("/obj/machinery/newscaster/proc/Topic", function* Topic(f: Frame, href: V
 		if (this.msg == "" || this.channel_name == "" || this.scanned_user == "Unknown") {
 			this.screen = 16;
 		} else {
-			if (input_param == 1) {
-				$0 = "creation.";
-			} else {
-				$0 = "edit.";
-			}
-			if ((choice_1 = (yield* alert(`Please confirm Wanted Issue ${$0}`, "Network Security Handler", "Confirm", "Cancel"))) == "Confirm") {
+			if ((choice_1 = (yield* alert(`Please confirm Wanted Issue ${(input_param == 1) ? "creation." : "edit."}`, "Network Security Handler", "Confirm", "Cancel"))) == "Confirm") {
 				this.scan_user(f.usr);
 				if (input_param == 1) {
 					yield* GLOB.news_network.submitWanted(this.channel_name, this.msg, this.scanned_user, this.photo, 0, 1);
@@ -1133,7 +1042,11 @@ rt.def("/obj/machinery/newscaster/proc/attack_paw", function* attack_paw(f: Fram
 
 // newscaster.dm:784
 rt.def("/obj/machinery/newscaster/proc/AttachPhoto", function* AttachPhoto(f: Frame, user: Value) {
-	let selection: Value = null, targetcam: Value = null, R: Value = null, t: Value = null, q: Value = null;
+	let selection: Value = null;
+	let targetcam: Value = null;
+	let R: Value = null;
+	let t: Value = null;
+	let q: Value = null;
 	if (this.photo) {
 		if (!this.photo.sillynewscastervar) {
 			this.photo.loc = this.loc;
@@ -1189,7 +1102,10 @@ rt.def("/obj/machinery/newscaster/proc/AttachPhoto", function* AttachPhoto(f: Fr
 
 // newscaster.dm:829
 rt.def("/obj/machinery/newscaster/proc/scan_user", function scan_user(f: Frame, user: Value) {
-	let human_user: Value = null, _P: Value = null, ID: Value = null, ai_user: Value = null;
+	let human_user: Value = null;
+	let _P: Value = null;
+	let ID: Value = null;
+	let ai_user: Value = null;
 	if (rt.istype(user, T("/mob/living/carbon/human"))) {
 		if ((human_user = user).wear_id) {
 			if (rt.istype(human_user.wear_id, T("/obj/item/device/pda"))) {
@@ -1301,8 +1217,14 @@ rt.def("/obj/item/weapon/newspaper/proc/suicide_act", function* suicide_act(f: F
 
 // newscaster.dm:912
 rt.def("/obj/item/weapon/newspaper/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let human_user: Value = null, dat: Value = null, NP: Value = null, temp_page: Value = null, NP_3: Value = null, C: Value = null, i: Value = null, MESSAGE: Value = null;
-	let $e: any;
+	let human_user: Value = null;
+	let dat: Value = null;
+	let NP: Value = null;
+	let temp_page: Value = null;
+	let NP_3: Value = null;
+	let C: Value = null;
+	let i: Value = null;
+	let MESSAGE: Value = null;
 	if (rt.istype(user, T("/mob/living/carbon/human"))) {
 		human_user = user;
 		this.pages = 0;

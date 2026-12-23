@@ -77,7 +77,8 @@ const t0 = Date.now();
 const secs = () => ((Date.now() - t0) / 1000).toFixed(1);
 const ROUND_START_RE = /^Game start took [\d.]+s$/;
 let roundStarted = false;
-let rtErrors = 0, gaps = 0;
+let rtErrors = 0,
+	gaps = 0;
 vm.worldLog = (s) => {
 	if (ROUND_START_RE.test(s)) roundStarted = true;
 };
@@ -86,14 +87,19 @@ vm.onRuntimeError = (e) => {
 	else rtErrors++;
 };
 const hardLimit = t0 + maxSeconds * 1000;
-vm.onStopCheck = () => { if (roundStarted) throw new Error("station-dump: round start reached"); if (Date.now() >= hardLimit) throw new Error("station-dump: --seconds limit reached inside a tick"); };
+vm.onStopCheck = () => {
+	if (roundStarted) throw new Error("station-dump: round start reached");
+	if (Date.now() >= hardLimit) throw new Error("station-dump: --seconds limit reached inside a tick");
+};
 
 console.error(`[station-dump] booting (global init + compiled maps + world/New) at ${secs()}s`);
 let ticks = 0;
 try {
 	if (opt("--seed", "")) vm.rng.seed(Number(opt("--seed", ""))); // the world is random (spawners, lavaland caves): seed it to compare two dumps
 	vm.boot();
-	console.error(`[station-dump] compile-time maps ${vm.mapReadMs < 0 ? "from the program's Maps" : `read from the .dmm files in ${vm.mapReadMs.toFixed(0)} ms`}`);
+	console.error(
+		`[station-dump] compile-time maps ${vm.mapReadMs < 0 ? "from the program's Maps" : `read from the .dmm files in ${vm.mapReadMs.toFixed(0)} ms`}`,
+	);
 	while (!roundStarted && ticks < maxTicks && Date.now() < hardLimit) {
 		const due = vm.nextDue();
 		if (due === null) break;
@@ -111,13 +117,17 @@ if (!roundStarted) {
 	console.error(`[station-dump] FATAL: round start not reached within ${ticks} ticks / ${maxSeconds}s (increase --ticks/--seconds)`);
 	process.exit(1);
 }
-console.error(`[station-dump] round start reached at ${secs()}s wall, ${ticks} ticks, world.time ${vm.sched.time}, ${rtErrors} runtime errors, ${gaps} VM gaps`);
+console.error(
+	`[station-dump] round start reached at ${secs()}s wall, ${ticks} ticks, world.time ${vm.sched.time}, ${rtErrors} runtime errors, ${gaps} VM gaps`,
+);
 
 for (const [zi, zLevel] of zLevels.entries()) {
 	const zOut = zi === 0 ? outPath : resolve(outDir, `station-z${zLevel}.json`);
 	// ---- walk z=zLevel and build one BuiltAppearance list per tile (tile-dump.ts: turf + visible
 	// contents, invisibility > SEE_INVISIBLE_LIVING left out) ----
-	const maxx = vm.map.maxx, maxy = vm.map.maxy, maxz = vm.map.maxz;
+	const maxx = vm.map.maxx,
+		maxy = vm.map.maxy,
+		maxz = vm.map.maxz;
 	if (zLevel > maxz) {
 		console.error(`[station-dump] FATAL: z=${zLevel} requested but world.maxz=${maxz}`);
 		process.exit(1);
@@ -132,7 +142,8 @@ for (const [zi, zLevel] of zLevels.entries()) {
 			if (t) tiles.push(t);
 		}
 	}
-	const objCount = counts.drawn, hiddenCount = counts.hidden;
+	const objCount = counts.drawn,
+		hiddenCount = counts.hidden;
 	console.error(`[station-dump] built ${tiles.length} tiles, ${objCount} objs/mobs drawn, ${hiddenCount} hidden by invisibility`);
 
 	// Areas are deliberately left out: /area/Initialize() (code/game/area/areas.dm) sets every real

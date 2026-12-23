@@ -17,7 +17,10 @@ rt.def("/mob/camera/blob/proc/can_buy", function can_buy(f: Frame, cost: Value) 
 
 // powers.dm:11
 rt.def("/mob/camera/blob/proc/place_blob_core", function* place_blob_core(f: Frame, point_rate: Value, placement_override: Value) {
-	let M: Value = null, _T: Value = null, O: Value = null, core: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
+	let core: Value = null;
 	if (this.placed && placement_override != -1) {
 		return 1;
 	}
@@ -86,7 +89,9 @@ rt.def("/mob/camera/blob/verb/transport_core", function transport_core(f: Frame)
 
 // powers.dm:68
 rt.def("/mob/camera/blob/verb/jump_to_node", function* jump_to_node(f: Frame) {
-	let i: Value = null, B: Value = null, chosen_node: Value = null;
+	let i: Value = null;
+	let B: Value = null;
+	let chosen_node: Value = null;
 	let $e: any;
 	if (!rt.len(f, GLOB.blob_nodes)) return f.dot;
 	let nodes: Value = list();
@@ -105,7 +110,9 @@ rt.def("/mob/camera/blob/verb/jump_to_node", function* jump_to_node(f: Frame) {
 
 // powers.dm:79
 rt.def("/mob/camera/blob/proc/createSpecial", function* createSpecial(f: Frame, price: Value, blobType: Value, nearEquals: Value, needsNode: Value, _T: Value) {
-	let B: Value = null, L: Value = null, N: Value = null;
+	let B: Value = null;
+	let L: Value = null;
+	let N: Value = null;
 	if (!_T) {
 		_T = rt.getStep(f, this, 0);
 	}
@@ -180,8 +187,9 @@ rt.def("/mob/camera/blob/verb/create_factory", function* create_factory(f: Frame
 
 // powers.dm:143
 rt.def("/mob/camera/blob/verb/create_blobbernaut", function* create_blobbernaut(f: Frame) {
-	let B: Value = null, candidates: Value = null, C: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let B: Value = null;
+	let candidates: Value = null;
+	let C: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	if (!(B = rt.locateIn(f, T("/obj/structure/blob/factory"), _T))) {
 		to_chat(this, "<span class='warning'>You must be on a factory blob!</span>");
@@ -221,15 +229,7 @@ rt.def("/mob/camera/blob/verb/create_blobbernaut", function* create_blobbernaut(
 		to_chat(blobber, "You are powerful, hard to kill, and slowly regenerate near nodes and cores, but will slowly die if not near the blob or if the factory that made you is killed.");
 		to_chat(blobber, "You can communicate with other blobbernauts and GLOB.overminds via <b>:b</b>");
 		to_chat(blobber, `Your overmind's blob reagent is: <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font>!`);
-		$0 = blobber;
-		$1 = this.blob_reagent_datum.color;
-		$2 = this.blob_reagent_datum.name;
-		if (this.blob_reagent_datum.shortdesc) {
-			$3 = `${this.blob_reagent_datum.shortdesc}`;
-		} else {
-			$3 = `${this.blob_reagent_datum.description}`;
-		}
-		to_chat($0, `The <b><font color="${$1}">${$2}</b></font> reagent ${$3}`);
+		to_chat(blobber, `The <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font> reagent ${this.blob_reagent_datum.shortdesc ? `${this.blob_reagent_datum.shortdesc}` : `${this.blob_reagent_datum.description}`}`);
 	}
 	if (!blobber) return f.dot;
 	blobber.notransform = 0;
@@ -304,7 +304,15 @@ rt.def("/mob/camera/blob/verb/expand_blob_power", function* expand_blob_power(f:
 
 // powers.dm:240
 rt.def("/mob/camera/blob/proc/expand_blob", function* expand_blob(f: Frame, _T: Value) {
-	let AB: Value = null, L: Value = null, mob_protection: Value = null, B: Value = null, cardinalblobs: Value = null, diagonalblobs: Value = null, I: Value = null, IB: Value = null, OB: Value = null;
+	let AB: Value = null;
+	let L: Value = null;
+	let mob_protection: Value = null;
+	let B: Value = null;
+	let cardinalblobs: Value = null;
+	let diagonalblobs: Value = null;
+	let I: Value = null;
+	let IB: Value = null;
+	let OB: Value = null;
 	if (rt.worldTime(f) < this.last_attack) {
 		return f.dot;
 	}
@@ -375,7 +383,8 @@ rt.def("/mob/camera/blob/verb/rally_spores_power", function rally_spores_power(f
 
 // powers.dm:298
 rt.def("/mob/camera/blob/proc/rally_spores", function rally_spores(f: Frame, _T: Value) {
-	let surrounding_turfs: Value = null, BS: Value = null;
+	let surrounding_turfs: Value = null;
+	let BS: Value = null;
 	to_chat(this, "You rally your spores.");
 	if (!rt.len(f, (surrounding_turfs = block(rt.locate(_T.x - 1, _T.y - 1, _T.z), rt.locate(_T.x + 1, _T.y + 1, _T.z))))) {
 		return f.dot;
@@ -391,7 +400,9 @@ rt.def("/mob/camera/blob/proc/rally_spores", function rally_spores(f: Frame, _T:
 
 // powers.dm:311
 rt.def("/mob/camera/blob/verb/blob_broadcast", function* blob_broadcast(f: Frame) {
-	let speak_text: Value = null, BLO: Value = null, BM: Value = null;
+	let speak_text: Value = null;
+	let BLO: Value = null;
+	let BM: Value = null;
 	if (!(speak_text = (yield* g.op(f, "Prompt", [2], [null, "Blob Broadcast", "What would you like to say with your minions?", this, null])))) {
 		return f.dot;
 	} else {
@@ -416,8 +427,10 @@ rt.def("/mob/camera/blob/verb/chemical_reroll", function* chemical_reroll(f: Fra
 
 // powers.dm:331
 rt.def("/mob/camera/blob/proc/set_chemical", function* set_chemical(f: Frame) {
-	let BL: Value = null, B: Value = null, BLO: Value = null, BM: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let BL: Value = null;
+	let B: Value = null;
+	let BLO: Value = null;
+	let BM: Value = null;
 	let BC: Value = pick(typesof(T("/datum/reagent/blob")) - T("/datum/reagent/blob") - this.blob_reagent_datum.type);
 	this.blob_reagent_datum = (yield* new_(BC));
 	this.color = this.blob_reagent_datum.complementary_color;
@@ -427,15 +440,7 @@ rt.def("/mob/camera/blob/proc/set_chemical", function* set_chemical(f: Frame) {
 	for (BLO of each(this.blob_mobs)) {
 		yield* (BM = BLO).update_icons();
 		to_chat(BM, `Your overmind's blob reagent is now: <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font>!`);
-		$0 = BM;
-		$1 = this.blob_reagent_datum.color;
-		$2 = this.blob_reagent_datum.name;
-		if (this.blob_reagent_datum.shortdesc) {
-			$3 = `${this.blob_reagent_datum.shortdesc}`;
-		} else {
-			$3 = `${this.blob_reagent_datum.description}`;
-		}
-		to_chat($0, `The <b><font color="${$1}">${$2}</b></font> reagent ${$3}`);
+		to_chat(BM, `The <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font> reagent ${this.blob_reagent_datum.shortdesc ? `${this.blob_reagent_datum.shortdesc}` : `${this.blob_reagent_datum.description}`}`);
 	}
 	to_chat(this, `Your reagent is now: <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font>!`);
 	to_chat(this, `The <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font> reagent ${this.blob_reagent_datum.description}`);
@@ -446,7 +451,6 @@ rt.def("/mob/camera/blob/proc/set_chemical", function* set_chemical(f: Frame) {
 
 // powers.dm:351
 rt.def("/mob/camera/blob/verb/blob_help", function blob_help(f: Frame) {
-	let $1: any;
 	to_chat(this, "<b>As the overmind, you can control the blob!</b>");
 	to_chat(this, `Your blob reagent is: <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font>!`);
 	to_chat(this, `The <b><font color="${this.blob_reagent_datum.color}">${this.blob_reagent_datum.name}</b></font> reagent ${this.blob_reagent_datum.description}`);
@@ -466,12 +470,6 @@ rt.def("/mob/camera/blob/verb/blob_help", function blob_help(f: Frame) {
 	to_chat(this, "Attempting to talk will send a message to all other GLOB.overminds, allowing you to coordinate with them.");
 	if (!(!this.placed && this.autoplace_max_time <= rt.worldTime(f))) return f.dot;
 	to_chat(this, `<span class='big'><font color="#EE4000">You will automatically place your blob core in ${round((this.autoplace_max_time - rt.worldTime(f)) / 600, 0.5)} minutes.</font></span>`);
-	let $0: any = this;
-	if (this.manualplace_min_time) {
-		$1 = "will be able to";
-	} else {
-		$1 = "can";
-	}
-	to_chat($0, `<span class='big'><font color="#EE4000">You ${$1} manually place your blob core by pressing the Place Blob Core button in the bottom right corner of the screen.</font></span>`);
+	to_chat(this, `<span class='big'><font color="#EE4000">You ${this.manualplace_min_time ? "will be able to" : "can"} manually place your blob core by pressing the Place Blob Core button in the bottom right corner of the screen.</font></span>`);
 	return f.dot;
 }, false, { verb: { name: "*Blob Help*", category: "Blob", desc: "Help on how to blob." } });

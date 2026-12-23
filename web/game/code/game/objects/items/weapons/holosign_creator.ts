@@ -95,7 +95,9 @@ rt.type(7238, "/obj/item/weapon/holosign_creator/cyborg", "/obj/item/weapon/holo
 
 // holosign_creator.dm:94
 rt.def("/obj/item/weapon/holosign_creator/cyborg/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let R: Value = null, H: Value = null, H_0: Value = null;
+	let R: Value = null;
+	let H: Value = null;
+	let H_0: Value = null;
 	if (rt.istype(user, T("/mob/living/silicon/robot"))) {
 		R = user;
 		if (this.shock) {

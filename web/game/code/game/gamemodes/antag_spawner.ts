@@ -38,7 +38,9 @@ rt.def("/obj/item/weapon/antag_spawner/contract/proc/attack_self", function* att
 
 // antag_spawner.dm:45
 rt.def("/obj/item/weapon/antag_spawner/contract/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let H: Value = null, candidates: Value = null, theghost: Value = null;
+	let H: Value = null;
+	let candidates: Value = null;
+	let theghost: Value = null;
 	yield* parent_proc();
 	if ((H = f.usr).stat || H.restrained()) {
 		return f.dot;
@@ -71,7 +73,8 @@ rt.def("/obj/item/weapon/antag_spawner/contract/proc/Topic", function* Topic(f: 
 
 // antag_spawner.dm:73
 rt.def("/obj/item/weapon/antag_spawner/contract/proc/spawn_antag", function* spawn_antag(f: Frame, C: Value, _T: Value, type: Value) {
-	let new_objective: Value = null, newname: Value = null;
+	let new_objective: Value = null;
+	let newname: Value = null;
 	type ??= "";
 	yield* new_(T("/obj/effect/particle_effect/smoke"), _T);
 	let M: Value = (yield* new_(T("/mob/living/carbon/human"), _T));
@@ -165,7 +168,8 @@ rt.def("/obj/item/weapon/antag_spawner/nuke_ops/proc/check_usability", function 
 
 // antag_spawner.dm:156
 rt.def("/obj/item/weapon/antag_spawner/nuke_ops/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let nuke_candidates: Value = null, theghost: Value = null;
+	let nuke_candidates: Value = null;
+	let theghost: Value = null;
 	let $0: any;
 	if (!this.check_usability(user)) {
 		return f.dot;
@@ -254,7 +258,8 @@ rt.type(5652, "/obj/item/weapon/antag_spawner/slaughter_demon", "/obj/item/weapo
 
 // antag_spawner.dm:240
 rt.def("/obj/item/weapon/antag_spawner/slaughter_demon/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let demon_candidates: Value = null, theghost: Value = null;
+	let demon_candidates: Value = null;
+	let theghost: Value = null;
 	if (user.z != ZLEVEL_STATION) {
 		to_chat(user, "<span class='notice'>You should probably wait until you reach the station.</span>");
 		return f.dot;
@@ -280,8 +285,9 @@ rt.def("/obj/item/weapon/antag_spawner/slaughter_demon/proc/attack_self", functi
 
 // antag_spawner.dm:262
 rt.def("/obj/item/weapon/antag_spawner/slaughter_demon/proc/spawn_antag", function* spawn_antag(f: Frame, C: Value, _T: Value, type: Value) {
-	let S: Value = null, new_objective: Value = null, new_objective2: Value = null;
-	let $2: any;
+	let S: Value = null;
+	let new_objective: Value = null;
+	let new_objective2: Value = null;
 	type ??= "";
 	let holder: Value = (yield* new_(T("/obj/effect/dummy/slaughter"), _T));
 	(S = (yield* new_(this.demon_type, holder))).holder = holder;
@@ -296,15 +302,7 @@ rt.def("/obj/item/weapon/antag_spawner/slaughter_demon/proc/spawn_antag", functi
 		S.mind.objectives += new_objective;
 	}
 	(new_objective2 = (yield* new_(T("/datum/objective")))).owner = S.mind;
-	let $0: any = new_objective2;
-	let $1: any = this.objective_verb;
-	if (f.usr) {
-
-		$2 = " else while you're at it";
-	} else {
-		$2 = "";
-	}
-	$0.explanation_text = `${$1} everyone${$2}.`;
+	new_objective2.explanation_text = `${this.objective_verb} everyone${f.usr ? " else while you're at it" : ""}.`;
 	S.mind.objectives += new_objective2;
 	to_chat(S, S.playstyle_string);
 	to_chat(S, "<B>You are currently not currently in the same plane of existence as the station. Ctrl+Click a blood pool to manifest.</B>");

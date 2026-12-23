@@ -30,7 +30,7 @@ rt.type(6372, "/obj/item/weapon/reagent_containers/spray", "/obj/item/weapon/rea
 // spray.dm:25
 rt.def("/obj/item/weapon/reagent_containers/spray/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value) {
 	let trans: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let $0: any;
 	if (rt.istype(A, T("/obj/structure/sink")) || rt.istype(A, T("/obj/structure/janitorialcart")) || rt.istype(A, T("/obj/machinery/hydroponics"))) {
 		return f.dot;
 	}
@@ -59,38 +59,17 @@ rt.def("/obj/item/weapon/reagent_containers/spray/proc/afterattack", function* a
 	let area: Value = get_area(this);
 	if (this.reagents.has_reagent("sacid")) {
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		$1 = this;
-		$2 = area;
-		if (_T) {
-			$3 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$3 = "nonexistent location";
-		}
-		message_admins(fmt("＀ fired sulphuric acid from ＇！ at ＀ ＀.", [$0, $1, $2, `${$3}`]));
+		message_admins(fmt("＀ fired sulphuric acid from ＇！ at ＀ ＀.", [$0, this, area, `${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`]));
 		log_game(fmt("＀ fired sulphuric acid from ＇！ at ＀ (＀, ＀, ＀).", [key_name(user), this, area, _T.x, _T.y, _T.z]));
 	}
 	if (this.reagents.has_reagent("facid")) {
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		$1 = this;
-		$2 = area;
-		if (_T) {
-			$3 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$3 = "nonexistent location";
-		}
-		message_admins(fmt("＀ fired Fluacid from ＇！ at ＀ ＀.", [$0, $1, $2, `${$3}`]));
+		message_admins(fmt("＀ fired Fluacid from ＇！ at ＀ ＀.", [$0, this, area, `${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`]));
 		log_game(fmt("＀ fired Fluacid from ＇！ at ＀ ＀.", [key_name(user), this, area, `(${_T.x},${_T.y},${_T.z})`]));
 	}
 	if (this.reagents.has_reagent("lube")) {
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		$1 = this;
-		$2 = area;
-		if (_T) {
-			$3 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$3 = "nonexistent location";
-		}
-		message_admins(fmt("＀ fired Space lube from ＇！ at ＀ ＀.", [$0, $1, $2, `${$3}`]));
+		message_admins(fmt("＀ fired Space lube from ＇！ at ＀ ＀.", [$0, this, area, `${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`]));
 		log_game(fmt("＀ fired Space lube from ＇！ at ＀ ＀.", [key_name(user), this, area, `(${_T.x},${_T.y},${_T.z})`]));
 	}
 	return f.dot;
@@ -98,7 +77,11 @@ rt.def("/obj/item/weapon/reagent_containers/spray/proc/afterattack", function* a
 
 // spray.dm:65
 rt.def("/obj/item/weapon/reagent_containers/spray/proc/spray", function* spray(f: Frame, A: Value) {
-	let D: Value = null, range_left: Value = null, i: Value = null, _T: Value = null, M: Value = null;
+	let D: Value = null;
+	let range_left: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	let range: Value = max(min(this.current_range, get_dist(this, A)), 1);
 	yield* (D = (yield* new_(T("/obj/effect/decal/chempuff"), rt.getStep(f, this, 0)))).create_reagents(this.amount_per_transfer_from_this);
 	let puff_reagent_left: Value = range;
@@ -163,7 +146,6 @@ rt.tail("/obj/item/weapon/reagent_containers/spray/proc/spray: spawn at modules/
 
 // spray.dm:112
 rt.def("/obj/item/weapon/reagent_containers/spray/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $1: any;
 	this.stream_mode = (!this.stream_mode ? 1 : 0);
 	if (this.stream_mode) {
 		this.amount_per_transfer_from_this = this.stream_amount;
@@ -172,13 +154,7 @@ rt.def("/obj/item/weapon/reagent_containers/spray/proc/attack_self", function at
 		this.amount_per_transfer_from_this = rt.initial(f, this, "amount_per_transfer_from_this");
 		this.current_range = this.spray_range;
 	}
-	let $0: any = user;
-	if (this.stream_mode) {
-		$1 = "\"stream\"";
-	} else {
-		$1 = "\"spray\"";
-	}
-	to_chat($0, `<span class='notice'>You switch the nozzle setting to ${$1}. You'll now use ${this.amount_per_transfer_from_this} units per use.</span>`);
+	to_chat(user, `<span class='notice'>You switch the nozzle setting to ${this.stream_mode ? "\"stream\"" : "\"spray\""}. You'll now use ${this.amount_per_transfer_from_this} units per use.</span>`);
 	return f.dot;
 });
 

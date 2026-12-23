@@ -110,7 +110,12 @@ rt.def("/obj/effect/particle_effect/smoke/proc/remove_smoke_delay", function rem
 
 // effects_smoke.dm:75
 rt.def("/obj/effect/particle_effect/smoke/proc/spread_smoke", function* spread_smoke(f: Frame) {
-	let t_loc: Value = null, _T: Value = null, foundsmoke: Value = null, L: Value = null, S: Value = null, SM: Value = null;
+	let t_loc: Value = null;
+	let _T: Value = null;
+	let foundsmoke: Value = null;
+	let L: Value = null;
+	let S: Value = null;
+	let SM: Value = null;
 	if (!(t_loc = rt.getStep(f, this, 0))) {
 		return f.dot;
 	}
@@ -212,7 +217,13 @@ rt.type(1523, "/datum/effect_system/smoke_spread/freezing", "/datum/effect_syste
 
 // effects_smoke.dm:162
 rt.def("/datum/effect_system/smoke_spread/freezing/proc/Chilled", function* Chilled(f: Frame, A: Value) {
-	let _T: Value = null, G: Value = null, H: Value = null, G_gases: Value = null, U: Value = null, L: Value = null, Item: Value = null;
+	let _T: Value = null;
+	let G: Value = null;
+	let H: Value = null;
+	let G_gases: Value = null;
+	let U: Value = null;
+	let L: Value = null;
+	let Item: Value = null;
 	if (!rt.istype(A, T("/turf/open"))) return f.dot;
 	if ((_T = A).air) {
 		G = _T.air;
@@ -350,7 +361,9 @@ rt.def("/datum/effect_system/smoke_spread/chem/proc/Destroy", function* Destroy(
 
 // effects_smoke.dm:271
 rt.def("/datum/effect_system/smoke_spread/chem/proc/set_up", function* set_up(f: Frame, carry: Value, radius: Value, loca: Value, silent: Value) {
-	let reagent: Value = null, M: Value = null, more: Value = null;
+	let reagent: Value = null;
+	let M: Value = null;
+	let more: Value = null;
 	radius ??= 1;
 	silent ??= 0;
 	if (isturf(loca)) {

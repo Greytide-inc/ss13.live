@@ -32,7 +32,6 @@ rt.def("/obj/machinery/button/proc/<init>", function _init_(f: Frame) {
 
 // buttons.dm:21
 rt.def("/obj/machinery/button/proc/New", function* New(f: Frame) {
-	let $0: any;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -42,24 +41,8 @@ rt.def("/obj/machinery/button/proc/New", function* New(f: Frame) {
 	yield* parent_proc();
 	if (f.args[2]) {
 		yield* this.setDir(f.args[1]);
-		if (rt.bitAnd(this.dir, 3)) {
-			$0 = 0;
-		} else if (this.dir == 4) {
-			$0 = -24;
-		} else {
-			$0 = 24;
-		}
-		this.pixel_x = $0;
-		if (rt.bitAnd(this.dir, 3)) {
-			if (this.dir == 1) {
-				$0 = -24;
-			} else {
-				$0 = 24;
-			}
-		} else {
-			$0 = 0;
-		}
-		this.pixel_y = $0;
+		this.pixel_x = rt.bitAnd(this.dir, 3) ? 0 : ((this.dir == 4) ? (-24) : 24);
+		this.pixel_y = rt.bitAnd(this.dir, 3) ? ((this.dir == 1) ? (-24) : 24) : 0;
 		this.panel_open = 1;
 		yield* this.update_icon();
 	}

@@ -19,8 +19,7 @@ rt.def("/mob/living/simple_animal/drone/verb/toggle_light", function toggle_ligh
 		this.set_light(8);
 	}
 	this.light_on = (!this.light_on ? 1 : 0);
-	let $0: any = this;
-	to_chat($0, `<span class='notice'>Your light is now ${this.light_on ? "on" : "off"}.</span>`);
+	to_chat(this, `<span class='notice'>Your light is now ${this.light_on ? "on" : "off"}.</span>`);
 	return f.dot;
 }, false, { verb: { name: "Toggle drone light", category: "Drone" } });
 

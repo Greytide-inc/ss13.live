@@ -266,7 +266,12 @@ rt.def("/datum/chemical_reaction/slime/slimebork/proc/<init>", function _init_(f
 
 // slime_extracts.dm:143
 rt.def("/datum/chemical_reaction/slime/slimebork/proc/on_reaction", function* on_reaction(f: Frame, holder: Value) {
-	let _T: Value = null, C: Value = null, i: Value = null, chosen: Value = null, B: Value = null, j: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
+	let i: Value = null;
+	let chosen: Value = null;
+	let B: Value = null;
+	let j: Value = null;
 	let $e: any;
 	let borks: Value = this.getborks();
 	playsound((_T = rt.getStep(f, holder.my_atom, 0)), rt.rsc("sound/effects/phasein.ogg"), 100, 1);
@@ -392,7 +397,8 @@ rt.def("/datum/chemical_reaction/slime/slimefreeze/proc/<init>", function _init_
 
 // slime_extracts.dm:227
 rt.def("/datum/chemical_reaction/slime/slimefreeze/proc/on_reaction", function* on_reaction(f: Frame, holder: Value) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	(_T = rt.getStep(f, holder.my_atom, 0)).visible_message("<span class='danger'>The slime extract begins to vibrate adorably!</span>");
 	yield* addtimer((yield* new_(T("/datum/callback"), this, P("/datum/chemical_reaction/slime/slimefreeze/proc/freeze"), holder)), 50);
 	yield* deltimer((M = holder.my_atom).qdel_timer);
@@ -467,7 +473,8 @@ rt.def("/datum/chemical_reaction/slime/slimefire/proc/<init>", function _init_(f
 
 // slime_extracts.dm:270
 rt.def("/datum/chemical_reaction/slime/slimefire/proc/on_reaction", function* on_reaction(f: Frame, holder: Value) {
-	let _T: Value = null, M: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	(_T = rt.getStep(f, holder.my_atom, 0)).visible_message("<span class='danger'>The slime extract begins to vibrate adorably!</span>");
 	yield* addtimer((yield* new_(T("/datum/callback"), this, P("/datum/chemical_reaction/slime/slimefire/proc/slime_burn"), holder)), 50);
 	yield* deltimer((M = holder.my_atom).qdel_timer);
@@ -780,8 +787,8 @@ rt.def("/datum/chemical_reaction/slime/slimeexplosion/proc/<init>", function _in
 
 // slime_extracts.dm:439
 rt.def("/datum/chemical_reaction/slime/slimeexplosion/proc/on_reaction", function* on_reaction(f: Frame, holder: Value) {
-	let toucher: Value = null, M: Value = null;
-	let $1: any;
+	let toucher: Value = null;
+	let M: Value = null;
 	let _T: Value = rt.getStep(f, holder.my_atom, 0);
 	let A: Value = get_area(_T);
 	let lastkey: Value = holder.my_atom.fingerprintslast;
@@ -789,13 +796,7 @@ rt.def("/datum/chemical_reaction/slime/slimeexplosion/proc/on_reaction", functio
 	if (lastkey) {
 		touch_msg = `${`${key_name_admin((toucher = get_mob_by_key(lastkey)))}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [toucher])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [toucher])}`}.`;
 	}
-	let $0: any = A;
-	if (_T) {
-		$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-	} else {
-		$1 = "nonexistent location";
-	}
-	message_admins(`Slime Explosion reaction started at ${$0} ${`${$1}`}. Last Fingerprint: ${touch_msg}`);
+	message_admins(`Slime Explosion reaction started at ${A} ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}. Last Fingerprint: ${touch_msg}`);
 	log_game(`Slime Explosion reaction started at ${A} ${`(${_T.x},${_T.y},${_T.z})`}. Last Fingerprint: ${lastkey ? lastkey : "N/A"}.`);
 	_T.visible_message("<span class='danger'>The slime extract begins to vibrate violently !</span>");
 	yield* addtimer((yield* new_(T("/datum/callback"), this, P("/datum/chemical_reaction/slime/slimeexplosion/proc/boom"), holder)), 50);

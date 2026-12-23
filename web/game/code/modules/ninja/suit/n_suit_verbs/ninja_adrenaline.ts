@@ -6,7 +6,8 @@ import type { Frame, Value } from "#runtime";
 
 // ninja_adrenaline.dm:5
 rt.def("/obj/item/clothing/suit/space/space_ninja/proc/ninjaboost", function* ninjaboost(f: Frame) {
-	let H: Value = null, fraction: Value = null;
+	let H: Value = null;
+	let fraction: Value = null;
 	if (this.ninjacost(0, N_ADRENALINE)) return f.dot;
 	yield* (H = this.affecting).SetUnconscious(0);
 	yield* H.SetStun(0);

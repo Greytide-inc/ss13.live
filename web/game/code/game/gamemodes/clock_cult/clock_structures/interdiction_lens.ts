@@ -38,20 +38,8 @@ rt.def("/obj/structure/destructible/clockwork/powered/interdiction_lens/proc/Ini
 
 // interdiction_lens.dm:27
 rt.def("/obj/structure/destructible/clockwork/powered/interdiction_lens/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any, $2: any;
 	parent_proc();
-	let $0: any = user;
-	if (this.recharging > rt.worldTime(f)) {
-		$1 = "neovgre_small";
-	} else {
-		$1 = "brass";
-	}
-	if (this.recharging > rt.worldTime(f)) {
-		$2 = "has been breached by writhing tendrils of blackness that cover the totem";
-	} else {
-		$2 = "vibrates in place and thrums with power";
-	}
-	to_chat($0, `<span class='${$1}'>Its gemstone ${$2}.</span>`);
+	to_chat(user, `<span class='${(this.recharging > rt.worldTime(f)) ? "neovgre_small" : "brass"}'>Its gemstone ${(this.recharging > rt.worldTime(f)) ? "has been breached by writhing tendrils of blackness that cover the totem" : "vibrates in place and thrums with power"}.</span>`);
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
 	to_chat(user, `<span class='neovgre_small'>If it fails to drain any electronics or has nothing to return power to, it will disable itself for <b>${round(this.recharge_time / 600, 1)}</b> minutes.</span>`);
 	return f.dot;
@@ -117,7 +105,21 @@ rt.def("/obj/structure/destructible/clockwork/powered/interdiction_lens/proc/for
 
 // interdiction_lens.dm:74
 rt.def("/obj/structure/destructible/clockwork/powered/interdiction_lens/proc/process", function* process(f: Frame) {
-	let successfulprocess: Value = null, power_drained: Value = null, atoms_to_test: Value = null, A: Value = null, _T: Value = null, M: Value = null, unconverted_ai: Value = null, efficiency: Value = null, rage_modifier: Value = null, i: Value = null, AI: Value = null, M_6: Value = null, A_7: Value = null, C: Value = null, O: Value = null;
+	let successfulprocess: Value = null;
+	let power_drained: Value = null;
+	let atoms_to_test: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
+	let unconverted_ai: Value = null;
+	let efficiency: Value = null;
+	let rage_modifier: Value = null;
+	let i: Value = null;
+	let AI: Value = null;
+	let M_6: Value = null;
+	let A_7: Value = null;
+	let C: Value = null;
+	let O: Value = null;
 	f.dot = (yield* parent_proc());
 	if (this.recharging > rt.worldTime(f)) {
 		return f.dot;

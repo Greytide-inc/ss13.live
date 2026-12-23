@@ -7,7 +7,6 @@ const { T } = rt;
 rt.type(10207, "/obj/item/zombie_hand", "/obj/item", {
 	icon_left: "bloodhand_left",
 	icon_right: "bloodhand_right",
-	removing_airlock: 0,
 	flags: 16514,
 	hitsound: rt.rsc("sound/hallucinations/growl1.ogg"),
 	name: "zombie claw",

@@ -20,7 +20,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalstring_filename_current_key
 
 // _string_lists.dm:10
 rt.def("/proc/strings_replacement", function strings_replacement(f: Frame, filename: Value, key: Value) {
-	let response: Value = null, r: Value = null;
+	let response: Value = null;
+	let r: Value = null;
 	load_strings_file(filename);
 	if (rt.isIn(f, filename, GLOB.string_cache) && rt.isIn(f, key, rt.index(GLOB.string_cache, filename))) {
 		response = pick(rt.index(rt.index(GLOB.string_cache, filename), key));

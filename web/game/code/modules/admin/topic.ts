@@ -6,8 +6,157 @@ const { T, g, fmt } = rt;
 
 // topic.dm:2
 rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let ahelp_ref: Value = null, AH: Value = null, strength: Value = null, E: Value = null, event: Value = null, prompt: Value = null, adminckey: Value = null, playerckey: Value = null, page: Value = null, banedit: Value = null, banid: Value = null, bantype: Value = null, banckey: Value = null, banip: Value = null, bancid: Value = null, banduration: Value = null, banjob: Value = null, banreason: Value = null, playermob: Value = null, M: Value = null, timer: Value = null, ratio: Value = null, M_0: Value = null, delmob: Value = null, banfolder: Value = null, key: Value = null, reason: Value = null, banfolder_1: Value = null, reason2: Value = null, temp: Value = null, minutes: Value = null, banned_key: Value = null, duration: Value = null, mins: Value = null, reason_1: Value = null, dat: Value = null, counter: Value = null, jobPos: Value = null, isbanned_dept: Value = null, joblist: Value = null, jobPos_2: Value = null, notbannedlist: Value = null, job: Value = null, mins_3: Value = null, reason_4: Value = null, msg: Value = null, job_6: Value = null, reason_3: Value = null, msg_4: Value = null, job_5: Value = null, msg_3: Value = null, job_4: Value = null, reason_5: Value = null, target_ckey: Value = null, message_id: Value = null, target: Value = null, query_get_message_edits: Value = null, edit_log: Value = null, mins_1: Value = null, reason_2: Value = null, AH_4: Value = null, msg_2: Value = null, AH_3: Value = null, dat_0: Value = null, mode: Value = null, H: Value = null, Mo: Value = null, speech: Value = null, NP: Value = null, L: Value = null, I: Value = null, observer: Value = null, L_0: Value = null, AM: Value = null, C: Value = null, A: Value = null, x: Value = null, y: Value = null, z: Value = null, C_3: Value = null, location_description: Value = null, special_role_description: Value = null, health_description: Value = null, gender_description: Value = null, _T: Value = null, L_6: Value = null, status: Value = null, Add: Value = null, job_1: Value = null, Remove: Value = null, Unlimit: Value = null, Limit: Value = null, cookie: Value = null, input: Value = null, charter: Value = null, H_1: Value = null, loc: Value = null, dirty_paths: Value = null, paths: Value = null, dirty_path: Value = null, path: Value = null, offset: Value = null, number: Value = null, X: Value = null, Y: Value = null, Z: Value = null, tmp_dir: Value = null, obj_dir: Value = null, obj_name: Value = null, target_11: Value = null, where: Value = null, path_13: Value = null, i: Value = null, O: Value = null, N: Value = null, M_16: Value = null, L_16: Value = null, I_17: Value = null, R: Value = null, check: Value = null, FC: Value = null, choice: Value = null, available_channels: Value = null, F: Value = null, NEWSCASTER: Value = null, already_wanted: Value = null, input_param: Value = null, choice_0: Value = null, FC_0: Value = null, MSG: Value = null, FM: Value = null, FM_0: Value = null, afkonly: Value = null, listkicked: Value = null, strkicked: Value = null, name: Value = null, O_0: Value = null, code: Value = null, SD: Value = null, type_choices: Value = null, picked: Value = null, G: Value = null, newname: Value = null, description: Value = null, error_viewer: Value = null, C_0: Value = null, thing_to_check: Value = null, dat_2: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let ahelp_ref: Value = null;
+	let AH: Value = null;
+	let strength: Value = null;
+	let E: Value = null;
+	let event: Value = null;
+	let prompt: Value = null;
+	let adminckey: Value = null;
+	let playerckey: Value = null;
+	let page: Value = null;
+	let banedit: Value = null;
+	let banid: Value = null;
+	let bantype: Value = null;
+	let banckey: Value = null;
+	let banip: Value = null;
+	let bancid: Value = null;
+	let banduration: Value = null;
+	let banjob: Value = null;
+	let banreason: Value = null;
+	let playermob: Value = null;
+	let M: Value = null;
+	let timer: Value = null;
+	let ratio: Value = null;
+	let M_0: Value = null;
+	let delmob: Value = null;
+	let banfolder: Value = null;
+	let key: Value = null;
+	let reason: Value = null;
+	let banfolder_1: Value = null;
+	let reason2: Value = null;
+	let temp: Value = null;
+	let minutes: Value = null;
+	let banned_key: Value = null;
+	let duration: Value = null;
+	let mins: Value = null;
+	let reason_1: Value = null;
+	let dat: Value = null;
+	let counter: Value = null;
+	let jobPos: Value = null;
+	let isbanned_dept: Value = null;
+	let joblist: Value = null;
+	let jobPos_2: Value = null;
+	let notbannedlist: Value = null;
+	let job: Value = null;
+	let mins_3: Value = null;
+	let reason_4: Value = null;
+	let msg: Value = null;
+	let job_6: Value = null;
+	let reason_3: Value = null;
+	let msg_4: Value = null;
+	let job_5: Value = null;
+	let msg_3: Value = null;
+	let job_4: Value = null;
+	let reason_5: Value = null;
+	let target_ckey: Value = null;
+	let message_id: Value = null;
+	let target: Value = null;
+	let query_get_message_edits: Value = null;
+	let edit_log: Value = null;
+	let mins_1: Value = null;
+	let reason_2: Value = null;
+	let AH_4: Value = null;
+	let msg_2: Value = null;
+	let AH_3: Value = null;
+	let dat_0: Value = null;
+	let mode: Value = null;
+	let H: Value = null;
+	let Mo: Value = null;
+	let speech: Value = null;
+	let NP: Value = null;
+	let L: Value = null;
+	let I: Value = null;
+	let observer: Value = null;
+	let L_0: Value = null;
+	let AM: Value = null;
+	let C: Value = null;
+	let A: Value = null;
+	let x: Value = null;
+	let y: Value = null;
+	let z: Value = null;
+	let C_3: Value = null;
+	let location_description: Value = null;
+	let special_role_description: Value = null;
+	let health_description: Value = null;
+	let gender_description: Value = null;
+	let _T: Value = null;
+	let L_6: Value = null;
+	let status: Value = null;
+	let Add: Value = null;
+	let job_1: Value = null;
+	let Remove: Value = null;
+	let Unlimit: Value = null;
+	let Limit: Value = null;
+	let cookie: Value = null;
+	let input: Value = null;
+	let charter: Value = null;
+	let H_1: Value = null;
+	let loc: Value = null;
+	let dirty_paths: Value = null;
+	let paths: Value = null;
+	let dirty_path: Value = null;
+	let path: Value = null;
+	let offset: Value = null;
+	let number: Value = null;
+	let X: Value = null;
+	let Y: Value = null;
+	let Z: Value = null;
+	let tmp_dir: Value = null;
+	let obj_dir: Value = null;
+	let obj_name: Value = null;
+	let target_11: Value = null;
+	let where: Value = null;
+	let path_13: Value = null;
+	let i: Value = null;
+	let O: Value = null;
+	let N: Value = null;
+	let M_16: Value = null;
+	let L_16: Value = null;
+	let I_17: Value = null;
+	let R: Value = null;
+	let check: Value = null;
+	let FC: Value = null;
+	let choice: Value = null;
+	let available_channels: Value = null;
+	let F: Value = null;
+	let NEWSCASTER: Value = null;
+	let already_wanted: Value = null;
+	let input_param: Value = null;
+	let choice_0: Value = null;
+	let FC_0: Value = null;
+	let MSG: Value = null;
+	let FM: Value = null;
+	let FM_0: Value = null;
+	let afkonly: Value = null;
+	let listkicked: Value = null;
+	let strkicked: Value = null;
+	let name: Value = null;
+	let O_0: Value = null;
+	let code: Value = null;
+	let SD: Value = null;
+	let type_choices: Value = null;
+	let picked: Value = null;
+	let G: Value = null;
+	let newname: Value = null;
+	let description: Value = null;
+	let error_viewer: Value = null;
+	let C_0: Value = null;
+	let thing_to_check: Value = null;
+	let dat_2: Value = null;
+	let $0: any;
+	let $1: any;
+	let $2: any;
 	yield* parent_proc();
 	if (f.usr.client != this.owner || !check_rights(0)) {
 		message_admins(`${f.usr.key} has attempted to override the admin panel!`);
@@ -226,12 +375,7 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 			rt.setAt(GLOB.config.continuous, GLOB.SSticker.mode.config_tag, 0);
 		}
 		$0 = key_name_admin(f.usr);
-		if (rt.index(GLOB.config.continuous, GLOB.SSticker.mode.config_tag)) {
-			$1 = "continue if all antagonists die";
-		} else {
-			$1 = "end with the antagonists";
-		}
-		message_admins(`<span class='adminnotice'>${$0} toggled the round to ${$1}.</span>`);
+		message_admins(`<span class='adminnotice'>${$0} toggled the round to ${rt.index(GLOB.config.continuous, GLOB.SSticker.mode.config_tag) ? "continue if all antagonists die" : "end with the antagonists"}.</span>`);
 		yield* this.check_antagonists();
 	} else if (rt.at(href_list, "toggle_midround_antag")) {
 		if (!check_rights(2)) {
@@ -243,12 +387,7 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 			rt.setAt(GLOB.config.midround_antag, GLOB.SSticker.mode.config_tag, 0);
 		}
 		$0 = key_name_admin(f.usr);
-		if (rt.index(GLOB.config.midround_antag, GLOB.SSticker.mode.config_tag)) {
-			$1 = "use";
-		} else {
-			$1 = "skip";
-		}
-		message_admins(`<span class='adminnotice'>${$0} toggled the round to ${$1} the midround antag system.</span>`);
+		message_admins(`<span class='adminnotice'>${$0} toggled the round to ${rt.index(GLOB.config.midround_antag, GLOB.SSticker.mode.config_tag) ? "use" : "skip"} the midround antag system.</span>`);
 		yield* this.check_antagonists();
 	} else if (rt.at(href_list, "alter_midround_time_limit")) {
 		if (!check_rights(2)) {
@@ -279,12 +418,7 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 			GLOB.SSticker.mode.round_ends_with_antag_death = 0;
 		}
 		$0 = key_name_admin(f.usr);
-		if (GLOB.SSticker.mode.round_ends_with_antag_death) {
-			$1 = "end the round";
-		} else {
-			$1 = "continue as extended";
-		}
-		message_admins(`<span class='adminnotice'>${$0} edited the midround antagonist system to ${$1} upon failure.`);
+		message_admins(`<span class='adminnotice'>${$0} edited the midround antagonist system to ${GLOB.SSticker.mode.round_ends_with_antag_death ? "end the round" : "continue as extended"} upon failure.`);
 		yield* this.check_antagonists();
 	} else if (rt.at(href_list, "delay_round_end")) {
 		if (!check_rights(16)) {
@@ -292,19 +426,9 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 		}
 		GLOB.SSticker.delay_end = (!GLOB.SSticker.delay_end ? 1 : 0);
 		$0 = key_name(f.usr);
-		if (GLOB.SSticker.delay_end) {
-			$1 = "delayed the round end";
-		} else {
-			$1 = "has made the round end normally";
-		}
-		log_admin(`${$0} ${$1}.`);
+		log_admin(`${$0} ${GLOB.SSticker.delay_end ? "delayed the round end" : "has made the round end normally"}.`);
 		$0 = key_name(f.usr);
-		if (GLOB.SSticker.delay_end) {
-			$1 = "delayed the round end";
-		} else {
-			$1 = "has made the round end normally";
-		}
-		message_admins(`<span class='adminnotice'>${$0} ${$1}.</span>`);
+		message_admins(`<span class='adminnotice'>${$0} ${GLOB.SSticker.delay_end ? "delayed the round end" : "has made the round end normally"}.</span>`);
 		rt.setAt(href_list, "secrets", "check_antagonist");
 	} else if (rt.at(href_list, "end_round")) {
 		if (!check_rights(2)) {
@@ -459,13 +583,7 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 				to_chat(f.usr, "<span class='danger'>Error: They have more rights than you do.</span>");
 				return f.dot;
 			}
-			$0 = M_0;
-			if (f.usr.client.holder.fakekey) {
-				$1 = "an Administrator";
-			} else {
-				$1 = `${f.usr.client.ckey}`;
-			}
-			to_chat($0, `<span class='danger'>You have been kicked from the server by ${$1}.</span>`);
+			to_chat(M_0, `<span class='danger'>You have been kicked from the server by ${f.usr.client.holder.fakekey ? "an Administrator" : `${f.usr.client.ckey}`}.</span>`);
 			log_admin(`${key_name(f.usr)} kicked ${key_name(M_0)}.`);
 			message_admins(`<span class='adminnotice'>${key_name_admin(f.usr)} kicked ${key_name_admin(M_0)}.</span>`);
 			if (M_0.client) yield* GLOB.SSvote.note_removal(`${(yield* GLOB.SSvote.boot_label(M_0.client))} was kicked by an admin.`, 1); // ss13.live
@@ -907,19 +1025,9 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 		gender_description = "";
 		if (isturf((_T = rt.getStep(f, M_0, 0)))) {
 			if (isarea(_T.loc)) {
-				if (M_0.loc == _T) {
-					$0 = "at coordinates ";
-				} else {
-					$0 = `in ${M_0.loc} at coordinates `;
-				}
-				location_description = `(${$0} ${_T.x}, ${_T.y}, ${_T.z} in area <b>${_T.loc}</b>)`;
+				location_description = `(${(M_0.loc == _T) ? "at coordinates " : `in ${M_0.loc} at coordinates `} ${_T.x}, ${_T.y}, ${_T.z} in area <b>${_T.loc}</b>)`;
 			} else {
-				if (M_0.loc == _T) {
-					$0 = "at coordinates ";
-				} else {
-					$0 = `in ${M_0.loc} at coordinates `;
-				}
-				location_description = `(${$0} ${_T.x}, ${_T.y}, ${_T.z})`;
+				location_description = `(${(M_0.loc == _T) ? "at coordinates " : `in ${M_0.loc} at coordinates `} ${_T.x}, ${_T.y}, ${_T.z})`;
 			}
 		}
 		if (M_0.mind) {
@@ -950,15 +1058,7 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 		}
 		to_chat(this.owner, `<b>Info about ${M_0.name}:</b> `);
 		to_chat(this.owner, `Mob type = ${M_0.type}; Gender = ${gender_description} Damage = ${health_description}`);
-		$0 = this.owner;
-		$1 = M_0.name;
-		$2 = M_0.real_name;
-		if (M_0.mind) {
-			$3 = `${M_0.mind.name}`;
-		} else {
-			$3 = "";
-		}
-		to_chat($0, `Name = <b>${$1}</b>; Real_name = ${$2}; Mind_name = ${$3}; Key = <b>${M_0.key}</b>;`);
+		to_chat(this.owner, `Name = <b>${M_0.name}</b>; Real_name = ${M_0.real_name}; Mind_name = ${M_0.mind ? `${M_0.mind.name}` : ""}; Key = <b>${M_0.key}</b>;`);
 		to_chat(this.owner, `Location = ${location_description};`);
 		to_chat(this.owner, `${special_role_description}`);
 		to_chat(this.owner, `${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [M_0])} ${fmt("(<a href='?_src_=holder;adminplayeropts=＃'>PP</a>)", [M_0])} ${fmt("(<a href='?_src_=vars;Vars=＃'>VV</a>)", [M_0])} ${fmt("(<a href='?_src_=holder;subtlemessage=＃'>SM</a>)", [M_0])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [M_0])} ${fmt("(<a href='?_src_=holder;traitor=＃'>TP</a>)", [M_0])} ${fmt("(<a href='?_src_=holder;individuallog=＃'>LOGS</a>)", [M_0])} ${fmt("(<a href='?_src_=holder;adminsmite=＃'>SMITE</a>)", [M_0])}`);
@@ -1416,12 +1516,7 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 			if (this.admincaster_wanted_message.criminal == "" || this.admincaster_wanted_message.body == "") {
 				this.admincaster_screen = 16;
 			} else {
-				if (input_param == 1) {
-					$0 = "creation.";
-				} else {
-					$0 = "edit.";
-				}
-				if ((choice = (yield* alert(`Please confirm Wanted Issue ${$0}`, "Network Security Handler", "Confirm", "Cancel"))) == "Confirm") {
+				if ((choice = (yield* alert(`Please confirm Wanted Issue ${(input_param == 1) ? "creation." : "edit."}`, "Network Security Handler", "Confirm", "Cancel"))) == "Confirm") {
 					if (input_param == 1) {
 						yield* GLOB.news_network.submitWanted(this.admincaster_wanted_message.criminal, this.admincaster_wanted_message.body, this.admin_signature, null, 1, 1);
 						this.admincaster_screen = 15;
@@ -1515,12 +1610,7 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 					to_chat(f.usr, "Kick clients from lobby aborted");
 					return f.dot;
 				}
-				if (f.usr.client.holder.fakekey) {
-					$0 = "an Administrator";
-				} else {
-					$0 = `${f.usr.client.ckey}`;
-				}
-				listkicked = (yield* kick_clients_in_lobby(`<span class='danger'>You were kicked from the lobby by ${$0}.</span>`, afkonly));
+				listkicked = (yield* kick_clients_in_lobby(`<span class='danger'>You were kicked from the lobby by ${f.usr.client.holder.fakekey ? "an Administrator" : `${f.usr.client.ckey}`}.</span>`, afkonly));
 				strkicked = "";
 				for (name of each(listkicked)) {
 					strkicked += `${name}, `;
@@ -1532,19 +1622,9 @@ rt.def("/datum/admins/proc/Topic", function* Topic(f: Frame, href: Value, href_l
 					$1 = "all";
 				}
 				$2 = rt.length(listkicked);
-				if (strkicked) {
-					$3 = strkicked;
-				} else {
-					$3 = "--";
-				}
-				message_admins(`${$0} has kicked ${$1} clients from the lobby. ${$2} clients kicked: ${$3}`);
+				message_admins(`${$0} has kicked ${$1} clients from the lobby. ${$2} clients kicked: ${strkicked ? strkicked : "--"}`);
 				$0 = key_name(f.usr);
-				if (afkonly) {
-					$1 = "all AFK";
-				} else {
-					$1 = "all";
-				}
-				log_admin(`${$0} has kicked ${$1} clients from the lobby. ${rt.length(listkicked)} clients kicked: ${strkicked ? strkicked : "--"}`);
+				log_admin(`${$0} has kicked ${afkonly ? "all AFK" : "all"} clients from the lobby. ${rt.length(listkicked)} clients kicked: ${strkicked ? strkicked : "--"}`);
 			} else {
 				to_chat(f.usr, "You may only use this when the game is running.");
 			}

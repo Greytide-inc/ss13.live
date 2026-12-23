@@ -11,9 +11,6 @@ rt.type(10776, "/obj/machinery/autolathe", "/obj/machinery", {
 	hacked: 0,
 	disabled: 0,
 	shocked: 0,
-	hack_wire: null,
-	disable_wire: null,
-	shock_wire: null,
 	busy: 0,
 	prod_coeff: 1,
 	being_built: null,
@@ -108,8 +105,10 @@ rt.def("/obj/machinery/autolathe/proc/design_entry", function design_entry(f: Fr
 	const dis = truthy(this.disabled);
 	const mats = this.materials;
 	const dm = D.materials;
-	const metal = Number(rt.index(dm, "$metal")) || 0, glass = Number(rt.index(dm, "$glass")) || 0;
-	const haveM = Number(mats.amount("$metal")), haveG = Number(mats.amount("$glass"));
+	const metal = Number(rt.index(dm, "$metal")) || 0;
+	const glass = Number(rt.index(dm, "$glass")) || 0;
+	const haveM = Number(mats.amount("$metal"));
+	const haveG = Number(mats.amount("$glass"));
 	const mults: number[] = [];
 	if (!dis) {
 		if (ispath(D.build_path, T("/obj/item/stack"))) {
@@ -219,8 +218,10 @@ rt.def("/obj/machinery/autolathe/proc/on_deconstruction", function* on_deconstru
 
 // autolathe.dm:100
 rt.def("/obj/machinery/autolathe/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let D: Value = null, B: Value = null, material_amount: Value = null, inserted: Value = null;
-	let $e: any;
+	let D: Value = null;
+	let B: Value = null;
+	let material_amount: Value = null;
+	let inserted: Value = null;
 	if (this.busy) {
 		to_chat(user, "<span class=\"alert\">The autolathe is busy. Please wait for completion of previous operation.</span>");
 		return 1;
@@ -305,8 +306,21 @@ rt.def("/obj/machinery/autolathe/proc/attackby", function* attackby(f: Frame, O:
 
 // autolathe.dm:176
 rt.def("/obj/machinery/autolathe/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let _T: Value = null, multiplier: Value = null, is_stack: Value = null, coeff: Value = null, metal_cost: Value = null, glass_cost: Value = null, power: Value = null, materials_used: Value = null, N: Value = null, S: Value = null, i: Value = null, new_item: Value = null, mat: Value = null, v: Value = null, D: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let multiplier: Value = null;
+	let is_stack: Value = null;
+	let coeff: Value = null;
+	let metal_cost: Value = null;
+	let glass_cost: Value = null;
+	let power: Value = null;
+	let materials_used: Value = null;
+	let N: Value = null;
+	let S: Value = null;
+	let i: Value = null;
+	let new_item: Value = null;
+	let mat: Value = null;
+	let v: Value = null;
+	let D: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -419,7 +433,8 @@ rt.tail("/obj/machinery/autolathe/proc/Topic: spawn at game/machinery/autolathe.
 
 // autolathe.dm:259
 rt.def("/obj/machinery/autolathe/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let MB: Value = null, M: Value = null;
+	let MB: Value = null;
+	let M: Value = null;
 	let _T: Value = 0;
 	for (MB of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		_T += MB.rating * 75000;
@@ -454,8 +469,12 @@ rt.def("/obj/machinery/autolathe/proc/main_win", function main_win(f: Frame, use
 
 // autolathe.dm:294
 rt.def("/obj/machinery/autolathe/proc/category_win", function category_win(f: Frame, user: Value, selected_category: Value) {
-	let v: Value = null, D: Value = null, max_multiplier: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let v: Value = null;
+	let D: Value = null;
+	let max_multiplier: Value = null;
+	let maxstack: Value = null;
+	let $1: any;
+	let $2: any;
 	let dat: Value = fmt("<A href='?src=＃;menu=＀'>Return to main menu</A>", [this, 1]);
 	dat += `<div class='statusDisplay'><h3>Browsing ${selected_category}:</h3><br>`;
 	dat += this.materials_printout();
@@ -470,7 +489,7 @@ rt.def("/obj/machinery/autolathe/proc/category_win", function category_win(f: Fr
 			dat += fmt("<a href='?src=＃;make=＀;multiplier=1'>＀</a>", [this, D.id, D.name]);
 		}
 		if (ispath(D.build_path, T("/obj/item/stack"))) {
-			$0 = D.maxstack;
+			maxstack = D.maxstack;
 			if (rt.index(D.materials, "$metal")) {
 				$1 = round(this.materials.amount("$metal") / rt.index(D.materials, "$metal"));
 			} else {
@@ -481,7 +500,7 @@ rt.def("/obj/machinery/autolathe/proc/category_win", function category_win(f: Fr
 			} else {
 				$2 = 1e+31;
 			}
-			if ((max_multiplier = min($0, $1, $2)) > 10 && !this.disabled) {
+			if ((max_multiplier = min(maxstack, $1, $2)) > 10 && !this.disabled) {
 				dat += fmt(" <a href='?src=＃;make=＀;multiplier=10'>x10</a>", [this, D.id]);
 			}
 			if (max_multiplier > 25 && !this.disabled) {
@@ -505,7 +524,8 @@ rt.def("/obj/machinery/autolathe/proc/category_win", function category_win(f: Fr
 
 // autolathe.dm:354
 rt.def("/obj/machinery/autolathe/proc/materials_printout", function materials_printout(f: Frame) {
-	let mat_id: Value = null, M: Value = null;
+	let mat_id: Value = null;
+	let M: Value = null;
 	let dat: Value = `<b>Total amount:</b> ${this.materials.total_amount} / ${this.materials.max_amount} cm<sup>3</sup><br>`;
 	for (mat_id of each(this.materials.materials)) {
 		dat += `<b>${(M = rt.index(this.materials.materials, mat_id)).name} amount:</b> ${M.amount} cm<sup>3</sup><br>`;

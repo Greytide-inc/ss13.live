@@ -25,7 +25,11 @@ rt.def("/datum/map_template/shelter/proc/New", function* New(f: Frame) {
 
 // shelters.dm:17
 rt.def("/datum/map_template/shelter/proc/check_deploy", function check_deploy(f: Frame, deploy_location: Value) {
-	let _T: Value = null, A: Value = null, banned: Value = null, permitted: Value = null, O: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let banned: Value = null;
+	let permitted: Value = null;
+	let O: Value = null;
 	let affected: Value = this.get_affected_turfs(deploy_location, { centered: 1 });
 	for (_T of each(affected, T("/turf"))) {
 		if (is_type_in_typecache((A = get_area(_T)), this.banned_areas)) {

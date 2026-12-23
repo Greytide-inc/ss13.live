@@ -51,7 +51,9 @@ rt.type(1145, "/datum/objective/abductee/capture", "/datum/objective/abductee", 
 
 // abductee_objectives.dm:35
 rt.def("/datum/objective/abductee/capture/proc/New", function New(f: Frame) {
-	let X: Value = null, J: Value = null, target: Value = null;
+	let X: Value = null;
+	let J: Value = null;
+	let target: Value = null;
 	let jobs: Value = GLOB.SSjob.occupations.Copy();
 	for (X of each(jobs)) {
 		if ((J = X).current_positions < 1) {

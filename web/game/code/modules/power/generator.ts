@@ -74,8 +74,17 @@ rt.def("/obj/machinery/power/generator/proc/update_icon", function update_icon(f
 
 // generator.dm:81
 rt.def("/obj/machinery/power/generator/proc/process_atmos", function* process_atmos(f: Frame) {
-	let cold_air: Value = null, hot_air: Value = null, cold_air_heat_capacity: Value = null, hot_air_heat_capacity: Value = null, delta_temperature: Value = null, efficiency: Value = null, energy_transfer: Value = null, heat: Value = null, hot_circ_air1: Value = null, cold_circ_air1: Value = null, circ: Value = null;
-	let $0: any;
+	let cold_air: Value = null;
+	let hot_air: Value = null;
+	let cold_air_heat_capacity: Value = null;
+	let hot_air_heat_capacity: Value = null;
+	let delta_temperature: Value = null;
+	let efficiency: Value = null;
+	let energy_transfer: Value = null;
+	let heat: Value = null;
+	let hot_circ_air1: Value = null;
+	let cold_circ_air1: Value = null;
+	let circ: Value = null;
 	if (!this.cold_circ || !this.hot_circ) {
 		return f.dot;
 	}
@@ -102,12 +111,7 @@ rt.def("/obj/machinery/power/generator/proc/process_atmos", function* process_at
 		}
 		yield* this.update_icon();
 	}
-	if (this.cold_circ && this.cold_circ.last_pressure_delta > 0) {
-		$0 = "1";
-	} else {
-		$0 = "0";
-	}
-	if ((circ = `${$0}${this.hot_circ && this.hot_circ.last_pressure_delta > 0 ? "1" : "0"}`) != this.lastcirc) {
+	if ((circ = `${(this.cold_circ && this.cold_circ.last_pressure_delta > 0) ? "1" : "0"}${this.hot_circ && this.hot_circ.last_pressure_delta > 0 ? "1" : "0"}`) != this.lastcirc) {
 		this.lastcirc = circ;
 		yield* this.update_icon();
 	}
@@ -137,7 +141,11 @@ rt.def("/obj/machinery/power/generator/proc/attack_hand", function* attack_hand(
 
 // generator.dm:154
 rt.def("/obj/machinery/power/generator/proc/get_menu", function get_menu(f: Frame, include_link: Value) {
-	let cold_circ_air1: Value = null, cold_circ_air2: Value = null, hot_circ_air1: Value = null, hot_circ_air2: Value = null, displaygen: Value = null;
+	let cold_circ_air1: Value = null;
+	let cold_circ_air2: Value = null;
+	let hot_circ_air1: Value = null;
+	let hot_circ_air2: Value = null;
+	let displaygen: Value = null;
 	include_link ??= 1;
 	let t: Value = "";
 	if (!this.powernet) {

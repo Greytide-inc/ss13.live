@@ -31,7 +31,6 @@ rt.type(9297, "/obj/item/device/pda", "/obj/item/device", {
 	ttone: "beep",
 	lock_code: "",
 	honkamt: 0,
-	mimeamt: 0,
 	note: "Congratulations, your station has chosen the Thinktronic 5230 Personal Data Assistant!",
 	notehtml: "",
 	notescanned: 0,
@@ -191,7 +190,17 @@ const PDA_TITLES: Record<number, string> = {0: "PDA Main Menu", 1: "Notekeeper",
 // /obj/item/device/pda/proc/ui_data  (tg_js)  may sleep
 // mode: 0 menu, 1 notes, 2 messenger, 21 message log, 3 atmos scan, 41 crew manifest, anything else = a cartridge app (cart_html, the old HTML).
 rt.def("/obj/item/device/pda/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let secs: Value = null, items: Value = null, _P: Value = null, E: Value = null, list: Value = null, _T: Value = null, environment: Value = null, env_gases: Value = null, total_moles: Value = null, id: Value = null, gas_level: Value = null;
+	let secs: Value = null;
+	let items: Value = null;
+	let _P: Value = null;
+	let E: Value = null;
+	let list: Value = null;
+	let _T: Value = null;
+	let environment: Value = null;
+	let env_gases: Value = null;
+	let total_moles: Value = null;
+	let id: Value = null;
+	let gas_level: Value = null;
 	let data: Value = rt.list();
 	let cart: Value = this.cartridge;
 	let mode: Value = this.mode;
@@ -348,8 +357,14 @@ rt.def("/obj/item/device/pda/proc/ui_act", function* ui_act(f: Frame, action: Va
 
 // PDA.dm:295
 rt.def("/obj/item/device/pda/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let A: Value = null, alert_s: Value = null, msg: Value = null, n: Value = null, t: Value = null, _P: Value = null, M: Value = null, _T: Value = null;
-	let $e: any;
+	let A: Value = null;
+	let alert_s: Value = null;
+	let msg: Value = null;
+	let n: Value = null;
+	let t: Value = null;
+	let _P: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	yield* parent_proc();
 	let U: Value = f.usr;
 	if (f.usr.canUseTopic(this) && !rt.at(href_list, "close")) {
@@ -530,10 +545,10 @@ rt.def("/obj/item/device/pda/proc/Topic", function* Topic(f: Frame, href: Value,
 				}
 			}
 		} else if (item === "pai") {
-			const item_2 = rt.at(href_list, "option");
-			if (item_2 === "1") {
+			const option = this.pai ? rt.at(href_list, "option") : null; // tg_js: a forged href with no pAI in the PDA was a runtime
+			if (option === "1") {
 				yield* this.pai.attack_self(U);
-			} else if (item_2 === "2") {
+			} else if (option === "2") {
 				if (_T = rt.getStep(f, this.loc, 0)) {
 					this.pai.loc = _T;
 				}
@@ -605,7 +620,11 @@ rt.def("/obj/item/device/pda/proc/msg_input", function* msg_input(f: Frame, U: V
 
 // PDA.dm:514
 rt.def("/obj/item/device/pda/proc/send_message", function* send_message(f: Frame, user: Value, targets: Value) {
-	let message: Value = null, last_sucessful_msg: Value = null, _P: Value = null, MS: Value = null, msg: Value = null;
+	let message: Value = null;
+	let last_sucessful_msg: Value = null;
+	let _P: Value = null;
+	let MS: Value = null;
+	let msg: Value = null;
 	user ??= f.usr;
 	if (!(message = (yield* this.msg_input(user))) || !rt.len(f, targets)) {
 		return f.dot;
@@ -646,17 +665,18 @@ rt.def("/obj/item/device/pda/proc/send_message", function* send_message(f: Frame
 
 // PDA.dm:552
 rt.def("/obj/item/device/pda/proc/show_to_sender", function show_to_sender(f: Frame, msg: Value, multiple: Value, target: Value) {
-	let $0: any;
+	let recipient: Value;
 	multiple ??= 0;
+	if (msg === null) return 0; // tg_js: a send the server dropped read null.recipient (tg checked msg only after); callers ignore the return
 	if (multiple) {
-		$0 = "Everyone";
+		recipient = "Everyone";
 	} else {
-		$0 = msg.recipient;
+		recipient = msg.recipient;
 	}
 	if (msg !== null) {
-		this.log_message(1, multiple ? null : target, multiple || target === null ? $0 : `${target.owner} (${target.ownjob})`, rt.fv(f, "message", msg), msg.get_photo_ref());
+		this.log_message(1, multiple ? null : target, multiple || target === null ? recipient : `${target.owner} (${target.ownjob})`, rt.fv(f, "message", msg), msg.get_photo_ref());
 	}
-	this.tnote += `<i><b>&rarr; To ${$0}:</b></i><br>${rt.fv(f, "message", msg)}${msg.get_photo_ref()}<br>`;
+	this.tnote += `<i><b>&rarr; To ${recipient}:</b></i><br>${rt.fv(f, "message", msg)}${msg.get_photo_ref()}<br>`;
 	GLOB.SStgui.update_uis(this);
 	return f.dot;
 });
@@ -675,7 +695,9 @@ rt.def("/obj/item/device/pda/proc/log_message", function log_message(f: Frame, o
 // /obj/item/device/pda/proc/chat_messages  (tg_js)
 // msglog as the Messages screen shows it: only the messages with chat_target's PDA when one is open, else all of them.
 rt.def("/obj/item/device/pda/proc/chat_messages", function chat_messages(f: Frame) {
-	const log = this.msglog, chat = this.chat_target, msgs = list();
+	const log = this.msglog;
+	const chat = this.chat_target;
+	const msgs = list();
 	for (let i = 1; log !== null && i <= rt.len(f, log); i++) {
 		const M = rt.at(log, i);
 		if (chat === null || rt.at(M, "pda") == chat) rt.modify(msgs, list(M), add);
@@ -685,7 +707,9 @@ rt.def("/obj/item/device/pda/proc/chat_messages", function chat_messages(f: Fram
 
 // PDA.dm:555
 rt.def("/obj/item/device/pda/proc/show_recieved_message", function show_recieved_message(f: Frame, msg: Value, source: Value) {
-	let L: Value = null, hrefstart: Value = null, hrefend: Value = null;
+	let L: Value = null;
+	let hrefstart: Value = null;
+	let hrefend: Value = null;
 	this.log_message(0, source, `${source.owner} (${source.ownjob})`, rt.fv(f, "message", msg), msg.get_photo_ref());
 	this.tnote += fmt("<i><b>&larr; From <a href='byond://?src=＃;choice=Message;target=＃'>＀</a> (＀):</b></i><br>＀＀<br>", [this, source, source.owner, source.ownjob, rt.fv(f, "message", msg), msg.get_photo_ref()]);
 	if (!this.silent) {
@@ -712,22 +736,22 @@ rt.def("/obj/item/device/pda/proc/show_recieved_message", function show_recieved
 
 // PDA.dm:582
 rt.def("/obj/item/device/pda/proc/show_to_ghosts", function show_to_ghosts(f: Frame, user: Value, msg: Value, multiple: Value) {
-	let M: Value = null, link: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let M: Value = null;
+	let link: Value = null;
+	let sender: Value = null;
+	let $3: any;
 	multiple ??= 0;
 	for (M of each(GLOB.player_list, T("/mob"))) {
 		if (rt.istype(M, T("/mob/dead/observer")) && M.client && rt.bitAnd(M.client.prefs.chat_toggles, 256)) {
 			link = fmt("<a href=?src=＃;follow=＃>(F)</a>", [M, user]);
-			$0 = M;
-			$1 = link;
-			$2 = msg.sender;
+			sender = msg.sender;
 			if (multiple) {
 
 				$3 = "Everyone";
 			} else {
 				$3 = msg.recipient;
 			}
-			to_chat($0, `${$1} <span class='name'>${$2} </span><span class='game say'>PDA Message</span> --> <span class='name'>${$3}</span>: <span class='message'>${rt.fv(f, "message", msg)}${msg.get_photo_ref()}</span></span>`);
+			to_chat(M, `${link} <span class='name'>${sender} </span><span class='game say'>PDA Message</span> --> <span class='name'>${$3}</span>: <span class='message'>${rt.fv(f, "message", msg)}${msg.get_photo_ref()}</span></span>`);
 		}
 	}
 	return f.dot;
@@ -735,7 +759,9 @@ rt.def("/obj/item/device/pda/proc/show_to_ghosts", function show_to_ghosts(f: Fr
 
 // PDA.dm:588
 rt.def("/obj/item/device/pda/proc/can_send", function* can_send(f: Frame, _P: Value) {
-	let useMS: Value = null, MS: Value = null, pos: Value = null;
+	let useMS: Value = null;
+	let MS: Value = null;
+	let pos: Value = null;
 	if (!_P || !_P || _P.gc_destroyed || _P.toff) {
 		return null;
 	}
@@ -840,7 +866,8 @@ rt.def("/obj/item/device/pda/proc/remove_pen", function* remove_pen(f: Frame) {
 
 // PDA.dm:676
 rt.def("/obj/item/device/pda/proc/id_check", function* id_check(f: Frame, user: Value, I: Value) {
-	let C: Value = null, old_id: Value = null;
+	let C: Value = null;
+	let old_id: Value = null;
 	if (!I) {
 		if (this.id) {
 			yield* this.remove_id();
@@ -865,7 +892,8 @@ rt.def("/obj/item/device/pda/proc/id_check", function* id_check(f: Frame, user: 
 
 // PDA.dm:697
 rt.def("/obj/item/device/pda/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value) {
-	let idcard: Value = null, _P: Value = null;
+	let idcard: Value = null;
+	let _P: Value = null;
 	if (rt.istype(C, T("/obj/item/weapon/cartridge")) && !this.cartridge) {
 		if (!(yield* user.transferItemToLoc(C, this))) {
 			return f.dot;
@@ -947,8 +975,14 @@ rt.def("/obj/item/device/pda/proc/attack", function* attack(f: Frame, C: Value, 
 
 // PDA.dm:771
 rt.def("/obj/item/device/pda/proc/afterattack", function afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let reagents_length: Value = null, re: Value = null, _T: Value = null, PA: Value = null, _P: Value = null, RC: Value = null, F: Value = null, PP: Value = null;
-	let $e: any;
+	let reagents_length: Value = null;
+	let re: Value = null;
+	let _T: Value = null;
+	let PA: Value = null;
+	let _P: Value = null;
+	let RC: Value = null;
+	let F: Value = null;
+	let PP: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}
@@ -1047,7 +1081,10 @@ rt.def("/obj/item/device/pda/proc/Destroy", function* Destroy(f: Frame) {
 
 // PDA.dm:854
 rt.def("/mob/living/silicon/ai/proc/cmd_send_pdamesg", function* cmd_send_pdamesg(f: Frame, user: Value) {
-	let _P: Value = null, c: Value = null, add_photo: Value = null, Pic: Value = null;
+	let _P: Value = null;
+	let c: Value = null;
+	let add_photo: Value = null;
+	let Pic: Value = null;
 	let plist: Value = list();
 	let namecounts: Value = list();
 	if (user.stat == 2) {

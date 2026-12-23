@@ -101,7 +101,7 @@ rt.def("/obj/machinery/ntnet_relay/proc/ui_data", function ui_data(f: Frame, use
 
 // NTNet_relay.dm:81
 rt.def("/obj/machinery/ntnet_relay/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let $0: any, $1: any;
+	let ntnet_global: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -112,13 +112,8 @@ rt.def("/obj/machinery/ntnet_relay/proc/ui_act", function* ui_act(f: Frame, acti
 		yield* GLOB.ntnet_global.add_log("Quantum relay manually restarted from overload recovery mode to normal operation mode.");
 	} else if (action === "toggle") {
 		this.enabled = (!this.enabled ? 1 : 0);
-		$0 = GLOB.ntnet_global;
-		if (this.enabled) {
-			$1 = "enabled";
-		} else {
-			$1 = "disabled";
-		}
-		yield* $0.add_log(`Quantum relay manually ${$1}.`);
+		ntnet_global = GLOB.ntnet_global;
+		yield* ntnet_global.add_log(`Quantum relay manually ${this.enabled ? "enabled" : "disabled"}.`);
 		yield* this.update_icon();
 	}
 	return f.dot;

@@ -178,7 +178,9 @@ rt.def("/obj/item/weapon/melee/arm_blade/proc/Initialize", function* Initialize(
 
 // mutations.dm:168
 rt.def("/obj/item/weapon/melee/arm_blade/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let _T: Value = null, C: Value = null, A: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
+	let A: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}
@@ -335,7 +337,11 @@ rt.def("/obj/item/projectile/tentacle/proc/tentacle_stab", function* tentacle_st
 
 // mutations.dm:311
 rt.def("/obj/item/projectile/tentacle/proc/on_hit", function* on_hit(f: Frame, target: Value, blocked: Value) {
-	let H: Value = null, I: Value = null, L: Value = null, C: Value = null, I_3: Value = null;
+	let H: Value = null;
+	let I: Value = null;
+	let L: Value = null;
+	let C: Value = null;
+	let I_3: Value = null;
 	blocked ??= 0;
 	yield* (H = this.firer).dropItemToGround(this.source.gun, 1);
 	if (blocked >= 100) {
@@ -409,7 +415,8 @@ rt.type(11242, "/obj/effect/proc_holder/changeling/weapon/shield", "/obj/effect/
 
 // mutations.dm:383
 rt.def("/obj/effect/proc_holder/changeling/weapon/shield/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let changeling: Value = null, S: Value = null;
+	let changeling: Value = null;
+	let S: Value = null;
 	if (!(changeling = user.mind.changeling)) {
 		return f.dot;
 	}

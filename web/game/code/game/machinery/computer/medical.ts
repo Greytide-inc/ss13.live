@@ -11,7 +11,6 @@ rt.type(10386, "/obj/machinery/computer/med_data", "/obj/machinery/computer", {
 	screen: null,
 	active1: null,
 	active2: null,
-	a_id: null,
 	temp: null,
 	printing: null,
 	sortBy: "name",
@@ -42,21 +41,28 @@ rt.def("/obj/machinery/computer/med_data/proc/attackby", function* attackby(f: F
 
 // medical.dm:36
 rt.def("/obj/machinery/computer/med_data/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let dat: Value = null, R: Value = null, blood_type: Value = null, b_dna: Value = null, E: Value = null, background: Value = null, P1: Value = null, P2: Value = null, counter: Value = null, Dt: Value = null, Dis: Value = null, bdat: Value = null, M: Value = null, bl: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let dat: Value = null;
+	let R: Value = null;
+	let blood_type: Value = null;
+	let b_dna: Value = null;
+	let E: Value = null;
+	let background: Value = null;
+	let P1: Value = null;
+	let P2: Value = null;
+	let counter: Value = null;
+	let Dt: Value = null;
+	let Dis: Value = null;
+	let bdat: Value = null;
+	let M: Value = null;
+	let bl: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
 	if (this.temp) {
 		dat = fmt("<TT>＀</TT><BR><BR><A href='?src=＃;temp=1'>Clear Screen</A>", [this.temp, this]);
 	} else {
-		$0 = this;
-		if (this.scan) {
-			$1 = `${this.scan.name}`;
-		} else {
-			$1 = "----------";
-		}
-		dat = fmt("Confirm Identity: <A href='?src=＃;scan=1'>＀</A><HR>", [$0, $1]);
+		dat = fmt("Confirm Identity: <A href='?src=＃;scan=1'>＀</A><HR>", [this, this.scan ? `${this.scan.name}` : "----------"]);
 		if (this.authenticated) {
 			if (this.screen === 1) {
 				dat += fmt("\n<A href='?src=＃;search=1'>Search Records</A>\n<BR><A href='?src=＃;screen=2'>List Records</A>\n<BR>\n<BR><A href='?src=＃;screen=5'>Virus Database</A>\n<BR><A href='?src=＃;screen=6'>Medbot Tracking</A>\n<BR>\n<BR><A href='?src=＃;screen=3'>Record Maintenance</A>\n<BR><A href='?src=＃;logout=1'>{Log Out}</A><BR>\n", [this, this, this, this, this, this]);
@@ -196,8 +202,24 @@ rt.def("/obj/machinery/computer/med_data/proc/attack_hand", function* attack_han
 
 // medical.dm:201
 rt.def("/obj/machinery/computer/med_data/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let I: Value = null, type: Value = null, Dis: Value = null, AfS: Value = null, M: Value = null, a1: Value = null, a2: Value = null, t1: Value = null, _P: Value = null, R: Value = null, a2_0: Value = null, t1_1: Value = null, counter: Value = null, t1_0: Value = null, R_1: Value = null, E: Value = null, _P_0: Value = null, counter_1: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let type: Value = null;
+	let Dis: Value = null;
+	let AfS: Value = null;
+	let M: Value = null;
+	let a1: Value = null;
+	let a2: Value = null;
+	let t1: Value = null;
+	let _P: Value = null;
+	let R: Value = null;
+	let a2_0: Value = null;
+	let t1_1: Value = null;
+	let counter: Value = null;
+	let t1_0: Value = null;
+	let R_1: Value = null;
+	let E: Value = null;
+	let _P_0: Value = null;
+	let counter_1: Value = null;
 	f.dot = (yield* parent_proc());
 	if (f.dot) {
 		return f.dot;
@@ -605,7 +627,6 @@ rt.def("/obj/machinery/computer/med_data/proc/Topic", function* Topic(f: Frame, 
 // medical.dm:566
 rt.def("/obj/machinery/computer/med_data/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
 	let R: Value = null;
-	let $e: any;
 	if (!rt.bitAnd(this.stat, 3)) {
 		for (R of each(GLOB.data_core.medical, T("/datum/data/record"))) {
 			if (prob(10 / severity)) {

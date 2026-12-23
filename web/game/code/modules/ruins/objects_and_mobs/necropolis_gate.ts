@@ -98,7 +98,8 @@ rt.def("/obj/structure/necropolis_gate/proc/attack_hand", function* attack_hand(
 
 // necropolis_gate.dm:81
 rt.def("/obj/structure/necropolis_gate/proc/toggle_the_gate", function* toggle_the_gate(f: Frame, user: Value, legion_damaged: Value) {
-	let sight_blocker_turf: Value = null, i: Value = null;
+	let sight_blocker_turf: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (this.changing_openness) {
 		return f.dot;
@@ -199,7 +200,6 @@ rt.def("/obj/structure/necropolis_gate/legion_gate/proc/attack_hand", function* 
 // necropolis_gate.dm:150
 rt.def("/obj/structure/necropolis_gate/legion_gate/proc/toggle_the_gate", function* toggle_the_gate(f: Frame, user: Value, legion_damaged: Value) {
 	let M: Value = null;
-	let $e: any;
 	if (this.open) {
 		return f.dot;
 	}

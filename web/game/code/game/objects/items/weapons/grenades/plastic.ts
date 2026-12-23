@@ -77,7 +77,9 @@ rt.def("/obj/item/weapon/grenade/plastic/proc/attackby", function* attackby(f: F
 
 // plastic.dm:55
 rt.def("/obj/item/weapon/grenade/plastic/proc/prime", function* prime(f: Frame) {
-	let location: Value = null, _T: Value = null, M: Value = null;
+	let location: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	if (this.target) {
 		if (!(!this.target || this.target.gc_destroyed)) {
 			location = rt.getStep(f, this.target, 0);
@@ -137,7 +139,6 @@ rt.def("/obj/item/weapon/grenade/plastic/proc/attack_self", function* attack_sel
 // plastic.dm:95
 rt.def("/obj/item/weapon/grenade/plastic/proc/afterattack", function* afterattack(f: Frame, AM: Value, user: Value, flag: Value) {
 	let I: Value = null;
-	let $3: any;
 	this.aim_dir = rt.getDir(f, user, AM);
 	if (!flag) {
 		return f.dot;
@@ -158,14 +159,7 @@ rt.def("/obj/item/weapon/grenade/plastic/proc/afterattack", function* afterattac
 		I.embed_chance = 0;
 	}
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	let $1: any = this.name;
-	let $2: any = this.target.name;
-	if (this.target) {
-		$3 = `${`(${this.target.x},${this.target.y},${this.target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.target.x};Y=${this.target.y};Z=${this.target.z}'>JMP</a>)`}`;
-	} else {
-		$3 = "nonexistent location";
-	}
-	message_admins(`${$0} planted ${$1} on ${$2} at ${`${$3}`} with ${this.det_time} second fuse`, 0, 1);
+	message_admins(`${$0} planted ${this.name} on ${this.target.name} at ${`${this.target ? `${`(${this.target.x},${this.target.y},${this.target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.target.x};Y=${this.target.y};Z=${this.target.z}'>JMP</a>)`}` : "nonexistent location"}`} with ${this.det_time} second fuse`, 0, 1);
 	log_game(`${key_name(user)} planted ${this.name} on ${this.target.name} at ${`(${this.x},${this.y},${this.z})`} with ${this.det_time} second fuse`);
 	this.target.add_overlay(this.plastic_overlay, 1);
 	if (!this.nadeassembly) {
@@ -180,15 +174,8 @@ rt.def("/obj/item/weapon/grenade/plastic/proc/afterattack", function* afterattac
 // plastic.dm:126
 rt.def("/obj/item/weapon/grenade/plastic/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
 	let role: Value = null;
-	let $2: any;
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	let $1: any = this;
-	if (user) {
-		$2 = `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`${$0} suicided with ${$1} at ${`${$2}`}`, 0, 1);
+	message_admins(`${$0} suicided with ${this} at ${`${user ? `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	log_game(`${key_name(user)} suicided with ${this} at ${`(${user.x},${user.y},${user.z})`}`);
 	user.visible_message(`<span class='suicide'>${user} activates the ${this} and holds it above ${user.p_their()} head! It looks like ${user.p_theyre()} going out with a bang!</span>`);
 	let message_say: Value = "FOR NO RAISIN!";
@@ -257,7 +244,6 @@ rt.def("/obj/item/weapon/grenade/plastic/c4/proc/Destroy", function* Destroy(f: 
 // plastic.dm:183
 rt.def("/obj/item/weapon/grenade/plastic/c4/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
 	let role: Value = null;
-	let $2: any;
 	user.visible_message(`<span class='suicide'>${user} activates the ${this.name} and holds it above ${user.p_their()} head! It looks like ${user.p_theyre()} going out with a bang!</span>`);
 	let message_say: Value = "FOR NO RAISIN!";
 	if (user.mind) {
@@ -278,13 +264,7 @@ rt.def("/obj/item/weapon/grenade/plastic/c4/proc/suicide_act", function* suicide
 	yield* user.say(message_say);
 	this.target = user;
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	let $1: any = this.name;
-	if (this) {
-		$2 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`${$0} suicided with ${$1} at ${`${$2}`}`, 0, 1);
+	message_admins(`${$0} suicided with ${this.name} at ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	message_admins(`${key_name(user)} suicided with ${this.name} at (${this.x},${this.y},${this.z})`);
 	yield* sleep(10);
 	yield* this.explode(rt.getStep(f, user, 0));
@@ -316,8 +296,8 @@ rt.def("/obj/item/weapon/grenade/plastic/c4/proc/attack_self", function* attack_
 
 // plastic.dm:223
 rt.def("/obj/item/weapon/grenade/plastic/c4/proc/afterattack", function* afterattack(f: Frame, AM: Value, user: Value, flag: Value) {
-	let S: Value = null, message: Value = null;
-	let $3: any;
+	let S: Value = null;
+	let message: Value = null;
 	if (!flag) {
 		return f.dot;
 	}
@@ -343,14 +323,7 @@ rt.def("/obj/item/weapon/grenade/plastic/c4/proc/afterattack", function* afterat
 	this.target = AM;
 	yield* this.forceMove(null);
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	let $1: any = this.name;
-	let $2: any = this.target.name;
-	if (this.target) {
-		$3 = `${`(${this.target.x},${this.target.y},${this.target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.target.x};Y=${this.target.y};Z=${this.target.z}'>JMP</a>)`}`;
-	} else {
-		$3 = "nonexistent location";
-	}
-	GLOB.bombers += (message = `${$0} planted ${$1} on ${$2} at ${`${$3}`} with ${this.timer} second fuse`);
+	GLOB.bombers += (message = `${$0} planted ${this.name} on ${this.target.name} at ${`${this.target ? `${`(${this.target.x},${this.target.y},${this.target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.target.x};Y=${this.target.y};Z=${this.target.z}'>JMP</a>)`}` : "nonexistent location"}`} with ${this.timer} second fuse`);
 	message_admins(message, 0, 1);
 	log_game(`${key_name(user)} planted ${this.name} on ${this.target.name} at ${`(${this.target.x},${this.target.y},${this.target.z})`} with ${this.timer} second fuse`);
 	this.target.add_overlay(this.plastic_overlay, 1);

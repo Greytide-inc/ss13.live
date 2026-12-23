@@ -200,7 +200,11 @@ rt.def("/datum/buildmode/proc/show_help", function show_help(f: Frame, user: Val
 
 // buildmode.dm:162
 rt.def("/datum/buildmode/proc/change_settings", function* change_settings(f: Frame, user: Value) {
-	let target_path: Value = null, locked: Value = null, thetype: Value = null, gen_paths: Value = null, type: Value = null;
+	let target_path: Value = null;
+	let locked: Value = null;
+	let thetype: Value = null;
+	let gen_paths: Value = null;
+	let type: Value = null;
 	if (this.mode === BASIC_BUILDMODE) {
 		return 1;
 	} else if (this.mode === 2) {
@@ -286,7 +290,10 @@ rt.def("/proc/togglebuildmode", function* togglebuildmode(f: Frame, M: Value) {
 
 // buildmode.dm:238
 rt.def("/datum/buildmode/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, user: Value, params: Value, object: Value) {
-	let _T: Value = null, WIN: Value = null, A: Value = null, G: Value = null;
+	let _T: Value = null;
+	let WIN: Value = null;
+	let A: Value = null;
+	let G: Value = null;
 	let pa: Value = params2list(params);
 	let right_click: Value = pa.Find("right");
 	let left_click: Value = pa.Find("left");

@@ -14,7 +14,6 @@ rt.def("/proc/message_admins", function message_admins(f: Frame, msg: Value) {
 // admin.dm:19
 rt.def("/datum/admins/proc/show_player_panel", function show_player_panel(f: Frame, M: Value) {
 	let muted: Value = null;
-	let $0: any, $1: any, $2: any;
 	if (!check_rights()) {
 		return f.dot;
 	}
@@ -57,54 +56,12 @@ rt.def("/datum/admins/proc/show_player_panel", function show_player_panel(f: Fra
 		body += fmt(" <A href='?_src_=holder;sendbacktolobby=＃'>Send back to Lobby</A> | ", [M]);
 		muted = M.client.prefs.muted;
 		body += "<br><b>Mute: </b> ";
-		$0 = M.ckey;
-		$1 = 1;
-		if (rt.bitAnd(muted, 1)) {
-			$2 = "red";
-		} else {
-			$2 = "blue";
-		}
-		body += `[<A href='?_src_=holder;mute=${$0};mute_type=${$1}'><font color='${$2}'>IC</font></a> | `;
-		$0 = M.ckey;
-		$1 = 2;
-		if (rt.bitAnd(muted, 2)) {
-			$2 = "red";
-		} else {
-			$2 = "blue";
-		}
-		body += `<A href='?_src_=holder;mute=${$0};mute_type=${$1}'><font color='${$2}'>OOC</font></a> | `;
-		$0 = M.ckey;
-		$1 = 4;
-		if (rt.bitAnd(muted, 4)) {
-			$2 = "red";
-		} else {
-			$2 = "blue";
-		}
-		body += `<A href='?_src_=holder;mute=${$0};mute_type=${$1}'><font color='${$2}'>PRAY</font></a> | `;
-		$0 = M.ckey;
-		$1 = 8;
-		if (rt.bitAnd(muted, 8)) {
-			$2 = "red";
-		} else {
-			$2 = "blue";
-		}
-		body += `<A href='?_src_=holder;mute=${$0};mute_type=${$1}'><font color='${$2}'>ADMINHELP</font></a> | `;
-		$0 = M.ckey;
-		$1 = 16;
-		if (rt.bitAnd(muted, 16)) {
-			$2 = "red";
-		} else {
-			$2 = "blue";
-		}
-		body += `<A href='?_src_=holder;mute=${$0};mute_type=${$1}'><font color='${$2}'>DEADCHAT</font></a>]`;
-		$0 = M.ckey;
-		$1 = 31;
-		if (rt.bitAnd(muted, 31)) {
-			$2 = "red";
-		} else {
-			$2 = "blue";
-		}
-		body += `(<A href='?_src_=holder;mute=${$0};mute_type=${$1}'><font color='${$2}'>toggle all</font></a>)`;
+		body += `[<A href='?_src_=holder;mute=${M.ckey};mute_type=${1}'><font color='${rt.bitAnd(muted, 1) ? "red" : "blue"}'>IC</font></a> | `;
+		body += `<A href='?_src_=holder;mute=${M.ckey};mute_type=${2}'><font color='${rt.bitAnd(muted, 2) ? "red" : "blue"}'>OOC</font></a> | `;
+		body += `<A href='?_src_=holder;mute=${M.ckey};mute_type=${4}'><font color='${rt.bitAnd(muted, 4) ? "red" : "blue"}'>PRAY</font></a> | `;
+		body += `<A href='?_src_=holder;mute=${M.ckey};mute_type=${8}'><font color='${rt.bitAnd(muted, 8) ? "red" : "blue"}'>ADMINHELP</font></a> | `;
+		body += `<A href='?_src_=holder;mute=${M.ckey};mute_type=${16}'><font color='${rt.bitAnd(muted, 16) ? "red" : "blue"}'>DEADCHAT</font></a>]`;
+		body += `(<A href='?_src_=holder;mute=${M.ckey};mute_type=${31}'><font color='${rt.bitAnd(muted, 31) ? "red" : "blue"}'>toggle all</font></a>)`;
 	}
 	body += "<br><br>";
 	body += fmt("<A href='?_src_=holder;jumpto=＃'><b>Jump to</b></A> | ", [M]);
@@ -194,8 +151,16 @@ rt.def("/datum/admins/proc/show_player_panel", function show_player_panel(f: Fra
 
 // admin.dm:184
 rt.def("/datum/admins/proc/access_news_network", function access_news_network(f: Frame) {
-	let wanted_already: Value = null, CHANNEL: Value = null, check: Value = null, FC: Value = null, i: Value = null, MESSAGE: Value = null, comment: Value = null, MESSAGE_1: Value = null, comment_2: Value = null, end_param: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $e: any;
+	let wanted_already: Value = null;
+	let CHANNEL: Value = null;
+	let check: Value = null;
+	let FC: Value = null;
+	let i: Value = null;
+	let MESSAGE: Value = null;
+	let comment: Value = null;
+	let MESSAGE_1: Value = null;
+	let comment_2: Value = null;
+	let end_param: Value = null;
 	if (!rt.istype(f.src, T("/datum/admins"))) {
 		f.src = f.usr.client.holder;
 	}
@@ -204,8 +169,8 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 		return f.dot;
 	}
 	let dat: Value = "<HEAD><TITLE>Admin Newscaster</TITLE></HEAD><H3>Admin Newscaster Unit</H3>";
-	const sv_2 = rt.sv(f, "admincaster_screen");
-	if (sv_2 === 0) {
+	const sv = rt.sv(f, "admincaster_screen");
+	if (sv === 0) {
 		dat += "Welcome to the admin newscaster.<BR> Here you can add, edit and censor every newspiece on the network.";
 		dat += "<BR>Feed channels and stories entered through here will be uneditable and handled as official news by the rest of the units.";
 		dat += "<BR>Note that this panel allows full freedom over the news network, there are no constrictions except the few basic ones. Don't break things!</FONT>";
@@ -221,17 +186,11 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 			wanted_already = 1;
 		}
 		dat += "<HR><B>Feed Security functions:</B><BR>";
-		$0 = f.src;
-		if (wanted_already) {
-			$1 = "Manage";
-		} else {
-			$1 = "Publish";
-		}
-		dat += fmt("<BR><A href='?src=＃;ac_menu_wanted=1'>＀ \"Wanted\" Issue</A>", [$0, $1]);
+		dat += fmt("<BR><A href='?src=＃;ac_menu_wanted=1'>＀ \"Wanted\" Issue</A>", [f.src, wanted_already ? "Manage" : "Publish"]);
 		dat += fmt("<BR><A href='?src=＃;ac_menu_censor_story=1'>Censor Feed Stories</A>", [f.src]);
 		dat += fmt("<BR><A href='?src=＃;ac_menu_censor_channel=1'>Mark Feed Channel with Nanotrasen D-Notice (disables and locks the channel).</A>", [f.src]);
 		dat += fmt("<BR><HR><A href='?src=＃;ac_set_signature=1'>The newscaster recognises you as:<BR> <FONT COLOR='green'>＀</FONT></A>", [f.src, f.src.admin_signature]);
-	} else if (sv_2 === 1) {
+	} else if (sv === 1) {
 		dat += "Station Feed Channels<HR>";
 		if (isemptylist(GLOB.news_network.network_channels)) {
 			dat += "<I>No active channels found...</I>";
@@ -240,45 +199,31 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 				if (CHANNEL.is_admin_channel) {
 					dat += fmt("<B><FONT style='BACKGROUND-COLOR: LightGreen'><A href='?src=＃;ac_show_channel=＃'>＀</A></FONT></B><BR>", [f.src, CHANNEL, CHANNEL.channel_name]);
 				} else {
-					$0 = f.src;
-					$1 = CHANNEL;
-					$2 = CHANNEL.channel_name;
-					if (CHANNEL.censored) {
-						$3 = "<FONT COLOR='red'>***</FONT>";
-					} else {
-						$3 = null;
-					}
-					dat += fmt("<B><A href='?src=＃;ac_show_channel=＃'>＀</A> ＀<BR></B>", [$0, $1, $2, $3]);
+					dat += fmt("<B><A href='?src=＃;ac_show_channel=＃'>＀</A> ＀<BR></B>", [f.src, CHANNEL, CHANNEL.channel_name, CHANNEL.censored ? "<FONT COLOR='red'>***</FONT>" : null]);
 				}
 			}
 		}
 		dat += fmt("<BR><HR><A href='?src=＃;ac_refresh=1'>Refresh</A>", [f.src]);
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Back</A>", [f.src, 0]);
-	} else if (sv_2 === 2) {
+	} else if (sv === 2) {
 		dat += "Creating new Feed Channel...";
 		dat += fmt("<HR><B><A href='?src=＃;ac_set_channel_name=1'>Channel Name</A>:</B> ＀<BR>", [f.src, f.src.admincaster_feed_channel.channel_name]);
 		dat += fmt("<B><A href='?src=＃;ac_set_signature=1'>Channel Author</A>:</B> <FONT COLOR='green'>＀</FONT><BR>", [f.src, f.src.admin_signature]);
-		$0 = f.src;
-		if (f.src.admincaster_feed_channel.locked) {
-			$1 = "NO";
-		} else {
-			$1 = "YES";
-		}
-		dat += fmt("<B><A href='?src=＃;ac_set_channel_lock=1'>Will Accept Public Feeds</A>:</B> ＀<BR><BR>", [$0, $1]);
+		dat += fmt("<B><A href='?src=＃;ac_set_channel_lock=1'>Will Accept Public Feeds</A>:</B> ＀<BR><BR>", [f.src, f.src.admincaster_feed_channel.locked ? "NO" : "YES"]);
 		dat += fmt("<BR><A href='?src=＃;ac_submit_new_channel=1'>Submit</A><BR><BR><A href='?src=＃;ac_setScreen=＀'>Cancel</A><BR>", [f.src, f.src, 0]);
-	} else if (sv_2 === 3) {
+	} else if (sv === 3) {
 		dat += "Creating new Feed Message...";
 		dat += fmt("<HR><B><A href='?src=＃;ac_set_channel_receiving=1'>Receiving Channel</A>:</B> ＀<BR>", [f.src, f.src.admincaster_feed_channel.channel_name]);
 		dat += `<B>Message Author:</B> <FONT COLOR='green'>${f.src.admin_signature}</FONT><BR>`;
 		dat += fmt("<B><A href='?src=＃;ac_set_new_message=1'>Message Body</A>:</B> ＀ <BR>", [f.src, f.src.admincaster_feed_message.returnBody(-1)]);
 		dat += fmt("<BR><A href='?src=＃;ac_submit_new_message=1'>Submit</A><BR><BR><A href='?src=＃;ac_setScreen=＀'>Cancel</A><BR>", [f.src, f.src, 0]);
-	} else if (sv_2 === 4) {
+	} else if (sv === 4) {
 		dat += `Feed story successfully submitted to ${f.src.admincaster_feed_channel.channel_name}.<BR><BR>`;
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 0]);
-	} else if (sv_2 === 5) {
+	} else if (sv === 5) {
 		dat += `Feed Channel ${f.src.admincaster_feed_channel.channel_name} created successfully.<BR><BR>`;
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 0]);
-	} else if (sv_2 === 6) {
+	} else if (sv === 6) {
 		dat += "<B><FONT COLOR='maroon'>ERROR: Could not submit Feed story to Network.</B></FONT><HR><BR>";
 		if (f.src.admincaster_feed_channel.channel_name == "") {
 			dat += "<FONT COLOR='maroon'>Invalid receiving channel name.</FONT><BR>";
@@ -287,7 +232,7 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 			dat += "<FONT COLOR='maroon'>Invalid message body.</FONT><BR>";
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 3]);
-	} else if (sv_2 === 7) {
+	} else if (sv === 7) {
 		dat += "<B><FONT COLOR='maroon'>ERROR: Could not submit Feed Channel to Network.</B></FONT><HR><BR>";
 		if (f.src.admincaster_feed_channel.channel_name == "" || f.src.admincaster_feed_channel.channel_name == "[REDACTED]") {
 			dat += "<FONT COLOR='maroon'>Invalid channel name.</FONT><BR>";
@@ -303,7 +248,7 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 			dat += "<FONT COLOR='maroon'>Channel name already in use.</FONT><BR>";
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 2]);
-	} else if (sv_2 === 9) {
+	} else if (sv === 9) {
 		dat += `<B>${rt.sv(f, "admincaster_feed_channel").channel_name}: </B><FONT SIZE=1>[created by: <FONT COLOR='maroon'>${rt.sv(f, "admincaster_feed_channel").returnAuthor(-1)}</FONT>]</FONT><HR>`;
 		if (f.src.admincaster_feed_channel.censored) {
 			dat += "<FONT COLOR='red'><B>ATTENTION: </B></FONT>This channel has been deemed as threatening to the welfare of the station, and marked with a Nanotrasen D-Notice.<BR>";
@@ -330,7 +275,7 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 		}
 		dat += fmt("<BR><HR><A href='?src=＃;ac_refresh=1'>Refresh</A>", [f.src]);
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Back</A>", [f.src, 1]);
-	} else if (sv_2 === 10) {
+	} else if (sv === 10) {
 		dat += "<B>Nanotrasen Feed Censorship Tool</B><BR>";
 		dat += "<FONT SIZE=1>NOTE: Due to the nature of news Feeds, total deletion of a Feed Story is not possible.<BR>";
 		dat += "Keep in mind that users attempting to view a censored feed will instead see the [REDACTED] tag above it.</FONT>";
@@ -340,19 +285,11 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 		} else {
 			CHANNEL = null;
 			for (CHANNEL of each(GLOB.news_network.network_channels, T("/datum/newscaster/feed_channel"))) {
-				$0 = f.src;
-				$1 = CHANNEL;
-				$2 = CHANNEL.channel_name;
-				if (CHANNEL.censored) {
-					$3 = "<FONT COLOR='red'>***</FONT>";
-				} else {
-					$3 = null;
-				}
-				dat += fmt("<A href='?src=＃;ac_pick_censor_channel=＃'>＀</A> ＀<BR>", [$0, $1, $2, $3]);
+				dat += fmt("<A href='?src=＃;ac_pick_censor_channel=＃'>＀</A> ＀<BR>", [f.src, CHANNEL, CHANNEL.channel_name, CHANNEL.censored ? "<FONT COLOR='red'>***</FONT>" : null]);
 			}
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Cancel</A>", [f.src, 0]);
-	} else if (sv_2 === 11) {
+	} else if (sv === 11) {
 		dat += "<B>Nanotrasen D-Notice Handler</B><HR>";
 		dat += "<FONT SIZE=1>A D-Notice is to be bestowed upon the channel if the handling Authority deems it as harmful for the station's";
 		dat += "morale, integrity or disciplinary behaviour. A D-Notice will render a channel unable to be updated by anyone, without deleting any feed";
@@ -362,62 +299,20 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 		} else {
 			CHANNEL = null;
 			for (CHANNEL of each(GLOB.news_network.network_channels, T("/datum/newscaster/feed_channel"))) {
-				$0 = f.src;
-				$1 = CHANNEL;
-				$2 = CHANNEL.channel_name;
-				if (CHANNEL.censored) {
-					$3 = "<FONT COLOR='red'>***</FONT>";
-				} else {
-					$3 = null;
-				}
-				dat += fmt("<A href='?src=＃;ac_pick_d_notice=＃'>＀</A> ＀<BR>", [$0, $1, $2, $3]);
+				dat += fmt("<A href='?src=＃;ac_pick_d_notice=＃'>＀</A> ＀<BR>", [f.src, CHANNEL, CHANNEL.channel_name, CHANNEL.censored ? "<FONT COLOR='red'>***</FONT>" : null]);
 			}
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Back</A>", [f.src, 0]);
-	} else if (sv_2 === 12) {
+	} else if (sv === 12) {
 		dat += `<B>${f.src.admincaster_feed_channel.channel_name}: </B><FONT SIZE=1>[ created by: <FONT COLOR='maroon'>${f.src.admincaster_feed_channel.returnAuthor(-1)}</FONT> ]</FONT><BR>`;
-		$0 = f.src;
-		$1 = f.src.admincaster_feed_channel;
-		if (f.src.admincaster_feed_channel.authorCensor) {
-			$2 = "Undo Author censorship";
-		} else {
-			$2 = "Censor channel Author";
-		}
-		dat += fmt("<FONT SIZE=2><A href='?src=＃;ac_censor_channel_author=＃'>＀</A></FONT><HR>", [$0, $1, $2]);
+		dat += fmt("<FONT SIZE=2><A href='?src=＃;ac_censor_channel_author=＃'>＀</A></FONT><HR>", [f.src, f.src.admincaster_feed_channel, f.src.admincaster_feed_channel.authorCensor ? "Undo Author censorship" : "Censor channel Author"]);
 		if (isemptylist(f.src.admincaster_feed_channel.messages)) {
 			dat += "<I>No feed messages found in channel...</I><BR>";
 		} else {
 			for (MESSAGE_1 of each(f.src.admincaster_feed_channel.messages, T("/datum/newscaster/feed_message"))) {
 				dat += `-${MESSAGE_1.returnBody(-1)} <BR><FONT SIZE=1>[Story by <FONT COLOR='maroon'>${MESSAGE_1.returnAuthor(-1)}</FONT>]</FONT><BR>`;
-				$0 = f.src;
-				$1 = MESSAGE_1;
-				if (MESSAGE_1.bodyCensor) {
-					$2 = "Undo story censorship";
-				} else {
-					$2 = "Censor story";
-				}
-				$3 = f.src;
-				$4 = MESSAGE_1;
-				if (MESSAGE_1.authorCensor) {
-					$5 = "Undo Author Censorship";
-				} else {
-					$5 = "Censor message Author";
-				}
-				dat += fmt("<FONT SIZE=2><A href='?src=＃;ac_censor_channel_story_body=＃'>＀</A>  -  <A href='?src=＃;ac_censor_channel_story_author=＃'>＀</A></FONT><BR>", [$0, $1, $2, $3, $4, $5]);
-				$0 = rt.len(f, MESSAGE_1.comments);
-				if (rt.len(f, MESSAGE_1.comments) > 1) {
-					$1 = "s";
-				} else {
-					$1 = "";
-				}
-				$2 = f.src;
-				$3 = MESSAGE_1;
-				if (MESSAGE_1.locked) {
-					$4 = "Unlock";
-				} else {
-					$4 = "Lock";
-				}
-				dat += fmt("＀ comment＀: <a href='?src=＃;ac_lock_comment=＃'>＀</a><br>", [$0, $1, $2, $3, $4]);
+				dat += fmt("<FONT SIZE=2><A href='?src=＃;ac_censor_channel_story_body=＃'>＀</A>  -  <A href='?src=＃;ac_censor_channel_story_author=＃'>＀</A></FONT><BR>", [f.src, MESSAGE_1, MESSAGE_1.bodyCensor ? "Undo story censorship" : "Censor story", f.src, MESSAGE_1, MESSAGE_1.authorCensor ? "Undo Author Censorship" : "Censor message Author"]);
+				dat += fmt("＀ comment＀: <a href='?src=＃;ac_lock_comment=＃'>＀</a><br>", [rt.len(f, MESSAGE_1.comments), (rt.len(f, MESSAGE_1.comments) > 1) ? "s" : "", f.src, MESSAGE_1, MESSAGE_1.locked ? "Unlock" : "Lock"]);
 				comment_2 = null;
 				for (comment_2 of each(MESSAGE_1.comments, T("/datum/newscaster/feed_comment"))) {
 					dat += fmt("＀ <a href='?src=＃;ac_del_comment=＃;ac_del_comment_msg=＃'>X</a><br><font size=1>＀ ＀</font><br>", [comment_2.body, f.src, comment_2, MESSAGE_1, comment_2.author, comment_2.time_stamp]);
@@ -425,7 +320,7 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 			}
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Back</A>", [f.src, 10]);
-	} else if (sv_2 === 13) {
+	} else if (sv === 13) {
 		dat += `<B>${f.src.admincaster_feed_channel.channel_name}: </B><FONT SIZE=1>[ created by: <FONT COLOR='maroon'>${f.src.admincaster_feed_channel.returnAuthor(-1)}</FONT> ]</FONT><BR>`;
 		dat += fmt("Channel messages listed below. If you deem them dangerous to the station, you can <A href='?src=＃;ac_toggle_d_notice=＃'>Bestow a D-Notice upon the channel</A>.<HR>", [f.src, f.src.admincaster_feed_channel]);
 		if (f.src.admincaster_feed_channel.censored) {
@@ -440,7 +335,7 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 			}
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Back</A>", [f.src, 11]);
-	} else if (sv_2 === 14) {
+	} else if (sv === 14) {
 		dat += "<B>Wanted Issue Handler:</B>";
 		wanted_already = 0;
 		end_param = 1;
@@ -459,23 +354,15 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 		} else {
 			dat += `<B>Wanted Issue will be created under prosecutor:</B><FONT COLOR='green'>${f.src.admin_signature}</FONT><BR>`;
 		}
-		$0 = f.src;
-		$1 = end_param;
-		if (wanted_already) {
-
-			$2 = "Edit Issue";
-		} else {
-			$2 = "Submit";
-		}
-		dat += fmt("<BR><A href='?src=＃;ac_submit_wanted=＀'>＀</A>", [$0, $1, $2]);
+		dat += fmt("<BR><A href='?src=＃;ac_submit_wanted=＀'>＀</A>", [f.src, end_param, wanted_already ? "Edit Issue" : "Submit"]);
 		if (wanted_already) {
 			dat += fmt("<BR><A href='?src=＃;ac_cancel_wanted=1'>Take down Issue</A>", [f.src]);
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Cancel</A>", [f.src, 0]);
-	} else if (sv_2 === 15) {
+	} else if (sv === 15) {
 		dat += `<FONT COLOR='green'>Wanted issue for ${f.src.admincaster_wanted_message.criminal} is now in Network Circulation.</FONT><BR><BR>`;
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 0]);
-	} else if (sv_2 === 16) {
+	} else if (sv === 16) {
 		dat += "<B><FONT COLOR='maroon'>ERROR: Wanted Issue rejected by Network.</B></FONT><HR><BR>";
 		if (f.src.admincaster_wanted_message.criminal == "" || f.src.admincaster_wanted_message.criminal == "[REDACTED]") {
 			dat += "<FONT COLOR='maroon'>Invalid name for person wanted.</FONT><BR>";
@@ -484,10 +371,10 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 			dat += "<FONT COLOR='maroon'>Invalid description.</FONT><BR>";
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 0]);
-	} else if (sv_2 === 17) {
+	} else if (sv === 17) {
 		dat += "<B>Wanted Issue successfully deleted from Circulation</B><BR>";
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 0]);
-	} else if (sv_2 === 18) {
+	} else if (sv === 18) {
 		dat += `<B><FONT COLOR ='maroon'>-- STATIONWIDE WANTED ISSUE --</B></FONT><BR><FONT SIZE=2>[Submitted by: <FONT COLOR='green'>${GLOB.news_network.wanted_issue.scannedUser}</FONT>]</FONT><HR>`;
 		dat += `<B>Criminal</B>: ${GLOB.news_network.wanted_issue.criminal}<BR>`;
 		dat += `<B>Description</B>: ${GLOB.news_network.wanted_issue.body}<BR>`;
@@ -499,7 +386,7 @@ rt.def("/datum/admins/proc/access_news_network", function access_news_network(f:
 			dat += "None";
 		}
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Back</A><BR>", [f.src, 0]);
-	} else if (sv_2 === 19) {
+	} else if (sv === 19) {
 		dat += `<FONT COLOR='green'>Wanted issue for ${f.src.admincaster_wanted_message.criminal} successfully edited.</FONT><BR><BR>`;
 		dat += fmt("<BR><A href='?src=＃;ac_setScreen=＀'>Return</A><BR>", [f.src, 0]);
 	} else {
@@ -530,27 +417,22 @@ rt.def("/datum/admins/proc/Game", function Game(f: Frame) {
 // admin.dm:422
 rt.def("/datum/admins/proc/restart", function* restart(f: Frame) {
 	let result: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let SSticker: Value = null;
+	let key: Value;
 	if (!f.usr.client.holder) {
 		return f.dot;
 	}
 	let options: Value = list("Regular Restart", "Hard Restart (No Delay/Feeback Reason)", "Hardest Restart (No actions, just reboot)");
 	if (!(result = (yield* g.op(f, "Prompt", [1], [rt.index(options, 1), "World Reboot", "Select reboot method", f.usr, options])))) return f.dot;
 	if (result === "Regular Restart") {
-		$0 = GLOB.SSticker;
+		SSticker = GLOB.SSticker;
 		if (f.usr.client.holder.fakekey) {
-			$1 = "Admin";
+			key = "Admin";
 		} else {
-			$1 = f.usr.key;
+			key = f.usr.key;
 		}
-		$1 = `Initiated by ${$1}.`;
-		$2 = f.usr.key;
-		if (f.usr.client.holder.fakekey) {
-			$3 = "(stealth)";
-		} else {
-			$3 = "";
-		}
-		yield* $0.Reboot($1, `admin reboot - by ${$2} ${$3}`, 10);
+		key = `Initiated by ${key}.`;
+		yield* SSticker.Reboot(key, `admin reboot - by ${f.usr.key} ${f.usr.client.holder.fakekey ? "(stealth)" : ""}`, 10);
 	} else if (result === "Hard Restart (No Delay, No Feeback Reason)") {
 		yield* rt.world().Reboot();
 	} else if (result === "Hardest Restart (No actions, just reboot)") {
@@ -576,7 +458,7 @@ rt.def("/datum/admins/proc/end_round", function* end_round(f: Frame) {
 // admin.dm:461
 rt.def("/datum/admins/proc/announce", function* announce(f: Frame) {
 	let message: Value = null;
-	let $0: any, $1: any;
+	let target: Value = null;
 	if (!check_rights(0)) {
 		return f.dot;
 	}
@@ -584,13 +466,8 @@ rt.def("/datum/admins/proc/announce", function* announce(f: Frame) {
 		if (!check_rights(16, 0)) {
 			message = adminscrub(message, 500);
 		}
-		$0 = rt.world();
-		if (f.usr.client.holder.fakekey) {
-			$1 = "Administrator";
-		} else {
-			$1 = f.usr.key;
-		}
-		to_chat($0, `<span class='adminnotice'><b>${$1} Announces:</b></span>\n \t ${message}`);
+		target = rt.world();
+		to_chat(target, `<span class='adminnotice'><b>${f.usr.client.holder.fakekey ? "Administrator" : f.usr.key} Announces:</b></span>\n \t ${message}`);
 		log_admin(`Announce: ${key_name(f.usr)} : ${message}`);
 	}
 	return f.dot;
@@ -689,8 +566,8 @@ rt.def("/datum/admins/proc/toggleaban", function toggleaban(f: Frame) {
 	} else {
 		to_chat(rt.world(), "<B>You may no longer respawn :(</B>");
 	}
-	let $0: any = key_name_admin(f.usr);
-	message_admins(`<span class='adminnotice'>${$0} toggled respawn to ${GLOB.abandon_allowed ? "On" : "Off"}.</span>`);
+	let admin_key_text: any = key_name_admin(f.usr);
+	message_admins(`<span class='adminnotice'>${admin_key_text} toggled respawn to ${GLOB.abandon_allowed ? "On" : "Off"}.</span>`);
 	log_admin(`${key_name(f.usr)} toggled respawn to ${GLOB.abandon_allowed ? "On" : "Off"}.`);
 	rt.world().update_status();
 	return f.dot;
@@ -729,7 +606,9 @@ rt.def("/datum/admins/proc/unprison", function* unprison(f: Frame, M: Value) {
 
 // admin.dm:630
 rt.def("/datum/admins/proc/spawn_atom", function* spawn_atom(f: Frame, object: Value) {
-	let chosen: Value = null, _T: Value = null, A: Value = null;
+	let chosen: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
 	if (!check_rights(4096)) {
 		return f.dot;
 	}
@@ -747,7 +626,9 @@ rt.def("/datum/admins/proc/spawn_atom", function* spawn_atom(f: Frame, object: V
 
 // tg_js: Spawn, then asks how many (1-100). A turf is changed once.
 rt.def("/datum/admins/proc/spawn_many", function* spawn_many(f: Frame, object: Value) {
-	let chosen: Value = null, amount: Value = null, A: Value = null;
+	let chosen: Value = null;
+	let amount: Value = null;
+	let A: Value = null;
 	if (!check_rights(4096)) {
 		return f.dot;
 	}
@@ -775,7 +656,9 @@ rt.def("/datum/admins/proc/spawn_many", function* spawn_many(f: Frame, object: V
 // the user in every direction (1 = their own tile, 2 = that plus the 8 tiles touching it, 3 = 5x5, ...).
 // Walls and other dense turfs are skipped, unless a turf is being spawned (then every tile is changed).
 rt.def("/datum/admins/proc/spawn_grid", function* spawn_grid(f: Frame, object: Value) {
-	let chosen: Value = null, _T: Value = null, A: Value = null;
+	let chosen: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
 	if (!check_rights(4096)) {
 		return f.dot;
 	}
@@ -788,8 +671,11 @@ rt.def("/datum/admins/proc/spawn_grid", function* spawn_grid(f: Frame, object: V
 	}
 	size = Math.min(Math.floor(size), 128) * 2 - 1;
 	const is_turf = truthy(ispath(chosen, T("/turf")));
-	const ux = f.usr.x, uy = f.usr.y, uz = f.usr.z;
-	const x0 = ux - Math.floor(size / 2), y0 = uy - Math.floor(size / 2);
+	const ux = f.usr.x;
+	const uy = f.usr.y;
+	const uz = f.usr.z;
+	const x0 = ux - Math.floor(size / 2);
+	const y0 = uy - Math.floor(size / 2);
 	let amount: Value = 0;
 	for (let x = x0; x < x0 + size; x++) {
 		for (let y = y0; y < y0 + size; y++) {
@@ -836,34 +722,23 @@ rt.def("/datum/admins/proc/toggletintedweldhelmets", function toggletintedweldhe
 
 // admin.dm:680
 rt.def("/datum/admins/proc/toggleguests", function toggleguests(f: Frame) {
-	let $1: any;
 	GLOB.guests_allowed = (!GLOB.guests_allowed ? 1 : 0);
 	if (!GLOB.guests_allowed) {
 		to_chat(rt.world(), "<B>Guests may no longer enter the game.</B>");
 	} else {
 		to_chat(rt.world(), "<B>Guests may now enter the game.</B>");
 	}
-	let $0: any = key_name(f.usr);
-	if (GLOB.guests_allowed) {
-		$1 = "";
-	} else {
-		$1 = "dis";
-	}
-	log_admin(`${$0} toggled guests game entering ${$1}allowed.`);
-	$0 = key_name_admin(f.usr);
-	if (GLOB.guests_allowed) {
-		$1 = "";
-	} else {
-		$1 = "dis";
-	}
-	message_admins(`<span class='adminnotice'>${$0} toggled guests game entering ${$1}allowed.</span>`);
+	let key_text: any = key_name(f.usr);
+	log_admin(`${key_text} toggled guests game entering ${GLOB.guests_allowed ? "" : "dis"}allowed.`);
+	key_text = key_name_admin(f.usr);
+	message_admins(`<span class='adminnotice'>${key_text} toggled guests game entering ${GLOB.guests_allowed ? "" : "dis"}allowed.</span>`);
 	return f.dot;
 }, false, { verb: { name: "Toggle guests", category: "Server", desc: "Guests can't enter" } });
 
 // admin.dm:691
 rt.def("/datum/admins/proc/output_ai_laws", function output_ai_laws(f: Frame) {
-	let S: Value = null, R: Value = null;
-	let $e: any;
+	let S: Value = null;
+	let R: Value = null;
 	let ai_number: Value = 0;
 	for (S of each(GLOB.mob_list, T("/mob/living/silicon"))) {
 		ai_number++;
@@ -900,7 +775,11 @@ rt.def("/datum/admins/proc/output_devil_info", function output_devil_info(f: Fra
 
 // admin.dm:725
 rt.def("/datum/admins/proc/manage_free_slots", function* manage_free_slots(f: Frame) {
-	let job: Value = null, J_title: Value = null, J_opPos: Value = null, J_totPos: Value = null, winheight: Value = null;
+	let job: Value = null;
+	let J_title: Value = null;
+	let J_opPos: Value = null;
+	let J_totPos: Value = null;
+	let winheight: Value = null;
 	if (!check_rights()) {
 		return f.dot;
 	}

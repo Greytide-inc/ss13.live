@@ -116,7 +116,9 @@ rt.def("/mob/living/simple_animal/hostile/statue/proc/face_atom", function* face
 
 // statue.dm:109
 rt.def("/mob/living/simple_animal/hostile/statue/proc/can_be_seen", function can_be_seen(f: Frame, destination: Value) {
-	let _T: Value = null, check: Value = null, M: Value = null;
+	let _T: Value = null;
+	let check: Value = null;
+	let M: Value = null;
 	if (!this.cannot_be_seen) {
 		return null;
 	}
@@ -186,7 +188,8 @@ rt.type(11350, "/obj/effect/proc_holder/spell/aoe_turf/flicker_lights", "/obj/ef
 
 // statue.dm:174
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/flicker_lights/proc/cast", function cast(f: Frame, targets: Value, user: Value) {
-	let _T: Value = null, L: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
 	user ??= f.usr;
 	for (_T of each(targets, T("/turf"))) {
 		L = null;
@@ -208,7 +211,8 @@ rt.type(11351, "/obj/effect/proc_holder/spell/aoe_turf/blindness", "/obj/effect/
 
 // statue.dm:190
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/blindness/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let L: Value = null, _T: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
 	user ??= f.usr;
 	for (L of each(GLOB.living_mob_list, T("/mob/living"))) {
 		if (rt.isIn(f, ((_T = rt.getStep(f, L.loc, 0)) && _T), targets)) {
@@ -231,7 +235,6 @@ rt.type(11276, "/obj/effect/proc_holder/spell/targeted/night_vision", "/obj/effe
 // statue.dm:209
 rt.def("/obj/effect/proc_holder/spell/targeted/night_vision/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
 	let target: Value = null;
-	let $e: any;
 	user ??= f.usr;
 	for (target of each(targets, T("/mob/living"))) {
 		if (target.lighting_alpha === LIGHTING_PLANE_ALPHA_VISIBLE) {

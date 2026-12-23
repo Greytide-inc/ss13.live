@@ -17,7 +17,8 @@ rt.type(1094, "/datum/game_mode/meteor", "/datum/game_mode", {
 
 // meteor.dm:14
 rt.def("/datum/game_mode/meteor/proc/process", function* process(f: Frame) {
-	let meteorminutes: Value = null, ramp_up_final: Value = null;
+	let meteorminutes: Value = null;
+	let ramp_up_final: Value = null;
 	if (this.nometeors || this.meteordelay > rt.worldTime(f) - GLOB.SSticker.round_start_time) {
 		return f.dot;
 	}
@@ -34,7 +35,8 @@ rt.def("/datum/game_mode/meteor/proc/process", function* process(f: Frame) {
 
 // meteor.dm:36
 rt.def("/datum/game_mode/meteor/proc/declare_completion", function declare_completion(f: Frame) {
-	let text: Value = null, player: Value = null;
+	let text: Value = null;
+	let player: Value = null;
 	let survivors: Value = 0;
 	for (player of each(GLOB.player_list, T("/mob/living"))) {
 		if (player.stat != 2) {

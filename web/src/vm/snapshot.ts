@@ -33,12 +33,16 @@
 import { heap } from "./gc.js";
 import { ArgsList, DMList, EMPTY_ITEMS, DMObject, ScreenList, VarShape, VarsList, listSearch, taggedDatums } from "./objects.js";
 import { DMProc, DMType, ListLiteral, ObjectTree, Resource } from "./objtree.js";
-import { Frame, ListEnumerator, RangeEnumerator, VerbList, VM } from "./interpreter.js";
+import { Frame, ListEnumerator, RangeEnumerator } from "./frame.js";
+import { VerbList, VM } from "./interpreter.js";
 import { Scheduler, TAIL_MARK, Thread, timeOfDay } from "./scheduler.js";
 import { AreaContentsList, ContentsList, DMAtom, GameMap, Kind } from "./world.js";
 import { Appearances, DMAppearance, OverlayList } from "./appearances.js";
 import { Clients } from "./clients.js";
 import { Dialogs } from "./dialogs.js";
+import { RuntimeErrors } from "./runtime-errors.js";
+import { StatPanels } from "./statpanel.js";
+import { PopupMenus } from "./popup-menu.js";
 import { WorldLogOut } from "./natives-io.js";
 import { Random } from "./random.js";
 import { Collector } from "./collector.js";
@@ -65,14 +69,48 @@ function programPrint(vm: VM): string {
 }
 /** Arrays up to this length are loaded at their exact size (see loadSnapshot). */
 const EXACT_ARRAY_MAX = 4096;
-const VERSION = 8; // 8 (plain tiles): K_TILE records and a tile template part; 7 (vm-split): the collector's state is in a Collector object (vm.gc; was gcEpoch, userDel, extraThread on the VM); 6 (dialogs): Clients keeps open dialogs in a Dialogs object (was a prompts Map + promptId); 5 (view-dirty): an OverlayList's 5th field is its owner, not Appearances; 4: no bytecode (Frame without code/pc/stack, no T_CODE/T_NOCODE values); DMObject vars as VarShape + vals (was a Map per object); 3 (mem3): gcFlags has AssocShared and Indexed (the mark moved up 2 bits), a list's search index is a side table
+const VERSION = 9; // 9 (engine split): runtime-error state in vm.errors (RuntimeErrors), the statpanel and popup menu state in Clients.stat (StatPanels) and Clients.popupMenus (PopupMenus); 8 (plain tiles): K_TILE records and a tile template part; 7 (vm-split): the collector's state is in a Collector object (vm.gc; was gcEpoch, userDel, extraThread on the VM); 6 (dialogs): Clients keeps open dialogs in a Dialogs object (was a prompts Map + promptId); 5 (view-dirty): an OverlayList's 5th field is its owner, not Appearances; 4: no bytecode (Frame without code/pc/stack, no T_CODE/T_NOCODE values); DMObject vars as VarShape + vals (was a Map per object); 3 (mem3): gcFlags has AssocShared and Indexed (the mark moved up 2 bits), a list's search index is a side table
 
 // Every class an object in the VM's state may have. Anything else is a blocker (the save names it).
 const CLASSES: Function[] = [
-	Object, DMObject, DMList, ArgsList, VarsList, ScreenList, DMAtom, ContentsList, AreaContentsList, GameMap,
-	DMAppearance, OverlayList, Appearances, Clients, Dialogs, WorldLogOut, Resource, ListLiteral, Thread, Scheduler, Frame, VM,
-	Random, Vfs, RangeEnumerator, ListEnumerator, VerbList, SaveNode, SavedObject, SavedList, SaveState, SaveDirList,
-	DMRuntimeError, VarShape, Collector,
+	Object,
+	DMObject,
+	DMList,
+	ArgsList,
+	VarsList,
+	ScreenList,
+	DMAtom,
+	ContentsList,
+	AreaContentsList,
+	GameMap,
+	DMAppearance,
+	OverlayList,
+	Appearances,
+	Clients,
+	Dialogs,
+	WorldLogOut,
+	Resource,
+	ListLiteral,
+	Thread,
+	Scheduler,
+	Frame,
+	VM,
+	Random,
+	Vfs,
+	RangeEnumerator,
+	ListEnumerator,
+	VerbList,
+	SaveNode,
+	SavedObject,
+	SavedList,
+	SaveState,
+	SaveDirList,
+	DMRuntimeError,
+	VarShape,
+	Collector,
+	RuntimeErrors,
+	StatPanels,
+	PopupMenus,
 ];
 const TYPED: Function[] = [Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, Uint8ClampedArray];
 
@@ -80,27 +118,53 @@ const TYPED: Function[] = [Uint8Array, Int8Array, Uint16Array, Int16Array, Uint3
 const KEEP_KEYS = new Map<Function, Set<string>>([
 	[VM, new Set(["tree", "natives"])],
 	[Vfs, new Set(["baseFiles", "baseDirs"])],
+	[Clients, new Set(["onMessage"])], // the host's hook (boot.ts scenarios log chat through it): a load used to set it back to the saved null
 ]);
 
 /** Classes holding closures the VM makes per object: which function-valued keys are allowed, and how
  * loading rebuilds them (T_FN marks "was a function" in the file). */
-interface Fixup { fns: Set<string>; load(vm: VM, o: Record<string, unknown>): void }
+interface Fixup {
+	fns: Set<string>;
+	load(vm: VM, o: Record<string, unknown>): void;
+}
 const FIXUPS = new Map<Function, Fixup>([
 	// `x.vars` (interpreter.ts varsViewWith): writes go through the VM's var write; `transform` reads
 	// as a fresh identity matrix.
-	[VarsList, {
-		fns: new Set(["writer", "identity"]),
-		load: (vm, o) => {
-			const obj = o.obj as DMObject;
-			if (o.writer !== null) o.writer = (n: string, v: Value) => (vm as unknown as { setField(o: DMObject, n: string, v: Value): void }).setField(obj, n, v);
-			if (o.identity !== null) o.identity = () => vm.identityMatrix();
+	[
+		VarsList,
+		{
+			fns: new Set(["writer", "identity"]),
+			load: (vm, o) => {
+				const obj = o.obj as DMObject;
+				if (o.writer !== null)
+					o.writer = (n: string, v: Value) => (vm as unknown as { setField(o: DMObject, n: string, v: Value): void }).setField(obj, n, v);
+				if (o.identity !== null) o.identity = () => vm.identityMatrix();
+			},
 		},
-	}],
+	],
 ]);
 
-const T_NULL = 0, T_UNDEF = 1, T_TRUE = 2, T_FALSE = 3, T_INT = 4, T_F64 = 5, T_STR = 6, T_OBJ = 7, T_TYPE = 8, T_PROC = 9, T_KEEP = 12, T_FN = 13; // 10 and 11 were the bytecode's, now gone
+const T_NULL = 0,
+	T_UNDEF = 1,
+	T_TRUE = 2,
+	T_FALSE = 3,
+	T_INT = 4,
+	T_F64 = 5,
+	T_STR = 6,
+	T_OBJ = 7,
+	T_TYPE = 8,
+	T_PROC = 9,
+	T_KEEP = 12,
+	T_FN = 13; // 10 and 11 were the bytecode's, now gone
 // Object kinds (head records); +16 = has a path.
-const K_PLAIN = 0, K_ARRAY = 1, K_MAP = 2, K_SET = 3, K_TYPED = 4, K_EMPTY = 5, K_TILE = 6, K_PATH = 16; // K_EMPTY (mem4c): the shared frozen EMPTY_ITEMS
+const K_PLAIN = 0,
+	K_ARRAY = 1,
+	K_MAP = 2,
+	K_SET = 3,
+	K_TYPED = 4,
+	K_EMPTY = 5,
+	K_TILE = 6,
+	K_PATH = 16; // K_EMPTY (mem4c): the shared frozen EMPTY_ITEMS
 /** At most this many tile templates; tiles that would need more are written in full. */
 const TILE_TEMPLATES_MAX = 20000;
 /** The per-tile values of a K_TILE record (in the body, as plain varints); a template has everything else. */
@@ -129,8 +193,8 @@ const SIDE_TABLES: SideTable[] = [
 	weakSetTable("dirSet", (vm) => vm.appearances.dirSet),
 	weakSetTable("dirFixed", (vm) => vm.appearances.dirFixed),
 	weakMapTable("clientSkin", (vm) => priv(vm.clients).skins as WeakMap<object, unknown>),
-	weakMapTable("statState", (vm) => priv(vm.clients).statState as WeakMap<object, unknown>),
-	weakMapTable("menus", (vm) => priv(vm.clients).menus as WeakMap<object, unknown>),
+	weakMapTable("statState", (vm) => priv(vm.clients.stat).statState as WeakMap<object, unknown>),
+	weakMapTable("menus", (vm) => priv(vm.clients.popupMenus).menus as WeakMap<object, unknown>),
 	weakMapTable("clientInput", (vm) => priv(vm.clients).input as WeakMap<object, unknown>),
 	weakMapTable("listSearch", () => listSearch as WeakMap<object, unknown>), // big lists' search index (last: v2 files number the tables)
 ];
@@ -189,7 +253,9 @@ class Reader {
 		return this.buf[this.n++];
 	}
 	uv(): number {
-		let x = 0, mul = 1, b: number;
+		let x = 0,
+			mul = 1,
+			b: number;
 		do {
 			b = this.buf[this.n++];
 			x += (b & 127) * mul;
@@ -278,7 +344,8 @@ export function setTailStarter(fn: (f: Frame) => void): void {
 	tailStarter = fn;
 }
 function startTail(f: Frame): void {
-	if (tailStarter === null) throw new Error(`${f.proc.path}: a sleeping frame waits to start tail ${String(f.locals[1])}, but no translated game code is installed`);
+	if (tailStarter === null)
+		throw new Error(`${f.proc.path}: a sleeping frame waits to start tail ${String(f.locals[1])}, but no translated game code is installed`);
 	tailStarter(f);
 }
 
@@ -328,7 +395,10 @@ function save(vm: VM, host: unknown, plainTiles: boolean): { bytes: Uint8Array; 
 	const blockerGroups = new Map<string, { n: number; example: string }>();
 	const block = (from: number, key: string, what: string) => {
 		const path = `${pathOf(from)}${key}`;
-		const pattern = `${what} at ${path.replace(/\[\d+\]/g, "[*]").replace(/\.get\([^)]*\)/g, ".get(*)").replace(/\.(key|item)\d+/g, ".$1*")}`;
+		const pattern = `${what} at ${path
+			.replace(/\[\d+\]/g, "[*]")
+			.replace(/\.get\([^)]*\)/g, ".get(*)")
+			.replace(/\.(key|item)\d+/g, ".$1*")}`;
 		const g = blockerGroups.get(pattern);
 		if (g) g.n++;
 		else blockerGroups.set(pattern, { n: 1, example: path });
@@ -441,7 +511,8 @@ function save(vm: VM, host: unknown, plainTiles: boolean): { bytes: Uint8Array; 
 		// (only to keep templates few: any atom would come back the same)
 		if (a.kind !== Kind.Turf || a.contents !== EMPTY_ITEMS || !a.type.path.startsWith("/turf/open/space")) return false;
 		const vals = a.vals;
-		if (vals !== null && (!Array.isArray(vals) || Object.getPrototypeOf(vals) !== Array.prototype || (vals as unknown) === EMPTY_ITEMS || ids.has(vals))) return false;
+		if (vals !== null && (!Array.isArray(vals) || Object.getPrototypeOf(vals) !== Array.prototype || (vals as unknown) === EMPTY_ITEMS || ids.has(vals)))
+			return false;
 		const rec = a as unknown as Record<string, unknown>;
 		for (const k of TILE_OWN) {
 			const c = rec[k];
@@ -782,14 +853,22 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 	const KEEP = Symbol("keep");
 	const val = (r: Reader): unknown => {
 		switch (r.u8()) {
-			case T_NULL: return null;
-			case T_UNDEF: return undefined;
-			case T_TRUE: return true;
-			case T_FALSE: return false;
-			case T_INT: return r.sv();
-			case T_F64: return r.d();
-			case T_STR: return strings[r.uv()];
-			case T_OBJ: return objs[r.uv()];
+			case T_NULL:
+				return null;
+			case T_UNDEF:
+				return undefined;
+			case T_TRUE:
+				return true;
+			case T_FALSE:
+				return false;
+			case T_INT:
+				return r.sv();
+			case T_F64:
+				return r.d();
+			case T_STR:
+				return strings[r.uv()];
+			case T_OBJ:
+				return objs[r.uv()];
 			case T_TYPE: {
 				const i = r.sv();
 				return i < 0 ? vm.appearances.type : tree.types[i];
@@ -798,9 +877,12 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 				const i = r.sv();
 				return i < 0 ? tree.globalInitProc : tree.procs[i];
 			}
-			case T_KEEP: return KEEP;
-			case T_FN: return true; // rebuilt by the class's fixup
-			default: throw new Error(`bad snapshot value tag at ${r.n - 1}`);
+			case T_KEEP:
+				return KEEP;
+			case T_FN:
+				return true; // rebuilt by the class's fixup
+			default:
+				throw new Error(`bad snapshot value tag at ${r.n - 1}`);
 		}
 	};
 	// Pass 2: fill them in. The body is read through local state (B, P) instead of a Reader, and each plain shape gets a
@@ -810,7 +892,8 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 	const uvB = (): number => {
 		let b = B[P++];
 		if (b < 128) return b;
-		let x = b & 127, mul = 128;
+		let x = b & 127,
+			mul = 128;
 		do {
 			b = B[P++];
 			x += (b & 127) * mul;
@@ -818,16 +901,22 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 		} while (b & 128);
 		return x;
 	};
-	const f64 = new Float64Array(1), f64b = new Uint8Array(f64.buffer);
+	const f64 = new Float64Array(1),
+		f64b = new Uint8Array(f64.buffer);
 	const f64Cache = new Map<number, number>();
 	const zz = (i: number): number => (i % 2 === 0 ? i / 2 : -(i + 1) / 2);
 	const valB = (): unknown => {
 		switch (B[P++]) {
-			case T_NULL: return null;
-			case T_UNDEF: return undefined;
-			case T_TRUE: return true;
-			case T_FALSE: return false;
-			case T_INT: return zz(uvB());
+			case T_NULL:
+				return null;
+			case T_UNDEF:
+				return undefined;
+			case T_TRUE:
+				return true;
+			case T_FALSE:
+				return false;
+			case T_INT:
+				return zz(uvB());
 			case T_F64: {
 				for (let i = 0; i < 8; i++) f64b[i] = B[P + i];
 				P += 8;
@@ -839,8 +928,10 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 				f64Cache.set(x, x);
 				return x;
 			}
-			case T_STR: return strings[uvB()];
-			case T_OBJ: return objs[uvB()];
+			case T_STR:
+				return strings[uvB()];
+			case T_OBJ:
+				return objs[uvB()];
 			case T_TYPE: {
 				const i = zz(uvB());
 				return i < 0 ? vm.appearances.type : tree.types[i];
@@ -849,9 +940,12 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 				const i = zz(uvB());
 				return i < 0 ? tree.globalInitProc : tree.procs[i];
 			}
-			case T_KEEP: return KEEP;
-			case T_FN: return true; // rebuilt by the class's fixup
-			default: throw new Error(`bad snapshot value tag at ${P - 1}`);
+			case T_KEEP:
+				return KEEP;
+			case T_FN:
+				return true; // rebuilt by the class's fixup
+			default:
+				throw new Error(`bad snapshot value tag at ${P - 1}`);
 		}
 	};
 	const fillers: (((t: object) => void) | undefined)[] = [];
@@ -863,7 +957,10 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 	// filler per key list setting them with constant-key stores, as for plain shapes.
 	type TileFill = (t: object, A: unknown[], V: unknown[] | null, x: number, y: number, z: number) => void;
 	const fillByShape = new Map<number, TileFill>();
-	const tileA: unknown[][] = [], tileV: (unknown[] | null)[] = [], tileFn: TileFill[] = [], tileKeys: string[][] = [];
+	const tileA: unknown[][] = [],
+		tileV: (unknown[] | null)[] = [],
+		tileFn: TileFill[] = [],
+		tileKeys: string[][] = [];
 	const tileChecked: boolean[] = [];
 	while (tilesPart.n < tilesPart.buf.length) {
 		const si = tilesPart.uv();
@@ -893,13 +990,17 @@ export function loadSnapshot(vm: VM, bytes: Uint8Array): { host: unknown; ms: nu
 		const o = objs[id];
 		switch (kinds[id]) {
 			case K_PLAIN: {
-				if (!merged[id]) { // (a KEEP value is only legal on merged objects, which take the generic path below)
+				if (!merged[id]) {
+					// (a KEEP value is only legal on merged objects, which take the generic path below)
 					const si = sizes[id];
 					(fillers[si] ?? fillerFor(si))(o as object);
 					if (extraKeys[si] === undefined) {
 						const keys = shapes[si][1];
 						const extra = (extraKeys[si] = Object.keys(o as object).filter((k) => !keys.includes(k)));
-						if (extra.length) throw new Error(`snapshot made by a different VM build: ${(o as object).constructor.name} now has ${extra.join(", ")}; rebuild the snapshot`);
+						if (extra.length)
+							throw new Error(
+								`snapshot made by a different VM build: ${(o as object).constructor.name} now has ${extra.join(", ")}; rebuild the snapshot`,
+							);
 					}
 					break;
 				}
@@ -1004,19 +1105,32 @@ export function* snapshotObjects(bytes: Uint8Array): Generator<{ id: number; cls
 	const val = (r: Reader): string => {
 		const t = r.u8();
 		switch (t) {
-			case T_NULL: return "null";
-			case T_UNDEF: return "undef";
-			case T_TRUE: return "true";
-			case T_FALSE: return "false";
-			case T_INT: return `i:${r.sv()}`;
-			case T_F64: return `f:${r.d()}`;
-			case T_STR: return `s:${meta.strings[r.uv()]}`;
-			case T_OBJ: return `o:#${r.uv()}`;
-			case T_TYPE: return `type:${r.sv()}`;
-			case T_PROC: return `proc:${r.sv()}`;
-			case T_KEEP: return "keep";
-			case T_FN: return "fn";
-			default: throw new Error(`bad tag ${t}`);
+			case T_NULL:
+				return "null";
+			case T_UNDEF:
+				return "undef";
+			case T_TRUE:
+				return "true";
+			case T_FALSE:
+				return "false";
+			case T_INT:
+				return `i:${r.sv()}`;
+			case T_F64:
+				return `f:${r.d()}`;
+			case T_STR:
+				return `s:${meta.strings[r.uv()]}`;
+			case T_OBJ:
+				return `o:#${r.uv()}`;
+			case T_TYPE:
+				return `type:${r.sv()}`;
+			case T_PROC:
+				return `proc:${r.sv()}`;
+			case T_KEEP:
+				return "keep";
+			case T_FN:
+				return "fn";
+			default:
+				throw new Error(`bad tag ${t}`);
 		}
 	};
 	const templates: { keys: string[]; vals: string[] }[] = [];
@@ -1040,7 +1154,8 @@ export function* snapshotObjects(bytes: Uint8Array): Generator<{ id: number; cls
 		if (kind === K_TYPED) b = head.uv();
 		const path = k & K_PATH ? meta.strings[head.uv()] : null;
 		const vals: string[] = [];
-		let cls: string, keys: string[] | null = null;
+		let cls: string,
+			keys: string[] | null = null;
 		if (kind === K_TYPED) {
 			cls = TYPED[a].name;
 			vals.push(Array.from(head.bytes(b)).join(","));

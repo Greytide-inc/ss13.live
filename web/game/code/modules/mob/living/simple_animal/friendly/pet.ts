@@ -15,7 +15,8 @@ rt.type(5049, "/mob/living/simple_animal/pet", "/mob/living/simple_animal", {
 
 // pet.dm:10
 rt.def("/mob/living/simple_animal/pet/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let _P: Value = null, i: Value = null;
+	let _P: Value = null;
+	let i: Value = null;
 	if (rt.istype(O, T("/obj/item/clothing/neck/petcollar")) && !this.pcollar) {
 		this.pcollar = (_P = O);
 		this.collar = `${this.icon_state}collar`;

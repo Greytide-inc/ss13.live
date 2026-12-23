@@ -5,7 +5,6 @@ const { T } = rt;
 
 
 rt.type(4990, "/mob/living/simple_animal/hostile/stickman", "/mob/living/simple_animal/hostile", {
-	changesummons: rt.typePath("/datum/action/boss/wizard_summon_minions"),
 	summoned_by_wizard: 0,
 	stat_attack: 1,
 	robust_searching: 1,

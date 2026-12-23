@@ -58,7 +58,9 @@ rt.def("/obj/item/weapon/teleportation_scroll/proc/Topic", function* Topic(f: Fr
 
 // scrolls.dm:53
 rt.def("/obj/item/weapon/teleportation_scroll/proc/teleportscroll", function* teleportscroll(f: Frame, user: Value) {
-	let A: Value = null, smoke: Value = null, _T: Value = null;
+	let A: Value = null;
+	let smoke: Value = null;
+	let _T: Value = null;
 	A = (yield* g.op(f, "Prompt", [1], [A, "BOOYEA", "Area to jump to", user, GLOB.teleportlocs]));
 	if (!this || !this || this.gc_destroyed || !user || !user.is_holding(this) || user.incapacitated() || !A || !this.uses) {
 		return f.dot;

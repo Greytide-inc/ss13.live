@@ -74,7 +74,10 @@ rt.def("/obj/structure/transit_tube/station/proc/MouseDrop_T", function* MouseDr
 
 // station.dm:61
 rt.def("/obj/structure/transit_tube/station/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let GM: Value = null, pod: Value = null, pod_0: Value = null, AM: Value = null;
+	let GM: Value = null;
+	let pod: Value = null;
+	let pod_0: Value = null;
+	let AM: Value = null;
 	let $e: any;
 	if (this.pod_moving) return f.dot;
 	if (user.pulling && user.a_intent == "grab" && rt.istype(user.pulling, T("/mob/living"))) {

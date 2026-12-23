@@ -32,7 +32,8 @@ rt.def("/obj/structure/destructible/clockwork/taunting_trail/proc/<init>", funct
 
 // taunting_trail.dm:19
 rt.def("/obj/structure/destructible/clockwork/taunting_trail/proc/Initialize", function* Initialize(f: Frame) {
-	let Tt: Value = null, TT: Value = null;
+	let Tt: Value = null;
+	let TT: Value = null;
 	f.dot = (yield* parent_proc());
 	this.timerid = (yield* addtimer((yield* new_(T("/datum/callback"), "some_magic_bullshit", P("/proc/qdel"), this)), 15, 8));
 	if ((Tt = rt.locateIn(f, T("/obj/structure/destructible/clockwork/taunting_trail"), this.loc)) && Tt != this) {

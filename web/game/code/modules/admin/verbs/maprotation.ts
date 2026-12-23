@@ -19,7 +19,10 @@ rt.def("/client/proc/forcerandomrotate", function* forcerandomrotate(f: Frame) {
 
 // maprotation.dm:15
 rt.def("/client/proc/adminchangemap", function* adminchangemap(f: Frame) {
-	let map: Value = null, VM: Value = null, mapname: Value = null, chosenmap: Value = null;
+	let map: Value = null;
+	let VM: Value = null;
+	let mapname: Value = null;
+	let chosenmap: Value = null;
 	let maprotatechoices: Value = list();
 	for (map of each(GLOB.config.maplist)) {
 		VM = rt.index(GLOB.config.maplist, map);

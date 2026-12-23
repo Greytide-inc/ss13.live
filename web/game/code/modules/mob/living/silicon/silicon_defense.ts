@@ -27,8 +27,8 @@ rt.def("/mob/living/silicon/proc/attack_alien", function* attack_alien(f: Frame,
 
 // silicon_defense.dm:27
 rt.def("/mob/living/silicon/proc/attack_animal", function* attack_animal(f: Frame, M: Value) {
-	let damage: Value = null, N: Value = null;
-	let $e: any;
+	let damage: Value = null;
+	let N: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!f.dot) return f.dot;
 	if (prob((damage = rand(M.melee_damage_lower, M.melee_damage_upper)))) {
@@ -113,7 +113,6 @@ rt.def("/mob/living/silicon/proc/electrocute_act", function* electrocute_act(f: 
 // silicon_defense.dm:88
 rt.def("/mob/living/silicon/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
 	let M: Value = null;
-	let $e: any;
 	if (severity === 1) {
 		yield* this.take_bodypart_damage(20);
 	} else if (severity === 2) {

@@ -152,8 +152,17 @@ rt.def("/obj/item/weapon/pipe_dispenser/proc/render_dir_img", function render_di
 
 // RPD.dm:183
 rt.def("/obj/item/weapon/pipe_dispenser/proc/show_menu", function* show_menu(f: Frame, user: Value) {
-	let preview: Value = null, category: Value = null, cat: Value = null, label: Value = null, I: Value = null, found: Value = null, color_name: Value = null, color: Value = null, selected: Value = null, datsytle: Value = null, popup: Value = null;
-	let $e: any;
+	let preview: Value = null;
+	let category: Value = null;
+	let cat: Value = null;
+	let label: Value = null;
+	let I: Value = null;
+	let found: Value = null;
+	let color_name: Value = null;
+	let color: Value = null;
+	let selected: Value = null;
+	let datsytle: Value = null;
+	let popup: Value = null;
 	if (!user || !this) {
 		return 0;
 	}
@@ -401,7 +410,8 @@ rt.def("/obj/item/weapon/pipe_dispenser/proc/Topic", function* Topic(f: Frame, h
 
 // RPD.dm:521
 rt.def("/obj/item/weapon/pipe_dispenser/proc/pre_attackby", function* pre_attackby(f: Frame, A: Value, user: Value) {
-	let _P: Value = null, C: Value = null;
+	let _P: Value = null;
+	let C: Value = null;
 	if (!user.IsAdvancedToolUser() || rt.istype(A, T("/turf/open/space/transit"))) {
 		return (yield* parent_proc());
 	}

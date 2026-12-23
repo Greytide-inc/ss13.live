@@ -42,7 +42,9 @@ rt.def("/obj/item/weapon/implant/abductor/proc/process", function process(f: Fra
 
 // implant_abductor.dm:26
 rt.def("/obj/item/weapon/implant/abductor/proc/implant", function* implant(f: Frame, target: Value, user: Value) {
-	let console: Value = null, H: Value = null, S: Value = null;
+	let console: Value = null;
+	let H: Value = null;
+	let S: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	if (rt.istype(target, T("/mob/living/carbon/human"))) {
 		if ((H = target).dna.species.id == "abductor") {
@@ -57,7 +59,8 @@ rt.def("/obj/item/weapon/implant/abductor/proc/implant", function* implant(f: Fr
 
 // implant_abductor.dm:42
 rt.def("/obj/item/weapon/implant/abductor/proc/get_team_console", function get_team_console(f: Frame, team: Value) {
-	let console: Value = null, c: Value = null;
+	let console: Value = null;
+	let c: Value = null;
 	for (c of each(GLOB.machines, T("/obj/machinery/abductor/console"))) {
 		if (c.team == team) {
 			console = c;

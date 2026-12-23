@@ -57,7 +57,8 @@ rt.def("/datum/surgery_step/extract_implant/proc/preop", function preop(f: Frame
 
 // implant_removal.dm:27
 rt.def("/datum/surgery_step/extract_implant/proc/success", function* success(f: Frame, user: Value, target: Value, target_zone: Value, tool: Value, surgery: Value) {
-	let _case: Value = null, ic: Value = null;
+	let _case: Value = null;
+	let ic: Value = null;
 	let $e: any;
 	if (this.I) {
 		user.visible_message(`${user} successfully removes ${this.I} from ${target}'s ${target_zone}!`, `<span class='notice'>You successfully remove ${this.I} from ${target}'s ${target_zone}.</span>`);

@@ -46,7 +46,10 @@ rt.def("/obj/item/weapon/survivalcapsule/proc/examine", function* examine(f: Fra
 
 // survival_pod.dm:41
 rt.def("/obj/item/weapon/survivalcapsule/proc/attack_self", function* attack_self(f: Frame) {
-	let status: Value = null, width: Value = null, height: Value = null, _T: Value = null;
+	let status: Value = null;
+	let width: Value = null;
+	let height: Value = null;
+	let _T: Value = null;
 	yield* this.get_template();
 	if (this.used) return f.dot;
 	this.loc.visible_message(fmt("<span class='warning'>＄！ begins to shake. Stand back!</span>", [this]));
@@ -219,7 +222,10 @@ rt.def("/obj/machinery/smartfridge/survival_pod/proc/accept_check", function acc
 
 // survival_pod.dm:214
 rt.def("/obj/machinery/smartfridge/survival_pod/proc/Initialize", function* Initialize(f: Frame, mapload: Value, empty: Value) {
-	let i: Value = null, W: Value = null, D: Value = null, G: Value = null;
+	let i: Value = null;
+	let W: Value = null;
+	let D: Value = null;
+	let G: Value = null;
 	let $e: any;
 	f.dot = (yield* parent_proc());
 	if (empty) {
@@ -240,7 +246,6 @@ rt.def("/obj/machinery/smartfridge/survival_pod/proc/Initialize", function* Init
 }, true);
 
 rt.type(12958, "/obj/structure/fans", "/obj/structure", {
-	arbitraryatmosblockingvar: 1,
 	buildstacktype: rt.typePath("/obj/item/stack/sheet/metal"),
 	buildstackamount: 5,
 	anchored: 1,

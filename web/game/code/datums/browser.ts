@@ -15,8 +15,6 @@ rt.type(388, "/datum/browser", "/datum", {
 	stylesheets: null,
 	scripts: null,
 	title_image: null,
-	head_elements: null,
-	body_elements: null,
 	head_content: "",
 	content: "",
 });
@@ -84,7 +82,6 @@ rt.def("/datum/browser/proc/set_content", function set_content(f: Frame, nconten
 // browser.dm:57
 rt.def("/datum/browser/proc/get_header", function get_header(f: Frame) {
 	let file: Value = null;
-	let $1: any, $e: any;
 	for (file of each(this.stylesheets)) {
 		this.head_content += `<link rel='stylesheet' type='text/css' href='${file}'>`;
 	}
@@ -95,13 +92,7 @@ rt.def("/datum/browser/proc/get_header", function get_header(f: Frame) {
 	if (this.title_image) {
 		title_attributes = `class='uiTitle icon' style='background-image: url(${this.title_image});'`;
 	}
-	let $0: any = this.head_content;
-	if (this.title) {
-		$1 = `<div class='uiTitleWrapper'><div ${title_attributes}><tt>${this.title}</tt></div></div>`;
-	} else {
-		$1 = "";
-	}
-	return fmt("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n<html>\n\t<meta http-equiv=\"Content-Type\" content=\"text/html; charset=ISO-8859-1\">\n\t<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n\t<head>\n\t\t＀\n\t</head>\n\t<body scroll=auto>\n\t\t<div class='uiWrapper'>\n\t\t\t＀\n\t\t\t<div class='uiContent'>\n\t", [$0, $1]);
+	return fmt("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n<html>\n\t<meta http-equiv=\"Content-Type\" content=\"text/html; charset=ISO-8859-1\">\n\t<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n\t<head>\n\t\t＀\n\t</head>\n\t<body scroll=auto>\n\t\t<div class='uiWrapper'>\n\t\t\t＀\n\t\t\t<div class='uiContent'>\n\t", [this.head_content, this.title ? `<div class='uiTitleWrapper'><div ${title_attributes}><tt>${this.title}</tt></div></div>` : ""]);
 });
 
 // browser.dm:81
@@ -173,27 +164,15 @@ rt.type(389, "/datum/browser/alert", "/datum/browser", {
 
 // browser.dm:130
 rt.def("/datum/browser/alert/proc/New", function New(f: Frame, User: Value, Message: Value, Title: Value, Button1: Value, Button2: Value, Button3: Value, StealFocus: Value, Timeout: Value) {
-	let $1: any;
 	Button1 ??= "Ok";
 	StealFocus ??= 1;
 	Timeout ??= 6000;
 	if (!User) {
 		return f.dot;
 	}
-	let $0: any = Message;
+	let output: Value = fmt("<center><b>＀</b></center><br />\n\t\t<div style=\"text-align:center\">\n\t\t<a style=\"font-size:large;float:＀\" href=\"?src=＃;button=1\">＀</a>", [Message, Button2 ? "left" : "right", this, Button1]);
 	if (Button2) {
-		$1 = "left";
-	} else {
-		$1 = "right";
-	}
-	let output: Value = fmt("<center><b>＀</b></center><br />\n\t\t<div style=\"text-align:center\">\n\t\t<a style=\"font-size:large;float:＀\" href=\"?src=＃;button=1\">＀</a>", [$0, $1, this, Button1]);
-	if (Button2) {
-		if (Button3) {
-			$0 = "";
-		} else {
-			$0 = "float:right";
-		}
-		output += fmt("<a style=\"font-size:large;＀\" href=\"?src=＃;button=2\">＀</a>", [$0, this, Button2]);
+		output += fmt("<a style=\"font-size:large;＀\" href=\"?src=＃;button=2\">＀</a>", [Button3 ? "" : "float:right", this, Button2]);
 	}
 	if (Button3) {
 		output += fmt("<a style=\"font-size:large;float:right\" href=\"?src=＃;button=3\">＀</a>", [this, Button3]);
@@ -211,7 +190,8 @@ rt.def("/datum/browser/alert/proc/New", function New(f: Frame, User: Value, Mess
 
 // browser.dm:157
 rt.def("/datum/browser/alert/proc/open", function* open(f: Frame) {
-	let focusedwindow: Value = null, i: Value = null;
+	let focusedwindow: Value = null;
+	let i: Value = null;
 	let $e: any;
 	this.opentime = rt.worldTime(f);
 	if (this.stealfocus) {
@@ -291,7 +271,8 @@ rt.def("/proc/tgalert", function* tgalert(f: Frame, User: Value, Message: Value,
 
 // browser.dm:207
 rt.def("/proc/askuser", function* askuser(f: Frame, User: Value, Message: Value, Title: Value, Button1: Value, Button2: Value, Button3: Value, StealFocus: Value, Timeout: Value) {
-	let C: Value = null, A: Value = null;
+	let C: Value = null;
+	let A: Value = null;
 	Button1 ??= "Ok";
 	StealFocus ??= 1;
 	Timeout ??= 6000;
@@ -323,7 +304,8 @@ rt.def("/proc/onclose", function onclose(f: Frame, user: Value, windowid: Value,
 
 // browser.dm:272
 rt.def("/client/verb/windowclose", function* windowclose(f: Frame, atomref: Value) {
-	let hsrc: Value = null, href: Value = null;
+	let hsrc: Value = null;
+	let href: Value = null;
 	if (atomref != "null") {
 		hsrc = rt.locateIn(f, atomref, rt.world());
 		href = "close=1";

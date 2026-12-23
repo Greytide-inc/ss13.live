@@ -110,7 +110,9 @@ rt.def("/mob/living/carbon/alien/proc/getTrail", function getTrail(f: Frame) {
 
 // alien.dm:113
 rt.def("/mob/living/carbon/alien/proc/AddInfectionImages", function AddInfectionImages(f: Frame) {
-	let C: Value = null, A: Value = null, I: Value = null;
+	let C: Value = null;
+	let A: Value = null;
+	let I: Value = null;
 	if (this.client) {
 		for (C of each(GLOB.mob_list, T("/mob/living"))) {
 			if (rt.bitAnd(C.status_flags, XENO_HOST)) {

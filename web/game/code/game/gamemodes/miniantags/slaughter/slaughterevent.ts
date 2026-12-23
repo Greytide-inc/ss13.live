@@ -11,8 +11,10 @@ rt.type(277, "/datum/round_event/ghost_role/slaughter", "/datum/round_event/ghos
 
 // slaughterevent.dm:16
 rt.def("/datum/round_event/ghost_role/slaughter/proc/spawn_role", function* spawn_role(f: Frame) {
-	let candidates: Value = null, player_mind: Value = null, L: Value = null, S: Value = null;
-	let $e: any;
+	let candidates: Value = null;
+	let player_mind: Value = null;
+	let L: Value = null;
+	let S: Value = null;
 	if (!rt.len(f, (candidates = (yield* this.get_candidates("alien", null, "xenomorph"))))) {
 		return NOT_ENOUGH_PLAYERS;
 	}

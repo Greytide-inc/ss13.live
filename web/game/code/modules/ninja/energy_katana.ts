@@ -27,15 +27,8 @@ rt.def("/obj/item/weapon/dash/proc/charge", function charge(f: Frame) {
 
 // energy_katana.dm:21
 rt.def("/obj/item/weapon/dash/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $1: any;
 	this.dash_toggled = (!this.dash_toggled ? 1 : 0);
-	let $0: any = user;
-	if (this.dash_toggled) {
-		$1 = "enable";
-	} else {
-		$1 = "disable";
-	}
-	to_chat($0, `<span class='notice'>You ${$1} the dash function on ${this}.</span>`);
+	to_chat(user, `<span class='notice'>You ${this.dash_toggled ? "enable" : "disable"} the dash function on ${this}.</span>`);
 	return f.dot;
 });
 
@@ -48,7 +41,8 @@ rt.def("/obj/item/weapon/dash/proc/afterattack", function* afterattack(f: Frame,
 
 // energy_katana.dm:30
 rt.def("/obj/item/weapon/dash/proc/dash", function* dash(f: Frame, user: Value, target: Value) {
-	let turf: Value = null, A: Value = null;
+	let turf: Value = null;
+	let A: Value = null;
 	if (!this.current_charges) {
 		return f.dot;
 	}
@@ -117,7 +111,8 @@ rt.def("/obj/item/weapon/dash/energy_katana/proc/afterattack", function* afterat
 
 // energy_katana.dm:92
 rt.def("/obj/item/weapon/dash/energy_katana/proc/throw_impact", function* throw_impact(f: Frame, hit_atom: Value) {
-	let H: Value = null, SN: Value = null;
+	let H: Value = null;
+	let SN: Value = null;
 	if (rt.istype(hit_atom, T("/mob/living/carbon/human"))) {
 		if (rt.istype((H = hit_atom).wear_suit, T("/obj/item/clothing/suit/space/space_ninja"))) {
 			if ((SN = H.wear_suit).energyKatana == this) {

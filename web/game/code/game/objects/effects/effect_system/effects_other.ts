@@ -83,7 +83,8 @@ rt.type(1518, "/datum/effect_system/trail_follow/ion", "/datum/effect_system/tra
 
 // effects_other.dm:66
 rt.def("/datum/effect_system/trail_follow/ion/proc/start", function* start(f: Frame) {
-	let _T: Value = null, I: Value = null;
+	let _T: Value = null;
+	let I: Value = null;
 	if (!this.on) {
 		this.on = 1;
 		this.processing = 1;
@@ -169,7 +170,8 @@ rt.def("/datum/effect_system/reagents_explosion/proc/set_up", function set_up(f:
 
 // effects_other.dm:124
 rt.def("/datum/effect_system/reagents_explosion/proc/start", function* start(f: Frame) {
-	let s: Value = null, L: Value = null;
+	let s: Value = null;
+	let L: Value = null;
 	if (this.explosion_message) {
 		this.location.visible_message("<span class='danger'>The solution violently explodes!</span>", "<span class='italics'>You hear an explosion!</span>");
 	}

@@ -6,7 +6,6 @@ const { T, fmt } = rt;
 
 rt.type(7309, "/obj/item/weapon/mop", "/obj/item/weapon", {
 	mopping: 0,
-	mopcount: 0,
 	mopcap: 5,
 	mopspeed: 30,
 	throw_speed: 3,
@@ -32,7 +31,8 @@ rt.def("/obj/item/weapon/mop/proc/New", function* New(f: Frame) {
 
 // mop.dm:25
 rt.def("/obj/item/weapon/mop/proc/clean", function* clean(f: Frame, A: Value) {
-	let O: Value = null, C: Value = null;
+	let O: Value = null;
+	let C: Value = null;
 	if (this.reagents.has_reagent("water", 1) || this.reagents.has_reagent("holywater", 1) || this.reagents.has_reagent("vodka", 1) || this.reagents.has_reagent("cleaner", 1)) {
 		A.clean_blood();
 		for (O of each(A, T("/obj/effect"))) {
@@ -114,7 +114,6 @@ rt.def("/obj/item/weapon/mop/advanced/proc/New", function* New(f: Frame) {
 
 // mop.dm:94
 rt.def("/obj/item/weapon/mop/advanced/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $1: any;
 	this.refill_enabled = (!this.refill_enabled ? 1 : 0);
 	if (this.refill_enabled) {
 		if (!this.isprocessing) {
@@ -125,13 +124,7 @@ rt.def("/obj/item/weapon/mop/advanced/proc/attack_self", function attack_self(f:
 		this.isprocessing = 0;
 		GLOB.SSobj.processing -= this;
 	}
-	let $0: any = user;
-	if (this.refill_enabled) {
-		$1 = "ON";
-	} else {
-		$1 = "OFF";
-	}
-	to_chat($0, `<span class='notice'>You set the condenser switch to the '${$1}' position.</span>`);
+	to_chat(user, `<span class='notice'>You set the condenser switch to the '${this.refill_enabled ? "ON" : "OFF"}' position.</span>`);
 	playsound(user, rt.rsc("sound/machines/click.ogg"), 30, 1);
 	return f.dot;
 });
@@ -145,15 +138,8 @@ rt.def("/obj/item/weapon/mop/advanced/proc/process", function* process(f: Frame)
 
 // mop.dm:108
 rt.def("/obj/item/weapon/mop/advanced/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any;
 	parent_proc();
-	let $0: any = user;
-	if (this.refill_enabled) {
-		$1 = "ON";
-	} else {
-		$1 = "OFF";
-	}
-	to_chat($0, `<span class='notice'>The condenser switch is set to <b>${$1}</b>.</span>`);
+	to_chat(user, `<span class='notice'>The condenser switch is set to <b>${this.refill_enabled ? "ON" : "OFF"}</b>.</span>`);
 	return f.dot;
 }, false);
 

@@ -26,7 +26,9 @@ rt.def("/obj/structure/closet/crate/large/proc/attack_hand", function* attack_ha
 
 // large.dm:17
 rt.def("/obj/structure/closet/crate/large/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, i: Value = null, AM: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
+	let AM: Value = null;
 	let $e: any;
 	if (rt.istype(W, T("/obj/item/weapon/crowbar"))) {
 		_T = rt.getStep(f, this, 0);

@@ -58,7 +58,8 @@ rt.def("/obj/item/device/radio/intercom/proc/examine", function examine(f: Frame
 
 // intercom.dm:36
 rt.def("/obj/item/device/radio/intercom/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let S: Value = null, W: Value = null;
+	let S: Value = null;
+	let W: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		S = I;
 		if (this.unfastened) {

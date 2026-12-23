@@ -7,7 +7,6 @@ const { T } = rt;
 rt.type(10720, "/obj/machinery/telecomms/allinone", "/obj/machinery/telecomms", {
 	intercept: 0,
 	anchored: 1,
-	machinetype: 6,
 	name: "telecommunications mainframe",
 	icon_state: "comm_server",
 	desc: "A compact machine used for portable subspace telecommuniations processing.",

@@ -56,8 +56,7 @@ rt.def("/obj/structure/windoor_assembly/proc/Move", function* Move(f: Frame) {
 
 // windoor_assembly.dm:54
 rt.def("/obj/structure/windoor_assembly/proc/update_icon", function update_icon(f: Frame) {
-	let $0: any = this.facing;
-	this.icon_state = `${$0}_${this.secure ? "secure_" : ""}windoor_assembly${this.state}`;
+	this.icon_state = `${this.facing}_${this.secure ? "secure_" : ""}windoor_assembly${this.state}`;
 	return f.dot;
 });
 
@@ -108,8 +107,15 @@ rt.def("/obj/structure/windoor_assembly/proc/CheckExit", function CheckExit(f: F
 
 // windoor_assembly.dm:90
 rt.def("/obj/structure/windoor_assembly/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let WT: Value = null, RG: Value = null, R: Value = null, WD: Value = null, _P: Value = null, CC: Value = null, ae: Value = null, t: Value = null, windoor: Value = null;
-	let $e: any;
+	let WT: Value = null;
+	let RG: Value = null;
+	let R: Value = null;
+	let WD: Value = null;
+	let _P: Value = null;
+	let CC: Value = null;
+	let ae: Value = null;
+	let t: Value = null;
+	let windoor: Value = null;
 	yield* this.add_fingerprint(user);
 	if (this.state === "01") {
 		if (rt.istype(W, T("/obj/item/weapon/weldingtool")) && !this.anchored) {

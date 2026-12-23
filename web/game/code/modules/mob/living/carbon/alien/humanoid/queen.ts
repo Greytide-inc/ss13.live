@@ -165,7 +165,8 @@ rt.type(10120, "/obj/item/queenpromote", "/obj/item", {
 
 // queen.dm:130
 rt.def("/obj/item/queenpromote/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let A: Value = null, new_prae: Value = null;
+	let A: Value = null;
+	let new_prae: Value = null;
 	if (!rt.istype(M, T("/mob/living/carbon/alien/humanoid")) || rt.istype(M, T("/mob/living/carbon/alien/humanoid/royal"))) {
 		to_chat(user, "<span class='noticealien'>You may only use this with your adult, non-royal children!</span>");
 		return f.dot;

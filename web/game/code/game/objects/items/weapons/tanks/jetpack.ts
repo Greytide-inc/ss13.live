@@ -55,7 +55,8 @@ rt.def("/obj/item/weapon/tank/jetpack/proc/ui_action_click", function* ui_action
 
 // jetpack.dm:36
 rt.def("/obj/item/weapon/tank/jetpack/proc/cycle", function* cycle(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (user.incapacitated()) {
 		return f.dot;
 	}
@@ -91,7 +92,8 @@ rt.def("/obj/item/weapon/tank/jetpack/proc/turn_off", function turn_off(f: Frame
 
 // jetpack.dm:62
 rt.def("/obj/item/weapon/tank/jetpack/proc/allow_thrust", function* allow_thrust(f: Frame, num: Value, user: Value) {
-	let removed: Value = null, _T: Value = null;
+	let removed: Value = null;
+	let _T: Value = null;
 	if (!this.on) {
 		return f.dot;
 	}
@@ -217,7 +219,8 @@ rt.def("/mob/living/carbon/proc/get_jetpack", function get_jetpack(f: Frame) {
 
 // jetpack.dm:205
 rt.def("/mob/living/carbon/human/proc/get_jetpack", function get_jetpack(f: Frame) {
-	let J: Value = null, C: Value = null;
+	let J: Value = null;
+	let C: Value = null;
 	if (!rt.istype((J = parent_proc()), T("/obj/item/weapon/tank/jetpack")) && rt.istype(this.wear_suit, T("/obj/item/clothing/suit/space/hardsuit"))) {
 		J = (C = this.wear_suit).jetpack;
 	}

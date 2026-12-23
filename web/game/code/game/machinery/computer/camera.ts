@@ -5,7 +5,6 @@ const { T, P, g } = rt;
 
 
 rt.type(10355, "/obj/machinery/computer/security", "/obj/machinery/computer", {
-	last_pic: 1,
 	network: null,
 	mapping: 0,
 	watchers: null,
@@ -28,7 +27,8 @@ rt.def("/obj/machinery/computer/security/proc/<init>", function _init_(f: Frame)
 
 // camera.dm:15
 rt.def("/obj/machinery/computer/security/proc/check_eye", function* check_eye(f: Frame, user: Value) {
-	let C: Value = null, viewing: Value = null;
+	let C: Value = null;
+	let viewing: Value = null;
 	if (rt.bitAnd(this.stat, 3) || user.incapacitated() || user.eye_blind) {
 		yield* user.unset_machine();
 		return f.dot;
@@ -78,7 +78,8 @@ rt.def("/obj/machinery/computer/security/proc/Destroy", function* Destroy(f: Fra
 
 // camera.dm:50
 rt.def("/obj/machinery/computer/security/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let Num: Value = null, CAM: Value = null;
+	let Num: Value = null;
+	let CAM: Value = null;
 	if (this.stat) {
 		return f.dot;
 	}
@@ -118,7 +119,9 @@ rt.def("/obj/machinery/computer/security/proc/attack_hand", function* attack_han
 
 // camera.dm:77
 rt.def("/obj/machinery/computer/security/proc/use_camera_console", function* use_camera_console(f: Frame, user: Value) {
-	let camera_fail: Value = null, viewing: Value = null, A: Value = null;
+	let camera_fail: Value = null;
+	let viewing: Value = null;
+	let A: Value = null;
 	let camera_list: Value = this.get_available_cameras();
 	let t: Value = (yield* g.op(f, "Prompt", [1], [null, null, "Which camera should you change to?", user, camera_list]));
 	if (user.machine != this) {
@@ -172,8 +175,10 @@ rt.def("/obj/machinery/computer/security/proc/use_camera_console", function* use
 
 // camera.dm:125
 rt.def("/obj/machinery/computer/security/proc/get_available_cameras", function get_available_cameras(f: Frame) {
-	let C: Value = null, D: Value = null, C_2: Value = null, tempnetwork: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let D: Value = null;
+	let C_2: Value = null;
+	let tempnetwork: Value = null;
 	let L: Value = list();
 	for (C of each(GLOB.cameranet.cameras, T("/obj/machinery/camera"))) {
 		if ((this.z > ZLEVEL_SPACEMAX || C.z > ZLEVEL_SPACEMAX) && C.z != this.z) {

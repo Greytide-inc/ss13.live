@@ -6,8 +6,9 @@ const { T } = rt;
 
 // tracking.dm:3
 rt.def("/mob/living/silicon/ai/proc/get_camera_list", function get_camera_list(f: Frame) {
-	let C: Value = null, C_2: Value = null, tempnetwork: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let C_2: Value = null;
+	let tempnetwork: Value = null;
 	this.track.cameras.Cut();
 	if (this.stat == 2) {
 		return f.dot;
@@ -62,7 +63,10 @@ rt.def("/datum/trackable/proc/<init>", function _init_(f: Frame) {
 
 // tracking.dm:43
 rt.def("/mob/living/silicon/ai/proc/trackable_mobs", function* trackable_mobs(f: Frame) {
-	let M: Value = null, human: Value = null, name: Value = null, targets: Value = null;
+	let M: Value = null;
+	let human: Value = null;
+	let name: Value = null;
+	let targets: Value = null;
 	this.track.names.Cut();
 	this.track.namecounts.Cut();
 	this.track.humans.Cut();
@@ -202,7 +206,9 @@ rt.def("/mob/living/silicon/ai/proc/attack_ai", function* attack_ai(f: Frame, us
 
 // tracking.dm:162
 rt.def("/proc/camera_sort", function camera_sort(f: Frame, L: Value) {
-	let a: Value = null, b: Value = null, j: Value = null;
+	let a: Value = null;
+	let b: Value = null;
+	let j: Value = null;
 	let $e: any;
 	let i: Value = rt.len(f, L);
 	while (i > 0) {

@@ -65,7 +65,10 @@ rt.def("/datum/mapGenerator/ca/proc/initialize", function initialize(f: Frame) {
 
 // cellular.dm:45
 rt.def("/datum/mapGenerator/ca/proc/generate", function* generate(f: Frame) {
-	let i: Value = null, j: Value = null, j_1: Value = null, _T: Value = null;
+	let i: Value = null;
+	let j: Value = null;
+	let j_1: Value = null;
+	let _T: Value = null;
 	this.initialize();
 	let generation: Value = 0;
 	while (generation < this.iterations) {
@@ -102,7 +105,9 @@ rt.def("/datum/mapGenerator/ca/proc/generate", function* generate(f: Frame) {
 
 // cellular.dm:62
 rt.def("/datum/mapGenerator/ca/proc/apply_rule", function apply_rule(f: Frame, i: Value, j: Value) {
-	let dy: Value = null, n_x: Value = null, n_y: Value = null;
+	let dy: Value = null;
+	let n_x: Value = null;
+	let n_y: Value = null;
 	let value: Value = 0;
 	let dx: Value = -1;
 	while (dx <= 1) {

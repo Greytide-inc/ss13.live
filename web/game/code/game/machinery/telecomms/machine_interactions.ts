@@ -34,8 +34,9 @@ rt.def("/obj/machinery/telecomms/proc/attack_ai", function* attack_ai(f: Frame, 
 
 // machine_interactions.dm:41
 rt.def("/obj/machinery/telecomms/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let i: Value = null, _T: Value = null, x: Value = null;
-	let $e: any;
+	let i: Value = null;
+	let _T: Value = null;
+	let x: Value = null;
 	if (!rt.istype(user, T("/mob/living/silicon"))) {
 		if (!rt.istype(user.get_active_held_item(), T("/obj/item/device/multitool"))) {
 			return f.dot;
@@ -48,8 +49,7 @@ rt.def("/obj/machinery/telecomms/proc/attack_hand", function* attack_hand(f: Fra
 	yield* user.set_machine(this);
 	let dat: Value = `<font face = "Courier"><HEAD><TITLE>${this.name}</TITLE></HEAD><center><H3>${this.name} Access</H3></center>`;
 	dat += `<br>${this.temp}<br>`;
-	let $0: any = this;
-	dat += fmt("<br>Power Status: <a href='?src=＃;input=toggle'>＀</a>", [$0, this.toggled ? "On" : "Off"]);
+	dat += fmt("<br>Power Status: <a href='?src=＃;input=toggle'>＀</a>", [this, this.toggled ? "On" : "Off"]);
 	if (this.on && this.toggled) {
 		if (this.id != "" && this.id) {
 			dat += fmt("<br>Identification String: <a href='?src=＃;input=id'>＀</a>", [this, this.id]);
@@ -105,7 +105,8 @@ rt.def("/obj/machinery/telecomms/proc/attack_hand", function* attack_hand(f: Fra
 
 // machine_interactions.dm:128
 rt.def("/obj/machinery/telecomms/proc/get_multitool", function get_multitool(f: Frame, user: Value) {
-	let _P: Value = null, U: Value = null;
+	let _P: Value = null;
+	let U: Value = null;
 	if (!rt.istype(user, T("/mob/living/silicon")) && rt.istype(user.get_active_held_item(), T("/obj/item/device/multitool"))) {
 		_P = user.get_active_held_item();
 	} else if (rt.istype(user, T("/mob/living/silicon/ai"))) {
@@ -126,8 +127,7 @@ rt.def("/obj/machinery/telecomms/proc/Options_Menu", function Options_Menu(f: Fr
 // machine_interactions.dm:152
 rt.def("/obj/machinery/telecomms/relay/proc/Options_Menu", function Options_Menu(f: Frame) {
 	let dat: Value = "";
-	let $0: any = this;
-	dat += fmt("<br>Broadcasting: <A href='?src=＃;broadcast=1'>＀</a>", [$0, this.broadcasting ? "YES" : "NO"]);
+	dat += fmt("<br>Broadcasting: <A href='?src=＃;broadcast=1'>＀</a>", [this, this.broadcasting ? "YES" : "NO"]);
 	return (dat += fmt("<br>Receiving:    <A href='?src=＃;receive=1'>＀</a>", [this, this.receiving ? "YES" : "NO"]));
 });
 
@@ -152,21 +152,13 @@ rt.type(10714, "/obj/machinery/telecomms/bus", "/obj/machinery/telecomms", {
 	density: 1,
 	use_power: 1,
 	idle_power_usage: 50,
-	machinetype: 2,
 	netspeed: 40,
 });
 
 // machine_interactions.dm:169
 rt.def("/obj/machinery/telecomms/bus/proc/Options_Menu", function Options_Menu(f: Frame) {
 	let dat: Value = null;
-	let $1: any;
-	let $0: any = this;
-	if (this.change_frequency) {
-		$1 = `YES (${this.change_frequency})`;
-	} else {
-		$1 = "NO";
-	}
-	return (dat = fmt("<br>Change Signal Frequency: <A href='?src=＃;change_freq=1'>＀</a>", [$0, $1]));
+	return (dat = fmt("<br>Change Signal Frequency: <A href='?src=＃;change_freq=1'>＀</a>", [this, this.change_frequency ? `YES (${this.change_frequency})` : "NO"]));
 });
 
 // machine_interactions.dm:174
@@ -191,8 +183,12 @@ rt.def("/obj/machinery/telecomms/bus/proc/Options_Topic", function* Options_Topi
 
 // machine_interactions.dm:190
 rt.def("/obj/machinery/telecomms/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let newid: Value = null, newnet: Value = null, _T: Value = null, newfreq: Value = null, x: Value = null, _T_1: Value = null;
-	let $e: any;
+	let newid: Value = null;
+	let newnet: Value = null;
+	let _T: Value = null;
+	let newfreq: Value = null;
+	let x: Value = null;
+	let _T_1: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

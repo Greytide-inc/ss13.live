@@ -20,7 +20,6 @@ rt.type(10707, "/obj/machinery/telecomms", "/obj/machinery", {
 	id: "NULL",
 	network: "NULL",
 	freq_listening: null,
-	machinetype: 0,
 	toggled: 1,
 	on: 1,
 	long_range_link: 0,
@@ -43,7 +42,9 @@ rt.def("/obj/machinery/telecomms/proc/<init>", function _init_(f: Frame) {
 
 // telecomunications.dm:40
 rt.def("/obj/machinery/telecomms/proc/relay_information", function* relay_information(f: Frame, signal: Value, filter: Value, copysig: Value, amount: Value) {
-	let netlag: Value = null, machine: Value = null, copy: Value = null;
+	let netlag: Value = null;
+	let machine: Value = null;
+	let copy: Value = null;
 	amount ??= 20;
 	if (!this.on) {
 		return f.dot;

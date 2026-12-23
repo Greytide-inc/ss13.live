@@ -6,7 +6,8 @@ import type { Frame, Value } from "#runtime";
 
 // life.dm:4
 rt.def("/mob/living/carbon/alien/humanoid/proc/adjust_body_temperature", function adjust_body_temperature(f: Frame, current: Value, loc_temp: Value, boost: Value) {
-	let increments: Value = null, temp_change: Value = null;
+	let increments: Value = null;
+	let temp_change: Value = null;
 	let temperature: Value = current;
 	let difference: Value = rt.op(f, "Abs", [], [current - loc_temp]);
 	if (difference > 50) {

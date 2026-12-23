@@ -2,8 +2,40 @@
 // a generator proc called from one runs on a temporary thread), the per-call-site method caches (methodSite) and
 // try/catch. Split out of runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, genFramePool, MOVE_HOOKS, GenRequest, DMList, DMObject, live, ArgsType, asDMError, DMRuntimeError, type Value, DMProc, DMType, Thread } from "../vm/index.js";
-import { vm, plainFrames, plain, gens, nParams, natives, openTries, fullStack, enterHook, newPlainProc, setNewPlainProc, type PlainFn, type GenFn, type Gen, type GenLike } from "./runtime-state.js";
+import {
+	EndProc,
+	Frame,
+	genFramePool,
+	MOVE_HOOKS,
+	GenRequest,
+	DMList,
+	DMObject,
+	live,
+	ArgsType,
+	asDMError,
+	DMRuntimeError,
+	type Value,
+	DMProc,
+	DMType,
+	Thread,
+} from "../vm/index.js";
+import {
+	vm,
+	plainFrames,
+	plain,
+	gens,
+	nParams,
+	natives,
+	openTries,
+	fullStack,
+	enterHook,
+	newPlainProc,
+	setNewPlainProc,
+	type PlainFn,
+	type GenFn,
+	type Gen,
+	type GenLike,
+} from "./runtime-state.js";
 import { invoke, EntryCall } from "./runtime.js";
 import { g, gCallSrc, gCallName } from "./runtime-gen.js";
 import { checkSrc } from "./runtime-ops.js";
@@ -11,7 +43,13 @@ import { checkSrc } from "./runtime-ops.js";
 // ---- calls ------------------------------------------------------------------------------------------
 
 /** How the args of a call were written: `f(a, b)`, `f(a, name = b)` (pairs), `f(arglist(L))`, `..()` with no args (the caller's). */
-export const Args = { None: ArgsType.None, Positional: ArgsType.FromStack, Named: ArgsType.FromStackKeyed, List: ArgsType.FromArgumentList, Same: ArgsType.FromProcArguments } as const;
+export const Args = {
+	None: ArgsType.None,
+	Positional: ArgsType.FromStack,
+	Named: ArgsType.FromStackKeyed,
+	List: ArgsType.FromArgumentList,
+	Same: ArgsType.FromProcArguments,
+} as const;
 export type ArgKind = ArgsType;
 
 export function resolveArgs(f: Frame, proc: DMProc | null, vals: Value[], kind: ArgKind): Value[] {
@@ -89,35 +127,50 @@ function tempDone(f: Frame, t: Thread, fr: Frame, callee: Frame): Value {
  * step (VM.resumeTemp) exactly as before: a sleep leaves the thread in the scheduler and the caller gets null.
  */
 export function callGenFromPlain(f: Frame, proc: DMProc, fn: GenFn, src: Value, args: Value[]): Value {
-	if (src !== null && typeof src === "object" && src instanceof DMObject && src.deleted) { checkSrc(f); return null; } // it would end at once (VM.runThread)
+	if (src !== null && typeof src === "object" && src instanceof DMObject && src.deleted) {
+		checkSrc(f);
+		return null;
+	} // it would end at once (VM.runThread)
 	if (args.length < proc.argNames.length) args = padArgs(args, proc.argNames.length);
 	if (enterHook !== null) enterHook(proc, src, args);
 	const fromNew = proc === newPlainProc;
 	setNewPlainProc(null);
-	const t = tempThread(f, src), fr = t.frames[0];
+	const t = tempThread(f, src),
+		fr = t.frames[0];
 	const f2 = genFramePool.length !== 0 ? genFramePool.pop()!.reuse(proc, args, src, f.usr) : new Frame(proc, args, src, f.usr);
 	// VM.enter: the hooks Move() calls don't hold it up (the stand-in is the caller, f.proc)
 	if (!f.proc.superProc && f.proc.name === "Move" && MOVE_HOOKS.has(proc.name)) f2.waitfor = false;
 	t.frames.push(f2);
 	const it = invoke(fn, f2, args, nParams[proc.id]);
 	f2.gen = it; // inline callees (callGen) share it
-	let r: IteratorResult<GenRequest, Value> | null = null, err: unknown = null, value: Value = null, done = false;
+	let r: IteratorResult<GenRequest, Value> | null = null,
+		err: unknown = null,
+		value: Value = null,
+		done = false;
 	vm.running.push(t);
 	try {
 		try {
 			r = it.next(null);
-			if (r.done) { value = r.value; done = true; }
+			if (r.done) {
+				value = r.value;
+				done = true;
+			}
 		} catch (e) {
-			if (e instanceof EndProc && e.frame === f2) { value = f2.dot; done = true; }
-			else err = e;
+			if (e instanceof EndProc && e.frame === f2) {
+				value = f2.dot;
+				done = true;
+			} else err = e;
 		}
-		if (done) value = vm.tempReturned(t, value);
+		if (done) vm.tempReturned(t, value);
 	} finally {
 		vm.running.pop();
 	}
 	if (!done) {
 		if (fromNew) throw new Error(`${proc.path} slept under a plain proc's new (the caller must be a generator: g.new_)`); // fail loudly, not silently misordered
-		if (err === null && f2.waitfor) { const k = `${f.proc.path} > ${proc.path}`; plainSleeps.set(k, (plainSleeps.get(k) ?? 0) + 1); } // DM's caller would have waited; this one carries on
+		if (err === null && f2.waitfor) {
+			const k = `${f.proc.path} > ${proc.path}`;
+			plainSleeps.set(k, (plainSleeps.get(k) ?? 0) + 1);
+		} // DM's caller would have waited; this one carries on
 		// The VM takes over: the frame's generator ends with its `.` on an EndProc (VM.endTop), as entryGen's does.
 		const w = new EntryCall(f2, it) as unknown as Gen;
 		for (const fr2 of t.frames) if (fr2.gen === it) fr2.gen = w;
@@ -136,7 +189,7 @@ const tempFrames: Frame[] = [];
 const NULLS: Value[][] = [];
 export function padArgs(args: Value[], n: number): Value[] {
 	const k = n - args.length;
-	return args.concat(NULLS[k] ??= nulls(k));
+	return args.concat((NULLS[k] ??= nulls(k)));
 }
 function nulls(k: number): Value[] {
 	const z: Value[] = []; // pushed, not new Array(k): that one is holey, and so would be every padded args array
@@ -256,24 +309,26 @@ const S6_OLD = typeof process !== "undefined" && process.env?.S6_OLD === "1";
 export function methodSite(k: string): (...a: never[]) => unknown {
 	if (S6_OLD) return k === "n" ? g.callName : k === "s" ? g.callSrc : k === "t" ? g.srcCall : k === "N" ? callName : callSrc;
 	const ic = new MethodIC();
-	if (k === "n") return (f: Frame, obj: Value, name: string, vals: Value[], kind: ArgKind = Args.Positional): GenLike => {
-		const o = live(obj);
-		return gCallName(f, obj, o, ic.get(o, name), name, vals, kind);
-	};
-	if (k === "s") return (f: Frame, name: string, vals: Value[], kind: ArgKind = Args.Positional): GenLike =>
-		gCallSrc(f, ic.get(live(f.src), name), name, vals, kind);
-	if (k === "t") return (f: Frame, name: string, ...vals: Value[]): GenLike =>
-		gCallSrc(f, ic.get(live(f.src), name), name, vals, Args.Positional);
-	if (k === "N") return (f: Frame, obj: Value, name: string, vals: Value[], kind: ArgKind = Args.Positional): Value => {
-		obj = live(obj);
-		f.lastDeref = obj;
-		const proc = ic.get(obj, name);
-		return callResolved(f, proc, obj, resolveArgs(f, proc, vals, kind));
-	};
-	if (k === "S") return (f: Frame, name: string, vals: Value[], kind: ArgKind = Args.Positional): Value => {
-		const proc = ic.get(live(f.src), name);
-		return callResolved(f, proc, f.src, resolveArgs(f, proc, vals, kind));
-	};
+	if (k === "n")
+		return (f: Frame, obj: Value, name: string, vals: Value[], kind: ArgKind = Args.Positional): GenLike => {
+			const o = live(obj);
+			return gCallName(f, obj, o, ic.get(o, name), name, vals, kind);
+		};
+	if (k === "s")
+		return (f: Frame, name: string, vals: Value[], kind: ArgKind = Args.Positional): GenLike => gCallSrc(f, ic.get(live(f.src), name), name, vals, kind);
+	if (k === "t") return (f: Frame, name: string, ...vals: Value[]): GenLike => gCallSrc(f, ic.get(live(f.src), name), name, vals, Args.Positional);
+	if (k === "N")
+		return (f: Frame, obj: Value, name: string, vals: Value[], kind: ArgKind = Args.Positional): Value => {
+			obj = live(obj);
+			f.lastDeref = obj;
+			const proc = ic.get(obj, name);
+			return callResolved(f, proc, obj, resolveArgs(f, proc, vals, kind));
+		};
+	if (k === "S")
+		return (f: Frame, name: string, vals: Value[], kind: ArgKind = Args.Positional): Value => {
+			const proc = ic.get(live(f.src), name);
+			return callResolved(f, proc, f.src, resolveArgs(f, proc, vals, kind));
+		};
 	throw new Error(`methodSite: unknown site kind ${k}`);
 }
 
@@ -309,6 +364,7 @@ export function tryCaught(f: Frame, e: unknown): void {
 	if (!(e instanceof DMRuntimeError && e.caught !== undefined)) tryClose(f);
 }
 export function tryClose(f: Frame): void {
-	if (f.gen !== null) { if (f.tries > 0) f.tries--; }
-	else if (openTries[openTries.length - 1] === f) openTries.pop();
+	if (f.gen !== null) {
+		if (f.tries > 0) f.tries--;
+	} else if (openTries[openTries.length - 1] === f) openTries.pop();
 }

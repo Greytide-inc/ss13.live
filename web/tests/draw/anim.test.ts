@@ -4,8 +4,14 @@ import { byondMatrixToCanvas } from "../../src/render/byond-transform.js";
 import { ease, ObjectAnims, lerpValue, CLIENT_ANIM_ID, foldPixels, clientOffAt } from "../../src/render/anim.js";
 
 const near = (a: number, b: number, m = "") => assert.ok(Math.abs(a - b) < 1e-6, `${m} ${a} != ${b}`);
-for (const e of [0, 1, 2, 3, 4, 5, 6, 7, 64, 128, 192, 65, 129]) { near(ease(e, 0), 0, `ease ${e} at 0`); near(ease(e, 1), 1, `ease ${e} at 1`); }
-near(ease(0, 0.3), 0.3); near(ease(1, 0.5), 0.5); assert.ok(ease(3 | 64, 0.5) < 0.2); assert.ok(ease(3 | 128, 0.5) > 0.8);
+for (const e of [0, 1, 2, 3, 4, 5, 6, 7, 64, 128, 192, 65, 129]) {
+	near(ease(e, 0), 0, `ease ${e} at 0`);
+	near(ease(e, 1), 1, `ease ${e} at 1`);
+}
+near(ease(0, 0.3), 0.3);
+near(ease(1, 0.5), 0.5);
+assert.ok(ease(3 | 64, 0.5) < 0.2);
+assert.ok(ease(3 | 128, 0.5) > 0.8);
 assert.ok(ease(6, 0.1) < 0, "back goes backwards first");
 
 // alpha 255 -> 0 over 10 ds, linear
@@ -18,7 +24,10 @@ assert.equal(a.seqs.length, 0);
 // chain: step 2 (0 -> 255 over 10 ds) after step 1; a var only in step 2 shows its "before" during step 1
 a = new ObjectAnims();
 a.step(0, true, 10, 1, 0, 0, [["alpha", 255, 0]]);
-a.step(0, false, 10, 1, 0, 0, [["alpha", 0, 255], ["pixel_y", 3, 9]]);
+a.step(0, false, 10, 1, 0, 0, [
+	["alpha", 0, 255],
+	["pixel_y", 3, 9],
+]);
 near(a.values(1500).get("alpha") as number, 127.5);
 near(a.values(500).get("pixel_y") as number, 3);
 near(a.values(1500).get("pixel_y") as number, 6);
@@ -64,9 +73,18 @@ assert.ok(Math.hypot(lin[0], lin[3]) < 0.8, "LINEAR_TRANSFORM shrinks");
 // shake_camera on the /client: animate(C, pixel_x=, pixel_y=, time=1) x3 then back to the old offset (here 0,0; the VM has already set the final value)
 a = new ObjectAnims();
 assert.equal(CLIENT_ANIM_ID, -1);
-a.step(0, true, 1, 1, 0, 0, [["pixel_x", 0, 20], ["pixel_y", 0, -10]]);
-a.step(0, false, 1, 1, 0, 0, [["pixel_x", 20, -5], ["pixel_y", -10, 7]]);
-a.step(0, false, 1, 1, 0, 0, [["pixel_x", -5, 0], ["pixel_y", 7, 0]]);
+a.step(0, true, 1, 1, 0, 0, [
+	["pixel_x", 0, 20],
+	["pixel_y", 0, -10],
+]);
+a.step(0, false, 1, 1, 0, 0, [
+	["pixel_x", 20, -5],
+	["pixel_y", -10, 7],
+]);
+a.step(0, false, 1, 1, 0, 0, [
+	["pixel_x", -5, 0],
+	["pixel_y", 7, 0],
+]);
 near(a.values(50).get("pixel_x") as number, 10, "half way to the first jolt");
 near(a.values(50).get("pixel_y") as number, -5);
 near(a.values(150).get("pixel_x") as number, 7.5, "half way from 20 to -5");
@@ -81,7 +99,14 @@ a.step(150, true, 1, 1, 0, 0, [["pixel_x", 0, -32]]);
 near(a.values(150).get("pixel_x") as number, 16, "restarts from 16, where the first shake was");
 assert.ok(Math.abs((a.values(249).get("pixel_x") as number) + 32) < 1, "ends at -32");
 // the ⚙ panel's "Screen shake" switch: on, the shake moves the view; off, the view stays at the server's offset (a scope's zoom still counts)
-const shakeAnims = (): Map<number, ObjectAnims> => { const m = new Map<number, ObjectAnims>(), o = new ObjectAnims(); o.step(0, true, 1, 1, 0, 0, [["pixel_x", 0, 32]]); o.step(0, false, 1, 1, 0, 0, [["pixel_x", 32, 0]]); m.set(CLIENT_ANIM_ID, o); return m; };
+const shakeAnims = (): Map<number, ObjectAnims> => {
+	const m = new Map<number, ObjectAnims>(),
+		o = new ObjectAnims();
+	o.step(0, true, 1, 1, 0, 0, [["pixel_x", 0, 32]]);
+	o.step(0, false, 1, 1, 0, 0, [["pixel_x", 32, 0]]);
+	m.set(CLIENT_ANIM_ID, o);
+	return m;
+};
 let sm = shakeAnims();
 near(clientOffAt(sm, [0, 0], 50, true)[0][0], 16, "shake on: half way to the jolt");
 assert.equal(clientOffAt(sm, [0, 0], 50, true)[1], true, "still running");
@@ -90,7 +115,10 @@ assert.deepEqual(clientOffAt(sm, [64, 0], 50, false), [[64, 0], false], "shake o
 assert.equal(sm.has(CLIENT_ANIM_ID), false, "shake off: the shake is dropped");
 // pixel_z (tg's box alert image: pixel_z 0 -> 32, ELASTIC) and pixel_y together; the appearance holds the sum
 a = new ObjectAnims();
-a.step(0, true, 5, 1, 5, 0, [["pixel_z", 0, 32], ["alpha", 0, 255]]);
+a.step(0, true, 5, 1, 5, 0, [
+	["pixel_z", 0, 32],
+	["alpha", 0, 255],
+]);
 let ap: { pixelX: number; pixelY: number; pixelW?: number; pixelZ?: number } = { pixelX: 0, pixelY: 32, pixelZ: 32 }; // the server value (final)
 foldPixels(ap, a.values(0));
 assert.equal(ap.pixelY, 0, "starts at pixel_z 0");
@@ -115,17 +143,33 @@ console.log("anim tests passed");
 // ghost orbit: translate(0, r) then Turn(120 deg x i) keyframes (as SpinAnimation builds them; the VM's Turn rotates the translate too).
 // Sampled between the keyframes the drawn offset of the icon centre must stay at radius r and go clockwise on screen (y down).
 {
-	const r = 16, deg = (x: number) => (x * Math.PI) / 180;
-	const key = (d: number) => { const t = deg(d), c = Math.cos(t), s = Math.sin(t); return [c, s, c * 0 + s * r, -s, c, c * r]; };
+	const r = 16,
+		deg = (x: number) => (x * Math.PI) / 180;
+	const key = (d: number) => {
+		const t = deg(d),
+			c = Math.cos(t),
+			s = Math.sin(t);
+		return [c, s, c * 0 + s * r, -s, c, c * r];
+	};
 	const keys = [key(0), key(120), key(240), key(360)];
-	let prev = NaN, total = 0;
-	for (let seg = 0; seg < 3; seg++) for (let i = seg ? 1 : 0; i <= 10; i++) {
-		const m = (i === 10 ? keys[seg + 1] : lerpValue("transform", keys[seg], keys[seg + 1], i / 10, 0)) as number[];
-		const cv = byondMatrixToCanvas(m), x = cv[4], y = cv[5]; // where the centre is drawn (canvas, y down)
-		near(Math.hypot(x, y), r, `orbit radius seg ${seg} step ${i}`);
-		const ang = Math.atan2(y, x); // increasing = clockwise on screen
-		if (!Number.isNaN(prev)) { let d = ang - prev; if (d < -Math.PI) d += 2 * Math.PI; if (d > Math.PI) d -= 2 * Math.PI; assert.ok(d > 0, `orbit goes clockwise on screen seg ${seg} i ${i} d ${d} xy ${x},${y}`); total += d; }
-		prev = ang;
-	}
+	let prev = NaN,
+		total = 0;
+	for (let seg = 0; seg < 3; seg++)
+		for (let i = seg ? 1 : 0; i <= 10; i++) {
+			const m = (i === 10 ? keys[seg + 1] : lerpValue("transform", keys[seg], keys[seg + 1], i / 10, 0)) as number[];
+			const cv = byondMatrixToCanvas(m),
+				x = cv[4],
+				y = cv[5]; // where the centre is drawn (canvas, y down)
+			near(Math.hypot(x, y), r, `orbit radius seg ${seg} step ${i}`);
+			const ang = Math.atan2(y, x); // increasing = clockwise on screen
+			if (!Number.isNaN(prev)) {
+				let d = ang - prev;
+				if (d < -Math.PI) d += 2 * Math.PI;
+				if (d > Math.PI) d -= 2 * Math.PI;
+				assert.ok(d > 0, `orbit goes clockwise on screen seg ${seg} i ${i} d ${d} xy ${x},${y}`);
+				total += d;
+			}
+			prev = ang;
+		}
 	near(total, 2 * Math.PI, "one full turn");
 }

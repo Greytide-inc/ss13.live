@@ -80,7 +80,8 @@ rt.def("/mob/living/silicon/proc/Destroy", function* Destroy(f: Frame) {
 
 // silicon.dm:70
 rt.def("/mob/living/silicon/proc/queueAlarm", function queueAlarm(f: Frame, message: Value, type: Value, incoming: Value) {
-	let msg: Value = null, key: Value = null;
+	let msg: Value = null;
+	let key: Value = null;
 	incoming ??= 1;
 	let in_cooldown: Value = ((rt.len(f, this.alarms_to_show) > 0 ? 1 : 0) || (rt.len(f, this.alarms_to_clear) > 0 ? 1 : 0));
 	if (incoming) {
@@ -216,7 +217,9 @@ rt.def("/mob/living/silicon/proc/Topic", function* Topic(f: Frame, href: Value, 
 
 // silicon.dm:198
 rt.def("/mob/living/silicon/proc/statelaws", function* statelaws(f: Frame, force: Value) {
-	let index: Value = null, law: Value = null, num: Value = null;
+	let index: Value = null;
+	let law: Value = null;
+	let num: Value = null;
 	force ??= 0;
 	yield* this.say(`${this.radiomod} Current Active Laws:`);
 	let number: Value = 1;
@@ -278,7 +281,9 @@ rt.def("/mob/living/silicon/proc/statelaws", function* statelaws(f: Frame, force
 
 // silicon.dm:246
 rt.def("/mob/living/silicon/proc/checklaws", function checklaws(f: Frame) {
-	let index: Value = null, law: Value = null, law_3: Value = null;
+	let index: Value = null;
+	let law: Value = null;
+	let law_3: Value = null;
 	let list: Value = "<b>Which laws do you want to include when stating them for the crew?</b><br><br>";
 	if (this.laws.devillaws && rt.len(f, this.laws.devillaws)) {
 		index = 1;
@@ -339,8 +344,8 @@ rt.def("/mob/living/silicon/proc/checklaws", function checklaws(f: Frame) {
 
 // silicon.dm:293
 rt.def("/mob/living/silicon/proc/set_autosay", function* set_autosay(f: Frame) {
-	let Autochan: Value = null, key: Value = null;
-	let $1: any, $e: any;
+	let Autochan: Value = null;
+	let key: Value = null;
 	if (!this.radio) {
 		to_chat(this, "Radio not detected.");
 		return f.dot;
@@ -361,13 +366,7 @@ rt.def("/mob/living/silicon/proc/set_autosay", function* set_autosay(f: Frame) {
 			}
 		}
 	}
-	let $0: any = this;
-	if (Autochan == "None") {
-		$1 = "will not use the radio.";
-	} else {
-		$1 = `set to ${Autochan}.`;
-	}
-	to_chat($0, `<span class='notice'>Automatic announcements ${$1}</span>`);
+	to_chat(this, `<span class='notice'>Automatic announcements ${(Autochan == "None") ? "will not use the radio." : `set to ${Autochan}.`}</span>`);
 	return f.dot;
 }, true);
 

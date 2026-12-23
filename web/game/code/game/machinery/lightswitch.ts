@@ -44,8 +44,7 @@ rt.def("/obj/machinery/light_switch/proc/updateicon", function updateicon(f: Fra
 // lightswitch.dm:37
 rt.def("/obj/machinery/light_switch/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `It is ${this.on ? "on" : "off"}.`);
+	to_chat(user, `It is ${this.on ? "on" : "off"}.`);
 	return f.dot;
 }, false);
 
@@ -57,7 +56,8 @@ rt.def("/obj/machinery/light_switch/proc/attack_paw", function* attack_paw(f: Fr
 
 // lightswitch.dm:46
 rt.def("/obj/machinery/light_switch/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let A: Value = null, L: Value = null;
+	let A: Value = null;
+	let L: Value = null;
 	this.on = (!this.on ? 1 : 0);
 	for (A of each(this.area.related, T("/area"))) {
 		A.lightswitch = this.on;

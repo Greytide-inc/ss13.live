@@ -171,7 +171,10 @@ rt.def("/obj/effect/proc_holder/changeling/transform/proc/sting_action", functio
 
 // transform.dm:112
 rt.def("/datum/changeling/proc/select_dna", function* select_dna(f: Frame, prompt: Value, title: Value, user: Value) {
-	let prof: Value = null, chosen_name: Value = null, slot: Value = null, prof_2: Value = null;
+	let prof: Value = null;
+	let chosen_name: Value = null;
+	let slot: Value = null;
+	let prof_2: Value = null;
 	let names: Value = list("Drop Flesh Disguise");
 	for (prof of each(this.stored_profiles, T("/datum/changelingprofile"))) {
 		names += `${prof.name}`;

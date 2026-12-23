@@ -80,7 +80,10 @@ rt.def("/obj/machinery/computer/launchpad/proc/get_pad", function get_pad(f: Fra
 
 // launchpad_control.dm:52
 rt.def("/obj/machinery/computer/launchpad/proc/interact", function* interact(f: Frame, user: Value) {
-	let i: Value = null, pad: Value = null, pad_1: Value = null, popup: Value = null;
+	let i: Value = null;
+	let pad: Value = null;
+	let pad_1: Value = null;
+	let popup: Value = null;
 	let $e: any;
 	let t: Value = list();
 	if (!rt.length(this.launchpads)) {
@@ -144,7 +147,8 @@ rt.def("/obj/machinery/computer/launchpad/proc/teleport", function* teleport(f: 
 
 // launchpad_control.dm:105
 rt.def("/obj/machinery/computer/launchpad/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let pad: Value = null, new_name: Value = null;
+	let pad: Value = null;
+	let new_name: Value = null;
 	if (rt.at(href_list, "pad")) {
 		pad = this.get_pad(text2num(rt.at(href_list, "pad")));
 	}

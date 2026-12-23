@@ -29,7 +29,10 @@
  *  in place. Assigning into a Uint8ClampedArray already rounds and clamps, so the math is plain 0..1 floats. */
 export function applyColorMatrix(data: Uint8ClampedArray, m: readonly number[]): void {
 	for (let i = 0; i < data.length; i += 4) {
-		const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255, a = data[i + 3] / 255;
+		const r = data[i] / 255,
+			g = data[i + 1] / 255,
+			b = data[i + 2] / 255,
+			a = data[i + 3] / 255;
 		const outR = r * m[0] + g * m[4] + b * m[8] + a * m[12] + m[16];
 		const outG = r * m[1] + g * m[5] + b * m[9] + a * m[13] + m[17];
 		const outB = r * m[2] + g * m[6] + b * m[10] + a * m[14] + m[18];

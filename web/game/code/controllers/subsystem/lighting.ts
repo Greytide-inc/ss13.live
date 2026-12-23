@@ -54,7 +54,8 @@ rt.def("/datum/controller/subsystem/lighting/proc/stat_entry", function* stat_en
 
 // lighting.dm:18
 rt.def("/datum/controller/subsystem/lighting/proc/Initialize", function* Initialize(f: Frame, timeofday: Value) {
-	let I: Value = null, A: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	if (!this.initialized) {
 		if (GLOB.config.starlight) {
 			for (I of each(GLOB.sortedAreas)) {
@@ -73,7 +74,9 @@ rt.def("/datum/controller/subsystem/lighting/proc/Initialize", function* Initial
 
 // lighting.dm:33
 rt.def("/datum/controller/subsystem/lighting/proc/fire", function* fire(f: Frame, resumed: Value, init_tick_checks: Value) {
-	let L: Value = null, C: Value = null, O: Value = null;
+	let L: Value = null;
+	let C: Value = null;
+	let O: Value = null;
 	let $e: any;
 	let original_tick_limit: Value = GLOB.current_ticklimit;
 	let split_tick_phases: Value = 3;

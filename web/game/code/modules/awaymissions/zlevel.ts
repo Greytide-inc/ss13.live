@@ -44,7 +44,10 @@ rt.def("/obj/effect/landmark/awaystart/proc/Destroy", function* Destroy(f: Frame
 
 // zlevel.dm:34
 rt.def("/proc/generateMapList", function generateMapList(f: Frame, filename: Value) {
-	let Lines: Value = null, t: Value = null, pos: Value = null, name: Value = null;
+	let Lines: Value = null;
+	let t: Value = null;
+	let pos: Value = null;
+	let name: Value = null;
 	let potentialMaps: Value = list();
 	if (!rt.len(f, (Lines = rt.world().file2list(filename)))) {
 		return f.dot;

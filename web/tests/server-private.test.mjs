@@ -11,12 +11,18 @@ import os from "node:os";
 import path from "node:path";
 import { WebSocket } from "ws";
 
-let bad = 0; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) bad++; };
+let bad = 0;
+const check = (ok, msg) => {
+	console.log((ok ? "ok   " : "FAIL ") + msg);
+	if (!ok) bad++;
+};
 const dist = fs.mkdtempSync(path.join(os.tmpdir(), "server-private-"));
 fs.mkdirSync(path.join(dist, "web/build/dist/src/worker"), { recursive: true });
 // the fake game: ready at once; on start, a world log line and a round-end file to everyone, again on each "resync" (a later join);
 // it counts the commands that reach it and logs the count on a "count?" command
-fs.writeFileSync(path.join(dist, "web/build/dist/src/worker/boot-worker.js"), `
+fs.writeFileSync(
+	path.join(dist, "web/build/dist/src/worker/boot-worker.js"),
+	`
 postMessage({ type: "worker-ready" });
 let commands = 0;
 self.onmessage = ({ data }) => {
@@ -24,45 +30,96 @@ self.onmessage = ({ data }) => {
 	if (data.type === "command") { if (data.text === "count?") postMessage({ type: "log", line: "commands " + commands }); else commands++; }
 };
 setInterval(() => {}, 1e9);
-`);
+`,
+);
 fs.writeFileSync(path.join(dist, "bans.json"), JSON.stringify({ ips: { "2001:db8:1:4::/64": true } }));
 const port = 8726 + Math.floor(Math.random() * 26); // own range: npm test runs the server tests side by side
-const srv = spawn(process.execPath, ["tools/server.mjs", "--dist", dist, "--port", String(port), "--log", path.join(dist, "server.log"), "--host-key", "hk", "--bans", path.join(dist, "bans.json")], { stdio: "ignore" });
+const srv = spawn(
+	process.execPath,
+	[
+		"tools/server.mjs",
+		"--dist",
+		dist,
+		"--port",
+		String(port),
+		"--log",
+		path.join(dist, "server.log"),
+		"--host-key",
+		"hk",
+		"--bans",
+		path.join(dist, "bans.json"),
+	],
+	{ stdio: "ignore" },
+);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // xff: the address a proxy on this machine (cloudflared) says the player has
 const join = async (hello, xff) => {
-	const ws = new WebSocket(`ws://127.0.0.1:${port}`, xff ? { headers: { "X-Forwarded-For": xff } } : {}), got = [];
+	const ws = new WebSocket(`ws://127.0.0.1:${port}`, xff ? { headers: { "X-Forwarded-For": xff } } : {}),
+		got = [];
 	ws.on("message", (d) => got.push(JSON.parse(String(d))));
-	await new Promise((r, j) => { ws.on("open", r); ws.on("error", j); });
+	await new Promise((r, j) => {
+		ws.on("open", r);
+		ws.on("error", j);
+	});
 	ws.send(JSON.stringify({ type: "hello", ...hello }));
 	await new Promise((r) => setTimeout(r, 800));
 	return { ws, got };
 };
 try {
 	let up = false;
-	for (let i = 0; i < 50 && !up; i++) { await new Promise((r) => setTimeout(r, 100)); up = await fetch(`http://127.0.0.1:${port}/`).then(() => true, () => false); }
+	for (let i = 0; i < 50 && !up; i++) {
+		await new Promise((r) => setTimeout(r, 100));
+		up = await fetch(`http://127.0.0.1:${port}/`).then(
+			() => true,
+			() => false,
+		);
+	}
 	check(up, "server answers");
 	const player = await join({ player: "Visitor" });
 	const admin = await join({ player: "Host", secret: "hk" });
 	await new Promise((r) => setTimeout(r, 500));
 	check(!player.got.some((m) => m.type === "file"), "a player gets no round-end data files (logs with everyone's messages and addresses)");
 	check(!player.got.some((m) => m.type === "log"), "a player gets no world log lines");
-	check(admin.got.some((m) => m.type === "file"), "an admin gets the data files");
-	check(admin.got.some((m) => m.type === "log"), "an admin gets the world log");
+	check(
+		admin.got.some((m) => m.type === "file"),
+		"an admin gets the data files",
+	);
+	check(
+		admin.got.some((m) => m.type === "log"),
+		"an admin gets the world log",
+	);
 	const ctor = await join({ player: "Constructor" });
-	check(ctor.got.some((m) => m.type === "you") && !ctor.got.some((m) => m.type === "refused"), `a player named Constructor joins, not refused as banned (${JSON.stringify(ctor.got.find((m) => m.type === "refused") ?? null)})`);
+	check(
+		ctor.got.some((m) => m.type === "you") && !ctor.got.some((m) => m.type === "refused"),
+		`a player named Constructor joins, not refused as banned (${JSON.stringify(ctor.got.find((m) => m.type === "refused") ?? null)})`,
+	);
 	// IPv6: one /64 is one address
 	const socks = [];
-	for (let i = 1; i <= 9; i++) { const ws = new WebSocket(`ws://127.0.0.1:${port}`, { headers: { "X-Forwarded-For": `2001:db8:1:2::${i}` } }); ws.on("error", () => {}); socks.push(ws); await sleep(50); }
+	for (let i = 1; i <= 9; i++) {
+		const ws = new WebSocket(`ws://127.0.0.1:${port}`, { headers: { "X-Forwarded-For": `2001:db8:1:2::${i}` } });
+		ws.on("error", () => {});
+		socks.push(ws);
+		await sleep(50);
+	}
 	await sleep(500);
 	const open = socks.filter((w) => w.readyState === WebSocket.OPEN).length;
 	check(open === 8, `9 connections from one IPv6 /64 (different addresses): 8 stay open, as from one address (${open})`);
 	for (const w of socks) w.close();
 	const tagTries = [];
-	for (let i = 1; i <= 6; i++) { const t = await join({ player: `Guess${i}`, trip: `secret${i}` }, `2001:db8:1:3:${i}::1`); tagTries.push(t); t.ws.close(); }
-	check(tagTries.slice(0, 5).every((t) => t.got.some((m) => m.type === "you")) && tagTries[5].got.some((m) => m.type === "refused"), "a 6th new tag in an hour from the same /64 (another address in it) is refused");
+	for (let i = 1; i <= 6; i++) {
+		const t = await join({ player: `Guess${i}`, trip: `secret${i}` }, `2001:db8:1:3:${i}::1`);
+		tagTries.push(t);
+		t.ws.close();
+	}
+	check(
+		tagTries.slice(0, 5).every((t) => t.got.some((m) => m.type === "you")) && tagTries[5].got.some((m) => m.type === "refused"),
+		"a 6th new tag in an hour from the same /64 (another address in it) is refused",
+	);
 	const banned = await join({ player: "Banned6" }, "2001:0db8:0001:0004:abcd::77");
-	check(banned.got.some((m) => m.type === "refused"), "an address inside a banned /64 is refused at hello");
+	check(
+		banned.got.some((m) => m.type === "refused"),
+		"an address inside a banned /64 is refused at hello",
+	);
 	banned.ws.close();
 	// the byte budget: 20 frames of ~100 KB in a row (well under the message budget); only the first few reach the game
 	const big = await join({ player: "Bigsender" });

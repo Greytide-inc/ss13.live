@@ -151,14 +151,12 @@ rt.def("/obj/item/device/radio/proc/ui_interact", function* ui_interact(f: Frame
 
 // radio.dm:115
 rt.def("/obj/item/device/radio/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, channel: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let channel: Value = null;
 	rt.setAt((data = list()), "broadcasting", this.broadcasting);
 	rt.setAt(data, "listening", this.listening);
 	rt.setAt(data, "frequency", this.frequency);
-	let $0: any = data;
-	let $1: any = "minFrequency";
-	rt.setAt($0, $1, this.freerange ? 1201 : 1441);
+	rt.setAt(data, "minFrequency", this.freerange ? 1201 : 1441);
 	rt.setAt(data, "maxFrequency", this.freerange ? 1599 : MAX_FREQ);
 	rt.setAt(data, "freqlock", this.freqlock);
 	rt.setAt(data, "channels", list());
@@ -175,30 +173,23 @@ rt.def("/obj/item/device/radio/proc/ui_data", function ui_data(f: Frame, user: V
 
 // radio.dm:135
 rt.def("/obj/item/device/radio/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value, ui: Value) {
-	let tune: Value = null, adjust: Value = null, min: Value = null, max: Value = null, channel: Value = null;
+	let tune: Value = null;
+	let adjust: Value = null;
+	let min: Value = null;
+	let max: Value = null;
+	let channel: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "frequency") {
+	if (action === "frequency") {
 		if (this.freqlock) {
 			return f.dot;
 		}
 		tune = rt.at(params, "tune");
 		adjust = text2num(rt.at(params, "adjust"));
 		if (tune == "input") {
-			if (this.freerange) {
-				$0 = 1201;
-			} else {
-				$0 = 1441;
-			}
-			min = format_frequency($0);
-			if (this.freerange) {
-				$0 = 1599;
-			} else {
-				$0 = MAX_FREQ;
-			}
-			max = format_frequency($0);
+			min = format_frequency(this.freerange ? 1201 : 1441);
+			max = format_frequency(this.freerange ? 1599 : MAX_FREQ);
 			if ((tune = (yield* g.op(f, "Prompt", [33], [null, format_frequency(this.frequency), this.name, `Tune frequency (${min}-${max}):`, null]))) !== null && !(yield* parent_proc())) {
 				f.dot = 1;
 			}
@@ -217,13 +208,13 @@ rt.def("/obj/item/device/radio/proc/ui_act", function* ui_act(f: Frame, action: 
 				yield* ui.close();
 			}
 		}
-	} else if ($0 === "listen") {
+	} else if (action === "listen") {
 		this.listening = (!this.listening ? 1 : 0);
 		f.dot = 1;
-	} else if ($0 === "broadcast") {
+	} else if (action === "broadcast") {
 		this.broadcasting = (!this.broadcasting ? 1 : 0);
 		f.dot = 1;
-	} else if ($0 === "channel") {
+	} else if (action === "channel") {
 		if (!rt.isIn(f, (channel = rt.at(params, "channel")), this.channels)) {
 			return f.dot;
 		}
@@ -233,10 +224,10 @@ rt.def("/obj/item/device/radio/proc/ui_act", function* ui_act(f: Frame, action: 
 			(rt.modAt(this.channels, channel, 1, rt.bitOr));
 		}
 		f.dot = 1;
-	} else if ($0 === "command") {
+	} else if (action === "command") {
 		this.use_command = (!this.use_command ? 1 : 0);
 		f.dot = 1;
-	} else if ($0 === "subspace") {
+	} else if (action === "subspace") {
 		if (!this.subspace_switchable) return f.dot;
 		this.subspace_transmission = (!this.subspace_transmission ? 1 : 0);
 		if (!this.subspace_transmission) {
@@ -263,7 +254,16 @@ rt.def("/obj/item/device/radio/proc/talk_into", function* talk_into(f: Frame, M:
 
 // radio.dm:197
 rt.def("/obj/item/device/radio/proc/talk_into_impl", function* talk_into_impl(f: Frame, M: Value, message: Value, channel: Value, spans: Value, language: Value) {
-	let freq: Value = null, jammer: Value = null, speaker: Value = null, jobname: Value = null, findjob: Value = null, B: Value = null, signal: Value = null, R: Value = null, signal_10: Value = null, R_11: Value = null;
+	let freq: Value = null;
+	let jammer: Value = null;
+	let speaker: Value = null;
+	let jobname: Value = null;
+	let findjob: Value = null;
+	let B: Value = null;
+	let signal: Value = null;
+	let R: Value = null;
+	let signal_10: Value = null;
+	let R_11: Value = null;
 	if (!this.on) {
 		return f.dot;
 	}
@@ -389,7 +389,9 @@ rt.def("/obj/item/device/radio/proc/Hear", function* Hear(f: Frame, message: Val
 
 // radio.dm:468
 rt.def("/obj/item/device/radio/proc/receive_range", function receive_range(f: Frame, freq: Value, level: Value) {
-	let position: Value = null, accept: Value = null, ch_name: Value = null;
+	let position: Value = null;
+	let accept: Value = null;
+	let ch_name: Value = null;
 	if (this.wires.is_cut("Recieve")) {
 		return -1;
 	}
@@ -530,7 +532,8 @@ rt.def("/obj/item/device/radio/borg/syndicate/proc/Initialize", function* Initia
 
 // radio.dm:565
 rt.def("/obj/item/device/radio/borg/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let ch_name: Value = null, _T: Value = null;
+	let ch_name: Value = null;
+	let _T: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/screwdriver"))) {
 		if (this.keyslot) {
 			for (ch_name of each(this.channels)) {

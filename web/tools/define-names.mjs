@@ -22,8 +22,21 @@ export function readDefines(file = DEFINES_FILE) {
 export function isDefineUse(n, table, scope) {
 	if (!ts.isIdentifier(n) || !table.has(n.text) || !procFunction(n)) return false;
 	const p = n.parent;
-	if ((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isShorthandPropertyAssignment(p)
-		|| ((ts.isVariableDeclaration(p) || ts.isParameter(p) || ts.isFunctionLike(p) || ts.isBindingElement(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p)) && p.name === n)
-		|| (ts.isCallExpression(p) && p.expression === n) || ts.isLabeledStatement(p) || ts.isBreakOrContinueStatement(p)) return false;
+	if (
+		(ts.isPropertyAccessExpression(p) && p.name === n) ||
+		(ts.isPropertyAssignment(p) && p.name === n) ||
+		ts.isShorthandPropertyAssignment(p) ||
+		((ts.isVariableDeclaration(p) ||
+			ts.isParameter(p) ||
+			ts.isFunctionLike(p) ||
+			ts.isBindingElement(p) ||
+			ts.isPropertyDeclaration(p) ||
+			ts.isMethodDeclaration(p)) &&
+			p.name === n) ||
+		(ts.isCallExpression(p) && p.expression === n) ||
+		ts.isLabeledStatement(p) ||
+		ts.isBreakOrContinueStatement(p)
+	)
+		return false;
 	return !scope.all(n).has(n.text);
 }

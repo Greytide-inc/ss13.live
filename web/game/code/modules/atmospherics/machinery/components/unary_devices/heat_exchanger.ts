@@ -28,7 +28,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/heat_exchanger/proc/update_
 
 // heat_exchanger.dm:26
 rt.def("/obj/machinery/atmospherics/components/unary/heat_exchanger/proc/atmosinit", function* atmosinit(f: Frame) {
-	let partner_connect: Value = null, target: Value = null;
+	let partner_connect: Value = null;
+	let target: Value = null;
 	if (!this.partner) {
 		partner_connect = turn(this.dir, 180);
 		for (target of each(rt.getStep(f, this, partner_connect), T("/obj/machinery/atmospherics/components/unary/heat_exchanger"))) {
@@ -45,7 +46,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/heat_exchanger/proc/atmosin
 
 // heat_exchanger.dm:38
 rt.def("/obj/machinery/atmospherics/components/unary/heat_exchanger/proc/process_atmos", function process_atmos(f: Frame) {
-	let combined_energy: Value = null, new_temperature: Value = null;
+	let combined_energy: Value = null;
+	let new_temperature: Value = null;
 	parent_proc();
 	if (!this.partner) {
 		return 0;

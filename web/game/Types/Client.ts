@@ -6,7 +6,8 @@ const { T } = rt;
 
 // Client.dm:61
 rt.def("/client/proc/New", function* New(f: Frame, TopicData: Value) {
-	let M: Value = null, initial_mob: Value = null;
+	let M: Value = null;
+	let initial_mob: Value = null;
 	for (M of each(rt.world(), T("/mob"))) {
 		if (M.key == this.key) {
 			this.mob = M;

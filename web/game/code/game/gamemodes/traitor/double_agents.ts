@@ -35,7 +35,8 @@ rt.def("/datum/game_mode/traitor/internal_affairs/proc/post_setup", function* po
 
 // double_agents.dm:36
 rt.def("/datum/game_mode/traitor/internal_affairs/proc/add_latejoin_traitor", function* add_latejoin_traitor(f: Frame, character: Value) {
-	let i: Value = null, traitor: Value = null;
+	let i: Value = null;
+	let traitor: Value = null;
 	this.check_potential_agents();
 	if (rt.len(f, this.late_joining_list) >= rand(3, 4)) {
 		shuffle_inplace(this.late_joining_list);
@@ -62,7 +63,9 @@ rt.def("/datum/game_mode/traitor/internal_affairs/proc/add_latejoin_traitor", fu
 
 // double_agents.dm:65
 rt.def("/datum/game_mode/traitor/internal_affairs/proc/check_potential_agents", function check_potential_agents(f: Frame) {
-	let M: Value = null, agent_mind: Value = null, H: Value = null;
+	let M: Value = null;
+	let agent_mind: Value = null;
+	let H: Value = null;
 	for (M of each(this.late_joining_list)) {
 		if (rt.istype(M, T("/datum/mind"))) {
 			if (rt.istype((agent_mind = M).current, T("/mob/living/carbon/human"))) {

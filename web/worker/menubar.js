@@ -52,7 +52,7 @@ export function menuTree(elems) {
 	return top;
 }
 
-const store = (k, v) => { try { v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch {} };
+const store = (k, v) => { try { v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { /* storage blocked (private window, sandboxed frame): keep the default */ } };
 const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 /**

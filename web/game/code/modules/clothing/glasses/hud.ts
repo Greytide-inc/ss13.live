@@ -107,7 +107,8 @@ rt.def("/obj/item/clothing/glasses/hud/toggle/proc/<init>", function _init_(f: F
 
 // hud.dm:157
 rt.def("/obj/item/clothing/glasses/hud/toggle/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let wearer: Value = null, H: Value = null;
+	let wearer: Value = null;
+	let H: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}

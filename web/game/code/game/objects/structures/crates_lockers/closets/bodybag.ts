@@ -99,7 +99,8 @@ rt.type(12290, "/obj/structure/closet/body_bag/bluespace", "/obj/structure/close
 
 // bodybag.dm:74
 rt.def("/obj/structure/closet/body_bag/bluespace/proc/MouseDrop", function* MouseDrop(f: Frame, over_object: Value, src_location: Value, over_location: Value) {
-	let B: Value = null, A: Value = null;
+	let B: Value = null;
+	let A: Value = null;
 	yield* parent_proc();
 	if (!(over_object == f.usr && this.Adjacent(f.usr) && (get_dist(this, f.usr) <= 1 || f.usr.contents.Find(this)))) return f.dot;
 	if (!rt.istype(f.usr, T("/mob/living/carbon/human"))) {

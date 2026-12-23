@@ -102,7 +102,8 @@ rt.def("/obj/machinery/limbgrower/proc/attackby", function* attackby(f: Frame, O
 
 // limbgrower.dm:95
 rt.def("/obj/machinery/limbgrower/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let synth_cost: Value = null, power: Value = null;
+	let synth_cost: Value = null;
+	let power: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -177,7 +178,8 @@ rt.def("/obj/machinery/limbgrower/proc/build_limb", function* build_limb(f: Fram
 
 // limbgrower.dm:165
 rt.def("/obj/machinery/limbgrower/proc/RefreshParts", function* RefreshParts(f: Frame) {
-	let G: Value = null, M: Value = null;
+	let G: Value = null;
+	let M: Value = null;
 	this.reagents.maximum_volume = 0;
 	for (G of each(this.component_parts, T("/obj/item/weapon/reagent_containers/glass"))) {
 		this.reagents.maximum_volume += G.volume;
@@ -210,7 +212,8 @@ rt.def("/obj/machinery/limbgrower/proc/main_win", function main_win(f: Frame, us
 
 // limbgrower.dm:192
 rt.def("/obj/machinery/limbgrower/proc/category_win", function category_win(f: Frame, user: Value, selected_category: Value) {
-	let v: Value = null, D: Value = null;
+	let v: Value = null;
+	let D: Value = null;
 	let dat: Value = fmt("<A href='?src=＃;menu=＀'>Return to main menu</A>", [this, LIMBGROWER_MAIN_MENU]);
 	dat += `<div class='statusDisplay'><h3>Browsing ${selected_category}:</h3><br>`;
 	dat += this.materials_printout();

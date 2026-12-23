@@ -22,8 +22,13 @@ rt.type(11325, "/obj/effect/proc_holder/spell/targeted/lichdom", "/obj/effect/pr
 
 // lichdom.dm:23
 rt.def("/obj/effect/proc_holder/spell/targeted/lichdom/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let M: Value = null, hand_items: Value = null, marked_item: Value = null, item: Value = null, H: Value = null;
-	let $0: any, $1: any, $e: any;
+	let M: Value = null;
+	let hand_items: Value = null;
+	let marked_item: Value = null;
+	let item: Value = null;
+	let H: Value = null;
+	let flags: Value;
+	let $0: any;
 	user ??= f.usr;
 	for (M of each(targets, T("/mob"))) {
 		hand_items = list();
@@ -38,15 +43,15 @@ rt.def("/obj/effect/proc_holder/spell/targeted/lichdom/proc/cast", function* cas
 		item = null;
 		for (item of each(hand_items, T("/obj"))) {
 			$0 = (rt.isIn(f, ABSTRACT, (item.flags || NODROP)) ? 1 : 0);
-			$1 = item.flags;
-			if (!$1) {
+			flags = item.flags;
+			if (!flags) {
 				if (item.secondary_flags) {
-					$1 = rt.index(item.secondary_flags, "stationloving");
+					flags = rt.index(item.secondary_flags, "stationloving");
 				} else {
-					$1 = 0;
+					flags = 0;
 				}
 			}
-			if (rt.isIn(f, $0, $1)) {
+			if (rt.isIn(f, $0, flags)) {
 				continue;
 			}
 			marked_item = item;
@@ -140,7 +145,13 @@ rt.def("/obj/item/phylactery/proc/process", function* process(f: Frame) {
 
 // lichdom.dm:116
 rt.def("/obj/item/phylactery/proc/rise", function* rise(f: Frame) {
-	let item_turf: Value = null, lich: Value = null, C: Value = null, W: Value = null, X: Value = null, I: Value = null, wheres_wizdo: Value = null;
+	let item_turf: Value = null;
+	let lich: Value = null;
+	let C: Value = null;
+	let W: Value = null;
+	let X: Value = null;
+	let I: Value = null;
+	let wheres_wizdo: Value = null;
 	if (this.mind.current && this.mind.current.stat != 2) {
 		return `${this.mind} already has a living body: ${this.mind.current}`;
 	}

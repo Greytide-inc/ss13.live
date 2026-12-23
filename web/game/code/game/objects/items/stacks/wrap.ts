@@ -36,7 +36,10 @@ rt.type(9109, "/obj/item/stack/packageWrap", "/obj/item/stack", {
 
 // wrap.dm:50
 rt.def("/obj/item/stack/packageWrap/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let I: Value = null, _P: Value = null, size: Value = null, O: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
+	let size: Value = null;
+	let O: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}

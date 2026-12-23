@@ -70,7 +70,12 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/proc/examine", fun
 
 // grown.dm:60
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let msg: Value = null, reag_txt: Value = null, reagent_id: Value = null, R: Value = null, amt: Value = null, _T: Value = null;
+	let msg: Value = null;
+	let reag_txt: Value = null;
+	let reagent_id: Value = null;
+	let R: Value = null;
+	let amt: Value = null;
+	let _T: Value = null;
 	yield* parent_proc();
 	if (rt.istype(O, T("/obj/item/device/plant_analyzer"))) {
 		msg = fmt("<span class='info'>*---------*\n This is ＇<span class='name'>！</span>.\n", [this]);
@@ -123,7 +128,9 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/proc/throw_impact"
 
 // grown.dm:97
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/proc/squash", function* squash(f: Frame, target: Value) {
-	let O: Value = null, trait: Value = null, A: Value = null;
+	let O: Value = null;
+	let trait: Value = null;
+	let A: Value = null;
 	let _T: Value = rt.getStep(f, target, 0);
 	if (ispath(this.splat_type, T("/obj/effect/decal/cleanable/plant_smudge"))) {
 		if (this.filling_color) {

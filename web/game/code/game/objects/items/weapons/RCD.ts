@@ -86,7 +86,8 @@ rt.def("/obj/item/weapon/construction/proc/attackby", function* attackby(f: Fram
 
 // RCD.dm:69
 rt.def("/obj/item/weapon/construction/proc/loadwithsheets", function* loadwithsheets(f: Frame, S: Value, value: Value, user: Value) {
-	let maxsheets: Value = null, amount_to_use: Value = null;
+	let maxsheets: Value = null;
+	let amount_to_use: Value = null;
 	if ((maxsheets = round((this.max_matter - this.matter) / value)) > 0) {
 		amount_to_use = min(S.amount, maxsheets);
 		yield* S.use(amount_to_use);
@@ -195,7 +196,9 @@ rt.def("/obj/item/weapon/construction/rcd/verb/toggle_window_type", function tog
 
 // RCD.dm:161
 rt.def("/obj/item/weapon/construction/rcd/verb/change_airlock_access", function* change_airlock_access(f: Frame) {
-	let H: Value = null, A: Value = null, popup: Value = null;
+	let H: Value = null;
+	let A: Value = null;
+	let popup: Value = null;
 	if (!rt.istype(f.usr, T("/mob/living/carbon/human")) && !f.usr.has_unlimited_silicon_privilege) {
 		return (yield* parent_proc(f.usr));
 	}
@@ -285,32 +288,33 @@ rt.def("/obj/item/weapon/construction/rcd/proc/toggle_access", function toggle_a
 
 // RCD.dm:241
 rt.def("/obj/item/weapon/construction/rcd/verb/change_airlock_setting", function* change_airlock_setting(f: Frame) {
-	let airlockcat: Value = null, airlockpaint: Value = null;
+	let airlockcat: Value = null;
+	let airlockpaint: Value = null;
 	const subject = (airlockcat = (yield* g.op(f, "Prompt", [0], [null, null, "Select whether the airlock is solid or glass.", f.usr, list("Solid", "Glass")])));
 	if (subject === "Solid") {
 		if (this.advanced_airlock_setting == 1) {
-			const subject_2 = (airlockpaint = (yield* g.op(f, "Prompt", [0], [null, null, "Select the paintjob of the airlock.", f.usr, list("Default", "Engineering", "Atmospherics", "Security", "Command", "Medical", "Research", "Mining", "Maintenance", "External", "High Security")])));
-			if (subject_2 === "Default") {
+			const number = (airlockpaint = (yield* g.op(f, "Prompt", [0], [null, null, "Select the paintjob of the airlock.", f.usr, list("Default", "Engineering", "Atmospherics", "Security", "Command", "Medical", "Research", "Mining", "Maintenance", "External", "High Security")])));
+			if (number === "Default") {
 				this.airlock_type = T("/obj/machinery/door/airlock");
-			} else if (subject_2 === "Engineering") {
+			} else if (number === "Engineering") {
 				this.airlock_type = T("/obj/machinery/door/airlock/engineering");
-			} else if (subject_2 === "Atmospherics") {
+			} else if (number === "Atmospherics") {
 				this.airlock_type = T("/obj/machinery/door/airlock/atmos");
-			} else if (subject_2 === "Security") {
+			} else if (number === "Security") {
 				this.airlock_type = T("/obj/machinery/door/airlock/security");
-			} else if (subject_2 === "Command") {
+			} else if (number === "Command") {
 				this.airlock_type = T("/obj/machinery/door/airlock/command");
-			} else if (subject_2 === "Medical") {
+			} else if (number === "Medical") {
 				this.airlock_type = T("/obj/machinery/door/airlock/medical");
-			} else if (subject_2 === "Research") {
+			} else if (number === "Research") {
 				this.airlock_type = T("/obj/machinery/door/airlock/research");
-			} else if (subject_2 === "Mining") {
+			} else if (number === "Mining") {
 				this.airlock_type = T("/obj/machinery/door/airlock/mining");
-			} else if (subject_2 === "Maintenance") {
+			} else if (number === "Maintenance") {
 				this.airlock_type = T("/obj/machinery/door/airlock/maintenance");
-			} else if (subject_2 === "External") {
+			} else if (number === "External") {
 				this.airlock_type = T("/obj/machinery/door/airlock/external");
-			} else if (subject_2 === "High Security") {
+			} else if (number === "High Security") {
 				this.airlock_type = T("/obj/machinery/door/airlock/highsecurity");
 			}
 			this.airlock_glass = 0;
@@ -320,22 +324,22 @@ rt.def("/obj/item/weapon/construction/rcd/verb/change_airlock_setting", function
 		}
 	} else if (subject === "Glass") {
 		if (this.advanced_airlock_setting == 1) {
-			const subject_2 = (airlockpaint = (yield* g.op(f, "Prompt", [0], [null, null, "Select the paintjob of the airlock.", f.usr, list("Default", "Engineering", "Atmospherics", "Security", "Command", "Medical", "Research", "Mining")])));
-			if (subject_2 === "Default") {
+			const number = (airlockpaint = (yield* g.op(f, "Prompt", [0], [null, null, "Select the paintjob of the airlock.", f.usr, list("Default", "Engineering", "Atmospherics", "Security", "Command", "Medical", "Research", "Mining")])));
+			if (number === "Default") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass");
-			} else if (subject_2 === "Engineering") {
+			} else if (number === "Engineering") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass_engineering");
-			} else if (subject_2 === "Atmospherics") {
+			} else if (number === "Atmospherics") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass_atmos");
-			} else if (subject_2 === "Security") {
+			} else if (number === "Security") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass_security");
-			} else if (subject_2 === "Command") {
+			} else if (number === "Command") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass_command");
-			} else if (subject_2 === "Medical") {
+			} else if (number === "Medical") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass_medical");
-			} else if (subject_2 === "Research") {
+			} else if (number === "Research") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass_research");
-			} else if (subject_2 === "Mining") {
+			} else if (number === "Mining") {
 				this.airlock_type = T("/obj/machinery/door/airlock/glass_mining");
 			}
 			this.airlock_glass = 1;
@@ -539,7 +543,6 @@ rt.type(7335, "/obj/item/weapon/construction/rld", "/obj/item/weapon/constructio
 	floorcost: 15,
 	launchcost: 5,
 	deconcost: 10,
-	walldelay: 10,
 	floordelay: 10,
 	decondelay: 15,
 	color_choice: null,
@@ -607,8 +610,24 @@ rt.def("/obj/item/weapon/construction/rld/proc/checkdupes", function checkdupes(
 
 // RCD.dm:506
 rt.def("/obj/item/weapon/construction/rld/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value) {
-	let W: Value = null, candidates: Value = null, winner: Value = null, winning_dist: Value = null, direction: Value = null, C: Value = null, dupes: Value = null, O: Value = null, x0: Value = null, y0: Value = null, contender: Value = null, light: Value = null, align: Value = null, L: Value = null, F: Value = null, destination: Value = null, FL: Value = null, G: Value = null;
-	let $e: any;
+	let W: Value = null;
+	let candidates: Value = null;
+	let winner: Value = null;
+	let winning_dist: Value = null;
+	let direction: Value = null;
+	let C: Value = null;
+	let dupes: Value = null;
+	let O: Value = null;
+	let x0: Value = null;
+	let y0: Value = null;
+	let contender: Value = null;
+	let light: Value = null;
+	let align: Value = null;
+	let L: Value = null;
+	let F: Value = null;
+	let destination: Value = null;
+	let FL: Value = null;
+	let G: Value = null;
 	if (!this.range_check(A, user)) {
 		return f.dot;
 	}

@@ -44,7 +44,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/monkey_recycler/proc/<init>", func
 
 // monkeyrecycler.dm:33
 rt.def("/obj/machinery/monkey_recycler/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	let req_grind: Value = 5;
 	let cubes_made: Value = 1;
 	for (B of each(this.component_parts, T("/obj/item/weapon/stock_parts/manipulator"))) {

@@ -15,7 +15,9 @@ rt.type(11249, "/obj/effect/proc_holder/changeling/resonant_shriek", "/obj/effec
 
 // shriek.dm:11
 rt.def("/obj/effect/proc_holder/changeling/resonant_shriek/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let M: Value = null, C: Value = null, L: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let L: Value = null;
 	for (M of each(get_hearers_in_view(4, user), T("/mob/living"))) {
 		if (rt.istype(M, T("/mob/living/carbon"))) {
 			if (!(C = M).mind || !C.mind.changeling) {

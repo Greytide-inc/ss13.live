@@ -6,7 +6,8 @@ const { T } = rt;
 
 // atmosdebug.dm:4
 rt.def("/client/proc/atmosscan", function atmosscan(f: Frame) {
-	let plumbing: Value = null, pipe: Value = null;
+	let plumbing: Value = null;
+	let pipe: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -32,7 +33,8 @@ rt.def("/client/proc/atmosscan", function atmosscan(f: Frame) {
 
 // atmosdebug.dm:27
 rt.def("/client/proc/powerdebug", function powerdebug(f: Frame) {
-	let PN: Value = null, C: Value = null;
+	let PN: Value = null;
+	let C: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;

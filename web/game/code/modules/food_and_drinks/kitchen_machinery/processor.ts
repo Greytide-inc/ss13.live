@@ -63,7 +63,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/processor/proc/attackby", function
 
 // processor.dm:49
 rt.def("/obj/machinery/processor/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	for (B of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		this.rating_amount = B.rating;
 	}
@@ -75,7 +76,9 @@ rt.def("/obj/machinery/processor/proc/RefreshParts", function RefreshParts(f: Fr
 
 // processor.dm:55
 rt.def("/obj/machinery/processor/proc/process", function* process(f: Frame) {
-	let picked_slime: Value = null, slime: Value = null, _P: Value = null;
+	let picked_slime: Value = null;
+	let slime: Value = null;
+	let _P: Value = null;
 	yield* parent_proc();
 	if (this.processing) {
 		return f.dot;
@@ -164,7 +167,9 @@ rt.type(2329, "/datum/food_processor_process/mob/monkey", "/datum/food_processor
 
 // processor.dm:150
 rt.def("/datum/food_processor_process/mob/monkey/proc/process_food", function* process_food(f: Frame, loc: Value, what: Value, processor: Value) {
-	let O: Value = null, B: Value = null, D: Value = null;
+	let O: Value = null;
+	let B: Value = null;
+	let D: Value = null;
 	if ((O = what).client) {
 		O.loc = loc;
 		O.visible_message(`<span class='notice'>Suddenly ${O} jumps out from the processor!</span>`, "<span class='notice'>You jump out from the processor!</span>", "<span class='italics'>You hear chimpering.</span>");
@@ -194,7 +199,8 @@ rt.def("/datum/food_processor_process/mob/monkey/proc/process_food", function* p
 
 // processor.dm:183
 rt.def("/obj/machinery/processor/proc/select_recipe", function* select_recipe(f: Frame, X: Value) {
-	let Type: Value = null, _P: Value = null;
+	let Type: Value = null;
+	let _P: Value = null;
 	for (Type of each(typesof(T("/datum/food_processor_process")) - T("/datum/food_processor_process") - T("/datum/food_processor_process/mob"))) {
 		_P = (yield* new_(Type));
 		if (!rt.op(f, "IsType", [], [X, _P.input])) {
@@ -207,7 +213,11 @@ rt.def("/obj/machinery/processor/proc/select_recipe", function* select_recipe(f:
 
 // processor.dm:191
 rt.def("/obj/machinery/processor/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let _T: Value = null, loaded: Value = null, S: Value = null, _P: Value = null, _P_0: Value = null;
+	let _T: Value = null;
+	let loaded: Value = null;
+	let S: Value = null;
+	let _P: Value = null;
+	let _P_0: Value = null;
 	if (this.processing) {
 		to_chat(user, "<span class='warning'>The processor is in the process of processing!</span>");
 		return 1;
@@ -256,8 +266,11 @@ rt.def("/obj/machinery/processor/proc/attackby", function* attackby(f: Frame, O:
 
 // processor.dm:237
 rt.def("/obj/machinery/processor/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let pushed_mob: Value = null, O: Value = null, _P: Value = null, O_2: Value = null, _P_3: Value = null;
-	let $e: any;
+	let pushed_mob: Value = null;
+	let O: Value = null;
+	let _P: Value = null;
+	let O_2: Value = null;
+	let _P_3: Value = null;
 	if (this.stat != 0) {
 		return f.dot;
 	}
@@ -320,7 +333,8 @@ rt.def("/obj/machinery/processor/verb/eject", function* eject(f: Frame) {
 
 // processor.dm:292
 rt.def("/obj/machinery/processor/proc/empty", function empty(f: Frame) {
-	let O: Value = null, M: Value = null;
+	let O: Value = null;
+	let M: Value = null;
 	for (O of each(this, T("/obj"))) {
 		O.loc = this.loc;
 	}

@@ -32,18 +32,29 @@ export function sendViews(ctx: ViewsCtx): void {
 	for (const P of players) {
 		if (!P.joined) continue;
 		const ts = performance.now(); // per player: the live line's "view updates at X ms each" is one player's view
-		if (evs) { vm.animLog!.length = 0; for (const e of evs) if (!P.animSeen?.has(e)) vm.animLog!.push(e); }
+		if (evs) {
+			vm.animLog!.length = 0;
+			for (const e of evs) if (!P.animSeen?.has(e)) vm.animLog!.push(e);
+		}
 		P.animSeen = undefined;
-		const differ = P.differ, isFirst = P === players[0];
+		const differ = P.differ,
+			isFirst = P === players[0];
 		const rs = iconsReady || resyncRequested.has(P.ckey) || (isFirst && resyncRequested.has(""));
 		const update = differ.update(vm, rs, P.client);
 		if (update.full && update.seq > 1) log(`[vm-boot] full view resent (page resync) at world.time ${vm.sched.time}`);
-		resyncRequested.delete(P.ckey); if (isFirst) resyncRequested.delete("");
+		resyncRequested.delete(P.ckey);
+		if (isFirst) resyncRequested.delete("");
 		const first = update.seq === 1;
-		const rtUses = first && vm.runtimeIcons.size ? [...JSON.stringify(update.apps).matchAll(/"icon":"([^"]+)"/g)].map((m) => m[1]).filter((i) => vm.runtimeIcons.has(i)) : [];
+		const rtUses =
+			first && vm.runtimeIcons.size
+				? [...JSON.stringify(update.apps).matchAll(/"icon":"([^"]+)"/g)].map((m) => m[1]).filter((i) => vm.runtimeIcons.has(i))
+				: [];
 		if (vm.runtimeIcons.size) fixAppIcons(update.apps);
 		const tb = performance.now();
-		if (P.outLines.length) { post({ type: "output", player: P.ckey, lines: P.outLines }); P.outLines = []; }
+		if (P.outLines.length) {
+			post({ type: "output", player: P.ckey, lines: P.outLines });
+			P.outLines = [];
+		}
 		post({ type: "view", player: P.ckey, update });
 		P.views++;
 		const tp = performance.now();
@@ -59,6 +70,8 @@ export function sendViews(ctx: ViewsCtx): void {
 			post({ type: "viewcheck", view });
 		}
 		if (first)
-			log(`[vm-boot] first view update (full, ${update.apps.length} appearances, ${update.tiles.length} tiles): ${rtUses.length} runtime-built icon uses${update.icons ? `; ${update.icons.length} icon sheets on the z level listed for preload in ${zIconsMs} ms` : ""}${rtUses.length ? ` (${[...new Set(rtUses)].join(", ")}; sent as blob: .dmi URLs)` : ""}`);
+			log(
+				`[vm-boot] first view update (full, ${update.apps.length} appearances, ${update.tiles.length} tiles): ${rtUses.length} runtime-built icon uses${update.icons ? `; ${update.icons.length} icon sheets on the z level listed for preload in ${zIconsMs} ms` : ""}${rtUses.length ? ` (${[...new Set(rtUses)].join(", ")}; sent as blob: .dmi URLs)` : ""}`,
+			);
 	}
 }

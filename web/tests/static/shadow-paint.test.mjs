@@ -7,9 +7,11 @@ import { createServer } from "node:http";
 import { readFileSync, existsSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { chromePath } from "../../tools/chrome-path.mjs";
 
-const web = join(dirname(fileURLToPath(import.meta.url)), "..", ".."), dist = join(web, "build", "dist");
-const H = process.env.HOME + "/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell";
+const web = join(dirname(fileURLToPath(import.meta.url)), "..", ".."),
+	dist = join(web, "build", "dist");
+const H = chromePath();
 const prof = join(web, "build", "shadow-paint-test-profile");
 const page = `<script type="module">
 import { shadowPainter } from "/src/render/sight-shadow-paint.js";
@@ -25,22 +27,43 @@ const again = alpha(p.paint(opq, 111.7, 109.3, "full")), fresh = alpha(shadowPai
 let differ = 0, most = 0; again.forEach((v, i) => { const d = Math.abs(v - fresh[i]); if (d) differ++; most = Math.max(most, d); });
 fetch("/result", { method: "POST", body: JSON.stringify({ ms: ms / 200, pixels: fresh.length, differ, most }) });
 </script>`;
-if (!existsSync(join(dist, "src/render/sight-shadow-paint.js"))) { console.log("FAIL no build: run npm run build first"); process.exit(1); }
+if (!existsSync(join(dist, "src/render/sight-shadow-paint.js"))) {
+	console.log("FAIL no build: run npm run build first");
+	process.exit(1);
+}
 let done;
 const result = new Promise((r) => (done = r));
 const srv = createServer((q, r) => {
-	if (q.method === "POST") { let b = ""; q.on("data", (d) => (b += d)); q.on("end", () => { r.end(); done(JSON.parse(b)); }); return; }
+	if (q.method === "POST") {
+		let b = "";
+		q.on("data", (d) => (b += d));
+		q.on("end", () => {
+			r.end();
+			done(JSON.parse(b));
+		});
+		return;
+	}
 	const p = q.url.split("?")[0];
-	if (p === "/") { r.writeHead(200, { "content-type": "text/html" }).end(page); return; }
+	if (p === "/") {
+		r.writeHead(200, { "content-type": "text/html" }).end(page);
+		return;
+	}
 	const f = join(dist, p);
-	if (!f.startsWith(dist) || !existsSync(f)) { r.writeHead(404).end(); return; }
+	if (!f.startsWith(dist) || !existsSync(f)) {
+		r.writeHead(404).end();
+		return;
+	}
 	r.writeHead(200, { "content-type": "text/javascript" }).end(readFileSync(f));
 }).listen(8496, "127.0.0.1");
 rmSync(prof, { recursive: true, force: true });
 const chrome = spawn(H, ["--no-sandbox", "--headless", `--user-data-dir=${prof}`, "http://127.0.0.1:8496/"], { stdio: "ignore" });
 const res = await Promise.race([result, new Promise((r) => setTimeout(() => r(null), 30000))]);
-chrome.kill(); srv.close();
-if (!res) { console.log("FAIL no answer from the page in 30 s"); process.exit(1); }
+chrome.kill();
+srv.close();
+if (!res) {
+	console.log("FAIL no answer from the page in 30 s");
+	process.exit(1);
+}
 console.log(`a paint: ${res.ms.toFixed(2)} ms (software canvas)`);
 const ok = res.differ === 0;
 console.log((ok ? "ok   " : "FAIL ") + `a repaint matches a fresh paint (${res.differ} of ${res.pixels} pixels differ, by up to ${res.most})`);

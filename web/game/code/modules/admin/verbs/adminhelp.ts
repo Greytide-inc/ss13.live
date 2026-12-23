@@ -71,7 +71,10 @@ rt.def("/datum/admin_help_tickets/proc/Destroy", function* Destroy(f: Frame) {
 
 // adminhelp.dm:48
 rt.def("/datum/admin_help_tickets/proc/ListInsert", function ListInsert(f: Frame, new_ticket: Value) {
-	let ticket_list: Value = null, num_closed: Value = null, I: Value = null, AH: Value = null;
+	let ticket_list: Value = null;
+	let num_closed: Value = null;
+	let I: Value = null;
+	let AH: Value = null;
 	let $e: any;
 	if (new_ticket.state === 1) {
 		ticket_list = this.active_tickets;
@@ -99,8 +102,10 @@ rt.def("/datum/admin_help_tickets/proc/ListInsert", function ListInsert(f: Frame
 
 // adminhelp.dm:70
 rt.def("/datum/admin_help_tickets/proc/BrowseTickets", function BrowseTickets(f: Frame, state: Value) {
-	let l2b: Value = null, title: Value = null, I: Value = null, AH: Value = null;
-	let $e: any;
+	let l2b: Value = null;
+	let title: Value = null;
+	let I: Value = null;
+	let AH: Value = null;
 	if (state === 1) {
 		l2b = this.active_tickets;
 		title = "Active Tickets";
@@ -125,7 +130,8 @@ rt.def("/datum/admin_help_tickets/proc/BrowseTickets", function BrowseTickets(f:
 
 // adminhelp.dm:93
 rt.def("/datum/admin_help_tickets/proc/stat_entry", function stat_entry(f: Frame) {
-	let I: Value = null, AH: Value = null;
+	let I: Value = null;
+	let AH: Value = null;
 	let num_disconnected: Value = 0;
 	stat("Active Tickets:", this.astatclick.update(`${rt.len(f, this.active_tickets)}`));
 	for (I of each(this.active_tickets)) {
@@ -163,7 +169,8 @@ rt.def("/datum/admin_help_tickets/proc/ClientLogout", function ClientLogout(f: F
 
 // adminhelp.dm:121
 rt.def("/datum/admin_help_tickets/proc/CKey2ActiveTicket", function CKey2ActiveTicket(f: Frame, ckey: Value) {
-	let I: Value = null, AH: Value = null;
+	let I: Value = null;
+	let AH: Value = null;
 	for (I of each(this.active_tickets)) {
 		if ((AH = I).initiator_ckey == ckey) {
 			return AH;
@@ -441,7 +448,6 @@ rt.def("/datum/admin_help/proc/ICIssue", function* ICIssue(f: Frame, key_name: V
 // adminhelp.dm:383
 rt.def("/datum/admin_help/proc/TicketPanel", function TicketPanel(f: Frame) {
 	let I: Value = null;
-	let $e: any;
 	let dat: Value = list(`<html><head><title>Ticket #${this.id}</title></head>`);
 	let ref_src: Value = fmt("＃", [this]);
 	dat += `<h4>Admin Help Ticket #${this.id}: ${this.LinkedReplyName(ref_src)}</h4>`;
@@ -479,7 +485,8 @@ rt.def("/datum/admin_help/proc/TicketPanel", function TicketPanel(f: Frame) {
 
 // adminhelp.dm:414
 rt.def("/datum/admin_help/proc/Retitle", function* Retitle(f: Frame) {
-	let new_title: Value = null, msg: Value = null;
+	let new_title: Value = null;
+	let msg: Value = null;
 	if (new_title = (yield* g.op(f, "Prompt", [3], [this.name, "Rename Ticket", "Enter a title for the ticket", f.usr, null]))) {
 		this.name = new_title;
 		message_admins((msg = `Ticket ${this.TicketHref(`#${this.id}`)} titled ${this.name} by ${key_name_admin(f.usr)}`));
@@ -603,7 +610,9 @@ rt.def("/client/proc/cmd_admin_ticket_panel", function* cmd_admin_ticket_panel(f
 
 // adminhelp.dm:537
 rt.def("/proc/admin_ticket_log", function admin_ticket_log(f: Frame, what: Value, message: Value) {
-	let C: Value = null, Mob: Value = null, AH: Value = null;
+	let C: Value = null;
+	let Mob: Value = null;
+	let AH: Value = null;
 	if (rt.istype((Mob = what), T("/mob"))) {
 		C = Mob.client;
 	} else {
@@ -641,8 +650,17 @@ rt.def("/proc/get_admin_counts", function get_admin_counts(f: Frame, requiredfla
 
 // adminhelp.dm:625
 rt.def("/proc/keywords_lookup", function keywords_lookup(f: Frame, msg: Value) {
-	let M: Value = null, indexing: Value = null, string: Value = null, L: Value = null, surname_found: Value = null, i: Value = null, word: Value = null, original_word: Value = null, word_9: Value = null, found: Value = null, is_antag: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let M: Value = null;
+	let indexing: Value = null;
+	let string: Value = null;
+	let L: Value = null;
+	let surname_found: Value = null;
+	let i: Value = null;
+	let word: Value = null;
+	let original_word: Value = null;
+	let word_9: Value = null;
+	let found: Value = null;
+	let is_antag: Value = null;
 	let adminhelp_ignored_words: Value = list("unknown", "the", "a", "an", "of", "monkey", "alien", "as", "i");
 	let msglist: Value = splittext(msg, " ");
 	let surnames: Value = list();
@@ -701,23 +719,8 @@ rt.def("/proc/keywords_lookup", function keywords_lookup(f: Frame, msg: Value) {
 							if (found.mind && found.mind.special_role) {
 								is_antag = 1;
 							}
-							$0 = found.name;
-							$1 = found.real_name;
-							$2 = found.ckey;
-							if (is_antag) {
-
-								$3 = "(Antag)";
-							} else {
-								$3 = null;
-							}
-							founds += `Name: ${$0}(${$1}) Ckey: ${$2} ${$3} `;
-							$0 = original_word;
-							if (is_antag) {
-								$1 = "red";
-							} else {
-								$1 = "black";
-							}
-							msg += fmt("＀<font size='1' color='＀'>(<A HREF='?_src_=holder;adminmoreinfo=＃'>?</A>|<A HREF='?_src_=holder;adminplayerobservefollow=＃'>F</A>)</font> ", [$0, $1, found, found]);
+							founds += `Name: ${found.name}(${found.real_name}) Ckey: ${found.ckey} ${is_antag ? "(Antag)" : null} `;
+							msg += fmt("＀<font size='1' color='＀'>(<A HREF='?_src_=holder;adminmoreinfo=＃'>?</A>|<A HREF='?_src_=holder;adminplayerobservefollow=＃'>F</A>)</font> ", [original_word, is_antag ? "red" : "black", found, found]);
 							continue;
 						}
 					}

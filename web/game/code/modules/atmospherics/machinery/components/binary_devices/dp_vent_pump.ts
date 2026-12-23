@@ -63,7 +63,11 @@ rt.def("/obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/update_i
 
 // dp_vent_pump.dm:73
 rt.def("/obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/process_atmos", function* process_atmos(f: Frame) {
-	let pressure_delta: Value = null, transfer_moles: Value = null, removed: Value = null, parent1: Value = null, parent2: Value = null;
+	let pressure_delta: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
+	let parent1: Value = null;
+	let parent2: Value = null;
 	yield* parent_proc();
 	if (!this.on) {
 		return 0;
@@ -126,26 +130,12 @@ rt.def("/obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/set_freq
 // dp_vent_pump.dm:140
 rt.def("/obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/broadcast_status", function* broadcast_status(f: Frame) {
 	let signal: Value = null;
-	let $8: any;
 	if (!this.radio_connection) {
 		return 0;
 	}
 	(signal = (yield* new_(T("/datum/signal")))).transmission_method = 1;
 	signal.source = this;
-	let $0: any = signal;
-	let $1: any = "tag";
-	let $2: any = this.id;
-	let $3: any = "device";
-	let $4: any = "ADVP";
-	let $5: any = "power";
-	let $6: any = this.on;
-	let $7: any = "direction";
-	if (this.pump_direction) {
-		$8 = "release";
-	} else {
-		$8 = "siphon";
-	}
-	$0.data = rt.alist(f, [$1, $2, $3, $4, $5, $6, $7, $8, "checks", this.pressure_checks, "input", this.input_pressure_min, "output", this.output_pressure_max, "external", this.external_pressure_bound, "sigtype", "status"]);
+	signal.data = rt.alist(f, ["tag", this.id, "device", "ADVP", "power", this.on, "direction", this.pump_direction ? "release" : "siphon", "checks", this.pressure_checks, "input", this.input_pressure_min, "output", this.output_pressure_max, "external", this.external_pressure_bound, "sigtype", "status"]);
 	yield* this.radio_connection.post_signal(this, signal, { filter: GLOB.RADIO_ATMOSIA });
 	return 1;
 }, true);

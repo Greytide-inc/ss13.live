@@ -6,7 +6,9 @@ const { T } = rt;
 
 // evolution_menu.dm:5
 rt.def("/datum/changeling/proc/purchasePower", function* purchasePower(f: Frame, user: Value, sting_name: Value) {
-	let thepower: Value = null, path: Value = null, S: Value = null;
+	let thepower: Value = null;
+	let path: Value = null;
+	let S: Value = null;
 	for (path of each(typesof(T("/obj/effect/proc_holder/changeling")) - T("/obj/effect/proc_holder/changeling"))) {
 		if (rt.initial(f, (S = path), "name") == sting_name) {
 			thepower = (yield* new_(path));
@@ -63,7 +65,11 @@ rt.def("/datum/changeling/proc/lingRespec", function* lingRespec(f: Frame, user:
 
 // evolution_menu.dm:55
 rt.def("/mob/proc/make_changeling", function* make_changeling(f: Frame, is_respec: Value) {
-	let path: Value = null, S: Value = null, C: Value = null, prof: Value = null, B: Value = null;
+	let path: Value = null;
+	let S: Value = null;
+	let C: Value = null;
+	let prof: Value = null;
+	let B: Value = null;
 	if (!this.mind) {
 		return f.dot;
 	}

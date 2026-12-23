@@ -73,7 +73,8 @@ rt.def("/obj/machinery/r_n_d/server/proc/RefreshParts", function RefreshParts(f:
 
 // server.dm:41
 rt.def("/obj/machinery/r_n_d/server/proc/Initialize", function* Initialize(f: Frame, mapload: Value) {
-	let temp_list: Value = null, N: Value = null;
+	let temp_list: Value = null;
+	let N: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!this.files) {
 		this.files = (yield* new_(T("/datum/research"), this));
@@ -97,8 +98,10 @@ rt.def("/obj/machinery/r_n_d/server/proc/Initialize", function* Initialize(f: Fr
 
 // server.dm:56
 rt.def("/obj/machinery/r_n_d/server/proc/process", function* process(f: Frame) {
-	let environment: Value = null, updateRD: Value = null, v: Value = null, _T: Value = null;
-	let $e: any;
+	let environment: Value = null;
+	let updateRD: Value = null;
+	let v: Value = null;
+	let _T: Value = null;
 	const temperature = (environment = this.loc.return_air()).temperature;
 	if (rt.inRange(temperature, 0, T0C)) {
 		this.heat_health = min(100, this.heat_health + 1);
@@ -146,7 +149,10 @@ rt.def("/obj/machinery/r_n_d/server/proc/ex_act", function* ex_act(f: Frame, sev
 
 // server.dm:93
 rt.def("/obj/machinery/r_n_d/server/proc/griefProtection", function* griefProtection(f: Frame) {
-	let C: Value = null, v: Value = null, _T: Value = null, D: Value = null;
+	let C: Value = null;
+	let v: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
 	for (C of each(GLOB.machines, T("/obj/machinery/r_n_d/server/centcom"))) {
 		v = null;
 		for (v of each(this.files.known_tech)) {
@@ -165,7 +171,10 @@ rt.def("/obj/machinery/r_n_d/server/proc/griefProtection", function* griefProtec
 
 // server.dm:103
 rt.def("/obj/machinery/r_n_d/server/proc/produce_heat", function* produce_heat(f: Frame, heat_amt: Value) {
-	let L: Value = null, env: Value = null, removed: Value = null, heat_capacity: Value = null;
+	let L: Value = null;
+	let env: Value = null;
+	let removed: Value = null;
+	let heat_capacity: Value = null;
 	if (rt.bitAnd(this.stat, 3)) return f.dot;
 	if (!rt.istype((L = this.loc), T("/turf"))) return f.dot;
 	if (!((env = L.return_air()).temperature < heat_amt + T0C)) return f.dot;
@@ -213,8 +222,8 @@ rt.def("/obj/machinery/r_n_d/server/centcom/proc/Initialize", function* Initiali
 
 // server.dm:144
 rt.def("/proc/fix_noid_research_servers", function fix_noid_research_servers(f: Frame) {
-	let S: Value = null, num: Value = null;
-	let $e: any;
+	let S: Value = null;
+	let num: Value = null;
 	let no_id_servers: Value = list();
 	let server_ids: Value = list();
 	for (S of each(GLOB.machines, T("/obj/machinery/r_n_d/server"))) {
@@ -266,7 +275,12 @@ rt.def("/obj/machinery/computer/rdservercontrol/proc/<init>", function _init_(f:
 
 // server.dm:182
 rt.def("/obj/machinery/computer/rdservercontrol/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let S: Value = null, C: Value = null, num: Value = null, choice: Value = null, _T: Value = null, D: Value = null;
+	let S: Value = null;
+	let C: Value = null;
+	let num: Value = null;
+	let choice: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -340,8 +354,12 @@ rt.def("/obj/machinery/computer/rdservercontrol/proc/Topic", function* Topic(f: 
 
 // server.dm:250
 rt.def("/obj/machinery/computer/rdservercontrol/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let S: Value = null, C: Value = null, console_turf: Value = null, v: Value = null, _T: Value = null, D: Value = null;
-	let $e: any;
+	let S: Value = null;
+	let C: Value = null;
+	let console_turf: Value = null;
+	let v: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

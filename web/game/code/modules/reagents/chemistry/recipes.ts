@@ -33,16 +33,22 @@ rt.def("/datum/chemical_reaction/proc/<init>", function _init_(f: Frame) {
 
 // recipes.dm:27
 rt.def("/datum/chemical_reaction/proc/chemical_mob_spawn", function* chemical_mob_spawn(f: Frame, holder: Value, amount_to_spawn: Value, reaction_name: Value, mob_faction: Value) {
-	let _T: Value = null, SA: Value = null, M: Value = null, C: Value = null, chosen: Value = null, spawnloc: Value = null, C_8: Value = null, j: Value = null;
-	let $2: any, $e: any;
+	let _T: Value = null;
+	let SA: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let chosen: Value = null;
+	let spawnloc: Value = null;
+	let C_8: Value = null;
+	let j: Value = null;
 	mob_faction ??= "chemicalsummon";
 	if (!(holder && holder.my_atom)) return f.dot;
 	if (rt.len(f, GLOB.chemical_mob_spawn_meancritters) <= 0 || rt.len(f, GLOB.chemical_mob_spawn_nicecritters) <= 0) {
 		for (_T of each(typesof(T("/mob/living/simple_animal")))) {
-			const initial_2 = rt.initial(f, (SA = _T), "gold_core_spawnable");
-			if (initial_2 === 1) {
+			const initial = rt.initial(f, (SA = _T), "gold_core_spawnable");
+			if (initial === 1) {
 				GLOB.chemical_mob_spawn_meancritters += _T;
-			} else if (initial_2 === 2) {
+			} else if (initial === 2) {
 				GLOB.chemical_mob_spawn_nicecritters += _T;
 			}
 		}
@@ -50,14 +56,7 @@ rt.def("/datum/chemical_reaction/proc/chemical_mob_spawn", function* chemical_mo
 	let A: Value = holder.my_atom;
 	let _T_1: Value = rt.getStep(f, A, 0);
 	let my_area: Value = get_area(_T_1);
-	let $0: any = reaction_name;
-	let $1: any = my_area.name;
-	if (_T_1) {
-		$2 = `${`(${_T_1.x},${_T_1.y},${_T_1.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T_1.x};Y=${_T_1.y};Z=${_T_1.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	let message: Value = `A ${$0} reaction has occurred in ${$1} ${`${$2}`}`;
+	let message: Value = `A ${reaction_name} reaction has occurred in ${my_area.name} ${`${_T_1 ? `${`(${_T_1.x},${_T_1.y},${_T_1.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T_1.x};Y=${_T_1.y};Z=${_T_1.z}'>JMP</a>)`}` : "nonexistent location"}`}`;
 	message += fmt(" (<A HREF='?_src_=vars;Vars=＃'>VV</A>)", [A]);
 	if (M = get(A, T("/mob"))) {
 		message += ` - Carried By: ${`${key_name_admin(M)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [M])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [M])}`}`;
@@ -93,7 +92,11 @@ rt.def("/datum/chemical_reaction/proc/chemical_mob_spawn", function* chemical_mo
 
 // recipes.dm:68
 rt.def("/datum/chemical_reaction/proc/goonchem_vortex", function* goonchem_vortex(f: Frame, _T: Value, setting_type: Value, range: Value) {
-	let X: Value = null, distance: Value = null, moving_power: Value = null, throw_target: Value = null, i: Value = null;
+	let X: Value = null;
+	let distance: Value = null;
+	let moving_power: Value = null;
+	let throw_target: Value = null;
+	let i: Value = null;
 	for (X of each(orange(range, _T), T("/atom/movable"))) {
 		if (rt.istype(X, T("/obj/effect"))) {
 			continue;

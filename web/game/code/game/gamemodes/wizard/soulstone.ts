@@ -144,8 +144,11 @@ rt.def("/obj/structure/constructshell/proc/attackby", function* attackby(f: Fram
 
 // soulstone.dm:121
 rt.def("/obj/item/device/soulstone/proc/transfer_soul", function* transfer_soul(f: Frame, choice: Value, target: Value, user: Value) {
-	let _T: Value = null, W: Value = null, A: Value = null, construct_class: Value = null, B: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let W: Value = null;
+	let A: Value = null;
+	let construct_class: Value = null;
+	let B: Value = null;
 	if (choice === "FORCE") {
 		if (!rt.istype(target, T("/mob/living/carbon"))) {
 			return 0;
@@ -241,8 +244,9 @@ rt.def("/obj/item/device/soulstone/proc/transfer_soul", function* transfer_soul(
 
 // soulstone.dm:207
 rt.def("/proc/makeNewConstruct", function* makeNewConstruct(f: Frame, ctype: Value, target: Value, stoner: Value, cultoverride: Value, loc_override: Value) {
-	let SM: Value = null, BS: Value = null;
-	let $0: any, $1: any;
+	let SM: Value = null;
+	let BS: Value = null;
+	let $0: any;
 	cultoverride ??= 0;
 	if (loc_override) {
 		$0 = loc_override;
@@ -260,13 +264,7 @@ rt.def("/proc/makeNewConstruct", function* makeNewConstruct(f: Frame, ctype: Val
 		yield* GLOB.SSticker.mode.add_cultist(newstruct.mind, 0);
 	}
 	if (iscultist(stoner) || cultoverride) {
-		$0 = newstruct;
-		if (stoner) {
-			$1 = ` and ${stoner}`;
-		} else {
-			$1 = "";
-		}
-		to_chat($0, `<b>You are still bound to serve the cult${$1}, follow their orders and help them complete their goals at all costs.</b>`);
+		to_chat(newstruct, `<b>You are still bound to serve the cult${stoner ? ` and ${stoner}` : ""}, follow their orders and help them complete their goals at all costs.</b>`);
 	} else if (stoner) {
 		to_chat(newstruct, `<b>You are still bound to serve your creator, ${stoner}, follow their orders and help them complete their goals at all costs.</b>`);
 	}
@@ -311,7 +309,10 @@ rt.def("/obj/item/device/soulstone/proc/init_shade", function* init_shade(f: Fra
 
 // soulstone.dm:256
 rt.def("/obj/item/device/soulstone/proc/getCultGhost", function* getCultGhost(f: Frame, _T: Value, U: Value) {
-	let chosen_ghost: Value = null, ghost: Value = null, consenting_candidates: Value = null, W: Value = null;
+	let chosen_ghost: Value = null;
+	let ghost: Value = null;
+	let consenting_candidates: Value = null;
+	let W: Value = null;
 	for (ghost of each(GLOB.player_list, T("/mob/dead/observer"))) {
 		if (ghost.mind && ghost.mind.current == _T && ghost.client) {
 			chosen_ghost = ghost;

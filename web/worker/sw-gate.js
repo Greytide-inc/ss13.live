@@ -5,8 +5,8 @@ window.ss13Gate = (async () => {
 	// The offline copy is opt-in: ?offline=1 turns it on and is remembered; ?nocache=1 turns it off again.
 	// Without it the page plays from the server and removes any copy left from before.
 	const q = new URLSearchParams(location.search);
-	try { if (q.has("offline")) localStorage.setItem("ss13-offline", "1"); if (q.has("nocache")) localStorage.removeItem("ss13-offline"); } catch {}
-	let wantCopy = false; try { wantCopy = localStorage.getItem("ss13-offline") === "1"; } catch {}
+	try { if (q.has("offline")) localStorage.setItem("ss13-offline", "1"); if (q.has("nocache")) localStorage.removeItem("ss13-offline"); } catch { /* storage blocked (private window, sandboxed frame): keep the default */ }
+	let wantCopy = false; try { wantCopy = localStorage.getItem("ss13-offline") === "1"; } catch { /* storage blocked (private window, sandboxed frame): keep the default */ }
 	if (!wantCopy) { // no offline copy; remove one left from before
 		try {
 			const regs = await navigator.serviceWorker.getRegistrations();

@@ -6,7 +6,9 @@ const { T } = rt;
 
 // say.dm:2
 rt.def("/mob/living/carbon/proc/treat_message", function treat_message(f: Frame, message: Value) {
-	let _T: Value = null, tongueless_lower: Value = null, tongueless_upper: Value = null;
+	let _T: Value = null;
+	let tongueless_lower: Value = null;
+	let tongueless_upper: Value = null;
 	message = parent_proc(message);
 	if (!(_T = this.getorganslot("tongue"))) {
 		tongueless_lower = new_(T("/regex"), "[gdntke]+", "g");
@@ -34,7 +36,8 @@ rt.def("/mob/living/carbon/proc/can_speak_vocal", function can_speak_vocal(f: Fr
 
 // say.dm:23
 rt.def("/mob/living/carbon/proc/get_spans", function get_spans(f: Frame) {
-	let _T: Value = null, I: Value = null;
+	let _T: Value = null;
+	let I: Value = null;
 	f.dot = parent_proc();
 	if (_T = this.getorganslot("tongue")) {
 		(f.dot = rt.modify(f.dot, _T.get_spans(), rt.bitOr));

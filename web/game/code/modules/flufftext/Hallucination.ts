@@ -6,7 +6,8 @@ const { T, P } = rt;
 
 // Hallucination.dm:31
 rt.def("/mob/living/carbon/proc/handle_hallucinations", function* handle_hallucinations(f: Frame) {
-	let current: Value = null, halpick: Value = null;
+	let current: Value = null;
+	let halpick: Value = null;
 	if (this.handling_hal) {
 		return f.dot;
 	}
@@ -183,7 +184,9 @@ rt.def("/obj/effect/hallucination/fake_flood/proc/process", function* process(f:
 
 // Hallucination.dm:150
 rt.def("/obj/effect/hallucination/fake_flood/proc/Expand", function Expand(f: Frame) {
-	let FT: Value = null, dir: Value = null, _T: Value = null;
+	let FT: Value = null;
+	let dir: Value = null;
+	let _T: Value = null;
 	for (FT of each(this.flood_turfs, T("/turf"))) {
 		dir = null;
 		for (dir of each(GLOB.cardinal)) {
@@ -242,7 +245,8 @@ rt.type(12058, "/obj/effect/hallucination/xeno_attack", "/obj/effect/hallucinati
 
 // Hallucination.dm:191
 rt.def("/obj/effect/hallucination/xeno_attack/proc/Initialize", function* Initialize(f: Frame) {
-	let U: Value = null, xeno_name: Value = null;
+	let U: Value = null;
+	let xeno_name: Value = null;
 	yield* parent_proc();
 	this.target = f.args[1];
 	for (U of each(orange(7, this.target), T("/obj/machinery/atmospherics/components/unary/vent_pump"))) {
@@ -291,7 +295,8 @@ rt.type(12059, "/obj/effect/hallucination/oh_yeah", "/obj/effect/hallucination",
 
 // Hallucination.dm:237
 rt.def("/obj/effect/hallucination/oh_yeah/proc/Initialize", function* Initialize(f: Frame) {
-	let wall: Value = null, W: Value = null;
+	let wall: Value = null;
+	let W: Value = null;
 	let $e: any;
 	f.dot = (yield* parent_proc());
 	this.target = f.args[1];
@@ -471,8 +476,10 @@ rt.type(12062, "/obj/effect/hallucination/items_other", "/obj/effect/hallucinati
 
 // Hallucination.dm:367
 rt.def("/obj/effect/hallucination/items_other/proc/Initialize", function* Initialize(f: Frame) {
-	let image_file: Value = null, A: Value = null, H: Value = null, free_hand: Value = null;
-	let $e: any;
+	let image_file: Value = null;
+	let A: Value = null;
+	let H: Value = null;
+	let free_hand: Value = null;
 	yield* parent_proc();
 	this.target = f.args[1];
 	let item: Value = pick(list("esword", "dual_esword", "stunpaper", "clockspear", "ttv", "flash", "armblade"));
@@ -530,8 +537,8 @@ rt.def("/obj/effect/hallucination/delusion/proc/<init>", function _init_(f: Fram
 
 // Hallucination.dm:413
 rt.def("/obj/effect/hallucination/delusion/proc/Initialize", function* Initialize(f: Frame) {
-	let A: Value = null, H: Value = null;
-	let $e: any;
+	let A: Value = null;
+	let H: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = null;
 	}
@@ -599,8 +606,9 @@ rt.type(12064, "/obj/effect/hallucination/self_delusion", "/obj/effect/hallucina
 
 // Hallucination.dm:453
 rt.def("/obj/effect/hallucination/self_delusion/proc/Initialize", function* Initialize(f: Frame) {
-	let A: Value = null, kind: Value = null;
-	let $0: any;
+	let A: Value = null;
+	let kind: Value = null;
+	let picked: Value;
 	if (f.args[2] === null) {
 		f.args[2] = null;
 	}
@@ -616,27 +624,27 @@ rt.def("/obj/effect/hallucination/self_delusion/proc/Initialize", function* Init
 	yield* parent_proc();
 	this.target = f.args[1];
 	if (f.args[2]) {
-		$0 = f.args[2];
+		picked = f.args[2];
 	} else {
-		$0 = pick("clown", "corgi", "carp", "skeleton", "demon", "zombie", "robot");
+		picked = pick("clown", "corgi", "carp", "skeleton", "demon", "zombie", "robot");
 	}
-	$0 = (kind = $0);
-	if ($0 === "clown") {
+	picked = (kind = picked);
+	if (picked === "clown") {
 		A = image(rt.rsc("icons/mob/animal.dmi"), this.target, "clown");
-	} else if ($0 === "carp") {
+	} else if (picked === "carp") {
 		A = image(rt.rsc("icons/mob/animal.dmi"), this.target, "carp");
-	} else if ($0 === "corgi") {
+	} else if (picked === "corgi") {
 		A = image(rt.rsc("icons/mob/pets.dmi"), this.target, "corgi");
-	} else if ($0 === "skeleton") {
+	} else if (picked === "skeleton") {
 		A = image(rt.rsc("icons/mob/human.dmi"), this.target, "skeleton");
-	} else if ($0 === "zombie") {
+	} else if (picked === "zombie") {
 		A = image(rt.rsc("icons/mob/human.dmi"), this.target, "zombie");
-	} else if ($0 === "demon") {
+	} else if (picked === "demon") {
 		A = image(rt.rsc("icons/mob/mob.dmi"), this.target, "daemon");
-	} else if ($0 === "robot") {
+	} else if (picked === "robot") {
 		A = image(rt.rsc("icons/mob/robots.dmi"), this.target, "robot");
 		this.target.playsound_local(this.target, rt.rsc("sound/voice/liveagain.ogg"), 75, 1);
-	} else if ($0 === "custom") {
+	} else if (picked === "custom") {
 		A = image(f.args[5], this.target, f.args[4]);
 	}
 	A.override = 1;
@@ -662,7 +670,10 @@ rt.type(12065, "/obj/effect/hallucination/fakeattacker", "/obj/effect/hallucinat
 
 // Hallucination.dm:489
 rt.def("/obj/effect/hallucination/fakeattacker/proc/Initialize", function* Initialize(f: Frame) {
-	let clone: Value = null, clone_weapon: Value = null, H: Value = null, I: Value = null;
+	let clone: Value = null;
+	let clone_weapon: Value = null;
+	let H: Value = null;
+	let I: Value = null;
 	yield* parent_proc();
 	this.target = f.args[1];
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
@@ -698,7 +709,6 @@ rt.type(12069, "/obj/effect/fake_attacker", "/obj/effect", {
 	my_target: null,
 	weapon_name: null,
 	weap: null,
-	stand_icon: null,
 	currentimage: null,
 	base: null,
 	skin_tone: null,
@@ -823,7 +833,8 @@ rt.def("/obj/effect/fake_attacker/proc/collapse", function* collapse(f: Frame) {
 
 // Hallucination.dm:642
 rt.def("/obj/effect/fake_attacker/proc/fake_blood", function* fake_blood(f: Frame, target: Value) {
-	let O: Value = null, I: Value = null;
+	let O: Value = null;
+	let I: Value = null;
 	(O = (yield* new_(T("/obj/effect/overlay"), target.loc))).name = "blood";
 	rt.op(f, "Output", [], [target, (I = image(rt.rsc("icons/effects/blood.dmi"), O, `floor${rand(1, 7)}`, O.dir, 1))], false);
 	yield* addtimer((yield* new_(T("/datum/callback"), "some_magic_bullshit", P("/proc/qdel"), O)), 300, 8);
@@ -843,7 +854,9 @@ rt.def("/obj/effect/hallucination/bolts/proc/<init>", function _init_(f: Frame) 
 
 // Hallucination.dm:653
 rt.def("/obj/effect/hallucination/bolts/proc/Initialize", function* Initialize(f: Frame) {
-	let I: Value = null, A: Value = null, B: Value = null;
+	let I: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = -1;
 	}
@@ -878,25 +891,23 @@ rt.type(12067, "/obj/effect/hallucination/whispers", "/obj/effect/hallucination"
 
 // Hallucination.dm:678
 rt.def("/obj/effect/hallucination/whispers/proc/Initialize", function* Initialize(f: Frame) {
-	let person: Value = null, H: Value = null, speech_overlay: Value = null, humans: Value = null, H_6: Value = null;
-	let $8: any, $e: any;
+	let person: Value = null;
+	let H: Value = null;
+	let speech_overlay: Value = null;
+	let humans: Value = null;
+	let H_6: Value = null;
+	let $8: any;
 	yield* parent_proc();
 	this.target = f.args[1];
 	let speak_messages: Value = list("I'm watching you...", `${this.target.first_name()}!`, "Get out!", "Kchck-Chkck? Kchchck!", "Did you hear that?", "What did you do ?", "Why?", "Give me that!", "HELP!!", "EI NATH!!", "RUN!!", "Kill me!", "O bidai nabora se'sma!", `${text2ratvar("Divinity, grant...")}`);
-	let $0: any = "Xenos!";
-	let $1: any = "Singularity loose!";
-	let $2: any = "Comms down!";
-	let $3: any = "They are arming the nuke!";
-	let $4: any = "They butchered Ian!";
-	let $5: any = "H-help!";
-	let $6: any = pick("Cult", "Wizard", "Ling", "Ops", "Revenant", "Murderer", "Harm", "I hear flashing", "Help");
-	let $7: any = pick(GLOB.teleportlocs);
+	let picked: any = pick("Cult", "Wizard", "Ling", "Ops", "Revenant", "Murderer", "Harm", "I hear flashing", "Help");
+	let picked_value: any = pick(GLOB.teleportlocs);
 	if (prob(50)) {
 		$8 = "!";
 	} else {
 		$8 = "!!";
 	}
-	let radio_messages: Value = list($0, $1, $2, $3, $4, $5, `${$6} in ${$7}${$8}`, `Where's ${this.target.first_name()}?`, "Call the shuttle!", "AI rogue!!");
+	let radio_messages: Value = list("Xenos!", "Singularity loose!", "Comms down!", "They are arming the nuke!", "They butchered Ian!", "H-help!", `${picked} in ${picked_value}${$8}`, `Where's ${this.target.first_name()}?`, "Call the shuttle!", "AI rogue!!");
 	let people: Value = list();
 	let understood_language: Value = (yield* this.target.get_random_understood_language());
 	for (H of each(view(this.target), T("/mob/living/carbon"))) {
@@ -923,8 +934,8 @@ rt.def("/obj/effect/hallucination/whispers/proc/Initialize", function* Initializ
 		for (H_6 of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
 			humans += H_6;
 		}
-		person = pick(humans);
-		to_chat(this.target, (yield* this.target.compose_message(person, understood_language, pick(radio_messages), "1459", person.get_spans())));
+		person = rt.len(f, humans) ? pick(humans) : null; // tg_js: with no living human the fake radio line was a runtime
+		if (person) to_chat(this.target, (yield* this.target.compose_message(person, understood_language, pick(radio_messages), "1459", person.get_spans())));
 	}
 	yield* qdel(this);
 	return f.dot;
@@ -944,8 +955,27 @@ rt.def("/obj/effect/hallucination/message/proc/Initialize", function* Initialize
 
 // Hallucination.dm:731
 rt.def("/mob/living/carbon/proc/hallucinate", function* hallucinate(f: Frame, hal_type: Value, specific: Value) {
-	let creepyasssounds: Value = null, i: Value = null, alert_type: Value = null, l_hand: Value = null, r_hand: Value = null, l: Value = null, r: Value = null, slots_free: Value = null, H: Value = null, possible_points: Value = null, F: Value = null, target: Value = null, area: Value = null, dead_people: Value = null, G: Value = null, fakemob: Value = null, body: Value = null, M: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $6: any, $e: any;
+	let creepyasssounds: Value = null;
+	let i: Value = null;
+	let alert_type: Value = null;
+	let l_hand: Value = null;
+	let r_hand: Value = null;
+	let l: Value = null;
+	let r: Value = null;
+	let slots_free: Value = null;
+	let H: Value = null;
+	let possible_points: Value = null;
+	let F: Value = null;
+	let target: Value = null;
+	let area: Value = null;
+	let dead_people: Value = null;
+	let G: Value = null;
+	let fakemob: Value = null;
+	let body: Value = null;
+	let M: Value = null;
+	let name_value: Value = null;
+	let $3: any;
+	let $6: any;
 	if (hal_type === "xeno") {
 		yield* new_(T("/obj/effect/hallucination/xeno_attack"), this.loc, this);
 	} else if (hal_type === "singulo") {
@@ -1208,18 +1238,14 @@ rt.def("/mob/living/carbon/proc/hallucinate", function* hallucinate(f: Frame, ha
 			}
 			if (fakemob = pick(dead_people)) {
 				yield* sleep(rand(30, 60));
-				$0 = this;
-				$1 = fakemob.name;
-				$2 = "rip";
+				name_value = fakemob.name;
 				$3 = `welcome ${this.first_name()}`;
-				$4 = "you too?";
-				$5 = "is the AI malf?";
 				if (prob(50)) {
 					$6 = " fucking";
 				} else {
 					$6 = "";
 				}
-				to_chat($0, `<span class='deadsay'><b>DEAD: ${$1}</b> says, "${pick($2, $3, $4, $5, `i${$6} hate ${pick("blood cult", "clock cult", "revenants", "abductors", "double agents", "viruses", "badmins", "you")}`)}"</span>`);
+				to_chat(this, `<span class='deadsay'><b>DEAD: ${name_value}</b> says, "${pick("rip", $3, "you too?", "is the AI malf?", `i${$6} hate ${pick("blood cult", "clock cult", "revenants", "abductors", "double agents", "viruses", "badmins", "you")}`)}"</span>`);
 			}
 		}
 		yield* sleep(rand(50, 70));

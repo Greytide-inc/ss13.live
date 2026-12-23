@@ -55,8 +55,10 @@ rt.type(11070, "/obj/screen/alert/status_effect/vanguard", "/obj/screen/alert/st
 
 // buffs.dm:59
 rt.def("/obj/screen/alert/status_effect/vanguard/proc/MouseEntered", function MouseEntered(f: Frame, location: Value, control: Value, params: Value) {
-	let L: Value = null, vanguard: Value = null;
-	let $0: any, $1: any;
+	let L: Value = null;
+	let vanguard: Value = null;
+	let $0: any;
+	let $1: any;
 	if (rt.istype((L = f.usr), T("/mob/living"))) {
 		vanguard = rt.index(L.stun_absorption, "vanguard");
 		this.desc = rt.initial(f, this, "desc");
@@ -110,7 +112,6 @@ rt.def("/datum/status_effect/vanguard_shield/proc/tick", function tick(f: Frame)
 // buffs.dm:87
 rt.def("/datum/status_effect/vanguard_shield/proc/on_remove", function* on_remove(f: Frame) {
 	let i: Value = null;
-	let $1: any, $e: any;
 	let vanguard: Value = rt.index(this.owner.stun_absorption, "vanguard");
 	let stuns_blocked: Value = 0;
 	if (vanguard) {
@@ -137,13 +138,7 @@ rt.def("/datum/status_effect/vanguard_shield/proc/on_remove", function* on_remov
 		stuns_blocked = 0;
 	}
 	this.owner.visible_message(`<span class='warning'>${this.owner}'s glowing aura fades!</span>`, message_to_owner);
-	let $0: any = this.owner;
-	if (stuns_blocked) {
-		$1 = `and was stunned for ${stuns_blocked}`;
-	} else {
-		$1 = "";
-	}
-	$0.log_message(`lost Vanguard stun immunity${$1}`, "Attack log");
+	this.owner.log_message(`lost Vanguard stun immunity${stuns_blocked ? `and was stunned for ${stuns_blocked}` : ""}`, "Attack log");
 	return f.dot;
 }, true);
 
@@ -300,7 +295,8 @@ rt.type(926, "/datum/status_effect/cult_master", "/datum/status_effect", {
 
 // buffs.dm:244
 rt.def("/datum/status_effect/cult_master/proc/deathrattle", function deathrattle(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	if (!(!GLOB.cult_narsie || GLOB.cult_narsie.gc_destroyed)) {
 		return f.dot;
 	}
@@ -375,7 +371,19 @@ rt.def("/datum/status_effect/blooddrunk/proc/on_apply", function* on_apply(f: Fr
 
 // buffs.dm:306
 rt.def("/datum/status_effect/blooddrunk/proc/tick", function* tick(f: Frame) {
-	let needs_health_update: Value = null, new_bruteloss: Value = null, heal_amount: Value = null, new_fireloss: Value = null, heal_amount_3: Value = null, new_toxloss: Value = null, heal_amount_4: Value = null, new_oxyloss: Value = null, heal_amount_5: Value = null, new_cloneloss: Value = null, heal_amount_6: Value = null, new_staminaloss: Value = null, heal_amount_7: Value = null;
+	let needs_health_update: Value = null;
+	let new_bruteloss: Value = null;
+	let heal_amount: Value = null;
+	let new_fireloss: Value = null;
+	let heal_amount_3: Value = null;
+	let new_toxloss: Value = null;
+	let heal_amount_4: Value = null;
+	let new_oxyloss: Value = null;
+	let heal_amount_5: Value = null;
+	let new_cloneloss: Value = null;
+	let heal_amount_6: Value = null;
+	let new_staminaloss: Value = null;
+	let heal_amount_7: Value = null;
 	if (this.owner.health > this.last_health) {
 		needs_health_update = 0;
 		if ((new_bruteloss = this.owner.getBruteLoss()) < this.last_bruteloss) {

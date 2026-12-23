@@ -19,13 +19,14 @@ export const FINGERPRINT_EVERY = Number(process.env.DIFF_FP_EVERY ?? 100); // ti
 export const VCOST_DEFAULT = 25;
 
 /** `vcostPerPct` > 0 = virtual cost: tick_usage is the DM proc calls made this tick divided by it (so N calls = 1 %). */
-export function enableDiffMode(vm: VM, vcostPerPct = 0): void {
+/** startMs: the fake host clock at world.time 0 (a saved-world boot passes the build day's noon, so the station's date and holidays stay real). */
+export function enableDiffMode(vm: VM, vcostPerPct = 0, startMs = DIFF_START_MS): void {
 	diffHook.fakeUsage = 0;
 	diffHook.vcostPerPct = vcostPerPct;
 	diffHook.calls = 0;
 	diffHook.gcTickOnly = true;
 	// world.time is deciseconds: the fake host clock is the start plus that.
-	clockHook.nowMs = () => DIFF_START_MS + Math.round(vm.sched.time * 100);
+	clockHook.nowMs = () => startMs + Math.round(vm.sched.time * 100);
 }
 
 const sha = (s: string): string => createHash("sha1").update(s).digest("hex").slice(0, 12);
@@ -38,11 +39,16 @@ function desc(v: Value): string {
 	if (v instanceof DMObject) {
 		if (v.deleted) return `<deleted ${v.type.path}>`;
 		let where = "";
-		if (v instanceof DMAtom) { let a: DMAtom | null = v, d = 0; while (a !== null && a.kind !== Kind.Turf && d++ < 8) a = a.loc; if (a !== null && a.kind === Kind.Turf) where = `@${a.x},${a.y},${a.z}`; }
+		if (v instanceof DMAtom) {
+			let a: DMAtom | null = v,
+				d = 0;
+			while (a !== null && a.kind !== Kind.Turf && d++ < 8) a = a.loc;
+			if (a !== null && a.kind === Kind.Turf) where = `@${a.x},${a.y},${a.z}`;
+		}
 		const n = v.getVar("name");
 		return `<${v.type.path}${typeof n === "string" ? " " + n : ""}${where}>`;
 	}
-	return typeof v === "object" ? (v as object).constructor?.name ?? "?" : String(v);
+	return typeof v === "object" ? ((v as object).constructor?.name ?? "?") : String(v);
 }
 
 export class Diary {
@@ -75,37 +81,60 @@ export class Diary {
 	private hookEnter(setTrEnter: ((h: ((proc: DMProc, src: Value, args: Value[]) => void) | null) => void) | null): void {
 		if (this.enterFn !== null) return;
 		const enter = (proc: DMProc, src: Value, args: Value[]): void => {
-			if (diffHook.vcostPerPct > 0) { diffHook.calls++; if (proc.path === "/proc/stoplag") this.vcostStats.stoplags++; }
-			if (this.tracing) this.trace.push(`${this.curTick}\tE\t${proc.id}\t${proc.path}\t${sha(desc(src) + "(" + args.map(desc).join(",") + ")")}\t${this.where()}`); // where() = the caller (the new frame isn't pushed yet)
+			if (diffHook.vcostPerPct > 0) {
+				diffHook.calls++;
+				if (proc.path === "/proc/stoplag") this.vcostStats.stoplags++;
+			}
+			if (this.tracing)
+				this.trace.push(`${this.curTick}\tE\t${proc.id}\t${proc.path}\t${sha(desc(src) + "(" + args.map(desc).join(",") + ")")}\t${this.where()}`); // where() = the caller (the new frame isn't pushed yet)
 		};
 		this.enterFn = enter;
 		// VM.enter is private and called as this.enter, so an instance override sees every interpreter call (diff runs only).
 		const v = this.vm as unknown as { enter: (thread: unknown, proc: DMProc, args: Value[], src: Value, usr: Value, mode?: number) => Value | undefined };
 		const orig = v.enter.bind(this.vm);
 		v.enter = (thread, proc, args, src, usr, mode) => {
-			if (!proc.isNative && (this.tracing || diffHook.vcostPerPct > 0)) { if (this.tracing) while (args.length < proc.argNames.length) args.push(null); enter(proc, src, args); }
+			if (!proc.isNative && (this.tracing || diffHook.vcostPerPct > 0)) {
+				if (this.tracing) while (args.length < proc.argNames.length) args.push(null);
+				enter(proc, src, args);
+			}
 			return orig(thread, proc, args, src, usr, mode);
 		};
 		if (setTrEnter) setTrEnter(enter);
 	}
 
-	constructor(private readonly vm: VM, prefix: string, setTrEnter: ((h: ((proc: DMProc, src: Value, args: Value[]) => void) | null) => void) | null = null) {
+	constructor(
+		private readonly vm: VM,
+		prefix: string,
+		setTrEnter: ((h: ((proc: DMProc, src: Value, args: Value[]) => void) | null) => void) | null = null,
+	) {
 		if (diffHook.vcostPerPct > 0) this.hookEnter(setTrEnter);
 		this.fd = openSync(prefix + ".diary", "w");
 		this.textFd = openSync(prefix + ".diary.log", "w");
 		// Counters through instance overrides: the VM classes stay untouched (and free) when diff mode is off.
 		const rng = vm.rng;
 		const nextU32 = rng.nextU32.bind(rng);
-		rng.nextU32 = () => { this.draws++; if (this.tracing) this.traceDraw(); return nextU32(); };
+		rng.nextU32 = () => {
+			this.draws++;
+			if (this.tracing) this.traceDraw();
+			return nextU32();
+		};
 		const alloc = vm.allocObject.bind(vm);
 		this.state = new StateDump(vm);
-		vm.allocObject = (type, pinned) => { this.created++; const o = alloc(type, pinned); this.state.created(o); return o; };
+		vm.allocObject = (type, pinned) => {
+			this.created++;
+			const o = alloc(type, pinned);
+			this.state.created(o);
+			return o;
+		};
 		this.stateDir = prefix + ".state";
 		rmSync(this.stateDir, { recursive: true, force: true });
 		mkdirSync(this.stateDir, { recursive: true });
 		// Everything sent to players: one line each, in the tick's hash.
 		const send = vm.clients.send.bind(vm.clients);
-		vm.clients.send = (ckey, m) => { this.lines.push(`out ${ckey} ${JSON.stringify(m)}`); send(ckey, m); };
+		vm.clients.send = (ckey, m) => {
+			this.lines.push(`out ${ckey} ${JSON.stringify(m)}`);
+			send(ckey, m);
+		};
 		writeSync(this.fd, `# diary v2 fields: tick time draws rng objs sleeping loghash | F tick statehash objects lists\n`);
 	}
 
@@ -131,7 +160,9 @@ export class Diary {
 	/** Checks this run against another run's diary (its prefix) as it goes: a check that matches it deletes its dump
 	 * (the reference has the same one), the first one after a difference keeps it and sets `stop`. */
 	setRef(prefix: string): void {
-		const lines = readFileSync(prefix.replace(/\.diary$/, "") + ".diary", "utf8").split("\n").filter((l) => l !== "" && !l.startsWith("#"));
+		const lines = readFileSync(prefix.replace(/\.diary$/, "") + ".diary", "utf8")
+			.split("\n")
+			.filter((l) => l !== "" && !l.startsWith("#"));
 		this.ref = new Map(lines.map((l) => [l.startsWith("F\t") ? "F " + l.split("\t")[1] : l.slice(0, l.indexOf("\t")), l]));
 	}
 
@@ -145,8 +176,13 @@ export class Diary {
 	private where(): string {
 		const vm = this.vm;
 		let f: Frame | undefined;
-		if (vm.stackOf !== null) { const st = vm.stackOf(); f = st[st.length - 1]; }
-		else { const th = vm.running[vm.running.length - 1]; f = th?.frames[th.frames.length - 1]; }
+		if (vm.stackOf !== null) {
+			const st = vm.stackOf();
+			f = st[st.length - 1];
+		} else {
+			const th = vm.running[vm.running.length - 1];
+			f = th?.frames[th.frames.length - 1];
+		}
 		if (!f) return "(no frame)";
 		const src = f.proc.sourceStart(); // its proc's first line (no per-statement position)
 		return `${f.proc.path}\t${src.slice(src.lastIndexOf("/") + 1)}`;
@@ -164,15 +200,22 @@ export class Diary {
 
 	private rngHash(): string {
 		const r = this.vm.rng as unknown as { s0: number; s1: number; s2: number; s3: number };
-		return ((r.s0 ^ Math.imul(r.s1, 31) ^ Math.imul(r.s2, 961) ^ Math.imul(r.s3, 29791)) >>> 0).toString(16).padStart(8, "0") + "-" + (r.s0 >>> 0).toString(16);
+		return (
+			((r.s0 ^ Math.imul(r.s1, 31) ^ Math.imul(r.s2, 961) ^ Math.imul(r.s3, 29791)) >>> 0).toString(16).padStart(8, "0") + "-" + (r.s0 >>> 0).toString(16)
+		);
 	}
 
 	/** Call after each vm.runTick(). */
 	tick(): void {
-		const vm = this.vm, t = vm.sched.tick;
-		if (diffHook.vcostPerPct > 0) { // vm.sched.lastTickUsage = the tick that just ended (advance() computed it before zeroing the count)
-			const st = this.vcostStats, c = Math.round(vm.sched.lastTickUsage * diffHook.vcostPerPct);
-			st.ticks++; st.totalCalls += c; if (c > st.maxCalls) st.maxCalls = c;
+		const vm = this.vm,
+			t = vm.sched.tick;
+		if (diffHook.vcostPerPct > 0) {
+			// vm.sched.lastTickUsage = the tick that just ended (advance() computed it before zeroing the count)
+			const st = this.vcostStats,
+				c = Math.round(vm.sched.lastTickUsage * diffHook.vcostPerPct);
+			st.ticks++;
+			st.totalCalls += c;
+			if (c > st.maxCalls) st.maxCalls = c;
 			if (vm.sched.lastTickUsage >= 100) st.ticksOver100++;
 			if (vm.sched.lastTickUsage >= 60) st.ticksOver60++;
 			if (vm.sched.lastTickUsage >= 30) st.ticksOver30++;
@@ -181,22 +224,35 @@ export class Diary {
 		const h = this.lines.length ? sha(this.lines.join("\n")) : "-";
 		const line = `${t}\t${vm.sched.time}\t${this.draws}\t${this.rngHash()}\t${this.created}\t${vm.sched.sleeping}\t${h}`;
 		writeSync(this.fd, line + "\n");
-		if (this.ref !== null && this.firstDiff === null && this.ref.get(String(t)) !== line) { this.firstDiff = t; this.note(`[diff] tick ${t} differs from the reference run`); }
+		if (this.ref !== null && this.firstDiff === null && this.ref.get(String(t)) !== line) {
+			this.firstDiff = t;
+			this.note(`[diff] tick ${t} differs from the reference run`);
+		}
 		const mark = (globalThis as { dtMark?: string }).dtMark; // dt-diff's own check: a planted fault sets this when it first runs
-		if (mark !== undefined) { this.note(`[diff] mark "${mark}" at tick ${t}`); delete (globalThis as { dtMark?: string }).dtMark; }
+		if (mark !== undefined) {
+			this.note(`[diff] mark "${mark}" at tick ${t}`);
+			delete (globalThis as { dtMark?: string }).dtMark;
+		}
 		if (this.lines.length) writeSync(this.textFd, this.lines.map((l) => `${t}\t${l.length > 2000 ? l.slice(0, 2000) + "..." : l}`).join("\n") + "\n");
 		this.lines = [];
-		if (this.trace.length) { writeSync(this.traceFd, this.trace.join("\n") + "\n"); this.trace = []; }
+		if (this.trace.length) {
+			writeSync(this.traceFd, this.trace.join("\n") + "\n");
+			this.trace = [];
+		}
 		if (t % FINGERPRINT_EVERY === 0) {
 			const t0 = performance.now();
-			const file = `${this.stateDir}/${t}.gz`, d = this.state.dump(file);
+			const file = `${this.stateDir}/${t}.gz`,
+				d = this.state.dump(file);
 			const fl = `F\t${t}\t${d.hash}\t${d.objects}\t${d.lists}`;
 			writeSync(this.fd, fl + "\n");
 			this.fpMs += performance.now() - t0;
 			if (this.ref !== null && this.ref.get("F " + t) === fl) unlinkSync(file);
 			else {
 				this.fpBytes += d.bytes;
-				if (this.ref !== null) { this.note(`[diff] state at tick ${t} ${this.ref.has("F " + t) ? "differs from" : "isn't in"} the reference run; dump kept`); this.stop = true; }
+				if (this.ref !== null) {
+					this.note(`[diff] state at tick ${t} ${this.ref.has("F " + t) ? "differs from" : "isn't in"} the reference run; dump kept`);
+					this.stop = true;
+				}
 			}
 			if (this.firstDiff !== null) this.stop = true;
 		}

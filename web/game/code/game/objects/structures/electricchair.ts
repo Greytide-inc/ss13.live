@@ -35,7 +35,10 @@ rt.def("/obj/structure/chair/e_chair/proc/attackby", function* attackby(f: Frame
 
 // electricchair.dm:24
 rt.def("/obj/structure/chair/e_chair/proc/shock", function* shock(f: Frame) {
-	let A: Value = null, s: Value = null, m: Value = null, buckled_mob: Value = null;
+	let A: Value = null;
+	let s: Value = null;
+	let m: Value = null;
+	let buckled_mob: Value = null;
 	if (this.last_time + 50 > rt.worldTime(f)) {
 		return f.dot;
 	}

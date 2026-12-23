@@ -45,7 +45,8 @@ rt.def("/obj/item/device/camera_bug/proc/New", function* New(f: Frame) {
 
 // camera_bug.dm:40
 rt.def("/obj/item/device/camera_bug/proc/Destroy", function* Destroy(f: Frame) {
-	let cam_tag: Value = null, camera: Value = null;
+	let cam_tag: Value = null;
+	let camera: Value = null;
 	yield* this.get_cameras();
 	for (cam_tag of each(this.bugged_cameras)) {
 		if ((camera = rt.index(this.bugged_cameras, cam_tag)).bug == this) {
@@ -117,8 +118,14 @@ rt.def("/obj/item/device/camera_bug/proc/get_cameras", function* get_cameras(f: 
 
 // camera_bug.dm:87
 rt.def("/obj/item/device/camera_bug/proc/menu", function menu(f: Frame, cameras: Value) {
-	let html: Value = null, entry: Value = null, C: Value = null, functions: Value = null, time_diff: Value = null, outstring: Value = null, m: Value = null, s: Value = null;
-	let $e: any;
+	let html: Value = null;
+	let entry: Value = null;
+	let C: Value = null;
+	let functions: Value = null;
+	let time_diff: Value = null;
+	let outstring: Value = null;
+	let m: Value = null;
+	let s: Value = null;
 	if (!cameras || !rt.len(f, cameras)) {
 		return "No bugged cameras found.";
 	}
@@ -185,7 +192,11 @@ rt.def("/obj/item/device/camera_bug/proc/get_seens", function get_seens(f: Frame
 
 // camera_bug.dm:146
 rt.def("/obj/item/device/camera_bug/proc/camera_report", function camera_report(f: Frame) {
-	let seen: Value = null, names: Value = null, S: Value = null, stage: Value = null, M: Value = null;
+	let seen: Value = null;
+	let names: Value = null;
+	let S: Value = null;
+	let stage: Value = null;
+	let M: Value = null;
 	let dat: Value = "";
 	if ((seen = this.get_seens()) && rt.len(f, seen) >= 1) {
 		names = list();
@@ -238,7 +249,11 @@ rt.def("/obj/item/device/camera_bug/proc/camera_report", function camera_report(
 
 // camera_bug.dm:190
 rt.def("/obj/item/device/camera_bug/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let cameras: Value = null, C: Value = null, seen: Value = null, A: Value = null, _T: Value = null;
+	let cameras: Value = null;
+	let C: Value = null;
+	let seen: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	if (f.usr != this.loc) {
 		yield* f.usr.unset_machine();
 		rt.op(f, "Browse", [], [f.usr, null, "window=camerabug"], false);
@@ -319,7 +334,12 @@ rt.tail("/obj/item/device/camera_bug/proc/Topic: spawn at game/objects/items/dev
 
 // camera_bug.dm:257
 rt.def("/obj/item/device/camera_bug/proc/process", function* process(f: Frame) {
-	let M: Value = null, tracking_cams: Value = null, b_cams: Value = null, entry: Value = null, target_region: Value = null, C: Value = null;
+	let M: Value = null;
+	let tracking_cams: Value = null;
+	let b_cams: Value = null;
+	let entry: Value = null;
+	let target_region: Value = null;
+	let C: Value = null;
 	if (this.track_mode == 0 || rt.worldTime(f) < this.last_tracked + this.refresh_interval) {
 		return f.dot;
 	}

@@ -60,7 +60,8 @@ rt.def("/datum/computer_file/program/supermatter_monitor/proc/kill_program", fun
 
 // sm_monitor.dm:44
 rt.def("/datum/computer_file/program/supermatter_monitor/proc/refresh", function refresh(f: Frame) {
-	let _T: Value = null, S: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	this.supermatters = list();
 	if (!(_T = rt.getStep(f, this.ui_host(), 0))) {
 		return f.dot;
@@ -88,7 +89,13 @@ rt.def("/datum/computer_file/program/supermatter_monitor/proc/get_status", funct
 
 // sm_monitor.dm:64
 rt.def("/datum/computer_file/program/supermatter_monitor/proc/ui_data", function ui_data(f: Frame) {
-	let _T: Value = null, air: Value = null, gasdata: Value = null, gasid: Value = null, SMS: Value = null, S: Value = null, A: Value = null;
+	let _T: Value = null;
+	let air: Value = null;
+	let gasdata: Value = null;
+	let gasid: Value = null;
+	let SMS: Value = null;
+	let S: Value = null;
+	let A: Value = null;
 	let data: Value = this.get_header_data();
 	if (rt.istype(this.active, T("/obj/machinery/power/supermatter_shard"))) {
 		if (!(_T = rt.getStep(f, this.active, 0))) {
@@ -132,8 +139,8 @@ rt.def("/datum/computer_file/program/supermatter_monitor/proc/ui_data", function
 
 // sm_monitor.dm:116
 rt.def("/datum/computer_file/program/supermatter_monitor/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let newuid: Value = null, S: Value = null;
-	let $e: any;
+	let newuid: Value = null;
+	let S: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}

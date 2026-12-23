@@ -121,7 +121,9 @@ rt.def("/obj/machinery/hydroponics/constructable/proc/attackby", function* attac
 
 // hydroponics.dm:93
 rt.def("/obj/machinery/hydroponics/proc/FindConnected", function FindConnected(f: Frame) {
-	let a: Value = null, step_dir: Value = null, h: Value = null;
+	let a: Value = null;
+	let step_dir: Value = null;
+	let h: Value = null;
 	let connected: Value = list();
 	let processing_atoms: Value = list(this);
 	while (rt.len(f, processing_atoms)) {
@@ -156,7 +158,8 @@ rt.def("/obj/machinery/hydroponics/proc/bullet_act", function* bullet_act(f: Fra
 
 // hydroponics.dm:123
 rt.def("/obj/machinery/hydroponics/proc/process", function* process(f: Frame) {
-	let currentTurf: Value = null, lightAmt: Value = null;
+	let currentTurf: Value = null;
+	let lightAmt: Value = null;
 	let needs_update: Value = 0;
 	if (this.myseed && this.myseed.loc != this) {
 		this.myseed.loc = this;
@@ -312,7 +315,8 @@ rt.def("/obj/machinery/hydroponics/proc/update_icon", function update_icon(f: Fr
 
 // hydroponics.dm:284
 rt.def("/obj/machinery/hydroponics/proc/update_icon_hoses", function update_icon_hoses(f: Frame) {
-	let Dir: Value = null, t: Value = null;
+	let Dir: Value = null;
+	let t: Value = null;
 	let n: Value = 0;
 	for (Dir of each(GLOB.cardinal)) {
 		if ((t = rt.locateIn(f, T("/obj/machinery/hydroponics"), rt.getStep(f, this, Dir))) && t.using_irrigation && this.using_irrigation) {
@@ -545,21 +549,21 @@ rt.def("/obj/machinery/hydroponics/proc/applyChemicals", function* applyChemical
 		this.myseed.on_chem_reaction(S);
 	}
 	if (S.has_reagent("mutagen", 5) || S.has_reagent("radium", 10) || S.has_reagent("uranium", 10)) {
-		const die_2 = rand(100);
-		if (rt.inRange(die_2, 91, 100)) {
+		const roll_value = rand(100);
+		if (rt.inRange(roll_value, 91, 100)) {
 			yield* this.adjustHealth(-10);
 			to_chat(user, "<span class='warning'>The plant shrivels and burns.</span>");
-		} else if (rt.inRange(die_2, 81, 90)) {
+		} else if (rt.inRange(roll_value, 81, 90)) {
 			yield* this.mutatespecie();
-		} else if (rt.inRange(die_2, 66, 80)) {
+		} else if (rt.inRange(roll_value, 66, 80)) {
 			yield* this.hardmutate();
-		} else if (rt.inRange(die_2, 41, 65)) {
+		} else if (rt.inRange(roll_value, 41, 65)) {
 			yield* this.mutate();
-		} else if (rt.inRange(die_2, 21, 41)) {
+		} else if (rt.inRange(roll_value, 21, 41)) {
 			to_chat(user, "<span class='notice'>The plants don't seem to react...</span>");
-		} else if (rt.inRange(die_2, 11, 20)) {
+		} else if (rt.inRange(roll_value, 11, 20)) {
 			yield* this.mutateweed();
-		} else if (rt.inRange(die_2, 1, 10)) {
+		} else if (rt.inRange(roll_value, 1, 10)) {
 			yield* this.mutatepest(user);
 		} else {
 			to_chat(user, "<span class='notice'>Nothing happens...</span>");
@@ -748,8 +752,21 @@ rt.def("/obj/machinery/hydroponics/proc/applyChemicals", function* applyChemical
 
 // hydroponics.dm:692
 rt.def("/obj/machinery/hydroponics/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let reagent_source: Value = null, syr: Value = null, trays: Value = null, target: Value = null, visi_msg: Value = null, irrigate: Value = null, syr_5: Value = null, split: Value = null, H: Value = null, S: Value = null, text_string: Value = null, S_0: Value = null, G: Value = null, h: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let reagent_source: Value = null;
+	let syr: Value = null;
+	let trays: Value = null;
+	let target: Value = null;
+	let visi_msg: Value = null;
+	let irrigate: Value = null;
+	let syr_5: Value = null;
+	let split: Value = null;
+	let H: Value = null;
+	let S: Value = null;
+	let text_string: Value = null;
+	let S_0: Value = null;
+	let G: Value = null;
+	let h: Value = null;
+	let $1: any;
 	if (rt.istype(O, T("/obj/item/weapon/reagent_containers"))) {
 		if (rt.istype((reagent_source = O), T("/obj/item/weapon/reagent_containers/syringe"))) {
 			if ((syr = reagent_source).mode != 1) {
@@ -890,21 +907,9 @@ rt.def("/obj/machinery/hydroponics/proc/attackby", function* attackby(f: Frame, 
 	} else if (rt.istype(O, T("/obj/item/weapon/wirecutters")) && this.unwrenchable) {
 		this.using_irrigation = (!this.using_irrigation ? 1 : 0);
 		playsound(this, O.usesound, 50, 1);
-		$0 = user;
 		$1 = user;
-		if (this.using_irrigation) {
-
-			$2 = "";
-		} else {
-			$2 = "dis";
-		}
-		$1 = `<span class='notice'>${$1} ${$2}connects ${this}'s irrigation hoses.</span>`;
-		if (this.using_irrigation) {
-			$2 = "";
-		} else {
-			$2 = "dis";
-		}
-		$0.visible_message($1, `<span class='notice'>You ${$2}connect ${this}'s irrigation hoses.</span>`);
+		$1 = `<span class='notice'>${$1} ${this.using_irrigation ? "" : "dis"}connects ${this}'s irrigation hoses.</span>`;
+		user.visible_message($1, `<span class='notice'>You ${this.using_irrigation ? "" : "dis"}connect ${this}'s irrigation hoses.</span>`);
 		for (h of each(range(1, this), T("/obj/machinery/hydroponics"))) {
 			yield* h.update_icon();
 		}

@@ -64,7 +64,9 @@ rt.def("/datum/controller/subsystem/job/proc/Initialize", function* Initialize(f
 
 // job.dm:25
 rt.def("/datum/controller/subsystem/job/proc/SetupOccupations", function* SetupOccupations(f: Frame, faction: Value) {
-	let all_jobs: Value = null, J: Value = null, job: Value = null;
+	let all_jobs: Value = null;
+	let J: Value = null;
+	let job: Value = null;
 	faction ??= "Station";
 	this.occupations = list();
 	if (!rt.len(f, (all_jobs = typesof(T("/datum/job")) - T("/datum/job")))) {
@@ -118,7 +120,8 @@ rt.def("/datum/controller/subsystem/job/proc/GetJobType", function* GetJobType(f
 
 // job.dm:67
 rt.def("/datum/controller/subsystem/job/proc/AssignRole", function* AssignRole(f: Frame, player: Value, rank: Value, latejoin: Value) {
-	let job: Value = null, position_limit: Value = null;
+	let job: Value = null;
+	let position_limit: Value = null;
 	latejoin ??= 0;
 	this.Debug(`Running AR, Player: ${player}, Rank: ${rank}, LJ: ${latejoin}`);
 	if (player && player.mind && rank) {
@@ -225,7 +228,11 @@ rt.def("/datum/controller/subsystem/job/proc/ResetOccupations", function* ResetO
 
 // job.dm:161
 rt.def("/datum/controller/subsystem/job/proc/FillHeadPosition", function* FillHeadPosition(f: Frame) {
-	let level: Value = null, command_position: Value = null, job: Value = null, candidates: Value = null, candidate: Value = null;
+	let level: Value = null;
+	let command_position: Value = null;
+	let job: Value = null;
+	let candidates: Value = null;
+	let candidate: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, 3, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {
@@ -252,7 +259,10 @@ rt.def("/datum/controller/subsystem/job/proc/FillHeadPosition", function* FillHe
 
 // job.dm:180
 rt.def("/datum/controller/subsystem/job/proc/CheckHeadPositions", function* CheckHeadPositions(f: Frame, level: Value) {
-	let command_position: Value = null, job: Value = null, candidates: Value = null, candidate: Value = null;
+	let command_position: Value = null;
+	let job: Value = null;
+	let candidates: Value = null;
+	let candidate: Value = null;
 	for (command_position of each(GLOB.command_positions)) {
 		if (!(job = (yield* this.GetJob(command_position)))) {
 			continue;
@@ -270,7 +280,10 @@ rt.def("/datum/controller/subsystem/job/proc/CheckHeadPositions", function* Chec
 
 // job.dm:194
 rt.def("/datum/controller/subsystem/job/proc/FillAIPosition", function* FillAIPosition(f: Frame) {
-	let job: Value = null, level: Value = null, candidates: Value = null, candidate: Value = null;
+	let job: Value = null;
+	let level: Value = null;
+	let candidates: Value = null;
+	let candidate: Value = null;
 	let $e: any;
 	let ai_selected: Value = 0;
 	if (!(job = (yield* this.GetJob("AI")))) {
@@ -301,7 +314,14 @@ rt.def("/datum/controller/subsystem/job/proc/FillAIPosition", function* FillAIPo
 
 // job.dm:217
 rt.def("/datum/controller/subsystem/job/proc/DivideOccupations", function* DivideOccupations(f: Frame) {
-	let A: Value = null, player: Value = null, assistant_candidates: Value = null, player_2: Value = null, level: Value = null, player_4: Value = null, job: Value = null, player_3: Value = null;
+	let A: Value = null;
+	let player: Value = null;
+	let assistant_candidates: Value = null;
+	let player_2: Value = null;
+	let level: Value = null;
+	let player_4: Value = null;
+	let job: Value = null;
+	let player_3: Value = null;
 	let $e: any;
 	this.Debug("Running DO");
 	if (GLOB.SSticker) {
@@ -426,8 +446,11 @@ rt.def("/datum/controller/subsystem/job/proc/DivideOccupations", function* Divid
 
 // job.dm:361
 rt.def("/datum/controller/subsystem/job/proc/EquipRank", function* EquipRank(f: Frame, M: Value, rank: Value, joined_late: Value) {
-	let N: Value = null, H: Value = null, S: Value = null, sloc: Value = null, new_mob: Value = null;
-	let $0: any, $1: any, $e: any;
+	let N: Value = null;
+	let H: Value = null;
+	let S: Value = null;
+	let sloc: Value = null;
+	let new_mob: Value = null;
 	joined_late ??= 0;
 	if (!joined_late) {
 		H = (N = M).new_character;
@@ -469,7 +492,7 @@ rt.def("/datum/controller/subsystem/job/proc/EquipRank", function* EquipRank(f: 
 			}
 		}
 	}
-	const quiet = is_creative(); // tg_js: Creative's Become human prints no job text (creative-mode-2.md step 1)
+	const quiet = quiet_start(); // tg_js: Creative's Become human and the tutorial print no job text (creative-mode-2.md step 1)
 	if (!quiet) {
 		to_chat(M, `<b>You are the ${rank}.</b>`);
 		to_chat(M, `<b>As the ${rank} you answer directly to ${job.supervisors}. Special circumstances may change this.</b>`);
@@ -479,13 +502,7 @@ rt.def("/datum/controller/subsystem/job/proc/EquipRank", function* EquipRank(f: 
 		to_chat(M, "<b>You are playing a job that is important for Game Progression. If you have to disconnect, please notify the admins via adminhelp.</b>");
 	}
 	if (GLOB.config.minimal_access_threshold && !quiet) {
-		$0 = M;
-		if (GLOB.config.jobs_have_minimal_access) {
-			$1 = "full crew, only your job's necessities";
-		} else {
-			$1 = "skeleton crew, additional access may";
-		}
-		to_chat($0, `<FONT color='blue'><B>As this station was initially staffed with a ${$1} have been added to your ID card.</B></font>`);
+		to_chat(M, `<FONT color='blue'><B>As this station was initially staffed with a ${GLOB.config.jobs_have_minimal_access ? "full crew, only your job's necessities" : "skeleton crew, additional access may"} have been added to your ID card.</B></font>`);
 	}
 	if (job && H) {
 		yield* job.after_spawn(H, M);
@@ -499,7 +516,10 @@ rt.def("/datum/controller/subsystem/job/proc/EquipRank", function* EquipRank(f: 
 
 // job.dm:416
 rt.def("/datum/controller/subsystem/job/proc/setup_officer_positions", function* setup_officer_positions(f: Frame) {
-	let J: Value = null, officer_positions: Value = null, equip_needed: Value = null, spawnloc: Value = null;
+	let J: Value = null;
+	let officer_positions: Value = null;
+	let equip_needed: Value = null;
+	let spawnloc: Value = null;
 	if (!(J = (yield* GLOB.SSjob.GetJob("Security Officer")))) {
 		rt.throw_(f, (yield* new_(T("/exception"), "setup_officer_positions(): Security officer job is missing", "code/controllers/subsystem/job.dm", 418)));
 	}
@@ -528,7 +548,8 @@ rt.def("/datum/controller/subsystem/job/proc/setup_officer_positions", function*
 
 // job.dm:441
 rt.def("/datum/controller/subsystem/job/proc/LoadJobs", function LoadJobs(f: Frame) {
-	let J: Value = null, jobs: Value = null;
+	let J: Value = null;
+	let jobs: Value = null;
 	let jobstext: Value = file2text("config/jobs.txt");
 	for (J of each(this.occupations, T("/datum/job"))) {
 		(jobs = new_(T("/regex"), `${J.title}=(-1|\\d+),(-1|\\d+)`)).Find(jobstext);
@@ -540,7 +561,15 @@ rt.def("/datum/controller/subsystem/job/proc/LoadJobs", function LoadJobs(f: Fra
 
 // job.dm:449
 rt.def("/datum/controller/subsystem/job/proc/HandleFeedbackGathering", function HandleFeedbackGathering(f: Frame) {
-	let job: Value = null, tmp_str: Value = null, level1: Value = null, level2: Value = null, level3: Value = null, level4: Value = null, level5: Value = null, level6: Value = null, player: Value = null;
+	let job: Value = null;
+	let tmp_str: Value = null;
+	let level1: Value = null;
+	let level2: Value = null;
+	let level3: Value = null;
+	let level4: Value = null;
+	let level5: Value = null;
+	let level6: Value = null;
+	let player: Value = null;
 	for (job of each(this.occupations, T("/datum/job"))) {
 		tmp_str = `|${job.title}|`;
 		level1 = 0;
@@ -636,7 +665,13 @@ rt.def("/datum/controller/subsystem/job/proc/SendToAtom", function* SendToAtom(f
 
 // job.dm:518
 rt.def("/datum/controller/subsystem/job/proc/SendToLateJoin", function* SendToLateJoin(f: Frame, M: Value, buckle: Value) {
-	let A: Value = null, C: Value = null, avail: Value = null, _T: Value = null, arrivals_turfs: Value = null, _T_2: Value = null, msg: Value = null;
+	let A: Value = null;
+	let C: Value = null;
+	let avail: Value = null;
+	let _T: Value = null;
+	let arrivals_turfs: Value = null;
+	let _T_2: Value = null;
+	let msg: Value = null;
 	buckle ??= 1;
 	if (rt.len(f, this.latejoin_trackers)) {
 		yield* this.SendToAtom(M, pick(this.latejoin_trackers), buckle);

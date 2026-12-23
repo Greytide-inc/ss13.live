@@ -202,7 +202,13 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/proc/quick
 
 // blood_drunk_miner.dm:163
 rt.def("/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/proc/dash", function* dash(f: Frame, dash_target: Value) {
-	let O: Value = null, turf_dist_to_target: Value = null, valid: Value = null, _T: Value = null, target_turf: Value = null, closest_dist: Value = null, t: Value = null;
+	let O: Value = null;
+	let turf_dist_to_target: Value = null;
+	let valid: Value = null;
+	let _T: Value = null;
+	let target_turf: Value = null;
+	let closest_dist: Value = null;
+	let t: Value = null;
 	if (rt.worldTime(f) < this.dash_cooldown) {
 		return f.dot;
 	}

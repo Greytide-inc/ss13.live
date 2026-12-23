@@ -65,7 +65,8 @@ rt.def("/datum/controller/subsystem/mapping/proc/PreInit", function PreInit(f: F
 
 // mapping.dm:34
 rt.def("/datum/controller/subsystem/mapping/proc/Initialize", function* Initialize(f: Frame, timeofday: Value) {
-	let mining_type: Value = null, i: Value = null;
+	let mining_type: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (this.config.defaulted) {
 		to_chat(rt.world(), "<span class='boldannounce'>Unable to load next map config, defaulting to Box Station</span>");
@@ -115,7 +116,9 @@ rt.def("/datum/controller/subsystem/mapping/proc/remove_nuke_threat", function r
 
 // mapping.dm:78
 rt.def("/datum/controller/subsystem/mapping/proc/check_nuke_threats", function check_nuke_threats(f: Frame) {
-	let d: Value = null, N: Value = null, C: Value = null;
+	let d: Value = null;
+	let N: Value = null;
+	let C: Value = null;
 	for (d of each(this.nuke_threats, T("/datum"))) {
 		if (!rt.istype(d, T("/datum")) || !d || d.gc_destroyed) {
 			this.nuke_threats -= d;
@@ -169,36 +172,36 @@ rt.def("/datum/controller/subsystem/mapping/proc/CreateSpace", function* CreateS
 // mapping.dm:115
 rt.def("/datum/controller/subsystem/mapping/proc/loadWorld", function* loadWorld(f: Frame) {
 	let I: Value = null;
-	let $2: any, $3: any, $e: any;
+	let $2: any;
+	let $3: any;
+	let $e: any;
 	let FailedZs: Value = list();
-	let $0: any = rt.world().timeofday;
+	let timeofday: any = rt.world().timeofday;
 	let $1: any = 864000;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let start_time: Value = $0 + $1 * $2;
+	let start_time: Value = timeofday + $1 * $2;
 	to_chat(rt.world(), `<span class='boldannounce'>${`Loading ${this.config.map_name}...`}</span>`);
 	log_world(`Loading ${this.config.map_name}...`);
 	yield* this.TryLoadZ(this.config.GetFullMapPath(), FailedZs, 2);
-	$0 = rt.world();
+	timeofday = rt.world();
 	$1 = rt.world().timeofday;
-	$2 = 864000;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$3 = update_midnight_rollover();
 	} else {
 		$3 = GLOB.midnight_rollovers;
 	}
-	to_chat($0, `<span class='boldannounce'>${`Loaded station in ${($1 + $2 * $3 - start_time) / 10}s!`}</span>`);
-	$0 = rt.world().timeofday;
-	$1 = 864000;
+	to_chat(timeofday, `<span class='boldannounce'>${`Loaded station in ${($1 + 864000 * $3 - start_time) / 10}s!`}</span>`);
+	timeofday = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	log_world(`Loaded station in ${($0 + $1 * $2 - start_time) / 10}s!`);
+	log_world(`Loaded station in ${(timeofday + 864000 * $2 - start_time) / 10}s!`);
 	if (this.config.minetype != "lavaland") {
 		to_chat(rt.world(), `<span class='boldannounce'>${"WARNING: A map without lavaland set as it's minetype was loaded! This is being ignored! Update the maploader code!"}</span>`);
 		log_world("WARNING: A map without lavaland set as it's minetype was loaded! This is being ignored! Update the maploader code!");
@@ -222,7 +225,12 @@ rt.def("/datum/controller/subsystem/mapping/proc/loadWorld", function* loadWorld
 
 // mapping.dm:142
 rt.def("/datum/controller/subsystem/mapping/proc/maprotate", function maprotate(f: Frame) {
-	let c: Value = null, vote: Value = null, M: Value = null, map: Value = null, VM: Value = null, pickedmap: Value = null;
+	let c: Value = null;
+	let vote: Value = null;
+	let M: Value = null;
+	let map: Value = null;
+	let VM: Value = null;
+	let pickedmap: Value = null;
 	let players: Value = rt.len(f, GLOB.clients);
 	let mapvotes: Value = list();
 	if (GLOB.config.allow_map_voting) {
@@ -291,7 +299,8 @@ rt.def("/datum/controller/subsystem/mapping/proc/changemap", function changemap(
 
 // mapping.dm:199
 rt.def("/datum/controller/subsystem/mapping/proc/preloadTemplates", function* preloadTemplates(f: Frame, path: Value) {
-	let map: Value = null, _T: Value = null;
+	let map: Value = null;
+	let _T: Value = null;
 	path ??= "_maps/templates/";
 	let filelist: Value = flist(path);
 	for (map of each(filelist)) {
@@ -306,7 +315,9 @@ rt.def("/datum/controller/subsystem/mapping/proc/preloadTemplates", function* pr
 
 // mapping.dm:210
 rt.def("/datum/controller/subsystem/mapping/proc/preloadRuinTemplates", function* preloadRuinTemplates(f: Frame) {
-	let item: Value = null, ruin_type: Value = null, R: Value = null;
+	let item: Value = null;
+	let ruin_type: Value = null;
+	let R: Value = null;
 	let banned: Value = generateMapList("config/lavaruinblacklist.txt");
 	banned += generateMapList("config/spaceruinblacklist.txt");
 	for (item of each(typesof(T("/datum/map_template/ruin")) - T("/datum/map_template/ruin"))) {
@@ -330,7 +341,9 @@ rt.def("/datum/controller/subsystem/mapping/proc/preloadRuinTemplates", function
 
 // mapping.dm:232
 rt.def("/datum/controller/subsystem/mapping/proc/preloadShuttleTemplates", function* preloadShuttleTemplates(f: Frame) {
-	let item: Value = null, shuttle_type: Value = null, S: Value = null;
+	let item: Value = null;
+	let shuttle_type: Value = null;
+	let S: Value = null;
 	let unbuyable: Value = generateMapList("config/unbuyableshuttles.txt");
 	for (item of each(typesof(T("/datum/map_template/shuttle")) - T("/datum/map_template/shuttle"))) {
 		if (!rt.initial(f, (shuttle_type = item), "suffix")) {
@@ -348,7 +361,9 @@ rt.def("/datum/controller/subsystem/mapping/proc/preloadShuttleTemplates", funct
 
 // mapping.dm:247
 rt.def("/datum/controller/subsystem/mapping/proc/preloadShelterTemplates", function* preloadShelterTemplates(f: Frame) {
-	let item: Value = null, shelter_type: Value = null, S: Value = null;
+	let item: Value = null;
+	let shelter_type: Value = null;
+	let S: Value = null;
 	for (item of each(typesof(T("/datum/map_template/shelter")) - T("/datum/map_template/shelter"))) {
 		if (!rt.initial(f, (shelter_type = item), "mappath")) {
 			continue;

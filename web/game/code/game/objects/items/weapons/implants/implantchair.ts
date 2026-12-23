@@ -45,10 +45,10 @@ rt.def("/obj/machinery/implantchair/proc/ui_interact", function* ui_interact(f: 
 
 // implantchair.dm:39
 rt.def("/obj/machinery/implantchair/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, mob_occupant: Value = null;
+	let data: Value = null;
+	let mob_occupant: Value = null;
 	let $0: any = (data = list());
-	let $1: any = "occupied";
-	rt.setAt($0, $1, this.occupant ? 1 : 0);
+	rt.setAt($0, "occupied", this.occupant ? 1 : 0);
 	rt.setAt(data, "open", this.state_open);
 	rt.setAt(data, "occupant", list());
 	if (this.occupant) {

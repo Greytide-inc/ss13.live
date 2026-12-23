@@ -40,7 +40,8 @@ rt.def("/mob/living/simple_animal/hostile/headcrab/proc/<init>", function _init_
 
 // headcrab.dm:28
 rt.def("/mob/living/simple_animal/hostile/headcrab/proc/Infect", function* Infect(f: Frame, victim: Value) {
-	let egg: Value = null, I: Value = null;
+	let egg: Value = null;
+	let I: Value = null;
 	yield* (egg = (yield* new_(T("/obj/item/organ/body_egg/changeling_egg"), victim))).Insert(victim);
 	if (this.origin) {
 		egg.origin = this.origin;

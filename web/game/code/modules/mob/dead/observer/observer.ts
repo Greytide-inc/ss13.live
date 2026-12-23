@@ -37,7 +37,6 @@ rt.type(5096, "/mob/dead/observer", "/mob/dead", {
 	ghostvision: 1,
 	observetarget: null,
 	orbit_eye: null,
-	ghost_hud_enabled: 1,
 	data_huds_on: 0,
 	datahuds: null,
 	ghost_orbit: "circle",
@@ -70,7 +69,12 @@ rt.type(5096, "/mob/dead/observer", "/mob/dead", {
 
 // observer.dm:57
 rt.def("/mob/dead/observer/proc/Initialize", function* Initialize(f: Frame) {
-	let _T: Value = null, body: Value = null, body_human: Value = null, turfs: Value = null, v: Value = null, AA: Value = null;
+	let _T: Value = null;
+	let body: Value = null;
+	let body_human: Value = null;
+	let turfs: Value = null;
+	let v: Value = null;
+	let AA: Value = null;
 	this.set_invisibility(GLOB.observer_default_invisibility);
 	this.verbs += P("/mob/dead/observer/proc/dead_tele");
 	if (rt.isIn(f, this.icon_state, GLOB.ghost_forms_with_directions_list)) {
@@ -221,7 +225,10 @@ rt.def("/mob/dead/observer/proc/update_icon", function* update_icon(f: Frame, ne
 
 // observer.dm:220
 rt.def("/mob/proc/brighten_color", function brighten_color(f: Frame, input_color: Value) {
-	let r_val: Value = null, b_val: Value = null, g_val: Value = null, color_format: Value = null;
+	let r_val: Value = null;
+	let b_val: Value = null;
+	let g_val: Value = null;
+	let color_format: Value = null;
 	if ((color_format = lentext(input_color)) == 3) {
 		r_val = hex2num(copytext(input_color, 1, 2)) * 16;
 		g_val = hex2num(copytext(input_color, 2, 3)) * 16;
@@ -302,7 +309,8 @@ rt.def("/mob/dead/observer/proc/Move", function* Move(f: Frame, NewLoc: Value, d
 
 // observer.dm:303
 rt.def("/mob/dead/observer/proc/Stat", function* Stat(f: Frame) {
-	let G: Value = null, B: Value = null;
+	let G: Value = null;
+	let B: Value = null;
 	yield* parent_proc();
 	if (!statpanel("Status")) return f.dot;
 	if (!GLOB.SSticker.HasRoundStarted()) return f.dot;
@@ -342,7 +350,9 @@ rt.def("/mob/dead/observer/verb/reenter_corpse", function* reenter_corpse(f: Fra
 
 // observer.dm:335
 rt.def("/mob/dead/observer/proc/notify_cloning", function* notify_cloning(f: Frame, message: Value, sound: Value, source: Value, flashwindow: Value) {
-	let A: Value = null, old_layer: Value = null, old_plane: Value = null;
+	let A: Value = null;
+	let old_layer: Value = null;
+	let old_plane: Value = null;
 	flashwindow ??= 1;
 	if (flashwindow) {
 		window_flash(this.client);
@@ -373,7 +383,10 @@ rt.def("/mob/dead/observer/proc/notify_cloning", function* notify_cloning(f: Fra
 
 // observer.dm:359
 rt.def("/mob/dead/observer/proc/dead_tele", function* dead_tele(f: Frame) {
-	let V: Value = null, A: Value = null, thearea: Value = null, _T: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let thearea: Value = null;
+	let _T: Value = null;
 	if (!rt.istype(f.usr, T("/mob/dead/observer"))) {
 		to_chat(f.usr, "Not when you're not dead!");
 		return f.dot;
@@ -393,10 +406,11 @@ rt.def("/mob/dead/observer/proc/dead_tele", function* dead_tele(f: Frame) {
 		L += _T;
 	}
 	if (!L || !rt.len(f, L)) {
-		to_chat(f.usr, "No area available.");
+		to_chat(f.usr, "No area available."); // tg_js: tg went on and moved the ghost to nowhere
+	} else {
+		f.usr.loc = pick(L);
+		yield* this.update_parallax_contents();
 	}
-	f.usr.loc = pick(L);
-	yield* this.update_parallax_contents();
 	return f.dot;
 }, true, { verb: { name: "Teleport", category: "Ghost", desc: "Teleport to a location" } });
 
@@ -411,7 +425,8 @@ rt.def("/mob/dead/observer/verb/follow", function* follow(f: Frame) {
 
 // observer.dm:394
 rt.def("/mob/dead/observer/proc/ManualFollow", function* ManualFollow(f: Frame, target: Value) {
-	let orbitsize: Value = null, rot_seg: Value = null;
+	let orbitsize: Value = null;
+	let rot_seg: Value = null;
 	if (!rt.istype(target, T("/atom/movable"))) {
 		return f.dot;
 	}
@@ -466,7 +481,10 @@ rt.def("/mob/dead/observer/proc/stop_orbit", function* stop_orbit(f: Frame) {
 
 // observer.dm:436
 rt.def("/mob/dead/observer/verb/jumptomob", function* jumptomob(f: Frame) {
-	let target: Value = null, M: Value = null, A: Value = null, _T: Value = null;
+	let target: Value = null;
+	let M: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	if (!rt.istype(f.usr, T("/mob/dead/observer"))) return f.dot;
 	let dest: Value = list();
 	dest += (yield* getpois({ mobs_only: 1 }));
@@ -487,7 +505,9 @@ rt.def("/mob/dead/observer/verb/jumptomob", function* jumptomob(f: Frame) {
 
 // observer.dm:463
 rt.def("/mob/dead/observer/verb/change_view_range", function* change_view_range(f: Frame) {
-	let views: Value = null, i: Value = null, new_view: Value = null;
+	let views: Value = null;
+	let i: Value = null;
+	let new_view: Value = null;
 	let $e: any;
 	let max_view: Value = this.client.prefs.unlock_content ? GHOST_MAX_VIEW_RANGE_MEMBER : GHOST_MAX_VIEW_RANGE_DEFAULT;
 	if (this.client.is_default_view()) {
@@ -545,8 +565,7 @@ rt.def("/mob/dead/observer/add_memory", function add_memory(f: Frame) {
 rt.def("/mob/dead/observer/verb/toggle_ghostsee", function toggle_ghostsee(f: Frame) {
 	this.ghostvision = (!this.ghostvision ? 1 : 0);
 	this.update_sight();
-	let $0: any = f.usr;
-	to_chat($0, `You ${this.ghostvision ? "now" : "no longer"} have ghost vision.`);
+	to_chat(f.usr, `You ${this.ghostvision ? "now" : "no longer"} have ghost vision.`);
 	return f.dot;
 }, false, { verb: { name: "Toggle Ghost Vision", category: "Ghost", desc: "Toggles your ability to see things only ghosts can see, like other ghosts" } });
 
@@ -618,7 +637,8 @@ rt.def("/mob/dead/observer/proc/updateghostimages", function updateghostimages(f
 
 // observer.dm:572
 rt.def("/mob/dead/observer/verb/possess", function* possess(f: Frame) {
-	let L: Value = null, target: Value = null;
+	let L: Value = null;
+	let target: Value = null;
 	let possessible: Value = list();
 	for (L of each(GLOB.living_mob_list, T("/mob/living"))) {
 		if (!rt.isIn(f, L, GLOB.player_list) && !L.mind) {
@@ -679,7 +699,11 @@ rt.def("/mob/dead/observer/proc/MouseDrop", function* MouseDrop(f: Frame, over: 
 
 // observer.dm:634
 rt.def("/mob/dead/observer/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let target: Value = null, tx: Value = null, ty: Value = null, tz: Value = null, target_3: Value = null;
+	let target: Value = null;
+	let tx: Value = null;
+	let ty: Value = null;
+	let tz: Value = null;
+	let target_3: Value = null;
 	yield* parent_proc();
 	if (f.usr != this) return f.dot;
 	if (rt.at(href_list, "follow")) {
@@ -704,7 +728,8 @@ rt.def("/mob/dead/observer/proc/Topic", function* Topic(f: Frame, href: Value, h
 
 // observer.dm:659
 rt.def("/mob/dead/observer/proc/show_data_huds", function show_data_huds(f: Frame) {
-	let hudtype: Value = null, H: Value = null;
+	let hudtype: Value = null;
+	let H: Value = null;
 	for (hudtype of each(this.datahuds)) {
 		(H = rt.index(GLOB.huds, hudtype)).add_hud_to(this);
 	}
@@ -713,7 +738,8 @@ rt.def("/mob/dead/observer/proc/show_data_huds", function show_data_huds(f: Fram
 
 // observer.dm:664
 rt.def("/mob/dead/observer/proc/remove_data_huds", function remove_data_huds(f: Frame) {
-	let hudtype: Value = null, H: Value = null;
+	let hudtype: Value = null;
+	let H: Value = null;
 	for (hudtype of each(this.datahuds)) {
 		(H = rt.index(GLOB.huds, hudtype)).remove_hud_from(this);
 	}

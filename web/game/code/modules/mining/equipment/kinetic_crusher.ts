@@ -52,7 +52,8 @@ rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/Destroy", funct
 
 // kinetic_crusher.dm:32
 rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/examine", function examine(f: Frame, user: Value) {
-	let t: Value = null, _T: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	parent_proc();
 	to_chat(user, "<span class='notice'>Mark a large creature with the destabilizing force, then hit them in melee to do <b>50</b> damage.</span>");
 	to_chat(user, "<span class='notice'>Does <b>80</b> damage if the target is backstabbed, instead of <b>50</b>.</span>");
@@ -65,7 +66,9 @@ rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/examine", funct
 
 // kinetic_crusher.dm:40
 rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/attackby", function* attackby(f: Frame, A: Value, user: Value) {
-	let t: Value = null, _T: Value = null, _T_0: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let _T_0: Value = null;
 	if (rt.istype(A, T("/obj/item/weapon/crowbar"))) {
 		if (rt.length(this.trophies)) {
 			to_chat(user, `<span class='notice'>You remove ${this}'s trophies.</span>`);
@@ -86,7 +89,8 @@ rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/attackby", func
 
 // kinetic_crusher.dm:56
 rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let t: Value = null, _T: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	let C: Value = target.has_status_effect(T("/datum/status_effect/crusher_damage"));
 	let target_health: Value = target.health;
 	yield* parent_proc();
@@ -102,7 +106,13 @@ rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/attack", functi
 
 // kinetic_crusher.dm:67
 rt.def("/obj/item/weapon/twohanded/required/kinetic_crusher/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity_flag: Value) {
-	let proj_turf: Value = null, D: Value = null, t: Value = null, _T: Value = null, CM: Value = null, t_4: Value = null, _T_5: Value = null;
+	let proj_turf: Value = null;
+	let D: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let CM: Value = null;
+	let t_4: Value = null;
+	let _T_5: Value = null;
 	if (!proximity_flag && this.charged) {
 		if (!isturf((proj_turf = user.loc))) {
 			return f.dot;
@@ -182,7 +192,13 @@ rt.def("/obj/item/projectile/destabilizer/proc/Destroy", function* Destroy(f: Fr
 
 // kinetic_crusher.dm:133
 rt.def("/obj/item/projectile/destabilizer/proc/on_hit", function* on_hit(f: Frame) {
-	let L: Value = null, had_effect: Value = null, CM: Value = null, t: Value = null, _T: Value = null, target_turf: Value = null, M: Value = null;
+	let L: Value = null;
+	let had_effect: Value = null;
+	let CM: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let target_turf: Value = null;
+	let M: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -249,7 +265,8 @@ rt.def("/obj/item/crusher_trophy/proc/attackby", function* attackby(f: Frame, A:
 
 // kinetic_crusher.dm:171
 rt.def("/obj/item/crusher_trophy/proc/add_to", function* add_to(f: Frame, H: Value, user: Value) {
-	let t: Value = null, _T: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	for (t of each(H.trophies)) {
 		if (rt.op(f, "IsType", [], [(_T = t), this.denied_type]) || rt.op(f, "IsType", [], [this, _T.denied_type])) {
 			to_chat(user, `<span class='warning'>You can't seem to attach ${this} to ${H}. Maybe remove a few trophies?</span>`);
@@ -306,14 +323,7 @@ rt.type(10107, "/obj/item/crusher_trophy/watcher_wing", "/obj/item/crusher_troph
 
 // kinetic_crusher.dm:221
 rt.def("/obj/item/crusher_trophy/watcher_wing/proc/effect_desc", function effect_desc(f: Frame) {
-	let $1: any;
-	let $0: any = this.bonus_value * 0.1;
-	if (this.bonus_value * 0.1 == 1) {
-		$1 = "";
-	} else {
-		$1 = "s";
-	}
-	return `mark detonation to prevent certain creatures from using certain attacks for <b>${$0}</b> second${$1}`;
+	return `mark detonation to prevent certain creatures from using certain attacks for <b>${this.bonus_value * 0.1}</b> second${(this.bonus_value * 0.1 == 1) ? "" : "s"}`;
 });
 
 // kinetic_crusher.dm:224
@@ -339,8 +349,7 @@ rt.type(10108, "/obj/item/crusher_trophy/legion_skull", "/obj/item/crusher_troph
 
 // kinetic_crusher.dm:241
 rt.def("/obj/item/crusher_trophy/legion_skull/proc/effect_desc", function effect_desc(f: Frame) {
-	let $0: any = this.bonus_value * 0.1;
-	return `a kinetic crusher to recharge <b>${$0}</b> second${this.bonus_value * 0.1 == 1 ? "" : "s"} faster`;
+	return `a kinetic crusher to recharge <b>${this.bonus_value * 0.1}</b> second${this.bonus_value * 0.1 == 1 ? "" : "s"} faster`;
 });
 
 // kinetic_crusher.dm:244
@@ -505,7 +514,8 @@ rt.def("/obj/item/crusher_trophy/vortex_talisman/proc/effect_desc", function eff
 
 // kinetic_crusher.dm:362
 rt.def("/obj/item/crusher_trophy/vortex_talisman/proc/on_mark_detonation", function* on_mark_detonation(f: Frame, target: Value, user: Value) {
-	let _T: Value = null, otherT: Value = null;
+	let _T: Value = null;
+	let otherT: Value = null;
 	yield* new_(T("/obj/effect/temp_visual/hierophant/wall/crusher"), (_T = rt.getStep(f, user, 0)), user);
 	if (otherT = rt.getStep(f, _T, turn(user.dir, 90))) {
 		yield* new_(T("/obj/effect/temp_visual/hierophant/wall/crusher"), otherT, user);

@@ -81,7 +81,8 @@ rt.def("/obj/structure/cable/proc/update_icon", function update_icon(f: Frame) {
 
 // cable.dm:126
 rt.def("/obj/structure/cable/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, coil: Value = null;
+	let _T: Value = null;
+	let coil: Value = null;
 	if ((_T = this.loc).intact) {
 		return f.dot;
 	}
@@ -185,7 +186,8 @@ rt.def("/obj/structure/cable/proc/avail", function avail(f: Frame) {
 
 // cable.dm:225
 rt.def("/obj/structure/cable/proc/mergeDiagonalsNetworks", function* mergeDiagonalsNetworks(f: Frame, direction: Value) {
-	let C: Value = null, newPN: Value = null;
+	let C: Value = null;
+	let newPN: Value = null;
 	let _T: Value = rt.getStep(f, this, rt.bitAnd(direction, 3));
 	for (C of each(_T, T("/obj/structure/cable"))) {
 		if (!C) {
@@ -230,8 +232,8 @@ rt.def("/obj/structure/cable/proc/mergeDiagonalsNetworks", function* mergeDiagon
 
 // cable.dm:268
 rt.def("/obj/structure/cable/proc/mergeConnectedNetworks", function* mergeConnectedNetworks(f: Frame, direction: Value) {
-	let C: Value = null, newPN: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let newPN: Value = null;
 	let fdir: Value = !direction ? 0 : turn(direction, 180);
 	if (!(this.d1 == direction || this.d2 == direction)) {
 		return f.dot;
@@ -260,7 +262,12 @@ rt.def("/obj/structure/cable/proc/mergeConnectedNetworks", function* mergeConnec
 
 // cable.dm:295
 rt.def("/obj/structure/cable/proc/mergeConnectedNetworksOnTurf", function* mergeConnectedNetworksOnTurf(f: Frame) {
-	let newPN: Value = null, AM: Value = null, C: Value = null, N: Value = null, M: Value = null, PM: Value = null;
+	let newPN: Value = null;
+	let AM: Value = null;
+	let C: Value = null;
+	let N: Value = null;
+	let M: Value = null;
+	let PM: Value = null;
 	let to_connect: Value = list();
 	if (!this.powernet) {
 		yield* (newPN = (yield* new_(T("/datum/powernet")))).add_cable(this);
@@ -335,7 +342,8 @@ rt.def("/obj/structure/cable/proc/get_connections", function get_connections(f: 
 
 // cable.dm:381
 rt.def("/obj/structure/cable/proc/denode", function* denode(f: Frame) {
-	let T1: Value = null, powerlist: Value = null;
+	let T1: Value = null;
+	let powerlist: Value = null;
 	if (!(T1 = this.loc)) {
 		return f.dot;
 	}
@@ -349,7 +357,10 @@ rt.def("/obj/structure/cable/proc/denode", function* denode(f: Frame) {
 
 // cable.dm:394
 rt.def("/obj/structure/cable/proc/cut_cable_from_powernet", function* cut_cable_from_powernet(f: Frame) {
-	let P_list: Value = null, _P: Value = null, newPN: Value = null, _P_3: Value = null;
+	let P_list: Value = null;
+	let _P: Value = null;
+	let newPN: Value = null;
+	let _P_3: Value = null;
 	let T1: Value = this.loc;
 	if (!T1) {
 		return f.dot;
@@ -409,7 +420,8 @@ rt.def("/obj/structure/cable/proc/beforeShuttleMove", function* beforeShuttleMov
 
 // cable.dm:446
 rt.def("/obj/structure/cable/proc/afterShuttleMove", function* afterShuttleMove(f: Frame) {
-	let D: Value = null, PN: Value = null;
+	let D: Value = null;
+	let PN: Value = null;
 	let on_edge: Value = 0;
 	let A: Value = get_area(this);
 	for (D of each(GLOB.alldirs)) {
@@ -603,14 +615,16 @@ rt.def("/obj/item/stack/cable_coil/proc/give", function give(f: Frame, extra: Va
 
 // cable.dm:599
 rt.def("/obj/item/stack/cable_coil/proc/get_new_cable", function* get_new_cable(f: Frame, location: Value) {
-	let $0: any = "/obj/structure/cable";
-	let path: Value = $0 + (this.item_color == "red" ? "" : "/" + this.item_color);
+	let path: Value = "/obj/structure/cable" + (this.item_color == "red" ? "" : "/" + this.item_color);
 	return (yield* new_(path, location));
 }, true);
 
 // cable.dm:604
 rt.def("/obj/item/stack/cable_coil/proc/place_turf", function* place_turf(f: Frame, _T: Value, user: Value) {
-	let dirn: Value = null, LC: Value = null, C: Value = null, PN: Value = null;
+	let dirn: Value = null;
+	let LC: Value = null;
+	let C: Value = null;
+	let PN: Value = null;
 	if (!isturf(user.loc)) {
 		return f.dot;
 	}
@@ -657,7 +671,15 @@ rt.def("/obj/item/stack/cable_coil/proc/place_turf", function* place_turf(f: Fra
 
 // cable.dm:661
 rt.def("/obj/item/stack/cable_coil/proc/cable_join", function* cable_join(f: Frame, C: Value, user: Value) {
-	let U: Value = null, _T: Value = null, fdirn: Value = null, LC: Value = null, NC: Value = null, newPN: Value = null, nd1: Value = null, nd2: Value = null, LC_5: Value = null;
+	let U: Value = null;
+	let _T: Value = null;
+	let fdirn: Value = null;
+	let LC: Value = null;
+	let NC: Value = null;
+	let newPN: Value = null;
+	let nd1: Value = null;
+	let nd2: Value = null;
+	let LC_5: Value = null;
 	if (!isturf((U = user.loc))) {
 		return f.dot;
 	}

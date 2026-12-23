@@ -34,20 +34,32 @@ export interface ReplayRule {
 }
 
 const v = (o: DMObject, name: string) => (o.hasVar(name) ? stringify(live(o.getVar(name))) : "?");
-const listLen = (x: Value) => { const l = live(x); return l instanceof DMList ? l.len : 0; };
+const listLen = (x: Value) => {
+	const l = live(x);
+	return l instanceof DMList ? l.len : 0;
+};
 
 /** tg 2017's persistence reads at init (grep '"data/' code/): see the module comment. */
 export const TG_REPLAY: ReplayRule[] = [
 	{
 		file: "data/npc_saves/Ian.sav",
 		// At build time there was no Ian.sav: age 0, so Ian made the puppy "Ian" and deleted himself.
-		recreate: [{ find: "/mob/living/simple_animal/pet/dog/corgi/Ian" }, { find: "/mob/living/simple_animal/pet/dog/corgi/puppy", name: "Ian", as: "/mob/living/simple_animal/pet/dog/corgi/Ian" }],
+		recreate: [
+			{ find: "/mob/living/simple_animal/pet/dog/corgi/Ian" },
+			{ find: "/mob/living/simple_animal/pet/dog/corgi/puppy", name: "Ian", as: "/mob/living/simple_animal/pet/dog/corgi/Ian" },
+		],
 		report: (_vm, made) => made.map((m) => `${m.deleted ? "Ian (now the puppy)" : `Ian age ${v(m, "age")}, record_age ${v(m, "record_age")}`}`).join("; "),
 	},
 	{
 		file: "data/npc_saves/Poly.sav",
 		recreate: [{ find: "/mob/living/simple_animal/parrot/Poly" }],
-		report: (_vm, made) => made.map((m) => `Poly rounds_survived ${v(m, "rounds_survived")}, longest_survival ${v(m, "longest_survival")}, ${listLen(m.getVar("speech_buffer"))} phrases`).join("; "),
+		report: (_vm, made) =>
+			made
+				.map(
+					(m) =>
+						`Poly rounds_survived ${v(m, "rounds_survived")}, longest_survival ${v(m, "longest_survival")}, ${listLen(m.getVar("speech_buffer"))} phrases`,
+				)
+				.join("; "),
 	},
 	{
 		file: "data/npc_saves/Runtime.sav",
@@ -92,12 +104,14 @@ export function restoreSaves(vm: VM, files: Record<string, Uint8Array>, rules: R
 		if (mine && dec.decode(mine) !== vm.vfs.baseText(r.file)) changed.add(r.file);
 	}
 	vm.vfs.importOverlay(files); // 2
-	for (const r of rules) { // 3
+	for (const r of rules) {
+		// 3
 		if (!changed.has(r.file)) continue;
 		const did: string[] = [];
 		const made: DMObject[] = [];
 		for (const c of r.recreate ?? []) {
-			const type = vm.tree.getType(c.find), as = vm.tree.getType(c.as ?? c.find);
+			const type = vm.tree.getType(c.find),
+				as = vm.tree.getType(c.as ?? c.find);
 			if (!type || !as) continue;
 			for (const a of [...vm.map.atoms]) {
 				if (a.deleted || a.type !== type || (c.name !== undefined && stringify(live(a.getVar("name"))) !== c.name)) continue;
@@ -105,18 +119,29 @@ export function restoreSaves(vm: VM, files: Record<string, Uint8Array>, rules: R
 				if (!(loc instanceof DMAtom)) continue;
 				destroy(vm, a);
 				made.push(vm.newObject(as, [loc]));
-				did.push(`re-created ${c.find}${c.name ? ` "${c.name}"` : ""} as ${as.path} at ${vm.getField(loc, "x")},${vm.getField(loc, "y")},${vm.getField(loc, "z")}`);
+				did.push(
+					`re-created ${c.find}${c.name ? ` "${c.name}"` : ""} as ${as.path} at ${vm.getField(loc, "x")},${vm.getField(loc, "y")},${vm.getField(loc, "z")}`,
+				);
 			}
 		}
 		for (const path of r.remove ?? []) {
 			const type = vm.tree.getType(path);
 			let n = 0;
-			if (type) for (const a of [...vm.map.atoms]) if (!a.deleted && a.type === type) { destroy(vm, a); n++; }
+			if (type)
+				for (const a of [...vm.map.atoms])
+					if (!a.deleted && a.type === type) {
+						destroy(vm, a);
+						n++;
+					}
 			did.push(`removed ${n} ${path}`);
 		}
 		for (const [g, name] of r.call ?? []) {
-			const o = globalObj(vm, g), p = o?.type.procs.get(name);
-			if (!o || !p) { did.push(`${g}.${name}() not found`); continue; }
+			const o = globalObj(vm, g),
+				p = o?.type.procs.get(name);
+			if (!o || !p) {
+				did.push(`${g}.${name}() not found`);
+				continue;
+			}
 			vm.call(p, [], o);
 			did.push(`${g}.${name}()`);
 		}

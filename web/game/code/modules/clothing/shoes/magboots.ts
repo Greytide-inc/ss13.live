@@ -36,8 +36,8 @@ rt.def("/obj/item/clothing/shoes/magboots/verb/toggle", function* toggle(f: Fram
 
 // magboots.dm:24
 rt.def("/obj/item/clothing/shoes/magboots/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
-	let $e: any;
+	let X: Value = null;
+	let A: Value = null;
 	if (this.magpulse) {
 		(rt.modField(f, this, "flags", 16776191, rt.bitAnd));
 		this.slowdown = SHOES_SLOWDOWN;
@@ -47,8 +47,7 @@ rt.def("/obj/item/clothing/shoes/magboots/proc/attack_self", function* attack_se
 	}
 	this.magpulse = (!this.magpulse ? 1 : SHOES_SLOWDOWN);
 	this.icon_state = `${this.magboot_state}${this.magpulse}`;
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You ${this.magpulse ? "enable" : "disable"} the mag-pulse traction system.</span>`);
+	to_chat(user, `<span class='notice'>You ${this.magpulse ? "enable" : "disable"} the mag-pulse traction system.</span>`);
 	user.update_inv_shoes();
 	yield* user.update_gravity(user.has_gravity());
 	for (X of each(this.actions)) {
@@ -65,7 +64,6 @@ rt.def("/obj/item/clothing/shoes/magboots/proc/negates_gravity", function negate
 // magboots.dm:43
 rt.def("/obj/item/clothing/shoes/magboots/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `Its mag-pulse traction system appears to be ${this.magpulse ? "enabled" : "disabled"}.`);
+	to_chat(user, `Its mag-pulse traction system appears to be ${this.magpulse ? "enabled" : "disabled"}.`);
 	return f.dot;
 }, false);

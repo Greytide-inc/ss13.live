@@ -28,7 +28,8 @@ rt.def("/mob/living/carbon/human/proc/UnarmedAttack", function* UnarmedAttack(f:
 
 // other_mobs.dm:46
 rt.def("/mob/living/carbon/human/proc/RangedAttack", function* RangedAttack(f: Frame, A: Value) {
-	let G: Value = null, HM: Value = null;
+	let G: Value = null;
+	let HM: Value = null;
 	if (this.gloves) {
 		if (rt.istype((G = this.gloves), T("/obj/item/clothing/gloves")) && (yield* G.Touch(A, 0))) {
 			return f.dot;
@@ -56,7 +57,10 @@ rt.def("/mob/living/carbon/monkey/proc/UnarmedAttack", function* UnarmedAttack(f
 
 // other_mobs.dm:83
 rt.def("/mob/living/carbon/monkey/proc/RestrainedClickOn", function* RestrainedClickOn(f: Frame, A: Value) {
-	let ML: Value = null, affecting: Value = null, H: Value = null, D: Value = null;
+	let ML: Value = null;
+	let affecting: Value = null;
+	let H: Value = null;
+	let D: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

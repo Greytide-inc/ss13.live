@@ -62,8 +62,13 @@ rt.def("/obj/machinery/computer/pod/proc/alarm", function* alarm(f: Frame) {
 
 // pod.dm:43
 rt.def("/obj/machinery/computer/pod/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let d2: Value = null, second: Value = null, minute: Value = null, temp: Value = null, L: Value = null, t: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let d2: Value = null;
+	let second: Value = null;
+	let minute: Value = null;
+	let temp: Value = null;
+	let L: Value = null;
+	let t: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -77,13 +82,7 @@ rt.def("/obj/machinery/computer/pod/proc/attack_hand", function* attack_hand(f: 
 		}
 		second = this.time % 60;
 		minute = (this.time - second) / 60;
-		$0 = d2;
-		if (minute) {
-			$1 = `${minute}:`;
-		} else {
-			$1 = null;
-		}
-		dat += fmt("<HR>\nTimer System: ＀\nTime Left: ＀＀ <A href='?src=＃;tp=-30'>-</A> <A href='?src=＃;tp=-1'>-</A> <A href='?src=＃;tp=1'>+</A> <A href='?src=＃;tp=30'>+</A>", [$0, $1, second, this, this, this, this]);
+		dat += fmt("<HR>\nTimer System: ＀\nTime Left: ＀＀ <A href='?src=＃;tp=-30'>-</A> <A href='?src=＃;tp=-1'>-</A> <A href='?src=＃;tp=1'>+</A> <A href='?src=＃;tp=30'>+</A>", [d2, minute ? `${minute}:` : null, second, this, this, this, this]);
 		temp = "";
 		L = list(0.25, 0.5, 1, 2, 4, 8, 16);
 		for (t of each(L)) {
@@ -124,7 +123,9 @@ rt.def("/obj/machinery/computer/pod/proc/process", function* process(f: Frame) {
 
 // pod.dm:89
 rt.def("/obj/machinery/computer/pod/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let t: Value = null, tp: Value = null, M: Value = null;
+	let t: Value = null;
+	let tp: Value = null;
+	let M: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

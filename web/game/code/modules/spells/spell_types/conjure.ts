@@ -27,7 +27,13 @@ rt.def("/obj/effect/proc_holder/spell/aoe_turf/conjure/proc/<init>", function _i
 
 // conjure.dm:19
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/conjure/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let _T: Value = null, summoned_object_type: Value = null, spawn_place: Value = null, O: Value = null, N: Value = null, summoned_object: Value = null, varName: Value = null;
+	let _T: Value = null;
+	let summoned_object_type: Value = null;
+	let spawn_place: Value = null;
+	let O: Value = null;
+	let N: Value = null;
+	let summoned_object: Value = null;
+	let varName: Value = null;
 	user ??= f.usr;
 	playsound(rt.getStep(f, user, 0), this.cast_sound, 50, 1);
 	for (_T of each(targets, T("/turf"))) {

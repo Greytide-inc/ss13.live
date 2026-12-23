@@ -40,7 +40,6 @@ rt.type(1491, "/datum/track", "/datum", {
 	song_path: null,
 	song_length: 0,
 	song_beat: 0,
-	GBP_required: 0,
 });
 
 // dance_machine.dm:34
@@ -54,7 +53,8 @@ rt.def("/datum/track/proc/New", function New(f: Frame, name: Value, path: Value,
 
 // dance_machine.dm:40
 rt.def("/obj/machinery/disco/proc/add_track", function add_track(f: Frame, file: Value, name: Value, length: Value, beat: Value) {
-	let S: Value = null, _T: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
 	if (!rt.istype((S = file), T("/sound"))) {
 		return f.dot;
 	}
@@ -131,8 +131,7 @@ rt.def("/obj/machinery/disco/proc/interact", function* interact(f: Frame, user: 
 	yield* user.set_machine(this);
 	let dat: Value = list();
 	dat += "<div class='statusDisplay' style='text-align:center'>";
-	let $0: any = this;
-	dat += fmt("<b><A href='?src=＃;action=toggle'>＀<b></A><br>", [$0, !this.active ? "BREAK IT DOWN" : "SHUT IT DOWN"]);
+	dat += fmt("<b><A href='?src=＃;action=toggle'>＀<b></A><br>", [this, !this.active ? "BREAK IT DOWN" : "SHUT IT DOWN"]);
 	dat += "</div><br>";
 	dat += fmt("<A href='?src=＃;action=select'> Select Track</A><br>", [this]);
 	dat += `Track Selected: ${this.selection.song_name}<br>`;
@@ -154,8 +153,9 @@ rt.def("/obj/machinery/disco/proc/interact", function* interact(f: Frame, user: 
 
 // dance_machine.dm:116
 rt.def("/obj/machinery/disco/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let available: Value = null, S: Value = null, selected: Value = null;
-	let $e: any;
+	let available: Value = null;
+	let S: Value = null;
+	let selected: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -232,7 +232,8 @@ rt.def("/obj/machinery/disco/proc/deejay", function deejay(f: Frame, S: Value) {
 
 // dance_machine.dm:175
 rt.def("/obj/machinery/disco/proc/dance_setup", function* dance_setup(f: Frame) {
-	let t: Value = null, L: Value = null;
+	let t: Value = null;
+	let L: Value = null;
 	this.stop = rt.worldTime(f) + this.selection.song_length;
 	let cen: Value = rt.getStep(f, this, 0);
 	GLOB.dview_mob.loc = rt.getStep(f, this, 0);
@@ -315,7 +316,10 @@ rt.def("/obj/machinery/disco/proc/hierofunk", function* hierofunk(f: Frame) {
 
 // dance_machine.dm:243
 rt.def("/obj/machinery/disco/proc/lights_spin", function* lights_spin(f: Frame) {
-	let i: Value = null, S: Value = null, reveal: Value = null, glow: Value = null;
+	let i: Value = null;
+	let S: Value = null;
+	let reveal: Value = null;
+	let glow: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, 25, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {
@@ -566,7 +570,9 @@ rt.def("/mob/living/proc/lying_fix", function lying_fix(f: Frame) {
 
 // dance_machine.dm:441
 rt.def("/obj/machinery/disco/proc/dance_over", function* dance_over(f: Frame) {
-	let SL: Value = null, SP: Value = null, L: Value = null;
+	let SL: Value = null;
+	let SP: Value = null;
+	let L: Value = null;
 	for (SL of each(this.spotlights, T("/obj/item/device/flashlight/spotlight"))) {
 		yield* qdel(SL);
 	}
@@ -587,7 +593,8 @@ rt.def("/obj/machinery/disco/proc/dance_over", function* dance_over(f: Frame) {
 
 // dance_machine.dm:456
 rt.def("/obj/machinery/disco/proc/process", function* process(f: Frame) {
-	let M: Value = null, L: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	if (this.charge < 35) {
 		this.charge += 1;
 	}

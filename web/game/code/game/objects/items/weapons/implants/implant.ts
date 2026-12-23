@@ -33,7 +33,10 @@ rt.def("/obj/item/weapon/implant/proc/ui_action_click", function* ui_action_clic
 
 // implant.dm:42
 rt.def("/obj/item/weapon/implant/proc/implant", function* implant(f: Frame, target: Value, user: Value, silent: Value) {
-	let X: Value = null, imp_e: Value = null, A: Value = null, H: Value = null;
+	let X: Value = null;
+	let imp_e: Value = null;
+	let A: Value = null;
+	let H: Value = null;
 	silent ??= 0;
 	if (!target.implants) {
 		target.implants = list();
@@ -79,7 +82,9 @@ rt.def("/obj/item/weapon/implant/proc/implant", function* implant(f: Frame, targ
 
 // implant.dm:76
 rt.def("/obj/item/weapon/implant/proc/removed", function* removed(f: Frame, source: Value, silent: Value, special: Value) {
-	let X: Value = null, A: Value = null, H: Value = null;
+	let X: Value = null;
+	let A: Value = null;
+	let H: Value = null;
 	silent ??= 0;
 	special ??= 0;
 	this.loc = null;

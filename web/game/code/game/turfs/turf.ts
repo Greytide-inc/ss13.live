@@ -89,7 +89,9 @@ rt.def("/turf/proc/Initalize_Atmos", function Initalize_Atmos(f: Frame, times_fi
 
 // turf.dm:66
 rt.def("/turf/proc/Destroy", function* Destroy(f: Frame, force: Value) {
-	let B: Value = null, A: Value = null, I: Value = null;
+	let B: Value = null;
+	let A: Value = null;
+	let I: Value = null;
 	f.dot = QDEL_HINT_IWILLGC;
 	if (!this.changing_turf) {
 		stack_trace("Incorrect turf deletion");
@@ -122,7 +124,8 @@ rt.def("/turf/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
 
 // turf.dm:88
 rt.def("/turf/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value) {
-	let coil: Value = null, LC: Value = null;
+	let coil: Value = null;
+	let LC: Value = null;
 	if (this.can_lay_cable() && rt.istype(C, T("/obj/item/stack/cable_coil"))) {
 		coil = C;
 		for (LC of each(this, T("/obj/structure/cable"))) {
@@ -166,9 +169,13 @@ rt.def("/turf/proc/CanPass", function* CanPass(f: Frame, mover: Value, target: V
 
 // turf.dm:119
 rt.def("/turf/proc/Enter", function* Enter(f: Frame, mover: Value, forget: Value) {
-	let obstacle: Value = null, border_obstacle: Value = null, tompost_bump: Value = null, obstacle_3: Value = null;
-	let $e: any;
-	let L: Value = null, sk: Value = null, r: Value = null;
+	let obstacle: Value = null;
+	let border_obstacle: Value = null;
+	let tompost_bump: Value = null;
+	let obstacle_3: Value = null;
+	let L: Value = null;
+	let sk: Value = null;
+	let r: Value = null;
 	if (!mover) {
 		return 1;
 	}
@@ -234,7 +241,8 @@ rt.def("/turf/proc/Entered", function Entered(f: Frame, AM: Value) {
 
 // turf.dm:163
 rt.def("/turf/open/proc/Entered", function* Entered(f: Frame, AM: Value) {
-	let M: Value = null, O: Value = null;
+	let M: Value = null;
+	let O: Value = null;
 	yield* parent_proc();
 	if (rt.istype(AM, T("/mob/living/carbon"))) {
 		if (rt.bitAnd((M = AM).movement_type, 2)) {
@@ -325,7 +333,10 @@ rt.def("/turf/proc/ChangeTurf", function* ChangeTurf(f: Frame, path: Value, defe
 
 // turf.dm:232
 rt.def("/turf/proc/AfterChange", function* AfterChange(f: Frame, ignore_air: Value) {
-	let C: Value = null, I: Value = null, _T: Value = null, FD: Value = null;
+	let C: Value = null;
+	let I: Value = null;
+	let _T: Value = null;
+	let FD: Value = null;
 	ignore_air ??= 0;
 	yield* this.levelupdate();
 	this.CalculateAdjacentTurfs();
@@ -358,7 +369,11 @@ rt.def("/turf/open/proc/AfterChange", function* AfterChange(f: Frame, ignore_air
 
 // turf.dm:261
 rt.def("/turf/open/proc/Assimilate_Air", function Assimilate_Air(f: Frame) {
-	let _T: Value = null, S: Value = null, S_gases: Value = null, id: Value = null, id_4: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
+	let S_gases: Value = null;
+	let id: Value = null;
+	let id_4: Value = null;
 	if (this.blocks_air) {
 		return f.dot;
 	}
@@ -464,7 +479,10 @@ rt.def("/turf/proc/visibilityChanged", function visibilityChanged(f: Frame) {
 
 // turf.dm:360
 rt.def("/turf/proc/contents_explosion", function* contents_explosion(f: Frame, severity: Value, target: Value) {
-	let affecting_level: Value = null, V: Value = null, A: Value = null, AM: Value = null;
+	let affecting_level: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let AM: Value = null;
 	if (severity == 1) {
 		affecting_level = 1;
 	} else if (this.is_shielded()) {
@@ -492,7 +510,8 @@ rt.def("/turf/proc/contents_explosion", function* contents_explosion(f: Frame, s
 
 // turf.dm:380
 rt.def("/turf/proc/narsie_act", function* narsie_act(f: Frame, force: Value, ignore_mobs: Value, probability: Value) {
-	let I: Value = null, A: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	probability ??= 20;
 	f.dot = (prob(probability) || force);
 	for (I of each(this)) {
@@ -509,7 +528,8 @@ rt.def("/turf/proc/narsie_act", function* narsie_act(f: Frame, force: Value, ign
 
 // turf.dm:389
 rt.def("/turf/proc/ratvar_act", function* ratvar_act(f: Frame, force: Value, ignore_mobs: Value, probability: Value) {
-	let I: Value = null, A: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	probability ??= 40;
 	f.dot = (prob(probability) || force);
 	for (I of each(this)) {
@@ -575,7 +595,8 @@ rt.def("/turf/proc/empty", function* empty(f: Frame, turf_type: Value) {
 
 // turf.dm:446
 rt.def("/turf/proc/acid_act", function* acid_act(f: Frame, acidpwr: Value, acid_volume: Value) {
-	let O: Value = null, A: Value = null;
+	let O: Value = null;
+	let A: Value = null;
 	f.dot = 1;
 	let acid_type: Value = T("/obj/effect/acid");
 	if (acidpwr >= 200) {
@@ -600,7 +621,8 @@ rt.def("/turf/proc/acid_act", function* acid_act(f: Frame, acidpwr: Value, acid_
 
 // turf.dm:468
 rt.def("/turf/proc/copyTurf", function* copyTurf(f: Frame, _T: Value) {
-	let O: Value = null, group: Value = null;
+	let O: Value = null;
+	let group: Value = null;
 	if (_T.type != this.type) {
 		if (rt.len(f, this.underlays)) {
 			(O = (yield* new_(T("/obj")))).underlays.Add(_T);
@@ -655,7 +677,9 @@ rt.def("/turf/proc/add_decal", function add_decal(f: Frame, decal: Value, group:
 
 // turf.dm:510
 rt.def("/turf/proc/photograph", function photograph(f: Frame, limit: Value) {
-	let I: Value = null, V: Value = null, A: Value = null;
+	let I: Value = null;
+	let V: Value = null;
+	let A: Value = null;
 	limit ??= 20;
 	(I = new_(T("/image"))).overlays += this;
 	for (V of each(this.contents)) {

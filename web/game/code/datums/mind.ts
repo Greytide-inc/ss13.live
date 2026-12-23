@@ -13,7 +13,6 @@ rt.type(587, "/datum/mind", "/datum", {
 	assigned_role: null,
 	special_role: null,
 	restricted_roles: null,
-	assigned_job: null,
 	objectives: null,
 	spell_list: null,
 	faction: null,
@@ -54,7 +53,8 @@ rt.def("/datum/mind/proc/New", function New(f: Frame, key: Value) {
 
 // mind.dm:74
 rt.def("/datum/mind/proc/Destroy", function* Destroy(f: Frame) {
-	let i: Value = null, antag_datum: Value = null;
+	let i: Value = null;
+	let antag_datum: Value = null;
 	GLOB.SSticker.minds -= f.src;
 	if (rt.istype(this.antag_datums, T("/list"))) {
 		for (i of each(this.antag_datums)) {
@@ -78,7 +78,10 @@ rt.def("/datum/mind/proc/get_language_holder", function* get_language_holder(f: 
 
 // mind.dm:92
 rt.def("/datum/mind/proc/transfer_to", function* transfer_to(f: Frame, new_character: Value, force_key_move: Value) {
-	let mob_holder: Value = null, a: Value = null, A: Value = null, C: Value = null;
+	let mob_holder: Value = null;
+	let a: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	force_key_move ??= 0;
 	if (this.current) {
 		this.current.mind = null;
@@ -161,7 +164,8 @@ rt.def("/datum/mind/proc/remove_antag_datum", function* remove_antag_datum(f: Fr
 
 // mind.dm:157
 rt.def("/datum/mind/proc/has_antag_datum", function has_antag_datum(f: Frame, datum_type: Value, check_subtypes: Value) {
-	let a: Value = null, A: Value = null;
+	let a: Value = null;
+	let A: Value = null;
 	check_subtypes ??= 1;
 	if (!datum_type) {
 		return f.dot;
@@ -273,7 +277,9 @@ rt.def("/datum/mind/proc/remove_gang", function* remove_gang(f: Frame) {
 
 // mind.dm:233
 rt.def("/datum/mind/proc/remove_antag_equip", function remove_antag_equip(f: Frame) {
-	let I: Value = null, _P: Value = null, R: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
+	let R: Value = null;
 	let Mob_Contents: Value = this.current.get_contents();
 	for (I of each(Mob_Contents, T("/obj/item"))) {
 		if (rt.istype(I, T("/obj/item/device/pda"))) {
@@ -306,7 +312,9 @@ rt.def("/datum/mind/proc/remove_all_antag", function* remove_all_antag(f: Frame)
 
 // mind.dm:260
 rt.def("/datum/mind/proc/equip_traitor", function* equip_traitor(f: Frame, employer: Value, silent: Value) {
-	let traitor_mob: Value = null, uplink_loc: Value = null, U: Value = null;
+	let traitor_mob: Value = null;
+	let uplink_loc: Value = null;
+	let U: Value = null;
 	employer ??= "The Syndicate";
 	silent ??= 0;
 	if (!this.current) {
@@ -400,8 +408,10 @@ rt.def("/datum/mind/proc/enslave_mind_to_creator", function* enslave_mind_to_cre
 
 // mind.dm:349
 rt.def("/datum/mind/proc/show_memory", function show_memory(f: Frame, recipient: Value, window: Value) {
-	let obj_count: Value = null, objective: Value = null;
-	let $e: any, $t: any;
+	let obj_count: Value = null;
+	let objective: Value = null;
+	let $e: any;
+	let $t: any;
 	window ??= 1;
 	if (!recipient) {
 		recipient = this.current;
@@ -426,19 +436,30 @@ rt.def("/datum/mind/proc/show_memory", function show_memory(f: Frame, recipient:
 
 // mind.dm:366
 rt.def("/datum/mind/proc/edit_memory", function* edit_memory(f: Frame) {
-	let L: Value = null, flash: Value = null, G: Value = null, L_4: Value = null, gangtool: Value = null, code: Value = null, bombue: Value = null, found: Value = null, D: Value = null, devilinfo: Value = null, ninjainfo: Value = null, robot: Value = null, ai: Value = null, n_e_robots: Value = null, R: Value = null, i: Value = null, U: Value = null, obj_count: Value = null, objective: Value = null;
-	let $1: any, $2: any, $3: any, $4: any, $5: any, $6: any, $7: any, $8: any, $e: any;
+	let L: Value = null;
+	let flash: Value = null;
+	let G: Value = null;
+	let L_4: Value = null;
+	let gangtool: Value = null;
+	let code: Value = null;
+	let bombue: Value = null;
+	let found: Value = null;
+	let D: Value = null;
+	let devilinfo: Value = null;
+	let ninjainfo: Value = null;
+	let robot: Value = null;
+	let ai: Value = null;
+	let n_e_robots: Value = null;
+	let R: Value = null;
+	let i: Value = null;
+	let U: Value = null;
+	let obj_count: Value = null;
+	let objective: Value = null;
 	if (!GLOB.SSticker.HasRoundStarted()) {
 		yield* alert("Not before round-start!", "Alert");
 		return f.dot;
 	}
-	let $0: any = this.name;
-	if (this.current && this.current.real_name != this.name) {
-		$1 = ` (as ${this.current.real_name})`;
-	} else {
-		$1 = "";
-	}
-	let out: Value = `<B>${$0}</B>${$1}<br>`;
+	let out: Value = `<B>${this.name}</B>${(this.current && this.current.real_name != this.name) ? ` (as ${this.current.real_name})` : ""}<br>`;
 	out += `Mind currently owned by key: ${this.key} ${this.active ? "(synced)" : "(not synced)"}<br>`;
 	out += fmt("Assigned role: ＀. <a href='?src=＃;role_edit=1'>Edit</a><br>", [this.assigned_role, f.src]);
 	out += `Faction and special role: <b><font color='red'>${this.special_role}</font></b><br>`;
@@ -806,20 +827,7 @@ rt.def("/datum/mind/proc/edit_memory", function* edit_memory(f: Frame) {
 	} else {
 		obj_count = 1;
 		for (objective of each(this.objectives, T("/datum/objective"))) {
-			$0 = obj_count;
-			$1 = objective.explanation_text;
-			$2 = f.src;
-			$3 = objective;
-			$4 = f.src;
-			$5 = objective;
-			$6 = f.src;
-			$7 = objective;
-			if (objective.completed) {
-				$8 = "green";
-			} else {
-				$8 = "red";
-			}
-			out += fmt("<B>＀</B>: ＀ <a href='?src=＃;obj_edit=＃'>Edit</a> <a href='?src=＃;obj_delete=＃'>Delete</a> <a href='?src=＃;obj_completed=＃'><font color=＀>Toggle Completion</font></a><br>", [$0, $1, $2, $3, $4, $5, $6, $7, $8]);
+			out += fmt("<B>＀</B>: ＀ <a href='?src=＃;obj_edit=＃'>Edit</a> <a href='?src=＃;obj_delete=＃'>Delete</a> <a href='?src=＃;obj_completed=＃'><font color=＀>Toggle Completion</font></a><br>", [obj_count, objective.explanation_text, f.src, objective, f.src, objective, f.src, objective, objective.completed ? "green" : "red"]);
 			obj_count++;
 		}
 	}
@@ -831,8 +839,54 @@ rt.def("/datum/mind/proc/edit_memory", function* edit_memory(f: Frame) {
 
 // mind.dm:757
 rt.def("/datum/mind/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let new_role: Value = null, new_memo: Value = null, objective: Value = null, objective_pos: Value = null, def_value: Value = null, temp_obj_type: Value = null, new_obj_type: Value = null, new_objective: Value = null, possible_targets: Value = null, possible_target: Value = null, def_target: Value = null, objective_list: Value = null, new_target: Value = null, objective_path: Value = null, new_target_6: Value = null, steal: Value = null, def_num: Value = null, target_number: Value = null, expl: Value = null, valid_head: Value = null, O: Value = null, rev_obj: Value = null, L: Value = null, flash: Value = null, pen: Value = null, gangtool: Value = null, SC: Value = null, names: Value = null, gangname: Value = null, newgang: Value = null, G: Value = null, C: Value = null, H: Value = null, code: Value = null, bombue: Value = null, traitordatum: Value = null, devilinfo: Value = null, H_1: Value = null, ninjainfo: Value = null, gear: Value = null, M: Value = null, D: Value = null, R: Value = null, ai: Value = null, R_1: Value = null, W: Value = null, U: Value = null, crystals: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let new_role: Value = null;
+	let new_memo: Value = null;
+	let objective: Value = null;
+	let objective_pos: Value = null;
+	let def_value: Value = null;
+	let temp_obj_type: Value = null;
+	let new_obj_type: Value = null;
+	let new_objective: Value = null;
+	let possible_targets: Value = null;
+	let possible_target: Value = null;
+	let def_target: Value = null;
+	let objective_list: Value = null;
+	let new_target: Value = null;
+	let objective_path: Value = null;
+	let new_target_6: Value = null;
+	let steal: Value = null;
+	let def_num: Value = null;
+	let target_number: Value = null;
+	let expl: Value = null;
+	let valid_head: Value = null;
+	let O: Value = null;
+	let rev_obj: Value = null;
+	let L: Value = null;
+	let flash: Value = null;
+	let pen: Value = null;
+	let gangtool: Value = null;
+	let SC: Value = null;
+	let names: Value = null;
+	let gangname: Value = null;
+	let newgang: Value = null;
+	let G: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let code: Value = null;
+	let bombue: Value = null;
+	let traitordatum: Value = null;
+	let devilinfo: Value = null;
+	let H_1: Value = null;
+	let ninjainfo: Value = null;
+	let gear: Value = null;
+	let M: Value = null;
+	let D: Value = null;
+	let R: Value = null;
+	let ai: Value = null;
+	let R_1: Value = null;
+	let W: Value = null;
+	let U: Value = null;
+	let crystals: Value = null;
 	if (!check_rights(2)) {
 		return f.dot;
 	}
@@ -930,15 +984,7 @@ rt.def("/datum/mind/proc/Topic", function* Topic(f: Frame, href: Value, href_lis
 			new_objective.owner = f.src;
 			new_objective.target_amount = target_number;
 		} else if (new_obj_type === "custom") {
-			$0 = f.usr;
-			$1 = "Custom objective:";
-			$2 = "Objective";
-			if (objective) {
-				$3 = objective.explanation_text;
-			} else {
-				$3 = "";
-			}
-			if (!(expl = (yield* stripped_input($0, $1, $2, $3)))) {
+			if (!(expl = (yield* stripped_input(f.usr, "Custom objective:", "Objective", objective ? objective.explanation_text : "")))) {
 				return f.dot;
 			}
 			(new_objective = (yield* new_(T("/datum/objective")))).owner = f.src;
@@ -1486,7 +1532,8 @@ rt.def("/datum/mind/proc/Topic", function* Topic(f: Frame, href: Value, href_lis
 
 // mind.dm:1424
 rt.def("/datum/mind/proc/announce_objectives", function announce_objectives(f: Frame) {
-	let objective: Value = null, O: Value = null;
+	let objective: Value = null;
+	let O: Value = null;
 	let obj_count: Value = 1;
 	to_chat(this.current, "<span class='notice'>Your current objectives:</span>");
 	for (objective of each(this.objectives)) {
@@ -1526,7 +1573,8 @@ rt.def("/datum/mind/proc/make_Traitor", function* make_Traitor(f: Frame) {
 
 // mind.dm:1449
 rt.def("/datum/mind/proc/make_Nuke", function* make_Nuke(f: Frame, spawnloc: Value, nuke_code: Value, leader: Value, telecrystals: Value) {
-	let H: Value = null, nuke: Value = null;
+	let H: Value = null;
+	let nuke: Value = null;
 	leader ??= 0;
 	telecrystals ??= 1;
 	if (rt.isIn(f, f.src, GLOB.SSticker.mode.syndicates)) return f.dot;
@@ -1617,7 +1665,10 @@ rt.def("/datum/mind/proc/make_Cultist", function* make_Cultist(f: Frame) {
 
 // mind.dm:1529
 rt.def("/datum/mind/proc/make_Rev", function* make_Rev(f: Frame) {
-	let valid_head: Value = null, O: Value = null, rev_obj: Value = null, flash: Value = null;
+	let valid_head: Value = null;
+	let O: Value = null;
+	let rev_obj: Value = null;
+	let flash: Value = null;
 	if (rt.len(f, GLOB.SSticker.mode.head_revolutionaries) > 0) {
 		if (valid_head = rt.locateIn(f, T("/datum/mind"), GLOB.SSticker.mode.head_revolutionaries)) {
 			for (O of each(valid_head.objectives, T("/datum/objective/mutiny"))) {
@@ -1656,8 +1707,10 @@ rt.def("/datum/mind/proc/make_Gang", function* make_Gang(f: Frame, G: Value) {
 
 // mind.dm:1565
 rt.def("/datum/mind/proc/make_Abductor", function* make_Abductor(f: Frame) {
-	let O: Value = null, H: Value = null, A: Value = null, L: Value = null;
-	let $e: any;
+	let O: Value = null;
+	let H: Value = null;
+	let A: Value = null;
+	let L: Value = null;
 	let role: Value = (yield* alert("Abductor Role ?", "Role", "Agent", "Scientist"));
 	let team: Value = (yield* g.op(f, "Prompt", [0], [null, null, "Team ?", "Abductor Team ?", list(1, 2, 3, 4)]));
 	let teleport: Value = (yield* alert("Teleport to ship ?", "Teleport", "Yes", "No"));
@@ -1711,7 +1764,8 @@ rt.def("/datum/mind/proc/owns_soul", function owns_soul(f: Frame) {
 
 // mind.dm:1618
 rt.def("/datum/mind/proc/RemoveSpell", function* RemoveSpell(f: Frame, spell: Value) {
-	let X: Value = null, S: Value = null;
+	let X: Value = null;
+	let S: Value = null;
 	if (!spell) {
 		return f.dot;
 	}
@@ -1738,7 +1792,8 @@ rt.def("/datum/mind/proc/transfer_actions", function* transfer_actions(f: Frame,
 
 // mind.dm:1633
 rt.def("/datum/mind/proc/transfer_mindbound_actions", function* transfer_mindbound_actions(f: Frame, new_character: Value) {
-	let X: Value = null, S: Value = null;
+	let X: Value = null;
+	let S: Value = null;
 	for (X of each(this.spell_list)) {
 		yield* (S = X).action.Grant(new_character);
 	}
@@ -1747,7 +1802,9 @@ rt.def("/datum/mind/proc/transfer_mindbound_actions", function* transfer_mindbou
 
 // mind.dm:1638
 rt.def("/datum/mind/proc/disrupt_spells", function* disrupt_spells(f: Frame, delay: Value, exceptions: Value) {
-	let X: Value = null, S: Value = null, type: Value = null;
+	let X: Value = null;
+	let S: Value = null;
+	let type: Value = null;
 	exceptions ??= (yield* this.New());
 	for (X of each(this.spell_list)) {
 		S = X;

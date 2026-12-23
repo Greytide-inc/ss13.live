@@ -167,7 +167,8 @@ rt.def("/obj/structure/bodycontainer/morgue/proc/New", function* New(f: Frame) {
 
 // morgue.dm:126
 rt.def("/obj/structure/bodycontainer/morgue/proc/update_icon", function update_icon(f: Frame) {
-	let compiled: Value = null, M: Value = null;
+	let compiled: Value = null;
+	let M: Value = null;
 	if (!this.connected || this.connected.loc != this) {
 		this.icon_state = "morgue0";
 	} else if (rt.len(f, this.contents) == 1) {
@@ -243,7 +244,9 @@ rt.def("/obj/structure/bodycontainer/crematorium/proc/update_icon", function upd
 
 // morgue.dm:191
 rt.def("/obj/structure/bodycontainer/crematorium/proc/cremate", function* cremate(f: Frame, user: Value) {
-	let conts: Value = null, M: Value = null, O: Value = null;
+	let conts: Value = null;
+	let M: Value = null;
+	let O: Value = null;
 	if (this.locked) {
 		return f.dot;
 	}
@@ -292,7 +295,9 @@ rt.type(12815, "/obj/structure/bodycontainer/crematorium/creamatorium", "/obj/st
 
 // morgue.dm:232
 rt.def("/obj/structure/bodycontainer/crematorium/creamatorium/proc/cremate", function* cremate(f: Frame, user: Value) {
-	let i_scream: Value = null, IC: Value = null, IC_1: Value = null;
+	let i_scream: Value = null;
+	let IC: Value = null;
+	let IC_1: Value = null;
 	let icecreams: Value = (yield* new_(T("/list")));
 	for (i_scream of each(this.GetAllContents(), T("/mob/living"))) {
 		yield* (IC = (yield* new_(T("/obj/item/weapon/reagent_containers/food/snacks/icecream")))).set_cone_type("waffle");

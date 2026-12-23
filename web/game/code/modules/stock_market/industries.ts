@@ -165,9 +165,7 @@ rt.def("/datum/industry/it/proc/generateProductName", function generateProductNa
 	let prefix: Value = list(`the ${company_name} `, "the high performance ", "the mobile ", "the portable ", "the professional ", "the extreme ", "the incredible ", "the blazing fast ", "the bleeding edge ", "the bluespace-powered ", null);
 	let L: Value = pick(consonant(), "Seed ", "Radiant ", "Robust ", "Pentathon ", "Athlete ", "Phantom ", "Semper Fi ");
 	let N: Value = rand(0, 99);
-	let $0: any = L;
-	let $1: any = N;
-	let prefix2: Value = `${$0}${$1}${prob(5) ? " " + this.latin_number(N) : null}`;
+	let prefix2: Value = `${L}${N}${prob(5) ? " " + this.latin_number(N) : null}`;
 	return `${pick(prefix)}${prefix2} ${pick(products)}`;
 });
 
@@ -190,14 +188,12 @@ rt.def("/datum/industry/communications/proc/generateProductName", function gener
 	let prefix: Value = list(`the ${company_name} `, "the high performance ", "the mobile ", "the portable ", "the professional ", "the extreme ", "the incredible ", "the blazing fast ", "the bleeding edge ", null);
 	let L: Value = pick(`${lowertext(consonant())}Phone `, "Universe ", "Xperience ", "Next ", "Engin Y ", "Cyborg ", `${consonant()}`);
 	let N: Value = rand(1, 99);
-	let $0: any = L;
-	let $1: any = N;
 	if (prob(25)) {
 		$2 = pick(" Tiny", " Mini", " Micro", " Slim", " Water", " Air", " Fire", " Earth", " Nano", " Pico", " Femto", " Planck");
 	} else {
 		$2 = null;
 	}
-	let prefix2: Value = `${$0}${$1}${$2}`;
+	let prefix2: Value = `${L}${N}${$2}`;
 	return `${pick(prefix)}${prefix2} ${pick(products)}`;
 });
 

@@ -11,7 +11,8 @@ rt.type(10383, "/obj/machinery/computer/upload", "/obj/machinery/computer", {
 
 // law.dm:8
 rt.def("/obj/machinery/computer/upload/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let M: Value = null, currentloc: Value = null;
+	let M: Value = null;
+	let currentloc: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/aiModule"))) {
 		M = O;
 		if (rt.bitAnd(this.stat, 11)) {

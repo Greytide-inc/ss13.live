@@ -13,7 +13,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalactive_alternate_appearance
 
 // alternate_appearance.dm:9
 rt.def("/atom/proc/remove_alt_appearance", function* remove_alt_appearance(f: Frame, key: Value) {
-	let K: Value = null, AA: Value = null;
+	let K: Value = null;
+	let AA: Value = null;
 	if (!this.alternate_appearances) return f.dot;
 	for (K of each(this.alternate_appearances)) {
 		if ((AA = rt.index(this.alternate_appearances, K)).appearance_key == key) {

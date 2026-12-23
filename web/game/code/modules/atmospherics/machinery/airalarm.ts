@@ -116,7 +116,6 @@ rt.type(13074, "/area", "/atom", {
 	noteleport: 0,
 	hidden: 0,
 	safe: 0,
-	no_air: null,
 	related: null,
 	parallax_movedir: 0,
 	uid: null,
@@ -156,7 +155,6 @@ rt.def("/area/proc/<init>", function _init_(f: Frame) {
 
 // airalarm.dm:125
 rt.def("/obj/machinery/airalarm/proc/New", function* New(f: Frame, loc: Value, ndir: Value, nbuild: Value) {
-	let $0: any;
 	yield* parent_proc();
 	this.wires = (yield* new_(T("/datum/wires/airalarm"), this));
 	if (ndir) {
@@ -165,24 +163,8 @@ rt.def("/obj/machinery/airalarm/proc/New", function* New(f: Frame, loc: Value, n
 	if (nbuild) {
 		this.buildstage = 0;
 		this.panel_open = 1;
-		if (rt.bitAnd(this.dir, 3)) {
-			$0 = 0;
-		} else if (this.dir == 4) {
-			$0 = -24;
-		} else {
-			$0 = 24;
-		}
-		this.pixel_x = $0;
-		if (rt.bitAnd(this.dir, 3)) {
-			if (this.dir == 1) {
-				$0 = -24;
-			} else {
-				$0 = 24;
-			}
-		} else {
-			$0 = 0;
-		}
-		this.pixel_y = $0;
+		this.pixel_x = rt.bitAnd(this.dir, 3) ? 0 : ((this.dir == 4) ? (-24) : 24);
+		this.pixel_y = rt.bitAnd(this.dir, 3) ? ((this.dir == 1) ? (-24) : 24) : 0;
 	}
 	let A: Value = get_area(this);
 	if (this.name == rt.initial(f, this, "name")) {
@@ -231,7 +213,13 @@ rt.def("/obj/machinery/airalarm/proc/ui_interact", function* ui_interact(f: Fram
 
 // airalarm.dm:168
 rt.def("/obj/machinery/airalarm/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let gas_id: Value = null, id_tag: Value = null, long_name: Value = null, info: Value = null, selected: Value = null, thresholds: Value = null, gas_id_11: Value = null;
+	let gas_id: Value = null;
+	let id_tag: Value = null;
+	let long_name: Value = null;
+	let info: Value = null;
+	let selected: Value = null;
+	let thresholds: Value = null;
+	let gas_id_11: Value = null;
 	let data: Value = rt.alist(f, ["locked", this.locked, "siliconUser", user.has_unlimited_silicon_privilege, "emagged", this.emagged, "danger_level", this.danger_level]);
 	let A: Value = get_area(this);
 	rt.setAt(data, "atmos_alarm", A.atmosalm);
@@ -313,7 +301,12 @@ rt.def("/obj/machinery/airalarm/proc/ui_data", function ui_data(f: Frame, user: 
 
 // airalarm.dm:294
 rt.def("/obj/machinery/airalarm/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let A: Value = null, target: Value = null, env: Value = null, name: Value = null, tlv: Value = null, value: Value = null;
+	let A: Value = null;
+	let target: Value = null;
+	let env: Value = null;
+	let name: Value = null;
+	let tlv: Value = null;
+	let value: Value = null;
 	if ((yield* parent_proc()) || this.buildstage != 2) {
 		return f.dot;
 	}
@@ -435,7 +428,6 @@ rt.def("/obj/machinery/airalarm/proc/send_signal", function* send_signal(f: Fram
 // airalarm.dm:412
 rt.def("/obj/machinery/airalarm/proc/apply_mode", function* apply_mode(f: Frame) {
 	let device_id: Value = null;
-	let $e: any;
 	let A: Value = get_area(this);
 	if (this.mode === AALARM_MODE_SCRUBBING) {
 		for (device_id of each(A.air_scrub_names)) {
@@ -529,12 +521,12 @@ rt.def("/obj/machinery/airalarm/proc/update_icon", function update_icon(f: Frame
 		return f.dot;
 	}
 	let A: Value = get_area(this);
-	const max_2 = max(this.danger_level, A.atmosalm);
-	if (max_2 === 0) {
+	const max_result = max(this.danger_level, A.atmosalm);
+	if (max_result === 0) {
 		this.icon_state = "alarm0";
-	} else if (max_2 === 1) {
+	} else if (max_result === 1) {
 		this.icon_state = "alarm2";
-	} else if (max_2 === 2) {
+	} else if (max_result === 2) {
 		this.icon_state = "alarm1";
 	}
 	return f.dot;
@@ -542,7 +534,8 @@ rt.def("/obj/machinery/airalarm/proc/update_icon", function update_icon(f: Frame
 
 // airalarm.dm:554
 rt.def("/obj/machinery/airalarm/proc/process", function* process(f: Frame) {
-	let location: Value = null, gas_id: Value = null;
+	let location: Value = null;
+	let gas_id: Value = null;
 	if (rt.bitAnd(this.stat, 3) || this.shorted) {
 		return f.dot;
 	}
@@ -579,7 +572,8 @@ rt.def("/obj/machinery/airalarm/proc/process", function* process(f: Frame) {
 
 // airalarm.dm:594
 rt.def("/obj/machinery/airalarm/proc/post_alert", function* post_alert(f: Frame, alert_level: Value) {
-	let frequency: Value = null, alert_signal: Value = null;
+	let frequency: Value = null;
+	let alert_signal: Value = null;
 	if (!(frequency = GLOB.SSradio.return_frequency(this.alarm_frequency))) {
 		return f.dot;
 	}
@@ -601,7 +595,8 @@ rt.def("/obj/machinery/airalarm/proc/post_alert", function* post_alert(f: Frame,
 
 // airalarm.dm:617
 rt.def("/obj/machinery/airalarm/proc/apply_danger_level", function* apply_danger_level(f: Frame) {
-	let R: Value = null, AA: Value = null;
+	let R: Value = null;
+	let AA: Value = null;
 	let A: Value = get_area(this);
 	let new_area_danger_level: Value = 0;
 	for (R of each(A.related, T("/area"))) {

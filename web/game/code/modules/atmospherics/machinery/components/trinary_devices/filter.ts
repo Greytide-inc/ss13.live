@@ -35,7 +35,8 @@ rt.def("/obj/machinery/atmospherics/components/trinary/filter/proc/Destroy", fun
 
 // filter.dm:36
 rt.def("/obj/machinery/atmospherics/components/trinary/filter/proc/update_icon", function update_icon(f: Frame) {
-	let direction: Value = null, node: Value = null;
+	let direction: Value = null;
+	let node: Value = null;
 	this.cut_overlays();
 	for (direction of each(GLOB.cardinal)) {
 		if (rt.bitAnd(direction, this.initialize_directions)) {
@@ -74,7 +75,11 @@ rt.def("/obj/machinery/atmospherics/components/trinary/filter/proc/power_change"
 
 // filter.dm:63
 rt.def("/obj/machinery/atmospherics/components/trinary/filter/proc/process_atmos", function* process_atmos(f: Frame) {
-	let output_starting_pressure: Value = null, transfer_moles: Value = null, removed: Value = null, filtering: Value = null, filtered_out: Value = null;
+	let output_starting_pressure: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
+	let filtering: Value = null;
+	let filtered_out: Value = null;
 	yield* parent_proc();
 	if (!this.on) {
 		return 0;
@@ -142,21 +147,17 @@ rt.def("/obj/machinery/atmospherics/components/trinary/filter/proc/ui_data", fun
 
 // filter.dm:139
 rt.def("/obj/machinery/atmospherics/components/trinary/filter/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let pressure: Value = null, filter_name: Value = null, gas: Value = null;
+	let pressure: Value = null;
+	let filter_name: Value = null;
+	let gas: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "power") {
+	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
-		if (this.on) {
-			$0 = "on";
-		} else {
-			$0 = "off";
-		}
-		this.investigate_log(`was turned ${$0} by ${key_name(f.usr)}`, "atmos");
+		this.investigate_log(`was turned ${this.on ? "on" : "off"} by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "pressure") {
+	} else if (action === "pressure") {
 		if ((pressure = rt.at(params, "pressure")) == "max") {
 			pressure = MAX_OUTPUT_PRESSURE;
 			f.dot = 1;
@@ -172,7 +173,7 @@ rt.def("/obj/machinery/atmospherics/components/trinary/filter/proc/ui_act", func
 			this.target_pressure = max(0, min(pressure, MAX_OUTPUT_PRESSURE));
 			this.investigate_log(`was set to ${this.target_pressure} kPa by ${key_name(f.usr)}`, "atmos");
 		}
-	} else if ($0 === "filter") {
+	} else if (action === "filter") {
 		this.filter_type = "";
 		filter_name = "nothing";
 		if (rt.isIn(f, (gas = rt.at(params, "mode")), GLOB.meta_gas_info)) {

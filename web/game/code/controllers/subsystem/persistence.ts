@@ -83,7 +83,10 @@ rt.def("/datum/controller/subsystem/persistence/proc/LoadSatchels", function* Lo
 
 // persistence.dm:48
 rt.def("/datum/controller/subsystem/persistence/proc/PlaceSecretSatchel", function* PlaceSecretSatchel(f: Frame, expanded_old_satchels: Value) {
-	let satchel_string: Value = null, chosen_satchel: Value = null, path: Value = null, F: Value = null;
+	let satchel_string: Value = null;
+	let chosen_satchel: Value = null;
+	let path: Value = null;
+	let F: Value = null;
 	if (rt.len(f, expanded_old_satchels) >= 20) {
 		satchel_string = pick_n_take(expanded_old_satchels);
 	}
@@ -107,7 +110,12 @@ rt.def("/datum/controller/subsystem/persistence/proc/PlaceSecretSatchel", functi
 
 // persistence.dm:77
 rt.def("/datum/controller/subsystem/persistence/proc/LoadChiselMessages", function* LoadChiselMessages(f: Frame) {
-	let item: Value = null, xvar: Value = null, yvar: Value = null, zvar: Value = null, _T: Value = null, M: Value = null;
+	let item: Value = null;
+	let xvar: Value = null;
+	let yvar: Value = null;
+	let zvar: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
 	let chisel_messages_sav: Value = (yield* new_(T("/savefile"), "data/npc_saves/ChiselMessages.sav"));
 	let saved_json: Value = rt.input(f, rt.R.index, null, [chisel_messages_sav, GLOB.SSmapping.config.map_name]);
 	if (!saved_json) {
@@ -156,7 +164,11 @@ rt.def("/datum/controller/subsystem/persistence/proc/LoadTrophies", function* Lo
 
 // persistence.dm:129
 rt.def("/datum/controller/subsystem/persistence/proc/SetUpTrophies", function* SetUpTrophies(f: Frame, trophy_items: Value) {
-	let A: Value = null, _T: Value = null, trophy_data: Value = null, chosen_trophy: Value = null, path: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let trophy_data: Value = null;
+	let chosen_trophy: Value = null;
+	let path: Value = null;
 	for (A of each(GLOB.trophy_cases)) {
 		(_T = A).added_roundstart = 1;
 		if (!rt.istype((trophy_data = pick_n_take(trophy_items)), T("/list"))) {
@@ -186,7 +198,10 @@ rt.def("/datum/controller/subsystem/persistence/proc/CollectData", function Coll
 
 // persistence.dm:159
 rt.def("/datum/controller/subsystem/persistence/proc/CollectSecretSatchels", function CollectSecretSatchels(f: Frame) {
-	let A: Value = null, F: Value = null, savable_obj: Value = null, O: Value = null;
+	let A: Value = null;
+	let F: Value = null;
+	let savable_obj: Value = null;
+	let O: Value = null;
 	for (A of each(this.new_secret_satchels)) {
 		if (!(F = A) || F.gc_destroyed || F.z != ZLEVEL_STATION || F.invisibility != INVISIBILITY_MAXIMUM) {
 			continue;

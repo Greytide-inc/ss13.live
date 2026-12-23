@@ -16,8 +16,10 @@ rt.type(6390, "/obj/item/weapon/reagent_containers/glass", "/obj/item/weapon/rea
 
 // glass.dm:12
 rt.def("/obj/item/weapon/reagent_containers/glass/proc/attack", function* attack(f: Frame, M: Value, user: Value, target: Value) {
-	let R: Value = null, A: Value = null, fraction: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let R: Value = null;
+	let A: Value = null;
+	let fraction: Value = null;
+	let $1: any;
 	if (!this.canconsume(M, user)) {
 		return f.dot;
 	}
@@ -40,14 +42,9 @@ rt.def("/obj/item/weapon/reagent_containers/glass/proc/attack", function* attack
 		if (isturf(target) && rt.len(f, this.reagents.reagent_list) && this.thrownby) {
 			add_logs(this.thrownby, target, `splashed ${english_list(this.reagents.reagent_list)}`, `at ${target}${`(${target.x},${target.y},${target.z})`}`);
 			log_game(`${key_name(this.thrownby)} splashed ${english_list(this.reagents.reagent_list)} at ${`(${target.x},${target.y},${target.z})`}.`);
-			$0 = key_name_admin(this.thrownby);
+			const admin_key_text = key_name_admin(this.thrownby);
 			$1 = english_list(this.reagents.reagent_list);
-			if (target) {
-				$2 = `${`(${target.x},${target.y},${target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${target.x};Y=${target.y};Z=${target.z}'>JMP</a>)`}`;
-			} else {
-				$2 = "nonexistent location";
-			}
-			message_admins(`${$0} splashed ${$1} at ${`${$2}`}.`);
+			message_admins(`${admin_key_text} splashed ${$1} at ${`${target ? `${`(${target.x},${target.y},${target.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${target.x};Y=${target.y};Z=${target.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 		}
 		yield* this.reagents.reaction(M, TOUCH);
 		add_logs(user, M, "splashed", R);
@@ -119,7 +116,9 @@ rt.def("/obj/item/weapon/reagent_containers/glass/proc/afterattack", function* a
 
 // glass.dm:93
 rt.def("/obj/item/weapon/reagent_containers/glass/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let hotness: Value = null, added_heat: Value = null, E: Value = null;
+	let hotness: Value = null;
+	let added_heat: Value = null;
+	let E: Value = null;
 	if (hotness = I.is_hot()) {
 		added_heat = hotness / 100;
 		if (this.reagents) {

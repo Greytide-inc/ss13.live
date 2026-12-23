@@ -14,7 +14,8 @@ rt.type(12147, "/obj/structure/destructible", "/obj/structure", {
 
 // destructible_structures.dm:9
 rt.def("/obj/structure/destructible/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value) {
-	let I: Value = null, i: Value = null;
+	let I: Value = null;
+	let i: Value = null;
 	let $e: any;
 	disassembled ??= 1;
 	if (!disassembled) {

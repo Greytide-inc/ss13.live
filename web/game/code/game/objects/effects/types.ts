@@ -189,7 +189,6 @@ rt.type(11526, "/obj/effect/landmark/vr_spawn", "/obj/effect/landmark", {
 	vr_category: "default",
 });
 rt.type(11774, "/obj/effect/overlay", "/obj/effect", {
-	i_attached: null,
 	name: "overlay",
 });
 rt.type(11777, "/obj/effect/overlay/palmtree_r", "/obj/effect/overlay", {

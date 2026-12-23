@@ -74,36 +74,8 @@ rt.def("/obj/item/device/transfer_valve/proc/attackby", function* attackby(f: Fr
 // transfer_valve.dm:63
 rt.def("/obj/item/device/transfer_valve/proc/attack_self", function* attack_self(f: Frame, user: Value) {
 	let popup: Value = null;
-	let $1: any, $3: any, $4: any, $5: any, $6: any;
 	yield* user.set_machine(this);
-	let $0: any = this.tank_one;
-	if (this.tank_one) {
-		$1 = fmt("<A href='?src=＃;tankone=1'>Remove</A>", [this]);
-	} else {
-		$1 = "";
-	}
-	let $2: any = this.tank_two;
-	if (this.tank_two) {
-		$3 = fmt("<A href='?src=＃;tanktwo=1'>Remove</A>", [this]);
-	} else {
-		$3 = "";
-	}
-	if (this.attached_device) {
-		$4 = fmt("<A href='?src=＃;device=1'>＀</A>", [this, this.attached_device]);
-	} else {
-		$4 = "None";
-	}
-	if (this.attached_device) {
-		$5 = fmt("<A href='?src=＃;rem_device=1'>Remove</A>", [this]);
-	} else {
-		$5 = "";
-	}
-	if (this.valve_open) {
-		$6 = fmt("<A href='?src=＃;open=1'>Closed</A> <B>Open</B>", [this]);
-	} else {
-		$6 = fmt("<B>Closed</B> <A href='?src=＃;open=1'>Open</A>", [this]);
-	}
-	let dat: Value = `<B> Valve properties: </B>\n\t<BR> <B> Attachment one:</B> ${$0} ${$1}\n\t<BR> <B> Attachment two:</B> ${$2} ${$3}\n\t<BR> <B> Valve attachment:</B> ${$4} ${$5}\n\t<BR> <B> Valve status: </B> ${$6}`;
+	let dat: Value = `<B> Valve properties: </B>\n\t<BR> <B> Attachment one:</B> ${this.tank_one} ${this.tank_one ? fmt("<A href='?src=＃;tankone=1'>Remove</A>", [this]) : ""}\n\t<BR> <B> Attachment two:</B> ${this.tank_two} ${this.tank_two ? fmt("<A href='?src=＃;tanktwo=1'>Remove</A>", [this]) : ""}\n\t<BR> <B> Valve attachment:</B> ${this.attached_device ? fmt("<A href='?src=＃;device=1'>＀</A>", [this, this.attached_device]) : "None"} ${this.attached_device ? fmt("<A href='?src=＃;rem_device=1'>Remove</A>", [this]) : ""}\n\t<BR> <B> Valve status: </B> ${this.valve_open ? fmt("<A href='?src=＃;open=1'>Closed</A> <B>Open</B>", [this]) : fmt("<B>Closed</B> <A href='?src=＃;open=1'>Open</A>", [this])}`;
 	(popup = (yield* new_(T("/datum/browser"), user, "trans_valve", this.name))).set_content(dat);
 	yield* popup.open();
 	return f.dot;
@@ -213,7 +185,18 @@ rt.def("/obj/item/device/transfer_valve/proc/split_gases", function* split_gases
 
 // transfer_valve.dm:158
 rt.def("/obj/item/device/transfer_valve/proc/toggle_valve", function* toggle_valve(f: Frame) {
-	let bombturf: Value = null, A: Value = null, attachment: Value = null, attacher_name: Value = null, log_str1: Value = null, log_str2: Value = null, log_attacher: Value = null, mob: Value = null, last_touch_info: Value = null, log_str3: Value = null, bomb_message: Value = null, i: Value = null;
+	let bombturf: Value = null;
+	let A: Value = null;
+	let attachment: Value = null;
+	let attacher_name: Value = null;
+	let log_str1: Value = null;
+	let log_str2: Value = null;
+	let log_attacher: Value = null;
+	let mob: Value = null;
+	let last_touch_info: Value = null;
+	let log_str3: Value = null;
+	let bomb_message: Value = null;
+	let i: Value = null;
 	if (!this.valve_open && this.tank_one && this.tank_two) {
 		this.valve_open = 1;
 		bombturf = rt.getStep(f, this, 0);

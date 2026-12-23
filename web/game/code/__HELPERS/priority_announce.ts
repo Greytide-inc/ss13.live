@@ -6,10 +6,11 @@ const { T, P, g } = rt;
 
 // priority_announce.dm:2
 rt.def("/proc/priority_announce", function* priority_announce(f: Frame, text: Value, title: Value, sound: Value, type: Value) {
-	let announcement: Value = null, M: Value = null;
+	let announcement: Value = null;
+	let M: Value = null;
 	title ??= "";
 	sound ??= rt.rsc("sound/ai/attention.ogg");
-	if (!text || (type != "Captain" && is_creative())) { // tg_js: no CentCom announcements in creative mode (a captain's own still go out)
+	if (!text || (type != "Captain" && quiet_start())) { // tg_js: no CentCom announcements in creative mode or the tutorial (a captain's own still go out)
 		return f.dot;
 	}
 	if (type == "Priority") {
@@ -46,7 +47,8 @@ rt.def("/proc/priority_announce", function* priority_announce(f: Frame, text: Va
 
 // priority_announce.dm:34
 rt.def("/proc/print_command_report", function* print_command_report(f: Frame, text: Value, title: Value, announce: Value) {
-	let C: Value = null, _P: Value = null;
+	let C: Value = null;
+	let _P: Value = null;
 	text ??= "";
 	announce ??= 1;
 	if (!title) {

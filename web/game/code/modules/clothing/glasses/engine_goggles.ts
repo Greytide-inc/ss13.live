@@ -39,7 +39,9 @@ rt.def("/obj/item/clothing/glasses/meson/engine/proc/Destroy", function* Destroy
 
 // engine_goggles.dm:24
 rt.def("/obj/item/clothing/glasses/meson/engine/proc/toggle_mode", function* toggle_mode(f: Frame, user: Value, voluntary: Value) {
-	let H: Value = null, X: Value = null, A: Value = null;
+	let H: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	this.mesons_on = (!this.mesons_on ? 1 : 0);
 	if (!this.mesons_on) {
 		this.vision_flags = 0;
@@ -81,7 +83,8 @@ rt.def("/obj/item/clothing/glasses/meson/engine/proc/attack_self", function* att
 
 // engine_goggles.dm:59
 rt.def("/obj/item/clothing/glasses/meson/engine/proc/process", function* process(f: Frame) {
-	let _T: Value = null, user: Value = null;
+	let _T: Value = null;
+	let user: Value = null;
 	if (this.mesons_on) {
 		if ((_T = rt.getStep(f, this, 0)) && _T.z == ZLEVEL_MINING) {
 			yield* this.toggle_mode(this.loc);
@@ -100,7 +103,8 @@ rt.def("/obj/item/clothing/glasses/meson/engine/proc/process", function* process
 
 // engine_goggles.dm:73
 rt.def("/obj/item/clothing/glasses/meson/engine/proc/scan", function* scan(f: Frame) {
-	let _T: Value = null, O: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	for (_T of each(range(this.range, this.loc), T("/turf"))) {
 		O = null;
 		for (O of each(_T.contents, T("/obj"))) {
@@ -172,21 +176,10 @@ rt.def("/obj/item/clothing/glasses/meson/engine/tray/proc/update_icon", function
 
 // engine_goggles.dm:125
 rt.def("/obj/item/clothing/glasses/meson/engine/tray/proc/toggle_mode", function* toggle_mode(f: Frame, user: Value, voluntary: Value) {
-	let X: Value = null, A: Value = null;
-	let $1: any, $2: any, $e: any;
+	let X: Value = null;
+	let A: Value = null;
 	this.on = (!this.on ? 1 : 0);
-	let $0: any = user;
-	if (voluntary) {
-		$1 = "notice";
-	} else {
-		$1 = "warning";
-	}
-	if (voluntary) {
-		$2 = "You turn the goggles";
-	} else {
-		$2 = "The goggles turn";
-	}
-	to_chat($0, `<span class='${$1}'>${$2} ${this.on ? "on" : "off"}${voluntary ? "." : "!"}</span>`);
+	to_chat(user, `<span class='${voluntary ? "notice" : "warning"}'>${voluntary ? "You turn the goggles" : "The goggles turn"} ${this.on ? "on" : "off"}${voluntary ? "." : "!"}</span>`);
 	yield* this.update_icon();
 	for (X of each(this.actions)) {
 		yield* (A = X).UpdateButtonIcon();

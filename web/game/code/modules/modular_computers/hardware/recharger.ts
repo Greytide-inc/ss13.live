@@ -37,7 +37,8 @@ rt.type(7601, "/obj/item/weapon/computer_hardware/recharger/APC", "/obj/item/wea
 
 // recharger.dm:34
 rt.def("/obj/item/weapon/computer_hardware/recharger/APC/proc/use_power", function use_power(f: Frame, amount: Value, charging: Value) {
-	let M: Value = null, A: Value = null;
+	let M: Value = null;
+	let A: Value = null;
 	charging ??= 0;
 	if (rt.istype(this.holder.physical, T("/obj/machinery"))) {
 		if ((M = this.holder.physical).powered()) {
@@ -78,7 +79,10 @@ rt.def("/obj/item/weapon/computer_hardware/recharger/wired/proc/can_install", fu
 
 // recharger.dm:64
 rt.def("/obj/item/weapon/computer_hardware/recharger/wired/proc/use_power", function use_power(f: Frame, amount: Value, charging: Value) {
-	let M: Value = null, _T: Value = null, C: Value = null, power_in_net: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
+	let power_in_net: Value = null;
 	charging ??= 0;
 	if (rt.istype(this.holder.physical, T("/obj/machinery")) && this.holder.physical.anchored) {
 		M = this.holder.physical;

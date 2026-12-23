@@ -30,7 +30,8 @@ rt.def("/obj/machinery/atmospherics/pipe/manifold/proc/SetInitDirections", funct
 
 // manifold.dm:28
 rt.def("/obj/machinery/atmospherics/pipe/manifold/proc/update_icon", function update_icon(f: Frame) {
-	let invis: Value = null, I: Value = null;
+	let invis: Value = null;
+	let I: Value = null;
 	let $e: any;
 	this.icon_state = `manifold_center${(invis = this.invisibility ? "-f" : "")}`;
 	this.cut_overlays();

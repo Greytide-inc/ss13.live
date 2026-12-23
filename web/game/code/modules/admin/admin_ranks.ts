@@ -57,38 +57,38 @@ rt.tail("/datum/admin_rank/proc/New: spawn at modules/admin/admin_ranks.dm:14", 
 rt.def("/proc/admin_keyword_to_flag", function admin_keyword_to_flag(f: Frame, word: Value, previous_rights: Value) {
 	previous_rights ??= 0;
 	let flag: Value = 0;
-	const ckey_2 = ckey(word);
-	if (ckey_2 === "buildmode" || ckey_2 === "build") {
+	const ckey_text = ckey(word);
+	if (ckey_text === "buildmode" || ckey_text === "build") {
 		flag = 1;
-	} else if (ckey_2 === "admin") {
+	} else if (ckey_text === "admin") {
 		flag = 2;
-	} else if (ckey_2 === "ban") {
+	} else if (ckey_text === "ban") {
 		flag = 4;
-	} else if (ckey_2 === "fun") {
+	} else if (ckey_text === "fun") {
 		flag = 8;
-	} else if (ckey_2 === "server") {
+	} else if (ckey_text === "server") {
 		flag = 16;
-	} else if (ckey_2 === "debug") {
+	} else if (ckey_text === "debug") {
 		flag = 32;
-	} else if (ckey_2 === "permissions" || ckey_2 === "rights") {
+	} else if (ckey_text === "permissions" || ckey_text === "rights") {
 		flag = 128;
-	} else if (ckey_2 === "possess") {
+	} else if (ckey_text === "possess") {
 		flag = 64;
-	} else if (ckey_2 === "stealth") {
+	} else if (ckey_text === "stealth") {
 		flag = 256;
-	} else if (ckey_2 === "poll") {
+	} else if (ckey_text === "poll") {
 		flag = 512;
-	} else if (ckey_2 === "varedit") {
+	} else if (ckey_text === "varedit") {
 		flag = 1024;
-	} else if (ckey_2 === "everything" || ckey_2 === "host" || ckey_2 === "all") {
+	} else if (ckey_text === "everything" || ckey_text === "host" || ckey_text === "all") {
 		flag = 65535;
-	} else if (ckey_2 === "sound" || ckey_2 === "sounds") {
+	} else if (ckey_text === "sound" || ckey_text === "sounds") {
 		flag = 2048;
-	} else if (ckey_2 === "spawn" || ckey_2 === "create") {
+	} else if (ckey_text === "spawn" || ckey_text === "create") {
 		flag = 4096;
-	} else if (ckey_2 === "@" || ckey_2 === "prev") {
+	} else if (ckey_text === "@" || ckey_text === "prev") {
 		flag = previous_rights;
-	} else if (ckey_2 === "rejuv" || ckey_2 === "rejuvinate") {
+	} else if (ckey_text === "rejuv" || ckey_text === "rejuvinate") {
 		stack_trace("Legacy keyword rejuvinate used defaulting to R_ADMIN");
 		flag = 2;
 	}
@@ -102,23 +102,24 @@ rt.def("/proc/admin_keyword_to_path", function admin_keyword_to_path(f: Frame, w
 
 // admin_ranks.dm:76
 rt.def("/datum/admin_rank/proc/process_keyword", function process_keyword(f: Frame, word: Value, previous_rights: Value) {
-	let flag: Value = null, path: Value = null;
+	let flag: Value = null;
+	let path: Value = null;
 	previous_rights ??= 0;
 	if (flag = admin_keyword_to_flag(word, previous_rights)) {
-		const text2ascii_2 = text2ascii(word, 1);
-		if (text2ascii_2 === 43) {
+		const text2ascii_result = text2ascii(word, 1);
+		if (text2ascii_result === 43) {
 			(rt.modSrcVar(f, "rights", flag, rt.bitOr));
-		} else if (text2ascii_2 === 45) {
+		} else if (text2ascii_result === 45) {
 			(rt.modSrcVar(f, "rights", rt.op(f, "BitNot", [], [flag]), rt.bitAnd));
 		}
 	} else {
 		if (!(path = admin_keyword_to_path(word))) return f.dot;
-		const text2ascii_2 = text2ascii(word, 1);
-		if (text2ascii_2 === 43) {
+		const text2ascii_result = text2ascii(word, 1);
+		if (text2ascii_result === 43) {
 			if (!this.subs.Remove(path)) {
 				this.adds += path;
 			}
-		} else if (text2ascii_2 === 45) {
+		} else if (text2ascii_result === 45) {
 			if (this.adds.Remove(path)) return f.dot;
 			this.subs += path;
 		}
@@ -128,7 +129,10 @@ rt.def("/datum/admin_rank/proc/process_keyword", function process_keyword(f: Fra
 
 // admin_ranks.dm:109
 rt.def("/proc/load_admin_ranks", function load_admin_ranks(f: Frame) {
-	let line: Value = null, next: Value = null, R: Value = null, prev: Value = null;
+	let line: Value = null;
+	let next: Value = null;
+	let R: Value = null;
+	let prev: Value = null;
 	GLOB.admin_ranks.Cut();
 	let previous_rights: Value = 0;
 	for (line of each(rt.world().file2list("config/admin_ranks.txt"))) {
@@ -156,7 +160,8 @@ rt.def("/proc/load_admin_ranks", function load_admin_ranks(f: Frame) {
 
 // admin_ranks.dm:167
 rt.def("/proc/load_admins", function* load_admins(f: Frame, target: Value) {
-	let C: Value = null, A: Value = null;
+	let C: Value = null;
+	let A: Value = null;
 	if (!target) {
 		GLOB.admin_datums.Cut();
 		for (C of each(GLOB.admins, T("/client"))) {

@@ -12,7 +12,8 @@ rt.type(9807, "/obj/item/borg/stun", "/obj/item/borg", {
 
 // robot_items.dm:14
 rt.def("/obj/item/borg/stun/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let H: Value = null, R: Value = null;
+	let H: Value = null;
+	let R: Value = null;
 	if (rt.istype(M, T("/mob/living/carbon/human"))) {
 		if (yield* (H = M).check_shields(this, 0, `${M}'s ${this.name}`, 1)) {
 			playsound(M, rt.rsc("sound/weapons/genhit.ogg"), 50, 1);
@@ -186,7 +187,10 @@ rt.def("/obj/item/borg/charger/proc/attack_self", function attack_self(f: Frame,
 
 // robot_items.dm:175
 rt.def("/obj/item/borg/charger/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity_flag: Value) {
-	let M: Value = null, cell: Value = null, E: Value = null, draw: Value = null;
+	let M: Value = null;
+	let cell: Value = null;
+	let E: Value = null;
+	let draw: Value = null;
 	if (!proximity_flag || !rt.istype(user, T("/mob/living/silicon/robot"))) {
 		return f.dot;
 	}
@@ -313,8 +317,10 @@ rt.def("/obj/item/device/harmalarm/proc/emag_act", function emag_act(f: Frame, u
 
 // robot_items.dm:291
 rt.def("/obj/item/device/harmalarm/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let R: Value = null, M: Value = null, C: Value = null, bang_effect: Value = null;
-	let $e: any;
+	let R: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let bang_effect: Value = null;
 	let safety: Value = (!this.emagged ? 1 : 0);
 	if (this.cooldown > rt.worldTime(f)) {
 		to_chat(user, "<font color='red'>The device is still recharging!</font>");
@@ -374,7 +380,6 @@ rt.type(9812, "/obj/item/borg/lollipop", "/obj/item/borg", {
 	charging: 0,
 	mode: 1,
 	firedelay: 0,
-	hitspeed: 2,
 	hitdamage: 0,
 	emaggedhitdamage: 3,
 	name: "lollipop fabricator",
@@ -415,7 +420,8 @@ rt.def("/obj/item/borg/lollipop/proc/charge_lollipops", function* charge_lollipo
 
 // robot_items.dm:373
 rt.def("/obj/item/borg/lollipop/proc/dispense", function* dispense(f: Frame, A: Value, user: Value) {
-	let _T: Value = null, O: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	if (this.candy <= 0) {
 		to_chat(user, "<span class='warning'>No lollipops left in storage!</span>");
 		return 0;
@@ -549,7 +555,8 @@ rt.type(8793, "/obj/item/projectile/bullet/reusable/lollipop", "/obj/item/projec
 
 // robot_items.dm:490
 rt.def("/obj/item/projectile/bullet/reusable/lollipop/proc/New", function* New(f: Frame) {
-	let S: Value = null, head: Value = null;
+	let S: Value = null;
+	let head: Value = null;
 	this.color2 = (S = (yield* new_(this.ammo_type, this))).headcolor;
 	(head = mutable_appearance(rt.rsc("icons/obj/projectiles.dmi"), "lollipop_2")).color = this.color2;
 	this.add_overlay(head);
@@ -624,8 +631,7 @@ rt.def("/obj/item/borg/projectile_dampen/proc/attack_self", function* attack_sel
 		yield* this.deactivate_field();
 	}
 	yield* this.update_icon();
-	let $0: any = user;
-	to_chat($0, `<span class='boldnotice'>You ${this.active ? "activate" : "deactivate"} the ${this}.</span>`);
+	to_chat(user, `<span class='boldnotice'>You ${this.active ? "activate" : "deactivate"} the ${this}.</span>`);
 	return f.dot;
 }, true);
 
@@ -695,7 +701,8 @@ rt.def("/obj/item/borg/projectile_dampen/proc/update_location", function* update
 
 // robot_items.dm:596
 rt.def("/obj/item/borg/projectile_dampen/proc/process_usage", function* process_usage(f: Frame) {
-	let I: Value = null, _P: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
 	let usage: Value = 0;
 	for (I of each(this.tracked)) {
 		if (!(_P = I).stun && _P.nodamage) {

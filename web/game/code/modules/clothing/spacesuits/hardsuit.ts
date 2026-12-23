@@ -31,7 +31,8 @@ rt.def("/obj/item/clothing/head/helmet/space/hardsuit/proc/<init>", function _in
 
 // hardsuit.dm:19
 rt.def("/obj/item/clothing/head/helmet/space/hardsuit/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	this.on = (!this.on ? 1 : 0);
 	this.icon_state = `${this.basestate}${this.on}-${this.item_color}`;
 	yield* user.update_inv_head();
@@ -172,7 +173,8 @@ rt.def("/obj/item/clothing/suit/space/hardsuit/proc/attackby", function* attackb
 
 // hardsuit.dm:115
 rt.def("/obj/item/clothing/suit/space/hardsuit/proc/equipped", function* equipped(f: Frame, user: Value, slot: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	yield* parent_proc();
 	if (!this.jetpack) return f.dot;
 	if (slot != slot_wear_suit) return f.dot;
@@ -184,7 +186,8 @@ rt.def("/obj/item/clothing/suit/space/hardsuit/proc/equipped", function* equippe
 
 // hardsuit.dm:123
 rt.def("/obj/item/clothing/suit/space/hardsuit/proc/dropped", function* dropped(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	yield* parent_proc();
 	if (!this.jetpack) return f.dot;
 	for (X of each(this.jetpack.actions)) {
@@ -390,7 +393,9 @@ rt.def("/obj/item/clothing/head/helmet/space/hardsuit/syndi/proc/New", function*
 
 // hardsuit.dm:246
 rt.def("/obj/item/clothing/head/helmet/space/hardsuit/syndi/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let C: Value = null, X: Value = null, A: Value = null;
+	let C: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (!isturf(user.loc)) {
 		to_chat(user, `<span class='warning'>You cannot toggle your helmet while in this ${user.loc}!</span>`);
 		return f.dot;

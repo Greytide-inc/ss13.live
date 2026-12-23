@@ -135,7 +135,8 @@ rt.def("/obj/structure/displaycase/proc/is_directional", function is_directional
 
 // displaycase.dm:92
 rt.def("/obj/structure/displaycase/proc/get_flat_icon_directional", function* get_flat_icon_directional(f: Frame, A: Value) {
-	let I: Value = null, old_dir: Value = null;
+	let I: Value = null;
+	let old_dir: Value = null;
 	if (this.is_directional(A)) {
 		I = getFlatIcon(A);
 	} else {
@@ -149,7 +150,8 @@ rt.def("/obj/structure/displaycase/proc/get_flat_icon_directional", function* ge
 
 // displaycase.dm:104
 rt.def("/obj/structure/displaycase/proc/update_icon", function* update_icon(f: Frame) {
-	let I: Value = null, S: Value = null;
+	let I: Value = null;
+	let S: Value = null;
 	if (this.open) {
 		I = icon(rt.rsc("icons/obj/stationobjs.dmi"), "glassbox_open");
 	} else {
@@ -168,7 +170,8 @@ rt.def("/obj/structure/displaycase/proc/update_icon", function* update_icon(f: F
 
 // displaycase.dm:117
 rt.def("/obj/structure/displaycase/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let WT: Value = null, G: Value = null;
+	let WT: Value = null;
+	let G: Value = null;
 	if (W.GetID() && !this.broken && this.openable) {
 		if (yield* this.allowed(user)) {
 			to_chat(user, `<span class='notice'>You ${this.open ? "close" : "open"} the ${this}</span>`);
@@ -274,7 +277,8 @@ rt.type(12727, "/obj/structure/displaycase_chassis", "/obj/structure", {
 
 // displaycase.dm:203
 rt.def("/obj/structure/displaycase_chassis/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let G: Value = null, display: Value = null;
+	let G: Value = null;
+	let display: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/wrench"))) {
 		to_chat(user, `<span class='notice'>You start disassembling ${this}...</span>`);
 		playsound(this.loc, I.usesound, 50, 1);
@@ -379,8 +383,8 @@ rt.def("/obj/structure/displaycase/trophy/proc/examine", function examine(f: Fra
 
 // displaycase.dm:281
 rt.def("/obj/structure/displaycase/trophy/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let a: Value = null, chosen_plaque: Value = null;
-	let $e: any;
+	let a: Value = null;
+	let chosen_plaque: Value = null;
 	if (!user.Adjacent(this)) {
 		return f.dot;
 	}

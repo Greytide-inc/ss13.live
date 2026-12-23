@@ -44,7 +44,8 @@ rt.def("/obj/machinery/pdapainter/proc/update_icon", function update_icon(f: Fra
 
 // PDApainter.dm:32
 rt.def("/obj/machinery/pdapainter/proc/New", function* New(f: Frame) {
-	let _P: Value = null, D: Value = null;
+	let _P: Value = null;
+	let D: Value = null;
 	yield* parent_proc();
 	let blocked: Value = list(T("/obj/item/device/pda/ai/pai"), T("/obj/item/device/pda/ai"), T("/obj/item/device/pda/heads"), T("/obj/item/device/pda/clear"), T("/obj/item/device/pda/syndicate"));
 	for (_P of each(typesof(T("/obj/item/device/pda")) - blocked)) {
@@ -88,7 +89,8 @@ rt.def("/obj/machinery/pdapainter/proc/handle_atom_del", function handle_atom_de
 
 // PDApainter.dm:65
 rt.def("/obj/machinery/pdapainter/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let _P: Value = null, WT: Value = null;
+	let _P: Value = null;
+	let WT: Value = null;
 	if (yield* this.default_unfasten_wrench(user, O)) {
 		yield* this.power_change();
 		return f.dot;

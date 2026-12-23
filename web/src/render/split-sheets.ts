@@ -22,7 +22,8 @@ export function sheetFor(icon: string, state: string): string {
 
 /** The whole sheet a cut sheet came from (`icon` itself when it isn't a cut one). The page falls back to it when a cut sheet
  *  fails to load (a server of the plain repo, as the test tools use, has no icons/_split/). */
-export const wholeSheet = (icon: string): string => (icon.startsWith(SPLIT_DIR) ? "icons/" + icon.slice(SPLIT_DIR.length, icon.lastIndexOf("/")) + ".dmi" : icon);
+export const wholeSheet = (icon: string): string =>
+	icon.startsWith(SPLIT_DIR) ? "icons/" + icon.slice(SPLIT_DIR.length, icon.lastIndexOf("/")) + ".dmi" : icon;
 
 /** The whole sheet's path is cut (or the path is already one of the cut ones). */
 export const isSplit = (icon: string): boolean => split.has(icon) || icon.startsWith(SPLIT_DIR);

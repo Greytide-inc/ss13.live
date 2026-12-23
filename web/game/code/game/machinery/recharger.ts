@@ -50,7 +50,9 @@ rt.def("/obj/machinery/recharger/proc/RefreshParts", function RefreshParts(f: Fr
 
 // recharger.dm:30
 rt.def("/obj/machinery/recharger/proc/attackby", function* attackby(f: Frame, G: Value, user: Value, params: Value) {
-	let allowed: Value = null, a: Value = null, E: Value = null;
+	let allowed: Value = null;
+	let a: Value = null;
+	let E: Value = null;
 	if (rt.istype(G, T("/obj/item/weapon/wrench"))) {
 		if (this.charging) {
 			to_chat(user, "<span class='notice'>Remove the charging item first!</span>");
@@ -138,7 +140,9 @@ rt.def("/obj/machinery/recharger/proc/attack_tk", function* attack_tk(f: Frame, 
 
 // recharger.dm:106
 rt.def("/obj/machinery/recharger/proc/process", function* process(f: Frame) {
-	let C: Value = null, E: Value = null, R: Value = null;
+	let C: Value = null;
+	let E: Value = null;
+	let R: Value = null;
 	if (rt.bitAnd(this.stat, 3) || !this.anchored) {
 		return f.dot;
 	}
@@ -175,7 +179,8 @@ rt.def("/obj/machinery/recharger/proc/power_change", function power_change(f: Fr
 
 // recharger.dm:136
 rt.def("/obj/machinery/recharger/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
-	let E: Value = null, B: Value = null;
+	let E: Value = null;
+	let B: Value = null;
 	if (!rt.bitAnd(this.stat, 3) && this.anchored) {
 		if (rt.istype(this.charging, T("/obj/item/weapon/gun/energy"))) {
 			if ((E = this.charging).cell) {

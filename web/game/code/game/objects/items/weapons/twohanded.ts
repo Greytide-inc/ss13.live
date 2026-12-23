@@ -14,7 +14,8 @@ rt.type(5611, "/obj/item/weapon/twohanded", "/obj/item/weapon", {
 
 // twohanded.dm:33
 rt.def("/obj/item/weapon/twohanded/proc/unwield", function* unwield(f: Frame, user: Value, show_message: Value) {
-	let sf: Value = null, O: Value = null;
+	let sf: Value = null;
+	let O: Value = null;
 	show_message ??= 1;
 	if (!this.wielded || !user) {
 		return f.dot;
@@ -273,7 +274,8 @@ rt.def("/obj/item/weapon/twohanded/fireaxe/proc/suicide_act", function suicide_a
 
 // twohanded.dm:221
 rt.def("/obj/item/weapon/twohanded/fireaxe/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let W: Value = null, G: Value = null;
+	let W: Value = null;
+	let G: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}
@@ -645,7 +647,8 @@ rt.def("/obj/item/weapon/twohanded/spear/proc/AltClick", function* AltClick(f: F
 
 // twohanded.dm:458
 rt.def("/obj/item/weapon/twohanded/spear/proc/CheckParts", function* CheckParts(f: Frame) {
-	let S: Value = null, G: Value = null;
+	let S: Value = null;
+	let G: Value = null;
 	if (S = rt.locateIn(f, T("/obj/item/weapon/twohanded/spear"), f.args[0])) {
 		if (S.explosive) {
 			yield* S.explosive.forceMove(rt.getStep(f, this, 0));
@@ -696,18 +699,10 @@ rt.def("/obj/item/weapon/twohanded/required/chainsaw/proc/<init>", function _ini
 
 // twohanded.dm:494
 rt.def("/obj/item/weapon/twohanded/required/chainsaw/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
-	let $2: any, $e: any;
+	let X: Value = null;
+	let A: Value = null;
 	this.on = (!this.on ? 1 : 0);
-	let $0: any = user;
-	let $1: any = this;
-	if (this.on) {
-
-		$2 = "it begins to whirr.";
-	} else {
-		$2 = "the chain stops moving.";
-	}
-	to_chat($0, `As you pull the starting cord dangling from ${$1}, ${$2}`);
+	to_chat(user, `As you pull the starting cord dangling from ${this}, ${this.on ? "it begins to whirr." : "the chain stops moving."}`);
 	this.force = this.on ? this.force_on : rt.initial(f, this, "force");
 	this.throwforce = this.on ? this.force_on : rt.initial(f, this, "force");
 	this.icon_state = `chainsaw_${this.on ? "on" : "off"}`;
@@ -773,7 +768,8 @@ rt.def("/obj/item/weapon/twohanded/spear/grey_tide/proc/<init>", function _init_
 
 // twohanded.dm:540
 rt.def("/obj/item/weapon/twohanded/spear/grey_tide/proc/afterattack", function* afterattack(f: Frame, AM: Value, user: Value, proximity: Value) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	yield* parent_proc();
 	if (!proximity) {
 		return f.dot;
@@ -845,7 +841,8 @@ rt.def("/obj/item/weapon/twohanded/pitchfork/proc/suicide_act", function suicide
 
 // twohanded.dm:602
 rt.def("/obj/item/weapon/twohanded/pitchfork/demonic/proc/pickup", function* pickup(f: Frame, user: Value) {
-	let U: Value = null, H: Value = null;
+	let U: Value = null;
+	let H: Value = null;
 	if (!(rt.istype(user, T("/mob/living")) && user.mind && user.owns_soul() && !is_devil(user))) return f.dot;
 	(U = user).visible_message(`<span class='warning'>As ${U} picks ${this} up, ${U}'s arms briefly catch fire.</span>`, `<span class='warning'>"As you pick up ${this} your arms ignite, reminding you of all your past sins."</span>`);
 	if (rt.istype(U, T("/mob/living/carbon/human"))) {

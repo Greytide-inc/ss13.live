@@ -51,7 +51,8 @@ rt.def("/obj/item/weapon/robot_module/proc/<init>", function _init_(f: Frame) {
 
 // robot_modules.dm:36
 rt.def("/obj/item/weapon/robot_module/proc/New", function* New(f: Frame) {
-	let i: Value = null, I: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	yield* parent_proc();
 	for (i of each(this.basic_modules)) {
 		this.basic_modules += (I = (yield* new_(i, this)));
@@ -123,7 +124,9 @@ rt.def("/obj/item/weapon/robot_module/proc/get_or_create_estorage", function* ge
 
 // robot_modules.dm:82
 rt.def("/obj/item/weapon/robot_module/proc/add_module", function* add_module(f: Frame, I: Value, nonstandard: Value, requires_rebuild: Value) {
-	let S: Value = null, G: Value = null, C: Value = null;
+	let S: Value = null;
+	let G: Value = null;
+	let C: Value = null;
 	if (rt.istype(I, T("/obj/item/stack"))) {
 		if (is_type_in_list((S = I), list(T("/obj/item/stack/sheet/metal"), T("/obj/item/stack/rods"), T("/obj/item/stack/tile/plasteel")))) {
 			if (rt.index(S.materials, "$metal")) {
@@ -184,7 +187,11 @@ rt.def("/obj/item/weapon/robot_module/proc/remove_module", function* remove_modu
 
 // robot_modules.dm:141
 rt.def("/obj/item/weapon/robot_module/proc/respawn_consumable", function* respawn_consumable(f: Frame, R: Value, coeff: Value) {
-	let st: Value = null, I: Value = null, F: Value = null, B: Value = null, EG: Value = null;
+	let st: Value = null;
+	let I: Value = null;
+	let F: Value = null;
+	let B: Value = null;
+	let EG: Value = null;
 	coeff ??= 1;
 	for (st of each(this.storages, T("/datum/robot_energy_storage"))) {
 		st.energy = min(st.max_energy, st.energy + coeff * st.recharge_rate);
@@ -210,7 +217,8 @@ rt.def("/obj/item/weapon/robot_module/proc/respawn_consumable", function* respaw
 
 // robot_modules.dm:162
 rt.def("/obj/item/weapon/robot_module/proc/rebuild_modules", function* rebuild_modules(f: Frame) {
-	let I: Value = null, i: Value = null;
+	let I: Value = null;
+	let i: Value = null;
 	let R: Value = this.loc;
 	let held_modules: Value = (yield* R.held_items.Copy());
 	yield* R.uneq_all();
@@ -272,7 +280,9 @@ rt.def("/obj/item/weapon/robot_module/proc/be_transformed_to", function be_trans
 
 // robot_modules.dm:203
 rt.def("/obj/item/weapon/robot_module/proc/do_transform_animation", function* do_transform_animation(f: Frame) {
-	let R: Value = null, ANM: Value = null, i: Value = null;
+	let R: Value = null;
+	let ANM: Value = null;
+	let i: Value = null;
 	let $e: any;
 	(R = this.loc).notransform = 1;
 	(ANM = (yield* new_(T("/obj/effect/temp_visual/decoy/fading/fivesecond"), R.loc, R))).layer = R.layer - 0.01;
@@ -402,7 +412,8 @@ rt.def("/obj/item/weapon/robot_module/security/proc/do_transform_animation", fun
 
 // robot_modules.dm:347
 rt.def("/obj/item/weapon/robot_module/security/proc/respawn_consumable", function* respawn_consumable(f: Frame) {
-	let _T: Value = null, S: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 1;
 	}
@@ -496,7 +507,10 @@ rt.def("/obj/item/weapon/reagent_containers/spray/cyborg_lube/proc/<init>", func
 
 // robot_modules.dm:416
 rt.def("/obj/item/weapon/robot_module/janitor/proc/respawn_consumable", function* respawn_consumable(f: Frame) {
-	let LR: Value = null, i: Value = null, CD: Value = null, CL: Value = null;
+	let LR: Value = null;
+	let i: Value = null;
+	let CD: Value = null;
+	let CL: Value = null;
 	let $e: any;
 	if (f.args[1] === null) {
 		f.args[1] = 1;

@@ -44,9 +44,9 @@ ${CATEGORIES.map((c) => `.cf-hide-${c.id} .cf-${c.id}{display:none}`).join("\n")
 // Wire up the pane: returns { tag(div, html), setWords, setShown }. tag() is the only per-line cost.
 export function createChatFilter(pane, storage = globalThis.localStorage) {
 	let state = { hidden: [], words: "" };
-	try { state = { ...state, ...JSON.parse(storage.getItem(KEY) ?? "{}") }; } catch {}
+	try { state = { ...state, ...JSON.parse(storage.getItem(KEY) ?? "{}") }; } catch { /* storage blocked (private window, sandboxed frame): keep the default */ }
 	let words = parseWords(state.words);
-	const save = () => { try { storage.setItem(KEY, JSON.stringify(state)); } catch {} };
+	const save = () => { try { storage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked (private window, sandboxed frame): keep the default */ } };
 	const applyHidden = () => { for (const c of CATEGORIES) pane.classList.toggle("cf-hide-" + c.id, state.hidden.includes(c.id)); };
 	const tag = (div, html) => {
 		const cat = classify(html);
@@ -79,20 +79,20 @@ export function createChatFilter(pane, storage = globalThis.localStorage) {
 	wi.addEventListener("input", () => { state.words = wi.value; words = parseWords(wi.value); rehighlight(); save(); });
 	// the sight shadow look (render/sight-shadow.ts ShadowMode), read by the map drawing (client-scene.ts) at once
 	const sh = panel.querySelector("#cf-shadows");
-	try { sh.value = storage.getItem("ss13-shadows") ?? "tg"; } catch {}
+	try { sh.value = storage.getItem("ss13-shadows") ?? "tg"; } catch { /* storage blocked (private window, sandboxed frame): keep the default */ }
 	if (!sh.value) sh.value = "tg";
-	sh.addEventListener("change", () => { try { storage.setItem("ss13-shadows", sh.value); } catch {} dispatchEvent(new Event("ss13-shadows")); sh.blur(); }); // blur: a focused select takes WASD (S picks "smoothed tg")
+	sh.addEventListener("change", () => { try { storage.setItem("ss13-shadows", sh.value); } catch { /* storage blocked (private window, sandboxed frame): keep the default */ } dispatchEvent(new Event("ss13-shadows")); sh.blur(); }); // blur: a focused select takes WASD (S picks "smoothed tg")
 	// the page theme: dark = .dark on <html>, the colours are in output.css
 	const th = panel.querySelector("#cf-theme");
-	try { th.value = storage.getItem("ss13-theme") ?? "dark"; } catch {}
+	try { th.value = storage.getItem("ss13-theme") ?? "dark"; } catch { /* storage blocked (private window, sandboxed frame): keep the default */ }
 	if (!th.value) th.value = "dark";
 	const applyTheme = () => document.documentElement.classList.toggle("dark", th.value === "dark");
 	applyTheme();
-	th.addEventListener("change", () => { try { storage.setItem("ss13-theme", th.value); } catch {} applyTheme(); th.blur(); });
+	th.addEventListener("change", () => { try { storage.setItem("ss13-theme", th.value); } catch { /* storage blocked (private window, sandboxed frame): keep the default */ } applyTheme(); th.blur(); });
 	// screen shake (tg's shake_camera: explosions, guns, big monsters), read by the map drawing (render/anim.ts clientOffAt) at once
 	const sk = panel.querySelector("#cf-shake");
 	try { sk.checked = storage.getItem("ss13-shake") !== "off"; } catch { sk.checked = true; }
-	sk.addEventListener("change", () => { try { storage.setItem("ss13-shake", sk.checked ? "on" : "off"); } catch {} dispatchEvent(new Event("ss13-shake")); sk.blur(); });
+	sk.addEventListener("change", () => { try { storage.setItem("ss13-shake", sk.checked ? "on" : "off"); } catch { /* storage blocked (private window, sandboxed frame): keep the default */ } dispatchEvent(new Event("ss13-shake")); sk.blur(); });
 	btn.addEventListener("click", () => { panel.hidden = !panel.hidden; btn.classList.toggle("on", !panel.hidden); btn.blur(); }); // blur: a focused button takes Enter/Space
 	document.addEventListener("pointerdown", (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) { panel.hidden = true; btn.classList.remove("on"); if (panel.contains(document.activeElement)) document.activeElement.blur(); } });
 	// in the menu bar across the top (its right end; order:99 keeps it after the menus menubar.js adds later), else over the chat pane

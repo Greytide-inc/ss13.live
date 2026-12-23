@@ -78,7 +78,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/biogenerator/proc/<init>", functio
 
 // biogenerator.dm:60
 rt.def("/obj/machinery/biogenerator/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	let E: Value = 0;
 	let _P: Value = 0;
 	let max_storage: Value = 40;
@@ -117,7 +118,14 @@ rt.def("/obj/machinery/biogenerator/proc/update_icon", function update_icon(f: F
 
 // biogenerator.dm:84
 rt.def("/obj/machinery/biogenerator/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let B: Value = null, PB: Value = null, i: Value = null, G: Value = null, i_0: Value = null, G_1: Value = null, D: Value = null, B_1: Value = null;
+	let B: Value = null;
+	let PB: Value = null;
+	let i: Value = null;
+	let G: Value = null;
+	let i_0: Value = null;
+	let G_1: Value = null;
+	let D: Value = null;
+	let B_1: Value = null;
 	if (user.a_intent == "harm") {
 		return (yield* parent_proc());
 	}
@@ -216,8 +224,15 @@ rt.def("/obj/machinery/biogenerator/proc/attackby", function* attackby(f: Frame,
 
 // biogenerator.dm:169
 rt.def("/obj/machinery/biogenerator/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, categories: Value = null, V: Value = null, D: Value = null, C: Value = null, cat: Value = null, V_3: Value = null, D_4: Value = null, popup: Value = null;
-	let $e: any;
+	let dat: Value = null;
+	let categories: Value = null;
+	let V: Value = null;
+	let D: Value = null;
+	let C: Value = null;
+	let cat: Value = null;
+	let V_3: Value = null;
+	let D_4: Value = null;
+	let popup: Value = null;
 	if (rt.bitAnd(this.stat, 1) || this.panel_open) {
 		return f.dot;
 	}
@@ -362,7 +377,9 @@ rt.def("/obj/machinery/biogenerator/proc/check_container_volume", function check
 
 // biogenerator.dm:278
 rt.def("/obj/machinery/biogenerator/proc/create_product", function* create_product(f: Frame, D: Value, amount: Value) {
-	let product: Value = null, R: Value = null, i: Value = null;
+	let product: Value = null;
+	let R: Value = null;
+	let i: Value = null;
 	if (!this.beaker || !this.loc) {
 		return 0;
 	}
@@ -413,7 +430,8 @@ rt.def("/obj/machinery/biogenerator/proc/detach", function detach(f: Frame) {
 
 // biogenerator.dm:316
 rt.def("/obj/machinery/biogenerator/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let amount: Value = null, D: Value = null;
+	let amount: Value = null;
+	let D: Value = null;
 	if ((yield* parent_proc()) || this.panel_open) {
 		return f.dot;
 	}

@@ -166,8 +166,32 @@ rt.def("/obj/machinery/computer/card/proc/can_close_job", function can_close_job
 
 // card.dm:135
 rt.def("/obj/machinery/computer/card/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let dat: Value = null, crew: Value = null, t: Value = null, S: Value = null, ID: Value = null, job: Value = null, time_to_wait: Value = null, mins: Value = null, seconds: Value = null, header: Value = null, target_name: Value = null, target_owner: Value = null, target_rank: Value = null, scan_name: Value = null, jobs_all: Value = null, alljobs: Value = null, job_8: Value = null, body: Value = null, carddesc: Value = null, jobs: Value = null, accesses: Value = null, A: Value = null, i: Value = null, A_13: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let dat: Value = null;
+	let crew: Value = null;
+	let t: Value = null;
+	let S: Value = null;
+	let ID: Value = null;
+	let job: Value = null;
+	let time_to_wait: Value = null;
+	let mins: Value = null;
+	let seconds: Value = null;
+	let header: Value = null;
+	let target_name: Value = null;
+	let target_owner: Value = null;
+	let target_rank: Value = null;
+	let scan_name: Value = null;
+	let jobs_all: Value = null;
+	let alljobs: Value = null;
+	let job_8: Value = null;
+	let body: Value = null;
+	let carddesc: Value = null;
+	let jobs: Value = null;
+	let accesses: Value = null;
+	let A: Value = null;
+	let i: Value = null;
+	let A_13: Value = null;
+	let popup: Value = null;
+	let $0: any;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -218,13 +242,7 @@ rt.def("/obj/machinery/computer/card/proc/attack_hand", function* attack_hand(f:
 				time_to_wait = round(this.change_position_cooldown - (rt.worldTime(f) / 10 - GLOB.time_last_changed_position), 1);
 				mins = round(time_to_wait / 60);
 				seconds = time_to_wait - 60 * mins;
-				$0 = mins;
-				if (seconds < 10) {
-					$1 = `0${seconds}`;
-				} else {
-					$1 = `${seconds}`;
-				}
-				dat += `Cooldown ongoing: ${$0}:${$1}`;
+				dat += `Cooldown ongoing: ${mins}:${(seconds < 10) ? `0${seconds}` : `${seconds}`}`;
 			} else if ($0 === 0) {
 				dat += "Denied";
 			}
@@ -242,13 +260,7 @@ rt.def("/obj/machinery/computer/card/proc/attack_hand", function* attack_hand(f:
 				time_to_wait = round(this.change_position_cooldown - (rt.worldTime(f) / 10 - GLOB.time_last_changed_position), 1);
 				mins = round(time_to_wait / 60);
 				seconds = time_to_wait - 60 * mins;
-				$0 = mins;
-				if (seconds < 10) {
-					$1 = `0${seconds}`;
-				} else {
-					$1 = `${seconds}`;
-				}
-				dat += `Cooldown ongoing: ${$0}:${$1}`;
+				dat += `Cooldown ongoing: ${mins}:${(seconds < 10) ? `0${seconds}` : `${seconds}`}`;
 			} else if ($0 === 0) {
 				dat += "Denied";
 			}
@@ -391,8 +403,25 @@ rt.def("/obj/machinery/computer/card/proc/attack_hand", function* attack_hand(f:
 
 // card.dm:351
 rt.def("/obj/machinery/computer/card/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let I: Value = null, access_type: Value = null, access_allowed: Value = null, t1: Value = null, newJob: Value = null, jobdatum: Value = null, jobtype: Value = null, J: Value = null, t2: Value = null, newName: Value = null, edit_job_target: Value = null, j: Value = null, priority_target: Value = null, priority: Value = null, _P: Value = null, t1_1: Value = null, t: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let I: Value = null;
+	let access_type: Value = null;
+	let access_allowed: Value = null;
+	let t1: Value = null;
+	let newJob: Value = null;
+	let jobdatum: Value = null;
+	let jobtype: Value = null;
+	let J: Value = null;
+	let t2: Value = null;
+	let newName: Value = null;
+	let edit_job_target: Value = null;
+	let j: Value = null;
+	let priority_target: Value = null;
+	let priority: Value = null;
+	let _P: Value = null;
+	let t1_1: Value = null;
+	let t: Value = null;
+	let modify: Value = null;
+	let access: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -486,13 +515,12 @@ rt.def("/obj/machinery/computer/card/proc/Topic", function* Topic(f: Frame, href
 			if (this.authenticated) {
 				access_type = text2num(rt.at(href_list, "access_target"));
 				access_allowed = text2num(rt.at(href_list, "allowed"));
-				$0 = access_type;
 				if (rt.istype(this, T("/obj/machinery/computer/card/centcom"))) {
-					$1 = get_all_centcom_access();
+					access = get_all_centcom_access();
 				} else {
-					$1 = get_all_accesses();
+					access = get_all_accesses();
 				}
-				if (rt.isIn(f, $0, $1)) {
+				if (rt.isIn(f, access_type, access)) {
 					this.modify.access -= access_type;
 					if (access_allowed == 1) {
 						this.modify.access += access_type;
@@ -504,13 +532,12 @@ rt.def("/obj/machinery/computer/card/proc/Topic", function* Topic(f: Frame, href
 	} else if (item === "assign") {
 		if (this.authenticated == 2) {
 			if ((t1 = rt.at(href_list, "assign_target")) == "Custom") {
-				$0 = null;
 				if (this.modify) {
-					$1 = this.modify.assignment;
+					access = this.modify.assignment;
 				} else {
-					$1 = "Unassigned";
+					access = "Unassigned";
 				}
-				if (newJob = reject_bad_text((yield* g.op(f, "Prompt", [2], [$0, $1, "Assignment", "Enter a custom job assignment.", null])), 42)) {
+				if (newJob = reject_bad_text((yield* g.op(f, "Prompt", [2], [null, access, "Assignment", "Enter a custom job assignment.", null])), 42)) {
 					t1 = newJob;
 				}
 			} else if (t1 == "Unassigned") {
@@ -526,13 +553,13 @@ rt.def("/obj/machinery/computer/card/proc/Topic", function* Topic(f: Frame, href
 					to_chat(f.usr, "<span class='error'>No log exists for this job.</span>");
 					return f.dot;
 				}
-				$0 = this.modify;
+				modify = this.modify;
 				if (rt.istype(this, T("/obj/machinery/computer/card/centcom"))) {
-					$1 = get_centcom_access(t1);
+					access = get_centcom_access(t1);
 				} else {
-					$1 = jobdatum.get_access();
+					access = jobdatum.get_access();
 				}
-				$0.access = $1;
+				modify.access = access;
 			}
 			if (this.modify) {
 				this.modify.assignment = t1;
@@ -611,14 +638,7 @@ rt.def("/obj/machinery/computer/card/proc/Topic", function* Topic(f: Frame, href
 				GLOB.SSjob.prioritized_jobs += j;
 				this.prioritycount++;
 			}
-			$0 = f.usr;
-			$1 = j.title;
-			if (priority) {
-				$2 = "prioritized";
-			} else {
-				$2 = "unprioritized";
-			}
-			to_chat($0, `<span class='notice'>${$1} has been successfully ${$2}. Potential employees will notice your request.</span>`);
+			to_chat(f.usr, `<span class='notice'>${j.title} has been successfully ${priority ? "prioritized" : "unprioritized"}. Potential employees will notice your request.</span>`);
 			playsound(this, rt.rsc("sound/machines/terminal_prompt_confirm.ogg"), 50, 0);
 		}
 	} else if (item === "print") {

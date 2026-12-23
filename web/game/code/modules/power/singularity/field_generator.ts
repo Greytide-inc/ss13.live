@@ -253,7 +253,8 @@ rt.def("/obj/machinery/field/generator/proc/calc_power", function calc_power(f: 
 
 // field_generator.dm:207
 rt.def("/obj/machinery/field/generator/proc/draw_power", function draw_power(f: Frame, draw: Value, failsafe: Value, G: Value, last: Value) {
-	let CG: Value = null, FG: Value = null;
+	let CG: Value = null;
+	let FG: Value = null;
 	draw ??= 0;
 	failsafe ??= 0;
 	if (G && G == this || failsafe >= 8) {
@@ -333,7 +334,14 @@ rt.tail("/obj/machinery/field/generator/proc/start_fields: spawn at modules/powe
 
 // field_generator.dm:252
 rt.def("/obj/machinery/field/generator/proc/setup_field", function* setup_field(f: Frame, NSEW: Value) {
-	let _T: Value = null, G: Value = null, dist: Value = null, TC: Value = null, A: Value = null, field_dir: Value = null, CF: Value = null, L: Value = null;
+	let _T: Value = null;
+	let G: Value = null;
+	let dist: Value = null;
+	let TC: Value = null;
+	let A: Value = null;
+	let field_dir: Value = null;
+	let CF: Value = null;
+	let L: Value = null;
 	let $e: any;
 	if (!rt.istype((_T = this.loc), T("/turf"))) {
 		return 0;
@@ -398,7 +406,11 @@ rt.def("/obj/machinery/field/generator/proc/setup_field", function* setup_field(
 
 // field_generator.dm:305
 rt.def("/obj/machinery/field/generator/proc/cleanup", function* cleanup(f: Frame) {
-	let F: Value = null, CG: Value = null, FG: Value = null, temp: Value = null, O: Value = null;
+	let F: Value = null;
+	let CG: Value = null;
+	let FG: Value = null;
+	let temp: Value = null;
+	let O: Value = null;
 	this.clean_up = 1;
 	for (F of each(this.fields)) {
 		yield* qdel(F);

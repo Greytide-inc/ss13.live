@@ -6,7 +6,9 @@ const { T, g } = rt;
 
 // adminjump.dm:5
 rt.def("/client/proc/jumptoarea", function* jumptoarea(f: Frame, A: Value) {
-	let Ar: Value = null, _T: Value = null, _T_1: Value = null;
+	let Ar: Value = null;
+	let _T: Value = null;
+	let _T_1: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -83,7 +85,8 @@ rt.def("/client/proc/jumptocoord", function jumptocoord(f: Frame, tx: Value, ty:
 
 // adminjump.dm:80
 rt.def("/client/proc/jumptokey", function* jumptokey(f: Frame) {
-	let M: Value = null, selection: Value = null;
+	let M: Value = null;
+	let selection: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -106,21 +109,15 @@ rt.def("/client/proc/jumptokey", function* jumptokey(f: Frame) {
 // adminjump.dm:103
 rt.def("/client/proc/Getmob", function* Getmob(f: Frame, M: Value) {
 	let msg: Value = null;
-	let $2: any;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
 	}
 	let loc: Value = rt.getStep(f, f.usr, 0);
 	log_admin(`${key_name(f.usr)} teleported ${key_name(M)} to ${`(${loc.x},${loc.y},${loc.z})`}`);
-	let $0: any = key_name_admin(f.usr);
-	let $1: any = key_name_admin(M);
-	if (loc) {
-		$2 = `${`(${loc.x},${loc.y},${loc.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${loc.x};Y=${loc.y};Z=${loc.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins((msg = `${$0} teleported ${$1} to ${`${$2}`}`));
+	let admin_key_text: any = key_name_admin(f.usr);
+	let admin_key_text_value: any = key_name_admin(M);
+	message_admins((msg = `${admin_key_text} teleported ${admin_key_text_value} to ${`${loc ? `${`(${loc.x},${loc.y},${loc.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${loc.x};Y=${loc.y};Z=${loc.z}'>JMP</a>)`}` : "nonexistent location"}`}`));
 	admin_ticket_log(M, msg);
 	yield* M.forceMove(loc);
 	return f.dot;
@@ -128,7 +125,10 @@ rt.def("/client/proc/Getmob", function* Getmob(f: Frame, M: Value) {
 
 // adminjump.dm:120
 rt.def("/client/proc/Getkey", function* Getkey(f: Frame) {
-	let M: Value = null, selection: Value = null, M_2: Value = null, msg: Value = null;
+	let M: Value = null;
+	let selection: Value = null;
+	let M_2: Value = null;
+	let msg: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -154,7 +154,8 @@ rt.def("/client/proc/Getkey", function* Getkey(f: Frame) {
 
 // adminjump.dm:146
 rt.def("/client/proc/sendmob", function* sendmob(f: Frame, M: Value) {
-	let A: Value = null, msg: Value = null;
+	let A: Value = null;
+	let msg: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;

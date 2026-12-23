@@ -67,7 +67,9 @@ rt.def("/obj/effect/decal/cleanable/vomit/proc/<init>", function _init_(f: Frame
 
 // misc.dm:86
 rt.def("/obj/effect/decal/cleanable/vomit/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let H: Value = null, R: Value = null, nutri_check: Value = null;
+	let H: Value = null;
+	let R: Value = null;
+	let nutri_check: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) return f.dot;
 	if (!is_species((H = user), T("/datum/species/fly"))) return f.dot;
 	playsound(rt.getStep(f, this, 0), rt.rsc("sound/items/drink.ogg"), 50, 1);

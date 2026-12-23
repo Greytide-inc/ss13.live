@@ -6,7 +6,10 @@ const { T, P, g, add, fmt } = rt;
 
 // client_procs.dm:29
 rt.def("/client/proc/Topic", function* Topic(f: Frame) {
-	let job: Value = null, minute: Value = null, msg: Value = null, second: Value = null;
+	let job: Value = null;
+	let minute: Value = null;
+	let msg: Value = null;
+	let second: Value = null;
 	let $3: any;
 	if (!f.usr || f.usr != this.mob) {
 		return f.dot;
@@ -58,14 +61,12 @@ rt.def("/client/proc/Topic", function* Topic(f: Frame) {
 		}
 	}
 	let $0: any = (yield* time_stamp({ show_ds: 1 }));
-	let $1: any = this;
-	let $2: any = f.usr;
 	if (f.args[2]) {
 		$3 = `${f.args[2]} `;
 	} else {
 		$3 = "";
 	}
-	rt.op(f, "OutputReference", [rt.R.glob(110)], [`<small>${$0} ${$1} (usr:${$2})</small> || ${$3}${f.args[0]}<br>`], false);
+	rt.op(f, "OutputReference", [rt.R.glob(110)], [`<small>${$0} ${this} (usr:${f.usr})</small> || ${$3}${f.args[0]}<br>`], false);
 	if (rt.at(f.args[1], "priv_msg")) {
 		yield* this.cmd_admin_pm(rt.at(f.args[1], "priv_msg"), null);
 		return f.dot;
@@ -129,8 +130,23 @@ rt.def("/client/proc/AllowUpload", function AllowUpload(f: Frame, filename: Valu
 
 // client_procs.dm:151
 rt.def("/client/proc/New", function* New(f: Frame) {
-	let localhost_rank: Value = null, localhost_holder: Value = null, autorank: Value = null, R: Value = null, D: Value = null, I: Value = null, C: Value = null, matches: Value = null, message: Value = null, thing: Value = null, topmenu: Value = null, topmenuname: Value = null, tree: Value = null, entries: Value = null, child: Value = null, verbpath: Value = null, menuitem: Value = null;
-	let $1: any, $e: any;
+	let localhost_rank: Value = null;
+	let localhost_holder: Value = null;
+	let autorank: Value = null;
+	let R: Value = null;
+	let D: Value = null;
+	let I: Value = null;
+	let C: Value = null;
+	let matches: Value = null;
+	let message: Value = null;
+	let thing: Value = null;
+	let topmenu: Value = null;
+	let topmenuname: Value = null;
+	let tree: Value = null;
+	let entries: Value = null;
+	let child: Value = null;
+	let verbpath: Value = null;
+	let menuitem: Value = null;
 	let tdata: Value = f.args[0];
 	this.chatOutput = (yield* new_(T("/datum/chatOutput"), this));
 	f.args[0] = null;
@@ -179,13 +195,8 @@ rt.def("/client/proc/New", function* New(f: Frame) {
 		rt.setAt(this.vars, "fps", this.prefs.clientfps);
 	}
 	this.sethotkeys(1);
-	let $0: any = key_name(this);
-	if (this.address) {
-		$1 = this.address;
-	} else {
-		$1 = "localhost";
-	}
-	log_access(`Login: ${$0} from ${$1}-${this.computer_id} || BYOND v${this.byond_version}`);
+	let login: any = key_name(this);
+	log_access(`Login: ${login} from ${this.address ? this.address : "localhost"}-${this.computer_id} || BYOND v${this.byond_version}`);
 	let alert_mob_dupe_login: Value = 0;
 	if (GLOB.config.log_access) {
 		for (I of each(GLOB.clients)) {
@@ -337,7 +348,8 @@ rt.def("/client/proc/Del", function Del(f: Frame) {
 
 // client_procs.dm:491
 rt.def("/client/proc/check_randomizer", function* check_randomizer(f: Frame, topic: Value) {
-	let oldcid: Value = null, lastcid: Value = null;
+	let oldcid: Value = null;
+	let lastcid: Value = null;
 	f.dot = 0;
 	if (this.connection != "seeker") {
 		return f.dot;
@@ -491,9 +503,7 @@ rt.def("/client/proc/default_view", function default_view(f: Frame) {
 rt.def("/client/verb/toggle_widescreen", function* toggle_widescreen(f: Frame) {
 	this.prefs.widescreenpref = (!this.prefs.widescreenpref ? 1 : 0);
 	yield* this.change_view(this.default_view());
-	let $0: any = this;
-	let $1: any = "widescreen";
-	winset($0, $1, `is-checked=${this.prefs.widescreenpref ? "true" : "false"}`);
+	winset(this, "widescreen", `is-checked=${this.prefs.widescreenpref ? "true" : "false"}`);
 	to_chat(this, `Widescreen is now ${this.prefs.widescreenpref ? "on" : "off"}.`);
 	this.prefs.save_preferences();
 	return f.dot;

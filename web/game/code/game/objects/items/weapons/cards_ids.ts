@@ -121,22 +121,11 @@ rt.def("/obj/item/weapon/card/id/proc/examine", function examine(f: Frame, user:
 
 // cards_ids.dm:128
 rt.def("/obj/item/weapon/card/id/proc/update_label", function update_label(f: Frame, newname: Value, newjob: Value) {
-	let $0: any;
 	if (newname || newjob) {
-		if (!newname) {
-			$0 = "identification card";
-		} else {
-			$0 = `${newname}'s ID Card`;
-		}
-		this.name = `${$0}${!newjob ? "" : ` (${newjob})`}`;
+		this.name = `${(!newname) ? "identification card" : `${newname}'s ID Card`}${!newjob ? "" : ` (${newjob})`}`;
 		return f.dot;
 	}
-	if (!this.registered_name) {
-		$0 = "identification card";
-	} else {
-		$0 = `${this.registered_name}'s ID Card`;
-	}
-	this.name = `${$0}${!this.assignment ? "" : ` (${this.assignment})`}`;
+	this.name = `${(!this.registered_name) ? "identification card" : `${this.registered_name}'s ID Card`}${!this.assignment ? "" : ` (${this.assignment})`}`;
 	return f.dot;
 });
 
@@ -173,7 +162,8 @@ rt.def("/obj/item/weapon/card/id/syndicate/proc/afterattack", function afteratta
 
 // cards_ids.dm:170
 rt.def("/obj/item/weapon/card/id/syndicate/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let t: Value = null, u: Value = null;
+	let t: Value = null;
+	let u: Value = null;
 	let $0: any;
 	if (rt.istype(user, T("/mob/living")) && user.mind) {
 		if (user.mind.special_role || this.anyone) {

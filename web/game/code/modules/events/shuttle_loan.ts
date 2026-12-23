@@ -78,7 +78,19 @@ rt.def("/datum/round_event/shuttle_loan/proc/tick", function tick(f: Frame) {
 
 // shuttle_loan.dm:77
 rt.def("/datum/round_event/shuttle_loan/proc/end", function* end(f: Frame) {
-	let _T: Value = null, pack: Value = null, _T_3: Value = null, i: Value = null, virus_type: Value = null, b: Value = null, D: Value = null, crate_types: Value = null, crate: Value = null, pack_4: Value = null, i_3: Value = null, decal: Value = null, spawn_type: Value = null;
+	let _T: Value = null;
+	let pack: Value = null;
+	let _T_3: Value = null;
+	let i: Value = null;
+	let virus_type: Value = null;
+	let b: Value = null;
+	let D: Value = null;
+	let crate_types: Value = null;
+	let crate: Value = null;
+	let pack_4: Value = null;
+	let i_3: Value = null;
+	let decal: Value = null;
+	let spawn_type: Value = null;
 	let $e: any;
 	if (!(GLOB.SSshuttle.shuttle_loan && GLOB.SSshuttle.shuttle_loan.dispatched)) return f.dot;
 	GLOB.SSshuttle.shuttle_loan = null;

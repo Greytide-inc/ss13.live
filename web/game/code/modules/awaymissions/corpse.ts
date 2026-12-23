@@ -69,8 +69,8 @@ rt.def("/obj/effect/mob_spawn/proc/Destroy", function* Destroy(f: Frame) {
 
 // corpse.dm:60
 rt.def("/obj/effect/mob_spawn/proc/create", function* create(f: Frame, ckey: Value, flavour: Value, name: Value) {
-	let MM: Value = null, objective: Value = null;
-	let $e: any;
+	let MM: Value = null;
+	let objective: Value = null;
 	flavour ??= 1;
 	let M: Value = (yield* new_(this.mob_type, rt.getStep(f, this, 0)));
 	if (!this.random) {
@@ -155,7 +155,12 @@ rt.def("/obj/effect/mob_spawn/human/proc/Initialize", function* Initialize(f: Fr
 
 // corpse.dm:135
 rt.def("/obj/effect/mob_spawn/human/proc/equip", function* equip(f: Frame, H: Value) {
-	let slot: Value = null, _T: Value = null, PDA: Value = null, W: Value = null, jobtype: Value = null, J: Value = null;
+	let slot: Value = null;
+	let _T: Value = null;
+	let PDA: Value = null;
+	let W: Value = null;
+	let jobtype: Value = null;
+	let J: Value = null;
 	if (this.mob_species) {
 		yield* H.set_species(this.mob_species);
 	}
@@ -207,7 +212,8 @@ rt.type(12025, "/obj/effect/mob_spawn/AICorpse", "/obj/effect/mob_spawn", {});
 
 // corpse.dm:190
 rt.def("/obj/effect/mob_spawn/AICorpse/proc/create", function* create(f: Frame) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	if (A = rt.locateIn(f, T("/mob/living/silicon/ai"), this.loc)) {
 		return f.dot;
 	}
@@ -242,7 +248,8 @@ rt.type(11964, "/obj/effect/mob_spawn/human/doctor/alive", "/obj/effect/mob_spaw
 
 // corpse.dm:256
 rt.def("/obj/effect/mob_spawn/human/doctor/alive/proc/equip", function* equip(f: Frame, H: Value) {
-	let del_type: Value = null, I: Value = null;
+	let del_type: Value = null;
+	let I: Value = null;
 	yield* parent_proc();
 	let del_types: Value = list(T("/obj/item/device/pda"), T("/obj/item/device/radio/headset"));
 	for (del_type of each(del_types)) {

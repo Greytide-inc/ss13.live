@@ -65,7 +65,9 @@ rt.type(12031, "/obj/effect/fun_balloon/sentience", "/obj/effect/fun_balloon", {
 
 // fun_balloon.dm:49
 rt.def("/obj/effect/fun_balloon/sentience/proc/effect", function* effect(f: Frame) {
-	let M: Value = null, ghost: Value = null, body: Value = null;
+	let M: Value = null;
+	let ghost: Value = null;
+	let body: Value = null;
 	let bodies: Value = list();
 	for (M of each(range(this.effect_range, rt.getStep(f, this, 0)), T("/mob/living"))) {
 		bodies += M;
@@ -104,7 +106,8 @@ rt.type(12033, "/obj/effect/fun_balloon/scatter", "/obj/effect/fun_balloon", {
 
 // fun_balloon.dm:80
 rt.def("/obj/effect/fun_balloon/scatter/proc/effect", function* effect(f: Frame) {
-	let M: Value = null, _T: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	for (M of each(range(this.effect_range, rt.getStep(f, this, 0)), T("/mob/living"))) {
 		_T = find_safe_turf();
 		yield* new_(T("/obj/effect/temp_visual/gravpush"), rt.getStep(f, M, 0));
@@ -124,7 +127,9 @@ rt.type(12034, "/obj/effect/station_crash", "/obj/effect", {
 
 // fun_balloon.dm:94
 rt.def("/obj/effect/station_crash/proc/New", function* New(f: Frame) {
-	let S: Value = null, SM: Value = null, new_dir: Value = null;
+	let S: Value = null;
+	let SM: Value = null;
+	let new_dir: Value = null;
 	for (S of each(GLOB.SSshuttle.stationary)) {
 		if ((SM = S).id == "emergency_home") {
 			new_dir = turn(SM.dir, 180);
@@ -168,7 +173,11 @@ rt.def("/obj/effect/forcefield/arena_shuttle/proc/<init>", function _init_(f: Fr
 
 // fun_balloon.dm:124
 rt.def("/obj/effect/forcefield/arena_shuttle/proc/Bumped", function* Bumped(f: Frame, M: Value) {
-	let _T: Value = null, AM: Value = null, L: Value = null, LA: Value = null, chainsaw: Value = null;
+	let _T: Value = null;
+	let AM: Value = null;
+	let L: Value = null;
+	let LA: Value = null;
+	let chainsaw: Value = null;
 	if (!rt.len(f, this.warp_points)) {
 		this.warp_points = get_area_turfs(T("/area/shuttle/escape"));
 		for (_T of each(this.warp_points, T("/turf"))) {
@@ -213,7 +222,8 @@ rt.def("/obj/effect/forcefield/arena_shuttle_entrance/proc/<init>", function _in
 
 // fun_balloon.dm:161
 rt.def("/obj/effect/forcefield/arena_shuttle_entrance/proc/Bumped", function* Bumped(f: Frame, M: Value) {
-	let S: Value = null, B: Value = null;
+	let S: Value = null;
+	let B: Value = null;
 	if (!rt.len(f, this.warp_points)) {
 		for (S of each(GLOB.landmarks_list, T("/obj/effect/landmark/shuttle_arena_entrance"))) {
 			(rt.modSrcVar(f, "warp_points", S, rt.bitOr));

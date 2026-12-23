@@ -119,8 +119,7 @@ rt.def("/obj/item/device/healthanalyzer/rad_laser/proc/interact", function* inte
 	let popup: Value = null;
 	yield* user.set_machine(this);
 	let cooldown: Value = round(max(10, this.intensity * 5 - this.wavelength / 4));
-	let $0: any = this;
-	let dat: Value = fmt("Irradiation: <A href='?src=＃;rad=1'>＀</A><br>", [$0, this.irradiate ? "On" : "Off"]);
+	let dat: Value = fmt("Irradiation: <A href='?src=＃;rad=1'>＀</A><br>", [this, this.irradiate ? "On" : "Off"]);
 	dat += fmt("Scan Mode: <a href='?src=＃;mode=1'>", [this]);
 	if (!this.scanmode) {
 		dat += "Scan Health";
@@ -271,8 +270,7 @@ rt.type(9295, "/obj/item/device/jammer", "/obj/item/device", {
 
 // traitordevices.dm:234
 rt.def("/obj/item/device/jammer/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You ${this.active ? "deactivate" : "activate"} the ${this}<span>`);
+	to_chat(user, `<span class='notice'>You ${this.active ? "deactivate" : "activate"} the ${this}<span>`);
 	this.active = (!this.active ? 1 : 0);
 	if (this.active) {
 		(rt.modGl("active_jammers", this, rt.bitOr));

@@ -34,7 +34,8 @@ rt.def("/obj/structure/signpost/proc/attackby", function* attackby(f: Frame, W: 
 
 // signpost.dm:18
 rt.def("/obj/structure/signpost/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let _T: Value = null, A: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
 	const subject = (yield* alert(this.question, this.name, "Yes", "No"));
 	if (subject === "Yes") {
 		if (_T = (yield* find_safe_turf({ zlevels: this.zlevels }))) {

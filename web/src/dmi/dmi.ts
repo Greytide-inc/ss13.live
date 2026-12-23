@@ -92,9 +92,10 @@ export function readPngChunks(bytes: Uint8Array): PngInfo | null {
 	if (buf.length < 24) return null;
 	const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
 	if (view.getUint32(0) !== PNG_MAGIC >>> 0) return null;
-	let width = 0, height = 0;
+	let width = 0,
+		height = 0;
 	let compressedDescription: Uint8Array | null = null;
-	for (let i = 8; i + 8 <= buf.length; ) {
+	for (let i = 8; i + 8 <= buf.length;) {
 		const len = view.getUint32(i);
 		const kind = String.fromCharCode(buf[i + 4], buf[i + 5], buf[i + 6], buf[i + 7]);
 		const bodyStart = i + 8;
@@ -129,7 +130,8 @@ function bytesEqualAscii(body: Uint8Array, start: number, end: number, s: string
 export function parseDescription(desc: string | null, imageWidth: number, imageHeight: number): Dmi | null {
 	if (desc === null || !desc.startsWith("# BEGIN DMI")) return null;
 	const lines = desc.split("\n");
-	let width = 32, height = 32;
+	let width = 32,
+		height = 32;
 	const states: DmiState[] = [];
 	let cur: DmiState | null = null;
 	let nextCell = 0;

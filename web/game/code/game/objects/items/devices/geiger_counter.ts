@@ -136,9 +136,8 @@ rt.def("/obj/item/device/geiger_counter/proc/rad_act", function rad_act(f: Frame
 rt.def("/obj/item/device/geiger_counter/proc/attack_self", function attack_self(f: Frame, user: Value) {
 	this.scanning = (!this.scanning ? 1 : 0);
 	this.update_icon();
-	let $0: any = user;
-	let $1: any = bicon(this);
-	to_chat($0, `<span class='notice'>${$1} You switch ${this.scanning ? "on" : "off"} ${this}.</span>`);
+	let icon_html: any = bicon(this);
+	to_chat(user, `<span class='notice'>${icon_html} You switch ${this.scanning ? "on" : "off"} ${this}.</span>`);
 	return f.dot;
 });
 

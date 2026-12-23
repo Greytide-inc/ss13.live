@@ -150,7 +150,8 @@ rt.def("/client/proc/Move_object", function* Move_object(f: Frame, direct: Value
 
 // mob_movement.dm:115
 rt.def("/client/proc/Move", function* Move(f: Frame, n: Value, direct: Value) {
-	let L: Value = null, O: Value = null;
+	let L: Value = null;
+	let O: Value = null;
 	if (rt.worldTime(f) < this.move_delay) {
 		return 0;
 	}
@@ -273,8 +274,14 @@ rt.def("/client/proc/Process_Grab", function* Process_Grab(f: Frame) {
 
 // mob_movement.dm:222
 rt.def("/client/proc/Process_Incorpmove", function* Process_Incorpmove(f: Frame, direct: Value) {
-	let L: Value = null, locx: Value = null, locy: Value = null, limit: Value = null, _T: Value = null, stepTurf: Value = null, S: Value = null, R: Value = null;
-	let $e: any;
+	let L: Value = null;
+	let locx: Value = null;
+	let locy: Value = null;
+	let limit: Value = null;
+	let _T: Value = null;
+	let stepTurf: Value = null;
+	let S: Value = null;
+	let R: Value = null;
 	let mobloc: Value = rt.getStep(f, this.mob, 0);
 	if (!rt.istype(this.mob, T("/mob/living"))) {
 		return f.dot;
@@ -364,7 +371,10 @@ rt.def("/mob/proc/Process_Spacemove", function* Process_Spacemove(f: Frame) {
 
 // mob_movement.dm:301
 rt.def("/mob/proc/get_spacemove_backup", function* get_spacemove_backup(f: Frame) {
-	let A: Value = null, turf: Value = null, AM: Value = null, M: Value = null;
+	let A: Value = null;
+	let turf: Value = null;
+	let AM: Value = null;
+	let M: Value = null;
 	for (A of each(orange(1, rt.getStep(f, this, 0)))) {
 		if (isarea(A)) {
 			continue;
@@ -438,7 +448,8 @@ rt.def("/client/proc/check_has_body_select", function check_has_body_select(f: F
 
 // mob_movement.dm:369
 rt.def("/client/verb/body_toggle_head", function body_toggle_head(f: Frame) {
-	let next_in_line: Value = null, selector: Value = null;
+	let next_in_line: Value = null;
+	let selector: Value = null;
 	if (!this.check_has_body_select()) {
 		return f.dot;
 	}

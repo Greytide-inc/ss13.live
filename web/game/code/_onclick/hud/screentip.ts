@@ -9,7 +9,8 @@ rt.def("/atom/proc/MouseEntered", undefined, false, { args: ["location", "contro
 
 // screentip.dm:14
 rt.def("/atom/proc/MouseEntered", function MouseEntered(f: Frame, location: Value, control: Value, params: Value) {
-	let M: Value = null, tip: Value = null;
+	let M: Value = null;
+	let tip: Value = null;
 	if (!(M = f.usr) || !M.client || !M.client.prefs || !M.client.prefs.screentip_pref) {
 		return f.dot;
 	}
@@ -44,9 +45,7 @@ rt.def("/client/verb/toggle_screentips", function toggle_screentips(f: Frame) {
 	if (!this.prefs.screentip_pref && this.mob && this.mob.hud_used && this.mob.hud_used.screentip_text) {
 		this.mob.hud_used.screentip_text.maptext = "";
 	}
-	let $0: any = this;
-	let $1: any = "screentips";
-	winset($0, $1, `is-checked=${this.prefs.screentip_pref ? "true" : "false"}`);
+	winset(this, "screentips", `is-checked=${this.prefs.screentip_pref ? "true" : "false"}`);
 	to_chat(this, `Screentips are now ${this.prefs.screentip_pref ? "on" : "off"}.`);
 	this.prefs.save_preferences();
 	return f.dot;

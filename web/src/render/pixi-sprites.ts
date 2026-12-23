@@ -56,7 +56,10 @@ function findStateC(dmi: LoadedIcon["dmi"], name: string): ReturnType<typeof fin
 	if (st === undefined) m.set(name, (st = findState(dmi, name) ?? null));
 	return st ?? undefined;
 }
-interface CellInfo { rect: { x: number; y: number; w: number; h: number }; tex: PIXI.Texture }
+interface CellInfo {
+	rect: { x: number; y: number; w: number; h: number };
+	tex: PIXI.Texture;
+}
 const cellMemo = new WeakMap<LoadedIcon, CellInfo[]>(); // loaded icon -> cell index -> rect + texture
 function cellInfo(loaded: LoadedIcon, icon: string, cell: number): CellInfo {
 	let arr = cellMemo.get(loaded);
@@ -79,7 +82,11 @@ const colorMemo = new Map<string, number>(); // color string -> tint number (-1:
 function tintOf(str: string): number {
 	let n = colorMemo.get(str);
 	if (n === undefined) {
-		try { n = new PIXI.Color(str).toNumber(); } catch { n = -1; }
+		try {
+			n = new PIXI.Color(str).toNumber();
+		} catch {
+			n = -1;
+		}
 		if (colorMemo.size > 2000) colorMemo.clear();
 		colorMemo.set(str, n);
 	}
@@ -117,14 +124,35 @@ function maptextSprite(a: Appearance, originX: number, originY: number): { tex: 
 export function sameItems(a: DrawItem[], b: DrawItem[]): boolean {
 	if (a === b) return true;
 	if (a.length !== b.length) return false;
-	for (let i = 0; i < a.length; i++) if (a[i].appearance !== b[i].appearance || a[i].originX !== b[i].originX || a[i].originY !== b[i].originY || !sameFit(a[i].hk, b[i].hk)) return false;
+	for (let i = 0; i < a.length; i++)
+		if (a[i].appearance !== b[i].appearance || a[i].originX !== b[i].originX || a[i].originY !== b[i].originY || !sameFit(a[i].hk, b[i].hk)) return false;
 	return true;
 }
 
 /** A pool of sprites in a container: a plane's whole-plane draw, a chunk's, or a plane's screen items. */
-export interface LayerState { container: PIXI.Container; pool: PIXI.Sprite[]; used: number; clock: boolean; anim?: boolean; slotsA?: Slot[]; slotsB?: Slot[] }
+export interface LayerState {
+	container: PIXI.Container;
+	pool: PIXI.Sprite[];
+	used: number;
+	clock: boolean;
+	anim?: boolean;
+	slotsA?: Slot[];
+	slotsB?: Slot[];
+}
 /** An animated sprite of a kept layer (chunk / screen items): swap its texture when the frame changes instead of placing everything again. */
-export interface Slot { s: PIXI.Sprite; a: Appearance; loaded: LoadedIcon; state: NonNullable<ReturnType<typeof findState>>; cells: number[]; frame: number; lighting: boolean; obj: number | undefined; table: Int16Array | null; total: number; /** its sprite's pool index */ k: number }
+export interface Slot {
+	s: PIXI.Sprite;
+	a: Appearance;
+	loaded: LoadedIcon;
+	state: NonNullable<ReturnType<typeof findState>>;
+	cells: number[];
+	frame: number;
+	lighting: boolean;
+	obj: number | undefined;
+	table: Int16Array | null;
+	total: number;
+	/** its sprite's pool index */ k: number;
+}
 
 /** Screen-size drawing: a nearest-sampled screen pixel i sits exactly on a texel edge whenever the scale is 1/k
  *  (sample point (i + 0.5) / s is a whole number), and which texel the GPU then picks is up to float rounding. Every screen sample is moved
@@ -159,13 +187,26 @@ function tableOf(state: Slot["state"]): Int16Array | null {
 		t = null;
 		if (ticksOnDeciseconds(state) && state.frames > 1) {
 			const total = buildAnimationSteps(state.frames, state.delay, state.rewind).reduce((n, x) => n + x.delay, 0);
-			if (total > 0 && total <= 4096 && Number.isInteger(total)) { t = new Int16Array(total); for (let k = 0; k < total; k++) t[k] = frameForState(state, k, k); }
+			if (total > 0 && total <= 4096 && Number.isInteger(total)) {
+				t = new Int16Array(total);
+				for (let k = 0; k < total; k++) t[k] = frameForState(state, k, k);
+			}
 		}
 		tables.set(state, t);
 	}
 	return t;
 }
-function addSlot(st: LayerState, s: PIXI.Sprite, a: Appearance, loaded: LoadedIcon, state: Slot["state"], cells: number[], frame: number, lighting: boolean, obj: number | undefined): void {
+function addSlot(
+	st: LayerState,
+	s: PIXI.Sprite,
+	a: Appearance,
+	loaded: LoadedIcon,
+	state: Slot["state"],
+	cells: number[],
+	frame: number,
+	lighting: boolean,
+	obj: number | undefined,
+): void {
 	const table = a.flickT0 === undefined ? tableOf(state) : null;
 	const sl: Slot = { s, a, loaded, state, cells, frame, lighting, obj, table, total: table?.length ?? 0, k: st.used - 1 };
 	(table ? st.slotsA! : st.slotsB!).push(sl);
@@ -179,27 +220,52 @@ export function refreshSlots(ls: LayerState, ft: number, doA: boolean): boolean 
 	let changed = false;
 	if (doA) {
 		const ds = Math.floor(ft);
-		for (const sl of ls.slotsA!) { const f = sl.table![ds % sl.total]; if (f !== sl.frame) { setFrame(sl, f); changed = true; } }
+		for (const sl of ls.slotsA!) {
+			const f = sl.table![ds % sl.total];
+			if (f !== sl.frame) {
+				setFrame(sl, f);
+				changed = true;
+			}
+		}
 	}
 	for (const sl of ls.slotsB!) {
 		const f = frameForState(sl.state, ft, sl.obj === undefined ? ft : ft - sl.obj, sl.a.flickT0);
-		if (f !== sl.frame) { setFrame(sl, f); changed = true; }
+		if (f !== sl.frame) {
+			setFrame(sl, f);
+			changed = true;
+		}
 	}
 	return changed;
 }
 
 /** One appearance layer (atom or overlay) as a pooled sprite; mirrors station-client.ts drawLayer/drawLightingLayer. */
-export function place(st: LayerState, a: Appearance, originX: number, originY: number, blend: PIXI.BLEND_MODES, lighting: boolean, frameTime: number, withMaptext: boolean, objTime: number = frameTime, objT0?: number): void {
+export function place(
+	st: LayerState,
+	a: Appearance,
+	originX: number,
+	originY: number,
+	blend: PIXI.BLEND_MODES,
+	lighting: boolean,
+	frameTime: number,
+	withMaptext: boolean,
+	objTime: number = frameTime,
+	objT0?: number,
+): void {
 	if (a.icon && a.alpha > 0) {
 		const loaded = icons.get(a.icon);
 		const state = loaded && findStateC(loaded.dmi, a.iconState);
 		if (loaded && state) {
 			const di = dirIndex(state.dirs, a.dir);
-			if (state.frames > 1) { st.anim = true; if (a.flickT0 !== undefined || !ticksOnDeciseconds(state)) st.clock = true; } // this sprite's frame can change between deciseconds (own clock, or a fractional delay): a plane with one is never shifted
+			if (state.frames > 1) {
+				st.anim = true;
+				if (a.flickT0 !== undefined || !ticksOnDeciseconds(state)) st.clock = true;
+			} // this sprite's frame can change between deciseconds (own clock, or a fractional delay): a plane with one is never shifted
 			const fr = frameForState(state, frameTime, objTime, a.flickT0);
 			const cell = state.cells[di]?.[fr] ?? state.cells[0][0];
-			const ce = cellInfo(loaded, a.icon, cell), rect = ce.rect;
-			const dx = originX + a.pixelX, dy = originY - a.pixelY - (rect.h - 32);
+			const ce = cellInfo(loaded, a.icon, cell),
+				rect = ce.rect;
+			const dx = originX + a.pixelX,
+				dy = originY - a.pixelY - (rect.h - 32);
 			const s = sprite(st);
 			let tint = 0xffffff;
 			s.texture = layerTexture(a, ce, loaded, lighting);
@@ -226,7 +292,9 @@ export function place(st: LayerState, a: Appearance, originX: number, originY: n
 	}
 	if (withMaptext && a.maptext) {
 		const sharp = overlayOn && maptextOutlined(a);
-		const m = sharp ? { tex: PIXI.Texture.EMPTY, ...maptextBoxRect(a, originX + a.pixelX, originY - a.pixelY, TILE_PX) } : maptextSprite(a, originX + a.pixelX, originY - a.pixelY);
+		const m = sharp
+			? { tex: PIXI.Texture.EMPTY, ...maptextBoxRect(a, originX + a.pixelX, originY - a.pixelY, TILE_PX) }
+			: maptextSprite(a, originX + a.pixelX, originY - a.pixelY);
 		if (m) {
 			const s = sprite(st);
 			if (sharp) overlayText.set(s, a);
@@ -254,10 +322,24 @@ export function fitHud(st: LayerState, u0: number, hk: HudFit): void {
 
 /** One draw item (atom with its overlays) at (ox, oy) in this layer's pixels. */
 export function placeItem(st: LayerState, it: DrawItem, ox: number, oy: number, frameTime: number): void {
-	const a = it.appearance, blend = BLEND[a.blendMode] ?? "normal", lighting = isLighting(a);
+	const a = it.appearance,
+		blend = BLEND[a.blendMode] ?? "normal",
+		lighting = isLighting(a);
 	const objTime = a.appearedT0 === undefined ? frameTime : frameTime - a.appearedT0; // pt-d: loop>0 states run on the object's own clock
 	const u0 = st.used;
 	place(st, a, ox, oy, blend, lighting, frameTime, !lighting, objTime, a.appearedT0);
-	for (const o of a.overlays) place(st, o, ox + a.pixelX, oy - a.pixelY, o.blendMode ? BLEND[blendOf(o, a)] ?? "normal" : blend, lighting, frameTime, !lighting, objTime, a.appearedT0);
+	for (const o of a.overlays)
+		place(
+			st,
+			o,
+			ox + a.pixelX,
+			oy - a.pixelY,
+			o.blendMode ? (BLEND[blendOf(o, a)] ?? "normal") : blend,
+			lighting,
+			frameTime,
+			!lighting,
+			objTime,
+			a.appearedT0,
+		);
 	if (it.hk) fitHud(st, u0, it.hk);
 }

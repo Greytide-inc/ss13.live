@@ -54,7 +54,8 @@ rt.def("/datum/computer_file/program/revelation/proc/activate", function* activa
 
 // revelation.dm:46
 rt.def("/datum/computer_file/program/revelation/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let user: Value = null, newname: Value = null;
+	let user: Value = null;
+	let newname: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}

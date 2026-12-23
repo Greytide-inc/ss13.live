@@ -7,7 +7,6 @@ const { T, fmt } = rt;
 rt.type(10313, "/obj/machinery/power/port_gen", "/obj/machinery/power", {
 	active: 0,
 	power_gen: 5000,
-	recent_fault: 0,
 	power_output: 1,
 	consumption: 0,
 	anchored: 0,
@@ -45,8 +44,7 @@ rt.def("/obj/machinery/power/port_gen/proc/attack_hand", function* attack_hand(f
 // port_gen.dm:48
 rt.def("/obj/machinery/power/port_gen/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `It is${!this.active ? "n't" : ""} running.`);
+	to_chat(user, `It is${!this.active ? "n't" : ""} running.`);
 	return f.dot;
 }, false);
 
@@ -72,7 +70,8 @@ rt.def("/obj/machinery/power/port_gen/pacman/proc/Initialize", function* Initial
 
 // port_gen.dm:68
 rt.def("/obj/machinery/power/port_gen/pacman/proc/New", function* New(f: Frame) {
-	let B: Value = null, sheet: Value = null;
+	let B: Value = null;
+	let sheet: Value = null;
 	yield* parent_proc();
 	yield* (B = (yield* new_(this.board_path, null))).apply_default_parts(this);
 	this.sheet_name = (sheet = (yield* new_(this.sheet_path, null))).name;
@@ -137,7 +136,8 @@ rt.def("/obj/machinery/power/port_gen/pacman/proc/HasFuel", function HasFuel(f: 
 
 // port_gen.dm:125
 rt.def("/obj/machinery/power/port_gen/pacman/proc/DropFuel", function* DropFuel(f: Frame) {
-	let S: Value = null, amount: Value = null;
+	let S: Value = null;
+	let amount: Value = null;
 	if (!this.sheets) return f.dot;
 	let fail_safe: Value = 0;
 	while (this.sheets > 0 && fail_safe < 100) {
@@ -202,7 +202,8 @@ rt.def("/obj/machinery/power/port_gen/pacman/proc/overheat", function overheat(f
 
 // port_gen.dm:173
 rt.def("/obj/machinery/power/port_gen/pacman/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let addstack: Value = null, amount: Value = null;
+	let addstack: Value = null;
+	let amount: Value = null;
 	if (rt.op(f, "IsType", [], [O, this.sheet_path])) {
 		addstack = O;
 		if ((amount = min(this.max_sheets - this.sheets, addstack.amount)) < 1) {

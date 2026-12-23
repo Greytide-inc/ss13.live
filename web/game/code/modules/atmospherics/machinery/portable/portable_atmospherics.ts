@@ -91,7 +91,8 @@ rt.def("/obj/machinery/portable_atmospherics/proc/disconnect", function disconne
 
 // portable_atmospherics.dm:81
 rt.def("/obj/machinery/portable_atmospherics/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, possible_port: Value = null;
+	let _T: Value = null;
+	let possible_port: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/tank"))) {
 		if (!rt.bitAnd(this.stat, 1)) {
 			_T = W;

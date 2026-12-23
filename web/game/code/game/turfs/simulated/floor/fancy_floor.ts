@@ -22,7 +22,8 @@ rt.def("/turf/open/floor/wood/proc/attackby", function* attackby(f: Frame, C: Va
 
 // fancy_floor.dm:23
 rt.def("/turf/open/floor/wood/proc/try_replace_tile", function* try_replace_tile(f: Frame, _T: Value, user: Value, params: Value) {
-	let tool: Value = null, _P: Value = null;
+	let tool: Value = null;
+	let _P: Value = null;
 	if (_T.turf_type == this.type) {
 		return f.dot;
 	}
@@ -227,7 +228,8 @@ rt.def("/turf/open/floor/carpet/black/proc/<init>", function _init_(f: Frame) {
 
 // fancy_floor.dm:168
 rt.def("/turf/open/floor/carpet/proc/narsie_act", function* narsie_act(f: Frame, force: Value, ignore_mobs: Value, probability: Value) {
-	let I: Value = null, A: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	probability ??= 20;
 	f.dot = (prob(probability) || force);
 	for (I of each(this)) {

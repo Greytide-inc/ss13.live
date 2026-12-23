@@ -20,7 +20,11 @@ rt.def("/datum/controller/global_vars/proc/InitGlobaladmin_verbs_debug_mapping",
 
 // mapping.dm:65
 rt.def("/client/proc/camera_view", function camera_view(f: Frame) {
-	let _T: Value = null, seen: Value = null, C: Value = null, _T_3: Value = null, _T_2: Value = null;
+	let _T: Value = null;
+	let seen: Value = null;
+	let C: Value = null;
+	let _T_3: Value = null;
+	let _T_2: Value = null;
 	let on: Value = 0;
 	for (_T of each(rt.world(), T("/turf"))) {
 		if (_T.maptext) {
@@ -45,7 +49,12 @@ rt.def("/client/proc/camera_view", function camera_view(f: Frame) {
 
 // mapping.dm:85
 rt.def("/client/proc/sec_camera_report", function* sec_camera_report(f: Frame) {
-	let C: Value = null, C1: Value = null, C2: Value = null, _T: Value = null, window_check: Value = null, W: Value = null;
+	let C: Value = null;
+	let C1: Value = null;
+	let C2: Value = null;
+	let _T: Value = null;
+	let window_check: Value = null;
+	let W: Value = null;
 	if (!GLOB.Master) {
 		yield* alert(f.usr, "Master_controller not found.", "Sec Camera Report");
 		return 0;
@@ -93,7 +102,10 @@ rt.def("/client/proc/sec_camera_report", function* sec_camera_report(f: Frame) {
 
 // mapping.dm:127
 rt.def("/client/proc/intercom_view", function* intercom_view(f: Frame) {
-	let M: Value = null, I: Value = null, _T: Value = null, F: Value = null;
+	let M: Value = null;
+	let I: Value = null;
+	let _T: Value = null;
+	let F: Value = null;
 	if (GLOB.intercom_range_display_status) {
 		GLOB.intercom_range_display_status = 0;
 	} else {
@@ -117,8 +129,9 @@ rt.def("/client/proc/intercom_view", function* intercom_view(f: Frame) {
 
 // mapping.dm:147
 rt.def("/client/proc/cmd_show_at_list", function cmd_show_at_list(f: Frame) {
-	let t: Value = null, _T: Value = null;
-	let $0: any, $e: any;
+	let t: Value = null;
+	let _T: Value = null;
+	let $0: any;
 	let dat: Value = "<b>Coordinate list of Active Turfs at Roundstart</b>\n\t <br>Real-time Active Turfs list you can see in Air Subsystem at active_turfs var<br>";
 	for (t of each(GLOB.active_turfs_startlist)) {
 		if (_T = t) {
@@ -135,7 +148,8 @@ rt.def("/client/proc/cmd_show_at_list", function cmd_show_at_list(f: Frame) {
 
 // mapping.dm:165
 rt.def("/client/proc/cmd_show_at_markers", function* cmd_show_at_markers(f: Frame) {
-	let AT: Value = null, t: Value = null;
+	let AT: Value = null;
+	let t: Value = null;
 	let count: Value = 0;
 	for (AT of each(GLOB.all_abstract_markers, T("/obj/effect/abstract/marker/at"))) {
 		yield* qdel(AT);
@@ -172,7 +186,12 @@ rt.def("/client/proc/disable_debug_verbs", function disable_debug_verbs(f: Frame
 
 // mapping.dm:198
 rt.def("/client/proc/count_objects_on_z_level", function* count_objects_on_z_level(f: Frame) {
-	let level: Value = null, num_level: Value = null, type_text: Value = null, type_path: Value = null, A: Value = null, B: Value = null;
+	let level: Value = null;
+	let num_level: Value = null;
+	let type_text: Value = null;
+	let type_path: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	if (!(level = (yield* g.op(f, "Prompt", [2], [null, null, "Level?", "Which z-level?", null])))) {
 		return f.dot;
 	}
@@ -214,7 +233,9 @@ rt.def("/client/proc/count_objects_on_z_level", function* count_objects_on_z_lev
 
 // mapping.dm:242
 rt.def("/client/proc/count_objects_all", function* count_objects_all(f: Frame) {
-	let type_text: Value = null, type_path: Value = null, A: Value = null;
+	let type_text: Value = null;
+	let type_path: Value = null;
+	let A: Value = null;
 	if (!(type_text = (yield* g.op(f, "Prompt", [2], [null, null, "", "Which type path?", null])))) {
 		return f.dot;
 	}

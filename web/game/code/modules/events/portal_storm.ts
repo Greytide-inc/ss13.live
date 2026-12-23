@@ -64,7 +64,10 @@ rt.def("/datum/round_event/portal_storm/proc/<init>", function _init_(f: Frame) 
 
 // portal_storm.dm:40
 rt.def("/datum/round_event/portal_storm/proc/setup", function setup(f: Frame) {
-	let boss: Value = null, hostile: Value = null, F: Value = null, _T: Value = null;
+	let boss: Value = null;
+	let hostile: Value = null;
+	let F: Value = null;
+	let _T: Value = null;
 	this.storm = (this.storm = mutable_appearance(rt.rsc("icons/obj/tesla_engine/energy_ball.dmi"), "energy_ball_fast", 5));
 	this.storm.color = "#00FF00";
 	this.station_areas = get_areas_in_z(ZLEVEL_STATION);
@@ -144,7 +147,9 @@ rt.def("/datum/round_event/portal_storm/proc/spawn_mob", function* spawn_mob(f: 
 
 // portal_storm.dm:107
 rt.def("/datum/round_event/portal_storm/proc/spawn_effects", function spawn_effects(f: Frame, _T: Value) {
-	let V: Value = null, A: Value = null, F: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let F: Value = null;
 	if (_T) {
 		_T = rt.getStep(f, _T, 10);
 		flick_overlay_static(this.storm, _T, 15);

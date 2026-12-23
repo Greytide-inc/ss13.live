@@ -252,7 +252,8 @@ rt.type(3710, "/datum/reagent/toxin/plantbgone", "/datum/reagent/toxin", {
 
 // toxin_reagents.dm:199
 rt.def("/datum/reagent/toxin/plantbgone/proc/reaction_obj", function* reaction_obj(f: Frame, O: Value, reac_volume: Value) {
-	let alien_weeds: Value = null, SV: Value = null;
+	let alien_weeds: Value = null;
+	let SV: Value = null;
 	if (rt.istype(O, T("/obj/structure/alien/weeds"))) {
 		yield* (alien_weeds = O).take_damage(rand(15, 35), "brute", 0);
 	} else if (rt.istype(O, T("/obj/structure/glowshroom"))) {
@@ -640,7 +641,8 @@ rt.type(3730, "/datum/reagent/toxin/initropidril", "/datum/reagent/toxin", {
 
 // toxin_reagents.dm:533
 rt.def("/datum/reagent/toxin/initropidril/proc/on_mob_life", function* on_mob_life(f: Frame, M: Value) {
-	let picked_option: Value = null, H: Value = null;
+	let picked_option: Value = null;
+	let H: Value = null;
 	if (prob(25)) {
 		const subject = (picked_option = rand(1, 3));
 		if (subject === 1) {
@@ -801,7 +803,8 @@ rt.type(3737, "/datum/reagent/toxin/spewium", "/datum/reagent/toxin", {
 
 // toxin_reagents.dm:661
 rt.def("/datum/reagent/toxin/spewium/proc/on_mob_life", function* on_mob_life(f: Frame, M: Value) {
-	let H: Value = null, R: Value = null;
+	let H: Value = null;
+	let R: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!(this.current_cycle >= 11 && prob(min(50, this.current_cycle)) && rt.istype(M, T("/mob/living/carbon/human")))) return f.dot;
 	yield* (H = M).vomit(10, prob(10), prob(50), rand(0, 4), 1, prob(30));
@@ -879,7 +882,9 @@ rt.type(3740, "/datum/reagent/toxin/rotatium", "/datum/reagent/toxin", {
 
 // toxin_reagents.dm:722
 rt.def("/datum/reagent/toxin/rotatium/proc/on_mob_life", function* on_mob_life(f: Frame, M: Value) {
-	let screens: Value = null, rotation: Value = null, whole_screen: Value = null;
+	let screens: Value = null;
+	let rotation: Value = null;
+	let whole_screen: Value = null;
 	if (M.hud_used) {
 		if (this.current_cycle >= 20 && this.current_cycle % 20 == 0) {
 			screens = list(rt.index(M.hud_used.plane_masters, `${GAME_PLANE}`), rt.index(M.hud_used.plane_masters, `${LIGHTING_PLANE}`));
@@ -895,7 +900,8 @@ rt.def("/datum/reagent/toxin/rotatium/proc/on_mob_life", function* on_mob_life(f
 
 // toxin_reagents.dm:732
 rt.def("/datum/reagent/toxin/rotatium/proc/on_mob_delete", function on_mob_delete(f: Frame, M: Value) {
-	let screens: Value = null, whole_screen: Value = null;
+	let screens: Value = null;
+	let whole_screen: Value = null;
 	if (M && M.hud_used) {
 		screens = list(rt.index(M.hud_used.plane_masters, `${GAME_PLANE}`), rt.index(M.hud_used.plane_masters, `${LIGHTING_PLANE}`));
 		for (whole_screen of each(screens)) {
@@ -919,7 +925,12 @@ rt.type(3741, "/datum/reagent/toxin/skewium", "/datum/reagent/toxin", {
 
 // toxin_reagents.dm:749
 rt.def("/datum/reagent/toxin/skewium/proc/on_mob_life", function* on_mob_life(f: Frame, M: Value) {
-	let screens: Value = null, skew: Value = null, intensity: Value = null, newmatrix: Value = null, PM: Value = null, whole_screen: Value = null;
+	let screens: Value = null;
+	let skew: Value = null;
+	let intensity: Value = null;
+	let newmatrix: Value = null;
+	let PM: Value = null;
+	let whole_screen: Value = null;
 	if (M.hud_used) {
 		if (this.current_cycle >= 5 && this.current_cycle % 3 == 0) {
 			screens = list(rt.index(M.hud_used.plane_masters, `${GAME_PLANE}`), rt.index(M.hud_used.plane_masters, `${LIGHTING_PLANE}`));
@@ -942,7 +953,8 @@ rt.def("/datum/reagent/toxin/skewium/proc/on_mob_life", function* on_mob_life(f:
 
 // toxin_reagents.dm:767
 rt.def("/datum/reagent/toxin/skewium/proc/on_mob_delete", function on_mob_delete(f: Frame, M: Value) {
-	let screens: Value = null, whole_screen: Value = null;
+	let screens: Value = null;
+	let whole_screen: Value = null;
 	if (M && M.hud_used) {
 		screens = list(rt.index(M.hud_used.plane_masters, `${GAME_PLANE}`), rt.index(M.hud_used.plane_masters, `${LIGHTING_PLANE}`));
 		for (whole_screen of each(screens)) {

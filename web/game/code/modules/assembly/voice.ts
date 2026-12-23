@@ -107,16 +107,10 @@ rt.def("/obj/item/device/assembly/voice/proc/attackby", function* attackby(f: Fr
 
 // voice.dm:80
 rt.def("/obj/item/device/assembly/voice/proc/activate", function* activate(f: Frame) {
-	let $0: any;
 	if (!this.secured) return f.dot;
 	if (this.holder) return f.dot;
 	this.listening = (!this.listening ? 1 : 0);
-	if (this.listening) {
-		$0 = "Now";
-	} else {
-		$0 = "No longer";
-	}
-	yield* this.say(`${$0} recording input.`);
+	yield* this.say(`${this.listening ? "Now" : "No longer"} recording input.`);
 	return f.dot;
 }, true);
 

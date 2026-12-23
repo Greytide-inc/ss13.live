@@ -8,7 +8,8 @@ rt.type(329, "/datum/round_event/treevenge", "/datum/round_event", {});
 
 // xmas.dm:9
 rt.def("/datum/round_event/treevenge/proc/start", function* start(f: Frame) {
-	let xmas: Value = null, evil_tree: Value = null;
+	let xmas: Value = null;
+	let evil_tree: Value = null;
 	for (xmas of each(rt.world(), T("/obj/structure/flora/tree/pine"))) {
 		(evil_tree = (yield* new_(T("/mob/living/simple_animal/hostile/tree"), xmas.loc))).icon_state = xmas.icon_state;
 		evil_tree.icon_living = evil_tree.icon_state;
@@ -23,7 +24,11 @@ rt.type(330, "/datum/round_event/presents", "/datum/round_event", {});
 
 // xmas.dm:27
 rt.def("/datum/round_event/presents/proc/start", function* start(f: Frame) {
-	let xmas: Value = null, _T: Value = null, i: Value = null, Ian: Value = null, Monitor: Value = null;
+	let xmas: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
+	let Ian: Value = null;
+	let Monitor: Value = null;
 	for (xmas of each(rt.world(), T("/obj/structure/flora/tree/pine"))) {
 		if (xmas.z != ZLEVEL_STATION) {
 			continue;
@@ -62,7 +67,8 @@ rt.type(7482, "/obj/item/weapon/toy/xmas_cracker", "/obj/item/weapon/toy", {
 
 // xmas.dm:50
 rt.def("/obj/item/weapon/toy/xmas_cracker/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let Joke: Value = null, other_half: Value = null;
+	let Joke: Value = null;
+	let other_half: Value = null;
 	if (!this.cracked && rt.istype(target, T("/mob/living/carbon/human")) && target.stat == 0 && !target.get_active_held_item()) {
 		target.visible_message(fmt("＀ and ＀ pop ＇！! *pop*", [user, target, this]), fmt("<span class='notice'>You pull ＇！ with ＀! *pop*</span>", [this, target]), "<span class='italics'>You hear a pop.</span>");
 		(Joke = (yield* new_(T("/obj/item/weapon/paper"), user.loc))).name = `${pick("awful", "terrible", "unfunny")} joke`;
@@ -122,7 +128,14 @@ rt.def("/datum/round_event/santa/proc/announce", function* announce(f: Frame) {
 
 // xmas.dm:112
 rt.def("/datum/round_event/santa/proc/start", function start(f: Frame) {
-	let M: Value = null, response: Value = null, santacard: Value = null, J: Value = null, bag: Value = null, gift: Value = null, santa_objective: Value = null, telespell: Value = null;
+	let M: Value = null;
+	let response: Value = null;
+	let santacard: Value = null;
+	let J: Value = null;
+	let bag: Value = null;
+	let gift: Value = null;
+	let santa_objective: Value = null;
+	let telespell: Value = null;
 	for (M of each(GLOB.dead_mob_list, T("/mob"))) {
 		rt.spawnTail(f, 0, "/datum/round_event/santa/proc/start: spawn at modules/events/holiday/xmas.dm:113", M, response, santacard, J, bag, gift, santa_objective, telespell);
 	}

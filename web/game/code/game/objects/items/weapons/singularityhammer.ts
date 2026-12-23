@@ -62,7 +62,10 @@ rt.def("/obj/item/weapon/twohanded/singularityhammer/proc/update_icon", function
 
 // singularityhammer.dm:37
 rt.def("/obj/item/weapon/twohanded/singularityhammer/proc/vortex", function* vortex(f: Frame, pull: Value, wielder: Value) {
-	let X: Value = null, A: Value = null, H: Value = null, M: Value = null;
+	let X: Value = null;
+	let A: Value = null;
+	let H: Value = null;
+	let M: Value = null;
 	for (X of each(orange(5, pull), T("/atom"))) {
 		if (rt.istype(X, T("/atom/movable"))) {
 			if ((A = X) == wielder) {
@@ -90,7 +93,8 @@ rt.def("/obj/item/weapon/twohanded/singularityhammer/proc/vortex", function* vor
 
 // singularityhammer.dm:59
 rt.def("/obj/item/weapon/twohanded/singularityhammer/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let Z: Value = null, target: Value = null;
+	let Z: Value = null;
+	let target: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}

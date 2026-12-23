@@ -384,7 +384,8 @@ rt.def("/obj/item/weapon/twohanded/required/kirbyplants/random/proc/Initialize",
 
 // flora.dm:287
 rt.def("/obj/item/weapon/twohanded/required/kirbyplants/random/proc/generate_states", function generate_states(f: Frame) {
-	let i: Value = null, number: Value = null;
+	let i: Value = null;
+	let number: Value = null;
 	let $e: any;
 	GLOB.states = list();
 	rt.forRange(f, 0, 1, 25, 1);

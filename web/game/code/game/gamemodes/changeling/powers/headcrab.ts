@@ -15,7 +15,10 @@ rt.type(11231, "/obj/effect/proc_holder/changeling/headcrab", "/obj/effect/proc_
 
 // headcrab.dm:12
 rt.def("/obj/effect/proc_holder/changeling/headcrab/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let I: Value = null, H: Value = null, S: Value = null, I_4: Value = null;
+	let I: Value = null;
+	let H: Value = null;
+	let S: Value = null;
+	let I_4: Value = null;
 	let M: Value = user.mind;
 	let organs: Value = user.getorganszone("head", 1);
 	for (I of each(organs, T("/obj/item/organ"))) {

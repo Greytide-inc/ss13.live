@@ -25,7 +25,8 @@ rt.def("/datum/action/innate/slime/proc/IsAvailable", function IsAvailable(f: Fr
 
 // powers.dm:29
 rt.def("/mob/living/simple_animal/slime/verb/Feed", function* Feed(f: Frame) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	if (this.stat) {
 		return 0;
 	}
@@ -149,7 +150,8 @@ rt.type(167, "/datum/action/innate/slime/evolve", "/datum/action/innate/slime", 
 
 // powers.dm:128
 rt.def("/datum/action/innate/slime/evolve/proc/Activate", function* Activate(f: Frame) {
-	let S: Value = null, A: Value = null;
+	let S: Value = null;
+	let A: Value = null;
 	yield* (S = this.owner).Evolve();
 	if (!S.is_adult) return f.dot;
 	yield* (A = (yield* new_(T("/datum/action/innate/slime/reproduce")))).Grant(S);
@@ -158,7 +160,13 @@ rt.def("/datum/action/innate/slime/evolve/proc/Activate", function* Activate(f: 
 
 // powers.dm:139
 rt.def("/mob/living/simple_animal/slime/verb/Reproduce", function* Reproduce(f: Frame) {
-	let babies: Value = null, new_nutrition: Value = null, new_powerlevel: Value = null, i: Value = null, child_colour: Value = null, M: Value = null, new_slime: Value = null;
+	let babies: Value = null;
+	let new_nutrition: Value = null;
+	let new_powerlevel: Value = null;
+	let i: Value = null;
+	let child_colour: Value = null;
+	let M: Value = null;
+	let new_slime: Value = null;
 	if (this.stat) {
 		to_chat(this, "<i>I must be conscious to do this...</i>");
 		return f.dot;

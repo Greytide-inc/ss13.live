@@ -55,7 +55,8 @@ rt.def("/obj/item/weapon/dnainjector/proc/prepare", function prepare(f: Frame) {
 
 // dna_injector.dm:31
 rt.def("/obj/item/weapon/dnainjector/proc/inject", function* inject(f: Frame, M: Value, user: Value) {
-	let log_msg: Value = null, HM: Value = null;
+	let log_msg: Value = null;
+	let HM: Value = null;
 	yield* this.prepare();
 	if (M.has_dna() && !rt.isIn(f, RADIMMUNE, M.dna.species.species_traits) && !rt.bitAnd(M.disabilities, 128)) {
 		M.radiation += rand(20 / this.damage_coeff ** 2, 50 / this.damage_coeff ** 2);
@@ -711,7 +712,9 @@ rt.type(7223, "/obj/item/weapon/dnainjector/timed", "/obj/item/weapon/dnainjecto
 
 // dna_injector.dm:310
 rt.def("/obj/item/weapon/dnainjector/timed/proc/inject", function* inject(f: Frame, M: Value, user: Value) {
-	let log_msg: Value = null, endtime: Value = null, HM: Value = null;
+	let log_msg: Value = null;
+	let endtime: Value = null;
+	let HM: Value = null;
 	yield* this.prepare();
 	if (M.stat == 2) {
 		to_chat(user, `<span class='notice'>You can't modify ${M}'s DNA while ${M.p_theyre()} dead.</span>`);

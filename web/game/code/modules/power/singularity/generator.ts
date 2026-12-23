@@ -41,7 +41,8 @@ rt.def("/obj/machinery/the_singularitygen/proc/attackby", function* attackby(f: 
 
 // generator.dm:32
 rt.def("/obj/machinery/the_singularitygen/proc/process", function* process(f: Frame) {
-	let _T: Value = null, S: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	if (!(this.energy > 0)) return f.dot;
 	if (this.energy >= 200) {
 		_T = rt.getStep(f, this, 0);

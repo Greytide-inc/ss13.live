@@ -81,7 +81,11 @@ rt.def("/turf/open/space/proc/attack_paw", function* attack_paw(f: Frame, user: 
 
 // space.dm:85
 rt.def("/turf/open/space/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value) {
-	let R: Value = null, L: Value = null, W: Value = null, L_0: Value = null, S: Value = null;
+	let R: Value = null;
+	let L: Value = null;
+	let W: Value = null;
+	let L_0: Value = null;
+	let S: Value = null;
 	yield* parent_proc();
 	if (!this.CanBuildHere()) {
 		return f.dot;
@@ -130,7 +134,8 @@ rt.def("/turf/open/space/proc/attackby", function* attackby(f: Frame, C: Value, 
 
 // space.dm:125
 rt.def("/turf/open/space/proc/Entered", function* Entered(f: Frame, A: Value) {
-	let L: Value = null, _T: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
 	yield* parent_proc();
 	if (!A || this != A.loc) {
 		return f.dot;

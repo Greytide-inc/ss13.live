@@ -20,7 +20,11 @@ rt.type(12203, "/obj/structure/table_frame", "/obj/structure", {
 
 // table_frames.dm:26
 rt.def("/obj/structure/table_frame/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let _P: Value = null, M: Value = null, G: Value = null, S: Value = null, C: Value = null;
+	let _P: Value = null;
+	let M: Value = null;
+	let G: Value = null;
+	let S: Value = null;
+	let C: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/wrench"))) {
 		to_chat(user, `<span class='notice'>You start disassembling ${this}...</span>`);
 		playsound(this.loc, I.usesound, 50, 1);
@@ -131,7 +135,8 @@ rt.type(12206, "/obj/structure/table_frame/wood", "/obj/structure/table_frame", 
 
 // table_frames.dm:115
 rt.def("/obj/structure/table_frame/wood/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let W: Value = null, C: Value = null;
+	let W: Value = null;
+	let C: Value = null;
 	if (rt.istype(I, T("/obj/item/stack/sheet/mineral/wood"))) {
 		if ((W = I).get_amount() < 1) {
 			to_chat(user, "<span class='warning'>You need one wood sheet to do this!</span>");

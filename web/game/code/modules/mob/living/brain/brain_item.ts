@@ -67,7 +67,8 @@ rt.def("/obj/item/organ/brain/proc/Remove", function* Remove(f: Frame) {
 
 // brain_item.dm:57
 rt.def("/obj/item/organ/brain/proc/transfer_identity", function* transfer_identity(f: Frame, L: Value) {
-	let C: Value = null, ZI: Value = null;
+	let C: Value = null;
+	let ZI: Value = null;
 	this.name = `${L.name}'s brain`;
 	if (this.brainmob || this.decoy_override) {
 		return f.dot;

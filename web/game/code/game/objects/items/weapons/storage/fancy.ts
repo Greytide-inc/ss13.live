@@ -42,19 +42,12 @@ rt.def("/obj/item/weapon/storage/fancy/proc/update_icon", function update_icon(f
 
 // fancy.dm:37
 rt.def("/obj/item/weapon/storage/fancy/proc/examine", function examine(f: Frame, user: Value) {
-	let $0: any, $1: any;
 	parent_proc();
 	if (!this.fancy_open) return f.dot;
 	if (rt.len(f, this.contents) == 1) {
 		to_chat(user, `There is one ${this.icon_type} left.`);
 	} else {
-		$0 = user;
-		if (rt.len(f, this.contents) <= 0) {
-			$1 = "no";
-		} else {
-			$1 = `${rt.len(f, this.contents)}`;
-		}
-		to_chat($0, `There are ${$1} ${this.icon_type}s left.`);
+		to_chat(user, `There are ${(rt.len(f, this.contents) <= 0) ? "no" : `${rt.len(f, this.contents)}`} ${this.icon_type}s left.`);
 	}
 	return f.dot;
 }, false);
@@ -169,7 +162,9 @@ rt.def("/obj/item/weapon/storage/fancy/cigarettes/proc/AltClick", function* AltC
 
 // fancy.dm:135
 rt.def("/obj/item/weapon/storage/fancy/cigarettes/proc/update_icon", function update_icon(f: Frame) {
-	let i: Value = null, C: Value = null, inserted_overlay: Value = null;
+	let i: Value = null;
+	let C: Value = null;
+	let inserted_overlay: Value = null;
 	if (this.fancy_open || !rt.len(f, this.contents)) {
 		this.cut_overlays();
 		if (!rt.len(f, this.contents)) {
@@ -199,7 +194,8 @@ rt.def("/obj/item/weapon/storage/fancy/cigarettes/proc/update_icon", function up
 
 // fancy.dm:158
 rt.def("/obj/item/weapon/storage/fancy/cigarettes/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let cig: Value = null, W: Value = null;
+	let cig: Value = null;
+	let W: Value = null;
 	if (!ismob(M)) {
 		return f.dot;
 	}
@@ -266,7 +262,8 @@ rt.def("/obj/item/weapon/storage/fancy/cigarettes/cigars/proc/<init>", function 
 
 // fancy.dm:253
 rt.def("/obj/item/weapon/storage/fancy/cigarettes/cigars/proc/update_icon", function update_icon(f: Frame) {
-	let cigar_overlay: Value = null, c: Value = null;
+	let cigar_overlay: Value = null;
+	let c: Value = null;
 	this.cut_overlays();
 	if (this.fancy_open) {
 		this.add_overlay(`${this.icon_state}_open`);

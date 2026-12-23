@@ -21,8 +21,9 @@ rt.type(11303, "/obj/effect/proc_holder/spell/targeted/summon_contract", "/obj/e
 
 // devil.dm:47
 rt.def("/obj/effect/proc_holder/spell/targeted/summon_contract/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let C: Value = null, contract: Value = null, contractTypeName: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let contract: Value = null;
+	let contractTypeName: Value = null;
 	user ??= f.usr;
 	for (C of each(targets, T("/mob/living/carbon"))) {
 		if (C.mind && user.mind) {
@@ -224,8 +225,15 @@ rt.type(11307, "/obj/effect/proc_holder/spell/targeted/summon_dancefloor", "/obj
 
 // devil.dm:226
 rt.def("/obj/effect/proc_holder/spell/targeted/summon_dancefloor/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let i: Value = null, _T: Value = null, funky_turfs: Value = null, solid: Value = null, i_1: Value = null, t: Value = null, _T_3: Value = null;
-	let $0: any, $1: any, $e: any;
+	let i: Value = null;
+	let _T: Value = null;
+	let funky_turfs: Value = null;
+	let solid: Value = null;
+	let i_1: Value = null;
+	let t: Value = null;
+	let _T_3: Value = null;
+	let T_value: Value = null;
+	let $e: any;
 	user ??= f.usr;
 	if (!this.dancefloor_turfs) {
 		this.dancefloor_turfs = list();
@@ -260,13 +268,12 @@ rt.def("/obj/effect/proc_holder/spell/targeted/summon_dancefloor/proc/cast", fun
 			_T_3 = t;
 			rt.setAt(this.dancefloor_turfs, i_1, _T_3);
 			rt.setAt(this.dancefloor_turfs_types, i_1, _T_3.type);
-			$0 = _T_3;
 			if (i_1 % 2 == 0) {
-				$1 = T("/turf/open/floor/light/colour_cycle/dancefloor_a");
+				T_value = T("/turf/open/floor/light/colour_cycle/dancefloor_a");
 			} else {
-				$1 = T("/turf/open/floor/light/colour_cycle/dancefloor_b");
+				T_value = T("/turf/open/floor/light/colour_cycle/dancefloor_b");
 			}
-			yield* $0.ChangeTurf($1);
+			yield* _T_3.ChangeTurf(T_value);
 			i_1++;
 		}
 	}

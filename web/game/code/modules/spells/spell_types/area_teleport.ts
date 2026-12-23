@@ -34,7 +34,8 @@ rt.def("/obj/effect/proc_holder/spell/targeted/area_teleport/proc/perform", func
 
 // area_teleport.dm:25
 rt.def("/obj/effect/proc_holder/spell/targeted/area_teleport/proc/before_cast", function* before_cast(f: Frame, targets: Value) {
-	let A: Value = null, thearea: Value = null;
+	let A: Value = null;
+	let thearea: Value = null;
 	if (!this.randomise_selection) {
 		A = (yield* g.op(f, "Prompt", [1], [null, A, "Teleport", "Area to teleport to", GLOB.teleportlocs]));
 	} else {
@@ -48,7 +49,14 @@ rt.def("/obj/effect/proc_holder/spell/targeted/area_teleport/proc/before_cast", 
 
 // area_teleport.dm:36
 rt.def("/obj/effect/proc_holder/spell/targeted/area_teleport/proc/cast", function* cast(f: Frame, targets: Value, thearea: Value, user: Value) {
-	let target: Value = null, L: Value = null, _T: Value = null, clear: Value = null, O: Value = null, tempL: Value = null, attempt: Value = null, success: Value = null;
+	let target: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
+	let clear: Value = null;
+	let O: Value = null;
+	let tempL: Value = null;
+	let attempt: Value = null;
+	let success: Value = null;
 	user ??= f.usr;
 	playsound(rt.getStep(f, user, 0), this.sound1, 50, 1);
 	for (target of each(targets, T("/mob/living"))) {

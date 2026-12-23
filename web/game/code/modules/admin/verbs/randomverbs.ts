@@ -6,7 +6,9 @@ const { T, P, g, truthy, fmt } = rt;
 
 // randomverbs.dm:4
 rt.def("/client/proc/cmd_admin_drop_everything", function* cmd_admin_drop_everything(f: Frame, M: Value) {
-	let confirm: Value = null, W: Value = null, msg: Value = null;
+	let confirm: Value = null;
+	let W: Value = null;
+	let msg: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -95,7 +97,9 @@ rt.def("/client/proc/cmd_admin_direct_narrate", function* cmd_admin_direct_narra
 
 // randomverbs.dm:97
 rt.def("/client/proc/cmd_admin_local_narrate", function* cmd_admin_local_narrate(f: Frame, A: Value) {
-	let range: Value = null, msg: Value = null, M: Value = null;
+	let range: Value = null;
+	let msg: Value = null;
+	let M: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -125,8 +129,7 @@ rt.def("/client/proc/cmd_admin_godmode", function cmd_admin_godmode(f: Frame, M:
 		return f.dot;
 	}
 	(rt.modField(f, M, "status_flags", 4096, rt.bitXor));
-	let $0: any = f.usr;
-	to_chat($0, `<span class='adminnotice'>Toggled ${rt.bitAnd(M.status_flags, 4096) ? "ON" : "OFF"}</span>`);
+	to_chat(f.usr, `<span class='adminnotice'>Toggled ${rt.bitAnd(M.status_flags, 4096) ? "ON" : "OFF"}</span>`);
 	log_admin(`${key_name(f.usr)} has toggled ${key_name(M)}'s nodamage to ${rt.bitAnd(M.status_flags, 4096) ? "On" : "Off"}`);
 	message_admins((msg = `${key_name_admin(f.usr)} has toggled ${key_name_admin(M)}'s nodamage to ${rt.bitAnd(M.status_flags, 4096) ? "On" : "Off"}`));
 	admin_ticket_log(M, msg);
@@ -135,7 +138,10 @@ rt.def("/client/proc/cmd_admin_godmode", function cmd_admin_godmode(f: Frame, M:
 
 // randomverbs.dm:132
 rt.def("/proc/cmd_admin_mute", function cmd_admin_mute(f: Frame, whom: Value, mute_type: Value, automute: Value) {
-	let muteunmute: Value = null, mute_string: Value = null, C: Value = null, _P: Value = null;
+	let muteunmute: Value = null;
+	let mute_string: Value = null;
+	let C: Value = null;
+	let _P: Value = null;
 	automute ??= 0;
 	if (!whom) {
 		return f.dot;
@@ -204,8 +210,10 @@ rt.def("/proc/cmd_admin_mute", function cmd_admin_mute(f: Frame, whom: Value, mu
 
 // randomverbs.dm:209
 rt.def("/proc/create_xeno", function* create_xeno(f: Frame, ckey: Value) {
-	let candidates: Value = null, M: Value = null, new_xeno: Value = null, msg: Value = null;
-	let $e: any;
+	let candidates: Value = null;
+	let M: Value = null;
+	let new_xeno: Value = null;
+	let msg: Value = null;
 	if (!ckey) {
 		candidates = list();
 		for (M of each(GLOB.player_list, T("/mob"))) {
@@ -260,8 +268,24 @@ rt.def("/proc/create_xeno", function* create_xeno(f: Frame, ckey: Value) {
 
 // randomverbs.dm:264
 rt.def("/client/proc/respawn_character", function* respawn_character(f: Frame) {
-	let input: Value = null, G_found: Value = null, G: Value = null, _T: Value = null, new_xeno: Value = null, msg: Value = null, new_monkey: Value = null, msg_3: Value = null, record_found: Value = null, id: Value = null, A: Value = null, traitordatum: Value = null, synd_spawn: Value = null, ninja_spawn: Value = null, L: Value = null, ninjadatum: Value = null, ninja_spawn_here: Value = null, msg_7: Value = null;
-	let $e: any;
+	let input: Value = null;
+	let G_found: Value = null;
+	let G: Value = null;
+	let _T: Value = null;
+	let new_xeno: Value = null;
+	let msg: Value = null;
+	let new_monkey: Value = null;
+	let msg_3: Value = null;
+	let record_found: Value = null;
+	let id: Value = null;
+	let A: Value = null;
+	let traitordatum: Value = null;
+	let synd_spawn: Value = null;
+	let ninja_spawn: Value = null;
+	let L: Value = null;
+	let ninjadatum: Value = null;
+	let ninja_spawn_here: Value = null;
+	let msg_7: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -399,7 +423,8 @@ rt.def("/client/proc/respawn_character", function* respawn_character(f: Frame) {
 
 // randomverbs.dm:434
 rt.def("/client/proc/cmd_admin_add_freeform_ai_law", function* cmd_admin_add_freeform_ai_law(f: Frame) {
-	let input: Value = null, ion: Value = null;
+	let input: Value = null;
+	let ion: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -440,7 +465,6 @@ rt.def("/client/proc/cmd_admin_rejuvenate", function* cmd_admin_rejuvenate(f: Fr
 // randomverbs.dm:475
 rt.def("/client/proc/cmd_admin_create_centcom_report", function* cmd_admin_create_centcom_report(f: Frame) {
 	let input: Value = null;
-	let $1: any;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -456,13 +480,7 @@ rt.def("/client/proc/cmd_admin_create_centcom_report", function* cmd_admin_creat
 	} else if (confirm === "Cancel") {
 		return f.dot;
 	}
-	let $0: any = input;
-	if (announce_command_report) {
-		$1 = "Classified ";
-	} else {
-		$1 = "";
-	}
-	yield* print_command_report($0, `${$1}${command_name()} Update`, announce_command_report);
+	yield* print_command_report(input, `${announce_command_report ? "Classified " : ""}${command_name()} Update`, announce_command_report);
 	log_admin(`${key_name(this)} has created a command report: ${input}`);
 	message_admins(`${key_name_admin(this)} has created a command report`);
 	return f.dot;
@@ -522,7 +540,11 @@ rt.def("/client/proc/cmd_admin_list_open_jobs", function* cmd_admin_list_open_jo
 
 // randomverbs.dm:547
 rt.def("/client/proc/cmd_admin_explosion", function* cmd_admin_explosion(f: Frame, O: Value) {
-	let devastation: Value = null, heavy: Value = null, light: Value = null, flash: Value = null, flames: Value = null;
+	let devastation: Value = null;
+	let heavy: Value = null;
+	let light: Value = null;
+	let flash: Value = null;
+	let flames: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -559,7 +581,8 @@ rt.def("/client/proc/cmd_admin_explosion", function* cmd_admin_explosion(f: Fram
 
 // randomverbs.dm:579
 rt.def("/client/proc/cmd_admin_emp", function* cmd_admin_emp(f: Frame, O: Value) {
-	let heavy: Value = null, light: Value = null;
+	let heavy: Value = null;
+	let light: Value = null;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;
@@ -769,7 +792,6 @@ rt.def("/client/proc/admin_change_sec_level", function* admin_change_sec_level(f
 // randomverbs.dm:769
 rt.def("/client/proc/toggle_nuke", function* toggle_nuke(f: Frame, N: Value) {
 	let newtime: Value = null;
-	let $1: any, $2: any;
 	if (!check_rights(32)) {
 		return f.dot;
 	}
@@ -781,25 +803,10 @@ rt.def("/client/proc/toggle_nuke", function* toggle_nuke(f: Frame, N: Value) {
 	}
 	N.set_safety();
 	N.set_active();
-	let $0: any = key_name(f.usr);
-	if (N.timing) {
-		$1 = "activated";
-	} else {
-		$1 = "deactivated";
-	}
-	log_admin(`${$0} ${$1} a nuke at (${N.x},${N.y},${N.z}).`);
-	$0 = `${key_name_admin(f.usr)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [f.usr])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [f.usr])}`;
-	if (N.timing) {
-		$1 = "activated";
-	} else {
-		$1 = "deactivated";
-	}
-	if (N) {
-		$2 = `${`(${N.x},${N.y},${N.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${N.x};Y=${N.y};Z=${N.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`${$0} ${$1} a nuke at ${`${$2}`}.`);
+	let key_text: any = key_name(f.usr);
+	log_admin(`${key_text} ${N.timing ? "activated" : "deactivated"} a nuke at (${N.x},${N.y},${N.z}).`);
+	key_text = `${key_name_admin(f.usr)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [f.usr])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [f.usr])}`;
+	message_admins(`${key_text} ${N.timing ? "activated" : "deactivated"} a nuke at ${`${N ? `${`(${N.x},${N.y},${N.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${N.x};Y=${N.y};Z=${N.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 	return f.dot;
 }, true, { hidePopup: true, verb: { name: "Toggle Nuke", category: "Fun" }, argTypes: [{ type: 4, path: "/obj/machinery/nuclearbomb", source: "?" }] });
 
@@ -821,7 +828,14 @@ rt.def("/client/proc/create_outfits", function create_outfits(f: Frame) {
 
 // randomverbs.dm:796
 rt.def("/datum/admins/proc/create_outfit", function create_outfit(f: Frame) {
-	let path: Value = null, path_10: Value = null, path_11: Value = null, path_12: Value = null, path_13: Value = null, path_14: Value = null, path_15: Value = null, path_16: Value = null;
+	let path: Value = null;
+	let path_10: Value = null;
+	let path_11: Value = null;
+	let path_12: Value = null;
+	let path_13: Value = null;
+	let path_14: Value = null;
+	let path_15: Value = null;
+	let path_16: Value = null;
 	let uniforms: Value = typesof(T("/obj/item/clothing/under"));
 	let suits: Value = typesof(T("/obj/item/clothing/suit"));
 	let gloves: Value = typesof(T("/obj/item/clothing/gloves"));
@@ -877,8 +891,9 @@ rt.def("/datum/admins/proc/create_outfit", function create_outfit(f: Frame) {
 
 // randomverbs.dm:965
 rt.def("/client/proc/toggle_antag_hud", function toggle_antag_hud(f: Frame) {
-	let H: Value = null, G: Value = null, H_2: Value = null;
-	let $e: any;
+	let H: Value = null;
+	let G: Value = null;
+	let H_2: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}
@@ -900,8 +915,7 @@ rt.def("/client/proc/toggle_antag_hud", function toggle_antag_hud(f: Frame) {
 			H_2.remove_hud_from(f.usr);
 		}
 	}
-	let $0: any = f.usr;
-	to_chat($0, `You toggled your admin antag HUD ${adding_hud ? "ON" : "OFF"}.`);
+	to_chat(f.usr, `You toggled your admin antag HUD ${adding_hud ? "ON" : "OFF"}.`);
 	message_admins(`${key_name_admin(f.usr)} toggled their admin antag HUD ${adding_hud ? "ON" : "OFF"}.`);
 	log_admin(`${key_name(f.usr)} toggled their admin antag HUD ${adding_hud ? "ON" : "OFF"}.`);
 	return f.dot;
@@ -924,7 +938,8 @@ rt.def("/client/proc/open_shuttle_manipulator", function* open_shuttle_manipulat
 
 // randomverbs.dm:1000
 rt.def("/client/proc/mass_zombie_infection", function* mass_zombie_infection(f: Frame) {
-	let confirm: Value = null, H: Value = null;
+	let confirm: Value = null;
+	let H: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}
@@ -941,7 +956,8 @@ rt.def("/client/proc/mass_zombie_infection", function* mass_zombie_infection(f: 
 
 // randomverbs.dm:1018
 rt.def("/client/proc/mass_zombie_cure", function* mass_zombie_cure(f: Frame) {
-	let confirm: Value = null, I: Value = null;
+	let confirm: Value = null;
+	let I: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}
@@ -958,7 +974,8 @@ rt.def("/client/proc/mass_zombie_cure", function* mass_zombie_cure(f: Frame) {
 
 // randomverbs.dm:1037
 rt.def("/client/proc/polymorph_all", function* polymorph_all(f: Frame) {
-	let confirm: Value = null, M: Value = null;
+	let confirm: Value = null;
+	let M: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}
@@ -1102,7 +1119,8 @@ rt.def("/datum/admins/proc/modify_goals", function modify_goals(f: Frame) {
 
 // randomverbs.dm:1172
 rt.def("/client/proc/smite", function* smite(f: Frame, target: Value) {
-	let _T: Value = null, msg: Value = null;
+	let _T: Value = null;
+	let msg: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}

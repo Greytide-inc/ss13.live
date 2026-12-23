@@ -156,8 +156,12 @@ rt.def("/obj/structure/grille/proc/CanAStarPass", function CanAStarPass(f: Frame
 
 // grille.dm:110
 rt.def("/obj/structure/grille/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let R: Value = null, ST: Value = null, dir_to_set: Value = null, WINDOW: Value = null, WD: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let R: Value = null;
+	let ST: Value = null;
+	let dir_to_set: Value = null;
+	let WINDOW: Value = null;
+	let WD: Value = null;
+	let $1: any;
 	user.changeNext_move(8);
 	yield* this.add_fingerprint(user);
 	if (rt.istype(W, T("/obj/item/weapon/wirecutters"))) {
@@ -169,21 +173,9 @@ rt.def("/obj/structure/grille/proc/attackby", function* attackby(f: Frame, W: Va
 		if (!(yield* this.shock(user, 90))) {
 			playsound(this.loc, W.usesound, 100, 1);
 			this.anchored = (!this.anchored ? 1 : 0);
-			$0 = user;
 			$1 = user;
-			if (this.anchored) {
-
-				$2 = "fastens";
-			} else {
-				$2 = "unfastens";
-			}
-			$1 = `<span class='notice'>${$1} ${$2} ${this}.</span>`;
-			if (this.anchored) {
-				$2 = `fasten ${this} to`;
-			} else {
-				$2 = `unfasten ${this} from`;
-			}
-			$0.visible_message($1, `<span class='notice'>You ${$2} the floor.</span>`);
+			$1 = `<span class='notice'>${$1} ${this.anchored ? "fastens" : "unfastens"} ${this}.</span>`;
+			user.visible_message($1, `<span class='notice'>You ${this.anchored ? `fasten ${this} to` : `unfasten ${this} from`} the floor.</span>`);
 			return f.dot;
 		}
 	} else if (rt.istype(W, T("/obj/item/stack/rods")) && this.broken) {
@@ -285,7 +277,8 @@ rt.def("/obj/structure/grille/proc/obj_break", function* obj_break(f: Frame) {
 
 // grille.dm:202
 rt.def("/obj/structure/grille/proc/shock", function* shock(f: Frame, user: Value, prb: Value) {
-	let C: Value = null, s: Value = null;
+	let C: Value = null;
+	let s: Value = null;
 	if (!this.anchored || this.broken) {
 		return 0;
 	}
@@ -321,7 +314,8 @@ rt.def("/obj/structure/grille/proc/temperature_expose", function* temperature_ex
 
 // grille.dm:227
 rt.def("/obj/structure/grille/proc/hitby", function* hitby(f: Frame, AM: Value) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	if (rt.istype(AM, T("/obj"))) {
 		if (prob(50) && this.anchored && !this.broken) {
 			_T = rt.getStep(f, this, 0);

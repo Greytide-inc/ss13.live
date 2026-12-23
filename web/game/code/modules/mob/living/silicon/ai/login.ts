@@ -6,7 +6,9 @@ const { T } = rt;
 
 // login.dm:2
 rt.def("/mob/living/silicon/ai/proc/Login", function* Login(f: Frame) {
-	let rune: Value = null, blood: Value = null, O: Value = null;
+	let rune: Value = null;
+	let blood: Value = null;
+	let O: Value = null;
 	yield* parent_proc();
 	for (rune of each(rt.world(), T("/obj/effect/rune"))) {
 		(blood = (yield* image({ loc: rune }))).override = 1;

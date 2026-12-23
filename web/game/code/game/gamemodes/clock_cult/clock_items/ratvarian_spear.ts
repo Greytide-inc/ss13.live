@@ -75,7 +75,10 @@ rt.def("/obj/item/clockwork/ratvarian_spear/proc/examine", function examine(f: F
 
 // ratvarian_spear.dm:57
 rt.def("/obj/item/clockwork/ratvarian_spear/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let S: Value = null, M: Value = null, _T: Value = null, B: Value = null;
+	let S: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
+	let B: Value = null;
 	let impaling: Value = 0;
 	if (this.attack_cooldown > rt.worldTime(f)) {
 		to_chat(user, `<span class='warning'>You can't attack right now, wait ${max(round((this.attack_cooldown - rt.worldTime(f)) * 0.1, 0.1), 0)} seconds!</span>`);

@@ -65,7 +65,9 @@ rt.def("/datum/computer/file/embedded_program/airlock_controller/proc/receive_us
 
 // airlock_controller.dm:63
 rt.def("/datum/computer/file/embedded_program/airlock_controller/proc/process", function* process(f: Frame) {
-	let signal: Value = null, target_pressure: Value = null, signal_2: Value = null;
+	let signal: Value = null;
+	let target_pressure: Value = null;
+	let signal_2: Value = null;
 	let process_again: Value = 1;
 	while (process_again) {
 		process_again = 0;
@@ -236,7 +238,8 @@ rt.def("/obj/machinery/embedded_controller/radio/airlock_controller/proc/update_
 
 // airlock_controller.dm:253
 rt.def("/obj/machinery/embedded_controller/radio/airlock_controller/proc/return_text", function return_text(f: Frame) {
-	let state_options: Value = null, output: Value = null;
+	let state_options: Value = null;
+	let output: Value = null;
 	let $0: any;
 	let state: Value = 0;
 	let sensor_pressure: Value = "----";

@@ -6,7 +6,10 @@ const { T, truthy, fmt } = rt;
 
 // mob.dm:2
 rt.def("/mob/proc/Destroy", function* Destroy(f: Frame) {
-	let M: Value = null, observe: Value = null, infection: Value = null, cc: Value = null;
+	let M: Value = null;
+	let observe: Value = null;
+	let infection: Value = null;
+	let cc: Value = null;
 	yield* this.set_typing_indicator(0);
 	GLOB.mob_list -= this;
 	GLOB.dead_mob_list -= this;
@@ -36,7 +39,8 @@ rt.def("/mob/proc/Destroy", function* Destroy(f: Frame) {
 
 // mob.dm:25
 rt.def("/mob/proc/Initialize", function* Initialize(f: Frame) {
-	let v: Value = null, AA: Value = null;
+	let v: Value = null;
+	let AA: Value = null;
 	this.tag = `mob_${rt.incGl("next_mob_id", 1, true)}`;
 	GLOB.mob_list += this;
 	rt.setAt(GLOB.mob_directory, this.tag, this);
@@ -59,7 +63,8 @@ rt.def("/mob/proc/Initialize", function* Initialize(f: Frame) {
 
 // mob.dm:42
 rt.def("/atom/proc/prepare_huds", function prepare_huds(f: Frame) {
-	let hud: Value = null, I: Value = null;
+	let hud: Value = null;
+	let I: Value = null;
 	this.hud_list = list();
 	for (hud of each(this.hud_possible)) {
 		(I = image(rt.rsc("icons/mob/hud.dmi"), this, "")).appearance_flags = 10;
@@ -70,7 +75,8 @@ rt.def("/atom/proc/prepare_huds", function prepare_huds(f: Frame) {
 
 // mob.dm:52
 rt.def("/mob/proc/Cell", function Cell(f: Frame) {
-	let id: Value = null, gas: Value = null;
+	let id: Value = null;
+	let gas: Value = null;
 	if (!this.loc) {
 		return 0;
 	}
@@ -124,8 +130,11 @@ rt.def("/mob/proc/show_message", function show_message(f: Frame, msg: Value, typ
 
 // mob.dm:105
 rt.def("/atom/proc/visible_message", function visible_message(f: Frame, message: Value, self_message: Value, blind_message: Value, vision_distance: Value, ignored_mob: Value) {
-	let _T: Value = null, M: Value = null, msg: Value = null, C: Value = null, MT: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let M: Value = null;
+	let msg: Value = null;
+	let C: Value = null;
+	let MT: Value = null;
 	if (!(_T = rt.getStep(f, this, 0))) {
 		return f.dot;
 	}
@@ -183,7 +192,8 @@ rt.def("/atom/proc/visible_message", function visible_message(f: Frame, message:
 
 // mob.dm:146
 rt.def("/mob/proc/audible_message", function audible_message(f: Frame, message: Value, deaf_message: Value, hearing_distance: Value, self_message: Value) {
-	let M: Value = null, msg: Value = null;
+	let M: Value = null;
+	let msg: Value = null;
 	let range: Value = 7;
 	if (hearing_distance) {
 		range = hearing_distance;
@@ -218,7 +228,8 @@ rt.def("/mob/proc/get_item_by_slot", function get_item_by_slot(f: Frame, slot_id
 
 // mob.dm:184
 rt.def("/mob/proc/attack_ui", function* attack_ui(f: Frame, slot: Value) {
-	let W: Value = null, I: Value = null;
+	let W: Value = null;
+	let I: Value = null;
 	if (rt.istype((W = this.get_active_held_item()), T("/obj/item"))) {
 		if (yield* this.equip_to_slot_if_possible(W, slot, 0, 0, 0)) {
 			return 1;
@@ -260,7 +271,8 @@ rt.def("/mob/proc/equip_to_slot_or_del", function* equip_to_slot_or_del(f: Frame
 
 // mob.dm:227
 rt.def("/mob/proc/equip_to_appropriate_slot", function* equip_to_appropriate_slot(f: Frame, W: Value) {
-	let slot_priority: Value = null, slot: Value = null;
+	let slot_priority: Value = null;
+	let slot: Value = null;
 	if (!rt.istype(W, T("/obj/item"))) {
 		return 0;
 	}
@@ -512,7 +524,10 @@ rt.def("/mob/verb/cancel_camera", function* cancel_camera(f: Frame) {
 
 // mob.dm:489
 rt.def("/mob/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let t1: Value = null, slot: Value = null, hand_index: Value = null, what: Value = null;
+	let t1: Value = null;
+	let slot: Value = null;
+	let hand_index: Value = null;
+	let what: Value = null;
 	// tg_js: only your own windows (every mach_close link names the reader's own mob); any player could unset another's machine
 	if (rt.at(href_list, "mach_close") && f.usr == this) {
 		t1 = `window=${rt.at(href_list, "mach_close")}`;
@@ -590,8 +605,13 @@ rt.def("/mob/proc/see", function see(f: Frame, message: Value) {
 
 // mob.dm:559
 rt.def("/mob/proc/Stat", function* Stat(f: Frame) {
-	let cached: Value = null, ETA: Value = null, _T: Value = null, SS: Value = null, overrides: Value = null, I: Value = null, A: Value = null;
-	let $e: any;
+	let cached: Value = null;
+	let ETA: Value = null;
+	let _T: Value = null;
+	let SS: Value = null;
+	let overrides: Value = null;
+	let I: Value = null;
+	let A: Value = null;
 	yield* parent_proc();
 	if (statpanel("Status")) {
 		if (this.client) {
@@ -679,7 +699,6 @@ rt.def("/mob/proc/Stat", function* Stat(f: Frame) {
 // mob.dm:628
 rt.def("/mob/proc/add_spells_to_statpanel", function add_spells_to_statpanel(f: Frame, spells: Value) {
 	let S: Value = null;
-	let $e: any;
 	for (S of each(spells, T("/obj/effect/proc_holder/spell"))) {
 		if (S.can_be_cast_by(this)) {
 			if (S.charge_type === "recharge") {
@@ -697,7 +716,6 @@ rt.def("/mob/proc/add_spells_to_statpanel", function add_spells_to_statpanel(f: 
 // mob.dm:639
 rt.def("/mob/proc/add_stings_to_statpanel", function add_stings_to_statpanel(f: Frame, stings: Value) {
 	let S: Value = null;
-	let $e: any;
 	for (S of each(stings, T("/obj/effect/proc_holder/changeling"))) {
 		if (S.chemical_cost >= 0 && S.can_be_used_by(this)) {
 			statpanel(`${S.panel}`, S.chemical_cost > 0 ? `${S.chemical_cost}` : "", S);
@@ -810,7 +828,8 @@ rt.def("/mob/proc/AddSpell", function* AddSpell(f: Frame, S: Value) {
 
 // mob.dm:730
 rt.def("/mob/proc/RemoveSpell", function* RemoveSpell(f: Frame, spell: Value) {
-	let X: Value = null, S: Value = null;
+	let X: Value = null;
+	let S: Value = null;
 	if (!spell) {
 		return f.dot;
 	}
@@ -831,7 +850,8 @@ rt.def("/mob/proc/shuttleRotate", function* shuttleRotate(f: Frame, rotation: Va
 
 // mob.dm:744
 rt.def("/mob/proc/buckle_mob", function* buckle_mob(f: Frame) {
-	let old_density: Value = null, can_step: Value = null;
+	let old_density: Value = null;
+	let can_step: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -883,7 +903,8 @@ rt.def("/mob/proc/get_mob_buckling_height", function get_mob_buckling_height(f: 
 
 // mob.dm:785
 rt.def("/mob/proc/can_see_reagents", function can_see_reagents(f: Frame) {
-	let H: Value = null, CL: Value = null;
+	let H: Value = null;
+	let CL: Value = null;
 	if (this.stat == 2) {
 		return 1;
 	}
@@ -910,7 +931,8 @@ rt.def("/mob/proc/can_see_reagents", function can_see_reagents(f: Frame) {
 
 // mob.dm:809
 rt.def("/mob/proc/faction_check_mob", function faction_check_mob(f: Frame, target: Value, exact_match: Value) {
-	let faction_src: Value = null, faction_target: Value = null;
+	let faction_src: Value = null;
+	let faction_target: Value = null;
 	if (exact_match) {
 		faction_src = this.faction.Copy();
 		faction_target = target.faction.Copy();
@@ -927,7 +949,8 @@ rt.def("/mob/proc/faction_check_mob", function faction_check_mob(f: Frame, targe
 
 // mob.dm:821
 rt.def("/proc/faction_check", function faction_check(f: Frame, faction_A: Value, faction_B: Value, exact_match: Value) {
-	let match_list: Value = null, length: Value = null;
+	let match_list: Value = null;
+	let length: Value = null;
 	if (exact_match) {
 		match_list = rt.bitAnd(faction_A, faction_B);
 		if (length = rt.length(match_list)) {
@@ -941,7 +964,8 @@ rt.def("/proc/faction_check", function faction_check(f: Frame, faction_A: Value,
 
 // mob.dm:834
 rt.def("/mob/proc/fully_replace_character_name", function fully_replace_character_name(f: Frame, oldname: Value, newname: Value) {
-	let _T: Value = null, obj: Value = null;
+	let _T: Value = null;
+	let obj: Value = null;
 	if (!newname) {
 		return 0;
 	}
@@ -967,7 +991,9 @@ rt.def("/mob/proc/fully_replace_character_name", function fully_replace_characte
 
 // mob.dm:860
 rt.def("/mob/proc/replace_identification_name", function replace_identification_name(f: Frame, oldname: Value, newname: Value) {
-	let A: Value = null, ID: Value = null, PDA: Value = null;
+	let A: Value = null;
+	let ID: Value = null;
+	let PDA: Value = null;
 	let searching: Value = this.GetAllContents();
 	let search_id: Value = 1;
 	let search_pda: Value = 1;

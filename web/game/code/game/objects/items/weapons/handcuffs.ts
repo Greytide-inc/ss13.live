@@ -135,7 +135,10 @@ rt.def("/obj/item/weapon/restraints/handcuffs/cable/proc/apply_cuffs", function*
 
 // handcuffs.dm:160
 rt.def("/obj/item/weapon/restraints/handcuffs/cable/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let R: Value = null, W: Value = null, M: Value = null, S: Value = null;
+	let R: Value = null;
+	let W: Value = null;
+	let M: Value = null;
+	let S: Value = null;
 	yield* parent_proc();
 	if (rt.istype(I, T("/obj/item/stack/rods"))) {
 		if (yield* (R = I).use(1)) {
@@ -236,26 +239,21 @@ rt.def("/obj/item/weapon/restraints/legcuffs/beartrap/proc/suicide_act", functio
 
 // handcuffs.dm:257
 rt.def("/obj/item/weapon/restraints/legcuffs/beartrap/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let $2: any;
 	yield* parent_proc();
 	if (!(rt.istype(user, T("/mob/living/carbon/human")) && !user.stat && !user.restrained())) return f.dot;
 	this.armed = (!this.armed ? 1 : 0);
 	this.icon_state = `${rt.initial(f, this, "icon_state")}${this.armed}`;
-	let $0: any = user;
-	let $1: any = this;
-	if (this.armed) {
-
-		$2 = "armed";
-	} else {
-		$2 = "disarmed";
-	}
-	to_chat($0, `<span class='notice'>${$1} is now ${$2}</span>`);
+	to_chat(user, `<span class='notice'>${this} is now ${this.armed ? "armed" : "disarmed"}</span>`);
 	return f.dot;
 }, true);
 
 // handcuffs.dm:264
 rt.def("/obj/item/weapon/restraints/legcuffs/beartrap/proc/Crossed", function* Crossed(f: Frame, AM: Value) {
-	let L: Value = null, snap: Value = null, def_zone: Value = null, C: Value = null, SA: Value = null;
+	let L: Value = null;
+	let snap: Value = null;
+	let def_zone: Value = null;
+	let C: Value = null;
+	let SA: Value = null;
 	if (this.armed && isturf(this.loc)) {
 		if (rt.istype(AM, T("/mob/living"))) {
 			L = AM;

@@ -262,7 +262,9 @@ rt.type(6323, "/obj/item/weapon/reagent_containers/food/snacks/grown/mushroom/gl
 
 // mushrooms.dm:236
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/mushroom/glowshroom/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let tempdir: Value = null, wall: Value = null, G: Value = null;
+	let tempdir: Value = null;
+	let wall: Value = null;
+	let G: Value = null;
 	if (rt.istype(user.loc, T("/turf/open/space"))) {
 		return 0;
 	}

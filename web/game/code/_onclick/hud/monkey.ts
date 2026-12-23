@@ -8,8 +8,9 @@ rt.type(76, "/datum/hud/monkey", "/datum/hud", {});
 
 // monkey.dm:2
 rt.def("/datum/hud/monkey/proc/New", function* New(f: Frame) {
-	let using: Value = null, inv_box: Value = null, inv: Value = null;
-	let $e: any;
+	let using: Value = null;
+	let inv_box: Value = null;
+	let inv: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = rt.rsc("icons/mob/screen_midnight.dmi");
 	}
@@ -20,8 +21,7 @@ rt.def("/datum/hud/monkey/proc/New", function* New(f: Frame) {
 	this.action_intent.screen_loc = "EAST-3:24,SOUTH:5";
 	this.static_inventory += this.action_intent;
 	(using = (yield* new_(T("/obj/screen/mov_intent")))).icon = f.args[1];
-	let $0: any = using;
-	$0.icon_state = this.mymob.m_intent == "run" ? "running" : "walking";
+	using.icon_state = this.mymob.m_intent == "run" ? "running" : "walking";
 	using.screen_loc = "EAST-2:26,SOUTH:5";
 	this.static_inventory += using;
 	(using = (yield* new_(T("/obj/screen/language_menu")))).icon = f.args[1];

@@ -163,7 +163,9 @@ rt.def("/mob/living/simple_animal/hostile/mining_drone/proc/AttackingTarget", fu
 
 // minebot.dm:134
 rt.def("/mob/living/simple_animal/hostile/mining_drone/proc/CollectOre", function CollectOre(f: Frame) {
-	let O: Value = null, dir: Value = null, _T: Value = null;
+	let O: Value = null;
+	let dir: Value = null;
+	let _T: Value = null;
 	for (O of each(this.loc, T("/obj/item/weapon/ore"))) {
 		O.loc = this;
 	}
@@ -231,8 +233,7 @@ rt.def("/datum/action/innate/minedrone/toggle_light/proc/Activate", function Act
 		user.set_light(6);
 	}
 	user.light_on = (!user.light_on ? 1 : 0);
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You toggle your light ${user.light_on ? "on" : "off"}.</span>`);
+	to_chat(user, `<span class='notice'>You toggle your light ${user.light_on ? "on" : "off"}.</span>`);
 	return f.dot;
 });
 

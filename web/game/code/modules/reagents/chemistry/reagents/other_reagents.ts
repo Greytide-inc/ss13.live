@@ -27,7 +27,8 @@ rt.def("/datum/reagent/blood/proc/<init>", function _init_(f: Frame) {
 
 // other_reagents.dm:15
 rt.def("/datum/reagent/blood/proc/reaction_mob", function* reaction_mob(f: Frame, M: Value, method: Value, reac_volume: Value) {
-	let D: Value = null, C: Value = null;
+	let D: Value = null;
+	let C: Value = null;
 	method ??= TOUCH;
 	if (this.data && rt.at(this.data, "viruses")) {
 		for (D of each(rt.at(this.data, "viruses"), T("/datum/disease"))) {
@@ -60,7 +61,12 @@ rt.def("/datum/reagent/blood/proc/on_new", function* on_new(f: Frame, data: Valu
 
 // other_reagents.dm:40
 rt.def("/datum/reagent/blood/proc/on_merge", function* on_merge(f: Frame, mix_data: Value) {
-	let mix1: Value = null, mix2: Value = null, to_mix: Value = null, AD: Value = null, preserve: Value = null, D: Value = null;
+	let mix1: Value = null;
+	let mix2: Value = null;
+	let to_mix: Value = null;
+	let AD: Value = null;
+	let preserve: Value = null;
+	let D: Value = null;
 	if (this.data && mix_data) {
 		rt.setAt(this.data, "cloneable", 0);
 		if (rt.at(this.data, "viruses") || rt.at(mix_data, "viruses")) {
@@ -90,7 +96,9 @@ rt.def("/datum/reagent/blood/proc/on_merge", function* on_merge(f: Frame, mix_da
 
 // other_reagents.dm:65
 rt.def("/datum/reagent/blood/proc/reaction_turf", function* reaction_turf(f: Frame, _T: Value, reac_volume: Value) {
-	let B: Value = null, D: Value = null, newVirus: Value = null;
+	let B: Value = null;
+	let D: Value = null;
+	let newVirus: Value = null;
 	if (!rt.istype(_T, T("/turf"))) {
 		return f.dot;
 	}
@@ -154,7 +162,10 @@ rt.type(3602, "/datum/reagent/water", "/datum/reagent", {
 
 // other_reagents.dm:125
 rt.def("/datum/reagent/water/proc/reaction_turf", function* reaction_turf(f: Frame, _T: Value, reac_volume: Value) {
-	let M: Value = null, hotspot: Value = null, G: Value = null, A: Value = null;
+	let M: Value = null;
+	let hotspot: Value = null;
+	let G: Value = null;
+	let A: Value = null;
 	if (!rt.istype(_T, T("/turf/open"))) {
 		return f.dot;
 	}
@@ -179,7 +190,10 @@ rt.def("/datum/reagent/water/proc/reaction_turf", function* reaction_turf(f: Fra
 
 // other_reagents.dm:151
 rt.def("/datum/reagent/water/proc/reaction_obj", function* reaction_obj(f: Frame, O: Value, reac_volume: Value) {
-	let cube: Value = null, dehy: Value = null, HH: Value = null, WL: Value = null;
+	let cube: Value = null;
+	let dehy: Value = null;
+	let HH: Value = null;
+	let WL: Value = null;
 	yield* O.extinguish();
 	O.acid_level = 0;
 	if (rt.istype(O, T("/obj/item/weapon/reagent_containers/food/snacks/monkeycube"))) {
@@ -382,7 +396,11 @@ rt.type(3608, "/datum/reagent/spraytan", "/datum/reagent", {
 
 // other_reagents.dm:309
 rt.def("/datum/reagent/spraytan/proc/reaction_mob", function* reaction_mob(f: Frame) {
-	let N: Value = null, newcolor: Value = null, len: Value = null, i: Value = null, ascii: Value = null;
+	let N: Value = null;
+	let newcolor: Value = null;
+	let len: Value = null;
+	let i: Value = null;
+	let ascii: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = TOUCH;
 	}
@@ -540,7 +558,8 @@ rt.type(3623, "/datum/reagent/stableslimetoxin/unstable", "/datum/reagent/stable
 
 // other_reagents.dm:544
 rt.def("/datum/reagent/stableslimetoxin/unstable/proc/on_mob_life", function* on_mob_life(f: Frame, H: Value) {
-	let type: Value = null, S: Value = null;
+	let type: Value = null;
+	let S: Value = null;
 	let possible_morphs: Value = list();
 	for (type of each(typesof(T("/datum/species")) - T("/datum/species"))) {
 		if (rt.initial(f, (S = type), "blacklisted")) {
@@ -807,7 +826,9 @@ rt.type(3644, "/datum/reagent/space_cleaner/sterilizine", "/datum/reagent/space_
 
 // other_reagents.dm:792
 rt.def("/datum/reagent/space_cleaner/sterilizine/proc/reaction_mob", function* reaction_mob(f: Frame) {
-	let C: Value = null, s: Value = null, S: Value = null;
+	let C: Value = null;
+	let s: Value = null;
+	let S: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = TOUCH;
 	}
@@ -1001,7 +1022,8 @@ rt.def("/datum/reagent/space_cleaner/proc/reaction_obj", function* reaction_obj(
 
 // other_reagents.dm:943
 rt.def("/datum/reagent/space_cleaner/proc/reaction_turf", function* reaction_turf(f: Frame, _T: Value, reac_volume: Value) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	if (!(reac_volume >= 1)) return f.dot;
 	_T.remove_atom_colour(WASHABLE_COLOUR_PRIORITY);
 	_T.clean_blood();
@@ -1016,7 +1038,8 @@ rt.def("/datum/reagent/space_cleaner/proc/reaction_turf", function* reaction_tur
 
 // other_reagents.dm:953
 rt.def("/datum/reagent/space_cleaner/proc/reaction_mob", function* reaction_mob(f: Frame, M: Value, method: Value, reac_volume: Value) {
-	let H: Value = null, I: Value = null;
+	let H: Value = null;
+	let I: Value = null;
 	method ??= TOUCH;
 	if (!(method == TOUCH || method == VAPOR)) return f.dot;
 	M.remove_atom_colour(WASHABLE_COLOUR_PRIORITY);

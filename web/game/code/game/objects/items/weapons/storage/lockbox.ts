@@ -236,7 +236,9 @@ rt.def("/obj/item/weapon/storage/lockbox/medal/proc/PopulateContents", function*
 
 // lockbox.dm:139
 rt.def("/obj/item/weapon/storage/lockbox/medal/proc/update_icon", function update_icon(f: Frame) {
-	let i: Value = null, M: Value = null, medalicon: Value = null;
+	let i: Value = null;
+	let M: Value = null;
+	let medalicon: Value = null;
 	let $e: any;
 	this.cut_overlays();
 	if (this.locked) {

@@ -123,7 +123,15 @@ rt.def("/datum/clockwork_scripture/channeled/mending_mantra/proc/<init>", functi
 
 // scripture_scripts.dm:107
 rt.def("/datum/clockwork_scripture/channeled/mending_mantra/proc/chant_effects", function* chant_effects(f: Frame, chant_number: Value) {
-	let _T: Value = null, M: Value = null, S: Value = null, i: Value = null, H: Value = null, heal_ticks: Value = null, I: Value = null, i_5: Value = null, C: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let i: Value = null;
+	let H: Value = null;
+	let heal_ticks: Value = null;
+	let I: Value = null;
+	let i_5: Value = null;
+	let C: Value = null;
 	let $e: any;
 	for (M of each(range(7, this.invoker), T("/atom/movable"))) {
 		if (rt.istype(M, T("/mob/living"))) {
@@ -418,7 +426,8 @@ rt.def("/datum/clockwork_scripture/spatial_gateway/proc/<init>", function _init_
 
 // scripture_scripts.dm:322
 rt.def("/datum/clockwork_scripture/spatial_gateway/proc/check_special_requirements", function check_special_requirements(f: Frame) {
-	let L: Value = null, O: Value = null;
+	let L: Value = null;
+	let O: Value = null;
 	if (!isturf(this.invoker.loc)) {
 		to_chat(this.invoker, "<span class='warning'>You must not be inside an object to use this scripture!</span>");
 		return 0;

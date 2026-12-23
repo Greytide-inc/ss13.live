@@ -166,7 +166,8 @@ rt.def("/mob/living/simple_animal/pet/cat/Runtime/proc/Write_Memory", function W
 
 // cat.dm:137
 rt.def("/mob/living/simple_animal/pet/cat/Runtime/proc/Deploy_The_Cats", function* Deploy_The_Cats(f: Frame) {
-	let cat_type: Value = null, i: Value = null;
+	let cat_type: Value = null;
+	let i: Value = null;
 	let $e: any;
 	this.cats_deployed = 1;
 	for (cat_type of each(this.family)) {
@@ -185,7 +186,9 @@ rt.def("/mob/living/simple_animal/pet/cat/Runtime/proc/Deploy_The_Cats", functio
 
 // cat.dm:148
 rt.def("/mob/living/simple_animal/pet/cat/proc/Life", function* Life(f: Frame) {
-	let M: Value = null, _T: Value = null, snack: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
+	let snack: Value = null;
 	if (!this.stat && !this.buckled && !this.client) {
 		if (prob(1)) {
 			yield* this.emote("me", 1, pick("stretches out for a belly rub.", "wags its tail.", "lies down."));
@@ -306,7 +309,8 @@ rt.def("/mob/living/simple_animal/pet/cat/cak/proc/<init>", function _init_(f: F
 
 // cat.dm:242
 rt.def("/mob/living/simple_animal/pet/cat/cak/proc/CheckParts", function* CheckParts(f: Frame, parts: Value) {
-	let B: Value = null, new_name: Value = null;
+	let B: Value = null;
+	let new_name: Value = null;
 	yield* parent_proc();
 	if (!(B = rt.locateIn(f, T("/obj/item/organ/brain"), this.contents)) || !B.brainmob || !B.brainmob.mind) {
 		return f.dot;

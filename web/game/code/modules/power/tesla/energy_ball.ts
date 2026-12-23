@@ -13,7 +13,6 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalblacklisted_tesla_types", f
 
 rt.type(13042, "/obj/singularity/energy_ball", "/obj/singularity", {
 	orbiting_balls: null,
-	produced_power: null,
 	energy_to_raise: 32,
 	energy_to_lower: -20,
 	current_size: 3,
@@ -56,7 +55,9 @@ rt.def("/obj/singularity/energy_ball/proc/Initialize", function Initialize(f: Fr
 
 // energy_ball.dm:52
 rt.def("/obj/singularity/energy_ball/proc/Destroy", function* Destroy(f: Frame) {
-	let EB: Value = null, ball: Value = null, EB_1: Value = null;
+	let EB: Value = null;
+	let ball: Value = null;
+	let EB_1: Value = null;
 	if (this.orbiting && rt.istype(this.orbiting.orbiting, T("/obj/singularity/energy_ball"))) {
 		(EB = this.orbiting.orbiting).orbiting_balls -= this;
 	}
@@ -78,7 +79,8 @@ rt.def("/obj/singularity/energy_ball/proc/admin_investigate_setup", function adm
 
 // energy_ball.dm:68
 rt.def("/obj/singularity/energy_ball/proc/process", function* process(f: Frame) {
-	let ball: Value = null, range: Value = null;
+	let ball: Value = null;
+	let range: Value = null;
 	if (!this.orbiting) {
 		yield* this.handle_energy();
 		yield* this.move_the_basket_ball(4 + rt.len(f, this.orbiting_balls) * 1.5);
@@ -108,7 +110,10 @@ rt.def("/obj/singularity/energy_ball/proc/examine", function examine(f: Frame, u
 
 // energy_ball.dm:96
 rt.def("/obj/singularity/energy_ball/proc/move_the_basket_ball", function* move_the_basket_ball(f: Frame, move_amount: Value) {
-	let i: Value = null, move_dir: Value = null, _T: Value = null, C: Value = null;
+	let i: Value = null;
+	let move_dir: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	let $e: any;
 	let first_move: Value = this.dir;
 	rt.forRange(f, 0, 0, move_amount, 1);
@@ -152,7 +157,8 @@ rt.def("/obj/singularity/energy_ball/proc/handle_energy", function* handle_energ
 
 // energy_ball.dm:128
 rt.def("/obj/singularity/energy_ball/proc/new_mini_ball", function* new_mini_ball(f: Frame) {
-	let EB: Value = null, orbitsize: Value = null;
+	let EB: Value = null;
+	let orbitsize: Value = null;
 	if (!this.loc) {
 		return f.dot;
 	}
@@ -202,7 +208,8 @@ rt.def("/obj/singularity/energy_ball/proc/stop_orbit", function* stop_orbit(f: F
 
 // energy_ball.dm:165
 rt.def("/obj/singularity/energy_ball/proc/dust_mobs", function* dust_mobs(f: Frame, A: Value) {
-	let GR: Value = null, C: Value = null;
+	let GR: Value = null;
+	let C: Value = null;
 	if (!rt.istype(A, T("/mob/living/carbon"))) {
 		return f.dot;
 	}
@@ -217,8 +224,24 @@ rt.def("/obj/singularity/energy_ball/proc/dust_mobs", function* dust_mobs(f: Fra
 
 // energy_ball.dm:175
 rt.def("/proc/tesla_zap", function* tesla_zap(f: Frame, source: Value, zap_range: Value, power: Value, explosive: Value, stun_mobs: Value) {
-	let closest_atom: Value = null, closest_tesla_coil: Value = null, closest_grounding_rod: Value = null, closest_mob: Value = null, closest_machine: Value = null, closest_structure: Value = null, closest_blob: Value = null, A: Value = null, dist: Value = null, C: Value = null, L: Value = null, M: Value = null, dist_10: Value = null, B: Value = null, S: Value = null, zapdir: Value = null, shock_damage: Value = null;
-	let $0: any, $e: any;
+	let closest_atom: Value = null;
+	let closest_tesla_coil: Value = null;
+	let closest_grounding_rod: Value = null;
+	let closest_mob: Value = null;
+	let closest_machine: Value = null;
+	let closest_structure: Value = null;
+	let closest_blob: Value = null;
+	let A: Value = null;
+	let dist: Value = null;
+	let C: Value = null;
+	let L: Value = null;
+	let M: Value = null;
+	let dist_10: Value = null;
+	let B: Value = null;
+	let S: Value = null;
+	let zapdir: Value = null;
+	let shock_damage: Value = null;
+	let $0: any;
 	zap_range ??= 3;
 	explosive ??= 0;
 	stun_mobs ??= 1;

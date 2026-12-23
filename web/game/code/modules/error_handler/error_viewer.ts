@@ -68,7 +68,9 @@ rt.def("/datum/error_viewer/error_cache/proc/<init>", function _init_(f: Frame) 
 
 // error_viewer.dm:82
 rt.def("/datum/error_viewer/error_cache/proc/show_to", function* show_to(f: Frame, user: Value, back_to: Value, linear: Value) {
-	let error_source: Value = null, erroruid: Value = null, error_entry: Value = null;
+	let error_source: Value = null;
+	let erroruid: Value = null;
+	let error_entry: Value = null;
 	let html: Value = this.build_header();
 	html += `<b>${GLOB.total_runtimes}</b> runtimes, <b>${GLOB.total_runtimes_skipped}</b> skipped<br><br>`;
 	if (!linear) {
@@ -88,7 +90,9 @@ rt.def("/datum/error_viewer/error_cache/proc/show_to", function* show_to(f: Fram
 
 // error_viewer.dm:99
 rt.def("/datum/error_viewer/error_cache/proc/log_error", function log_error(f: Frame, e: Value, desclines: Value, skip_count: Value) {
-	let error_source: Value = null, error_entry: Value = null, err_msg_delay: Value = null;
+	let error_source: Value = null;
+	let error_entry: Value = null;
+	let err_msg_delay: Value = null;
 	if (!rt.istype(e, T("/exception"))) {
 		return f.dot;
 	}

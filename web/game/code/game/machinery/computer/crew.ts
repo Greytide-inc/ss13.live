@@ -151,8 +151,23 @@ rt.def("/datum/crewmonitor/proc/updateFor", function* updateFor(f: Frame, hclien
 
 // crew.dm:129
 rt.def("/datum/crewmonitor/proc/update", function* update(f: Frame, z: Value, ignore_unused: Value) {
-	let U: Value = null, I: Value = null, pos: Value = null, ijob: Value = null, name: Value = null, assignment: Value = null, dam1: Value = null, dam2: Value = null, dam3: Value = null, dam4: Value = null, area: Value = null, pos_x: Value = null, pos_y: Value = null, life_status: Value = null, H: Value = null, player_area: Value = null;
-	let $0: any, $e: any;
+	let U: Value = null;
+	let I: Value = null;
+	let pos: Value = null;
+	let ijob: Value = null;
+	let name: Value = null;
+	let assignment: Value = null;
+	let dam1: Value = null;
+	let dam2: Value = null;
+	let dam3: Value = null;
+	let dam4: Value = null;
+	let area: Value = null;
+	let pos_x: Value = null;
+	let pos_y: Value = null;
+	let life_status: Value = null;
+	let H: Value = null;
+	let player_area: Value = null;
+	let $0: any;
 	ignore_unused ??= 0;
 	if (!rt.index(this.interfaces, `${z}`)) return f.dot;
 	let hi: Value = rt.index(this.interfaces, `${z}`);
@@ -185,12 +200,7 @@ rt.def("/datum/crewmonitor/proc/update", function* update(f: Frame, z: Value, ig
 					ijob = 80;
 				}
 				if (U.sensor_mode >= SENSOR_LIVING) {
-					if (!H.stat) {
-						$0 = "true";
-					} else {
-						$0 = "false";
-					}
-					life_status = $0;
+					life_status = (!H.stat) ? "true" : "false";
 				} else {
 					life_status = null;
 				}
@@ -253,7 +263,10 @@ rt.def("/datum/crewmonitor/proc/hiIsValidClient", function hiIsValidClient(f: Fr
 
 // crew.dm:223
 rt.def("/datum/crewmonitor/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value, hclient: Value) {
-	let x: Value = null, y: Value = null, tile: Value = null, C: Value = null;
+	let x: Value = null;
+	let y: Value = null;
+	let tile: Value = null;
+	let C: Value = null;
 	if (!rt.istype(hclient, T("/datum/html_interface_client"))) return f.dot;
 	if (!(hclient && hclient.client && hclient.client.mob && rt.istype(hclient.client.mob, T("/mob/living/silicon/ai")))) return f.dot;
 	let AI: Value = hclient.client.mob;

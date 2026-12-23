@@ -6,7 +6,9 @@ const { T } = rt;
 
 // access.dm:108
 rt.def("/obj/proc/allowed", function allowed(f: Frame, M: Value) {
-	let H: Value = null, george: Value = null, A: Value = null;
+	let H: Value = null;
+	let george: Value = null;
+	let A: Value = null;
 	if (this.check_access(null)) {
 		return 1;
 	}
@@ -46,7 +48,8 @@ rt.def("/obj/item/proc/GetID", function GetID(f: Frame) {
 
 // access.dm:140
 rt.def("/obj/proc/text2access", function text2access(f: Frame, access_text: Value) {
-	let x: Value = null, n: Value = null;
+	let x: Value = null;
+	let n: Value = null;
 	f.dot = list();
 	if (!access_text) {
 		return f.dot;
@@ -62,7 +65,8 @@ rt.def("/obj/proc/text2access", function text2access(f: Frame, access_text: Valu
 
 // access.dm:152
 rt.def("/obj/proc/gen_access", function gen_access(f: Frame) {
-	let a: Value = null, b: Value = null;
+	let a: Value = null;
+	let b: Value = null;
 	if (!this.req_access) {
 		this.req_access = list();
 		for (a of each(this.text2access(this.req_access_txt))) {
@@ -79,7 +83,8 @@ rt.def("/obj/proc/gen_access", function gen_access(f: Frame) {
 
 // access.dm:162
 rt.def("/obj/proc/check_access", function check_access(f: Frame, I: Value) {
-	let L: Value = null, req: Value = null;
+	let L: Value = null;
+	let req: Value = null;
 	this.gen_access();
 	if (!rt.istype(this.req_access, T("/list"))) {
 		return 1;
@@ -430,7 +435,8 @@ rt.def("/proc/get_all_centcom_jobs", function get_all_centcom_jobs(f: Frame) {
 
 // access.dm:474
 rt.def("/obj/item/proc/GetJobName", function GetJobName(f: Frame) {
-	let I: Value = null, jobName: Value = null;
+	let I: Value = null;
+	let jobName: Value = null;
 	if (!(I = this.GetID())) {
 		return f.dot;
 	}

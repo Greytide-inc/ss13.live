@@ -6,7 +6,6 @@ const { T } = rt;
 
 rt.type(9804, "/obj/item/radio/integrated", "/obj/item/radio", {
 	on: 0,
-	menu_message: "",
 	name: "１PDA radio module",
 	desc: "An electronic radio system of nanotrasen origin.",
 	icon: rt.rsc("icons/obj/module.dmi"),

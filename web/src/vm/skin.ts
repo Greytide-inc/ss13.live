@@ -24,14 +24,14 @@ export interface Skin {
 }
 
 function unquote(v: string): string {
-	if (v.length >= 2 && v.startsWith('"') && v.endsWith('"'))
-		return v.slice(1, -1).replace(/\\"/g, '"').replace(/\\t/g, "\t").replace(/\\\\/g, "\\");
+	if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) return v.slice(1, -1).replace(/\\"/g, '"').replace(/\\t/g, "\t").replace(/\\\\/g, "\\");
 	return v;
 }
 
 export function parseSkin(text: string): Skin {
 	const skin: Skin = { controls: new Map(), windows: [], menus: [], macros: [] };
-	let kind = "", block = "";
+	let kind = "",
+		block = "";
 	let cur: SkinControl | null = null;
 	let anon = 0;
 	for (const line of text.split(/\r?\n/)) {
@@ -95,7 +95,12 @@ export function parseWinsetParams(t: string): [string, string][] {
 				i++;
 			} else {
 				while (i < n && t[i] !== ";" && t[i] !== " " && t[i] !== "&") val += t[i++]; // list2params joins with "&" and url-encodes the values
-				if (val.includes("%")) try { val = decodeURIComponent(val); } catch { /* not encoded after all */ }
+				if (val.includes("%"))
+					try {
+						val = decodeURIComponent(val);
+					} catch {
+						/* not encoded after all */
+					}
 			}
 		}
 		if (key) out.push([key, val]);

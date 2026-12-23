@@ -74,7 +74,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/on_construct
 
 // cryo.dm:61
 rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	for (M of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		C += M.rating;
 	}
@@ -244,7 +245,10 @@ rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/process", fu
 
 // cryo.dm:204
 rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/process_atmos", function* process_atmos(f: Frame) {
-	let H: Value = null, temperature_delta: Value = null, air_heat_capacity: Value = null, heat: Value = null;
+	let H: Value = null;
+	let temperature_delta: Value = null;
+	let air_heat_capacity: Value = null;
+	let heat: Value = null;
 	yield* parent_proc();
 	if (!this.on) {
 		return f.dot;
@@ -286,7 +290,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/relaymove", 
 
 // cryo.dm:238
 rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/open_machine", function* open_machine(f: Frame) {
-	let M: Value = null, L: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 0;
 	}
@@ -397,12 +402,11 @@ rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/ui_interact"
 
 // cryo.dm:312
 rt.def("/obj/machinery/atmospherics/components/unary/cryo_cell/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, mob_occupant: Value = null, R: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let mob_occupant: Value = null;
+	let R: Value = null;
 	rt.setAt((data = list()), "isOperating", this.on);
-	let $0: any = data;
-	let $1: any = "hasOccupant";
-	rt.setAt($0, $1, this.occupant ? 1 : 0);
+	rt.setAt(data, "hasOccupant", this.occupant ? 1 : 0);
 	rt.setAt(data, "isOpen", this.state_open);
 	rt.setAt(data, "autoEject", this.autoeject);
 	let occupantData: Value = list();

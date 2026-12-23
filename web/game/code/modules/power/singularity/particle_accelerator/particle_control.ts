@@ -36,7 +36,8 @@ rt.def("/obj/machinery/particle_accelerator/control_box/proc/New", function* New
 
 // particle_control.dm:29
 rt.def("/obj/machinery/particle_accelerator/control_box/proc/Destroy", function* Destroy(f: Frame) {
-	let CP: Value = null, part: Value = null;
+	let CP: Value = null;
+	let part: Value = null;
 	if (this.active) {
 		yield* this.toggle_power();
 	}
@@ -62,7 +63,8 @@ rt.def("/obj/machinery/particle_accelerator/control_box/proc/attack_hand", funct
 
 // particle_control.dm:45
 rt.def("/obj/machinery/particle_accelerator/control_box/proc/update_state", function update_state(f: Frame) {
-	let CP: Value = null, part: Value = null;
+	let CP: Value = null;
+	let part: Value = null;
 	if (this.construction_state < 3) {
 		this.use_power = 0;
 		this.assembled = 0;
@@ -138,7 +140,8 @@ rt.def("/obj/machinery/particle_accelerator/control_box/proc/Topic", function* T
 
 // particle_control.dm:110
 rt.def("/obj/machinery/particle_accelerator/control_box/proc/strength_change", function strength_change(f: Frame) {
-	let CP: Value = null, part: Value = null;
+	let CP: Value = null;
+	let part: Value = null;
 	for (CP of each(this.connected_parts)) {
 		(part = CP).strength = this.strength;
 		part.update_icon();
@@ -148,18 +151,12 @@ rt.def("/obj/machinery/particle_accelerator/control_box/proc/strength_change", f
 
 // particle_control.dm:116
 rt.def("/obj/machinery/particle_accelerator/control_box/proc/add_strength", function add_strength(f: Frame, s: Value) {
-	let $2: any;
 	if (!(this.assembled && this.strength < this.strength_upper_limit)) return f.dot;
 	this.strength++;
 	this.strength_change();
-	let $0: any = this.strength;
+	let strength: any = this.strength;
 	let $1: any = `${key_name_admin(f.usr)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [f.usr])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [f.usr])}`;
-	if (this) {
-		$2 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`PA Control Computer increased to ${$0} by ${$1} in ${`${$2}`}`, 0, 1);
+	message_admins(`PA Control Computer increased to ${strength} by ${$1} in ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	log_game(`PA Control Computer increased to ${this.strength} by ${key_name(f.usr)} in ${`(${this.x},${this.y},${this.z})`}`);
 	this.investigate_log(`increased to <font color='red'>${this.strength}</font> by ${key_name(f.usr)}`, "singulo");
 	return f.dot;
@@ -167,18 +164,12 @@ rt.def("/obj/machinery/particle_accelerator/control_box/proc/add_strength", func
 
 // particle_control.dm:126
 rt.def("/obj/machinery/particle_accelerator/control_box/proc/remove_strength", function remove_strength(f: Frame, s: Value) {
-	let $2: any;
 	if (!(this.assembled && this.strength > 0)) return f.dot;
 	this.strength--;
 	this.strength_change();
-	let $0: any = this.strength;
+	let strength: any = this.strength;
 	let $1: any = `${key_name_admin(f.usr)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [f.usr])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [f.usr])}`;
-	if (this) {
-		$2 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`PA Control Computer decreased to ${$0} by ${$1} in ${`${$2}`}`, 0, 1);
+	message_admins(`PA Control Computer decreased to ${strength} by ${$1} in ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	log_game(`PA Control Computer decreased to ${this.strength} by ${key_name(f.usr)} in ${`(${this.x},${this.y},${this.z})`}`);
 	this.investigate_log(`decreased to <font color='green'>${this.strength}</font> by ${key_name(f.usr)}`, "singulo");
 	return f.dot;
@@ -264,8 +255,10 @@ rt.def("/obj/machinery/particle_accelerator/control_box/proc/check_part", functi
 
 // particle_control.dm:206
 rt.def("/obj/machinery/particle_accelerator/control_box/proc/toggle_power", function toggle_power(f: Frame) {
-	let CP: Value = null, part: Value = null;
-	let $0: any, $1: any, $e: any;
+	let CP: Value = null;
+	let part: Value = null;
+	let $0: any;
+	let $1: any;
 	this.active = (!this.active ? 1 : 0);
 	if (this.active) {
 		$0 = "<font color='green'>ON</font>";

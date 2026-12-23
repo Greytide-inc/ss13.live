@@ -17,7 +17,8 @@ rt.def("/datum/events/proc/New", function New(f: Frame) {
 
 // events.dm:14
 rt.def("/datum/events/proc/Destroy", function* Destroy(f: Frame) {
-	let elist: Value = null, e: Value = null;
+	let elist: Value = null;
+	let e: Value = null;
 	for (elist of each(this.events)) {
 		e = null;
 		for (e of each(rt.index(this.events, elist))) {
@@ -50,7 +51,9 @@ rt.def("/datum/events/proc/addEvent", function addEvent(f: Frame, event_type: Va
 
 // events.dm:39
 rt.def("/datum/events/proc/fireEvent", function fireEvent(f: Frame) {
-	let event: Value = null, E: Value = null, cb: Value = null;
+	let event: Value = null;
+	let E: Value = null;
+	let cb: Value = null;
 	if (!rt.istype((event = listgetindex(this.events, f.args[0])), T("/list"))) return f.dot;
 	for (E of each(event)) {
 		rt.callName(f, (cb = E), "InvokeAsync", [f.argsList.Copy(2)], rt.Args.List);

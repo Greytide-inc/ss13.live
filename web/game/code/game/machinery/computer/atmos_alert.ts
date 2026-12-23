@@ -53,7 +53,8 @@ rt.def("/obj/machinery/computer/atmos_alert/proc/ui_interact", function* ui_inte
 
 // atmos_alert.dm:31
 rt.def("/obj/machinery/computer/atmos_alert/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, zone: Value = null;
+	let data: Value = null;
+	let zone: Value = null;
 	rt.setAt((data = list()), "priority", list());
 	for (zone of each(this.priority_alarms)) {
 		rt.modAt(data, "priority", zone, add);

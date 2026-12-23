@@ -179,15 +179,10 @@ rt.def("/turf/closed/wall/mineral/plasma/proc/<init>", function _init_(f: Frame)
 
 // mineral_walls.dm:103
 rt.def("/turf/closed/wall/mineral/plasma/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let $0: any, $1: any;
+	let $0: any;
 	if (W.is_hot() > 300) {
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (this) {
-			$1 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-		} else {
-			$1 = "nonexistent location";
-		}
-		message_admins(`Plasma wall ignited by ${$0} in ${`${$1}`}`, 0, 1);
+		message_admins(`Plasma wall ignited by ${$0} in ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 		log_game(`Plasma wall ignited by ${key_name(user)} in ${`(${this.x},${this.y},${this.z})`}`);
 		yield* this.ignite(W.is_hot());
 		return f.dot;

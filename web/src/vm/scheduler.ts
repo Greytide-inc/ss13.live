@@ -12,7 +12,7 @@
 // - sleep(-1) doesn't yield (while the tick isn't overrun). spawn(<0) runs the spawned block at once,
 //   and the caller carries on when it finishes or sleeps.
 
-import type { Frame } from "./interpreter.js";
+import type { Frame } from "./frame.js";
 import { type Value } from "./value.js";
 import { stress } from "./stress-log.js";
 import { diffHook, wallNow } from "./clockhook.js";
@@ -131,7 +131,12 @@ export class Scheduler {
 		if (fake !== null && diffHook.vcostPerPct > 0) fake = diffHook.calls / diffHook.vcostPerPct;
 		if (fake !== null) return this.inCommand && fake < COMMAND_TICK_USAGE ? COMMAND_TICK_USAGE : fake;
 		const used = ((now() - this.tickStart) / (this.tickLag * 100)) * 100;
-		if (stress.on) { stress.usageReads++; if (used >= 80) stress.usageHi++; if (used >= 100) stress.usageOver++; if (used > stress.usageMax) stress.usageMax = used; }
+		if (stress.on) {
+			stress.usageReads++;
+			if (used >= 80) stress.usageHi++;
+			if (used >= 100) stress.usageOver++;
+			if (used > stress.usageMax) stress.usageMax = used;
+		}
 		return this.inCommand && used < COMMAND_TICK_USAGE ? COMMAND_TICK_USAGE : used;
 	}
 

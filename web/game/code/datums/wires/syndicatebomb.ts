@@ -107,18 +107,11 @@ rt.def("/datum/wires/syndicatebomb/proc/on_cut", function on_cut(f: Frame, wire:
 
 // syndicatebomb.dm:88
 rt.def("/datum/wires/syndicatebomb/proc/tell_admins", function tell_admins(f: Frame, B: Value) {
-	let $1: any;
 	if (rt.istype(B, T("/obj/machinery/syndicatebomb/training"))) {
 		return f.dot;
 	}
 	let _T: Value = rt.getStep(f, B, 0);
 	log_game(fmt("＆！ was detonated via boom wire at ＀.", [B, `(${_T.x},${_T.y},${_T.z})`]));
-	let $0: any = B.name;
-	if (_T) {
-		$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-	} else {
-		$1 = "nonexistent location";
-	}
-	message_admins(`A ${$0} was detonated via boom wire at ${`${$1}`}.`);
+	message_admins(`A ${B.name} was detonated via boom wire at ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 	return f.dot;
 });

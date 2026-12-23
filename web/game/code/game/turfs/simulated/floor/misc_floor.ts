@@ -104,7 +104,10 @@ rt.def("/turf/open/floor/clockwork/proc/process", function* process(f: Frame) {
 
 // misc_floor.dm:164
 rt.def("/turf/open/floor/clockwork/proc/healservants", function* healservants(f: Frame) {
-	let L: Value = null, I: Value = null, viewing: Value = null, M: Value = null;
+	let L: Value = null;
+	let I: Value = null;
+	let viewing: Value = null;
+	let M: Value = null;
 	for (L of each(this, T("/mob/living"))) {
 		if (L.stat == 2) {
 			continue;

@@ -20,7 +20,6 @@ rt.def("/mob/living/simple_animal/revenant/proc/ClickOn", function* ClickOn(f: F
 // revenant_abilities.dm:12
 rt.def("/mob/living/simple_animal/revenant/proc/Harvest", function* Harvest(f: Frame, target: Value) {
 	let B: Value = null;
-	let $0: any, $1: any;
 	if (!(yield* this.castcheck(0))) {
 		return f.dot;
 	}
@@ -91,26 +90,14 @@ rt.def("/mob/living/simple_animal/revenant/proc/Harvest", function* Harvest(f: F
 					this.drained_mobs.Add(target);
 					yield* target.death(0);
 				} else {
-					$0 = this;
-					if (target) {
-						$1 = `${target} has`;
-					} else {
-						$1 = "They have";
-					}
-					to_chat($0, `<span class='revenwarning'>${$1} been drawn out of your grasp. The link has been broken.</span>`);
+					to_chat(this, `<span class='revenwarning'>${target ? `${target} has` : "They have"} been drawn out of your grasp. The link has been broken.</span>`);
 					if (target) {
 						target.visible_message(`<span class='warning'>${target} slumps onto the ground.</span>`, "<span class='revenwarning'>Violets lights, dancing in your vision, receding--</span>");
 					}
 				}
 				yield* qdel(B);
 			} else {
-				$0 = this;
-				if (target) {
-					$1 = `${target}'s`;
-				} else {
-					$1 = "their";
-				}
-				to_chat($0, `<span class='revenwarning'>You are not close enough to siphon ${$1} soul. The link has been broken.</span>`);
+				to_chat(this, `<span class='revenwarning'>You are not close enough to siphon ${target ? `${target}'s` : "their"} soul. The link has been broken.</span>`);
 			}
 		}
 	}
@@ -133,7 +120,11 @@ rt.type(11278, "/obj/effect/proc_holder/spell/targeted/revenant_transmit", "/obj
 
 // revenant_abilities.dm:104
 rt.def("/obj/effect/proc_holder/spell/targeted/revenant_transmit/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let M: Value = null, msg: Value = null, ded: Value = null, follow_rev: Value = null, follow_whispee: Value = null;
+	let M: Value = null;
+	let msg: Value = null;
+	let ded: Value = null;
+	let follow_rev: Value = null;
+	let follow_whispee: Value = null;
 	user ??= f.usr;
 	for (M of each(targets, T("/mob/living"))) {
 		if (!(msg = (yield* stripped_input(f.usr, `What do you wish to tell ${M}?`, null, "")))) {
@@ -263,7 +254,10 @@ rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/overload/proc/cast", fun
 
 // revenant_abilities.dm:198
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/overload/proc/overload", function* overload(f: Frame, _T: Value, user: Value) {
-	let L: Value = null, s: Value = null, M: Value = null, z: Value = null;
+	let L: Value = null;
+	let s: Value = null;
+	let M: Value = null;
+	let z: Value = null;
 	for (L of each(_T, T("/obj/machinery/light"))) {
 		if (!L.on) {
 			return f.dot;
@@ -317,7 +311,12 @@ rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/defile/proc/cast", funct
 
 // revenant_abilities.dm:238
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/defile/proc/defile", function* defile(f: Frame, _T: Value) {
-	let floor: Value = null, closet: Value = null, corpseholder: Value = null, dna: Value = null, window: Value = null, light: Value = null;
+	let floor: Value = null;
+	let closet: Value = null;
+	let corpseholder: Value = null;
+	let dna: Value = null;
+	let window: Value = null;
+	let light: Value = null;
 	if (rt.bitAnd(_T.flags, 1)) {
 		_T.flags -= 1;
 		yield* new_(T("/obj/effect/temp_visual/revenant"), _T);
@@ -384,7 +383,10 @@ rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/malfunction/proc/cast", 
 
 // revenant_abilities.dm:285
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/malfunction/proc/malfunction", function* malfunction(f: Frame, _T: Value, user: Value) {
-	let bot: Value = null, human: Value = null, thing: Value = null, S: Value = null;
+	let bot: Value = null;
+	let human: Value = null;
+	let thing: Value = null;
+	let S: Value = null;
 	for (bot of each(_T, T("/mob/living/simple_animal/bot"))) {
 		if (!bot.emagged) {
 			yield* new_(T("/obj/effect/temp_visual/revenant"), bot.loc);
@@ -446,7 +448,13 @@ rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/blight/proc/cast", funct
 
 // revenant_abilities.dm:329
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/revenant/blight/proc/blight", function* blight(f: Frame, _T: Value, user: Value) {
-	let mob: Value = null, H: Value = null, blightfound: Value = null, blight: Value = null, vine: Value = null, shroom: Value = null, tray: Value = null;
+	let mob: Value = null;
+	let H: Value = null;
+	let blightfound: Value = null;
+	let blight: Value = null;
+	let vine: Value = null;
+	let shroom: Value = null;
+	let tray: Value = null;
 	for (mob of each(_T, T("/mob/living"))) {
 		if (mob == user) {
 			continue;

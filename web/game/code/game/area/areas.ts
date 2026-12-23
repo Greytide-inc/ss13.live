@@ -13,7 +13,9 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalteleportlocs", function Ini
 
 // areas.dm:71
 rt.def("/proc/process_teleport_locs", function* process_teleport_locs(f: Frame) {
-	let V: Value = null, AR: Value = null, picked: Value = null;
+	let V: Value = null;
+	let AR: Value = null;
+	let picked: Value = null;
 	for (V of each(GLOB.sortedAreas)) {
 		if (rt.istype((AR = V), T("/area/shuttle")) || AR.noteleport) {
 			continue;
@@ -82,7 +84,11 @@ rt.def("/area/proc/Destroy", function* Destroy(f: Frame) {
 
 // areas.dm:137
 rt.def("/area/proc/poweralert", function poweralert(f: Frame, state: Value, source: Value) {
-	let C: Value = null, aiPlayer: Value = null, a: Value = null, D: Value = null, p: Value = null;
+	let C: Value = null;
+	let aiPlayer: Value = null;
+	let a: Value = null;
+	let D: Value = null;
+	let p: Value = null;
 	if (state == this.poweralm) return f.dot;
 	this.poweralm = state;
 	if (!rt.istype(source, T("/obj"))) return f.dot;
@@ -123,7 +129,17 @@ rt.def("/area/proc/poweralert", function poweralert(f: Frame, state: Value, sour
 
 // areas.dm:167
 rt.def("/area/proc/atmosalert", function atmosalert(f: Frame, danger_level: Value, source: Value) {
-	let cameras: Value = null, RA: Value = null, C: Value = null, aiPlayer: Value = null, a: Value = null, D: Value = null, p: Value = null, aiPlayer_0: Value = null, a_0: Value = null, D_0: Value = null, p_0: Value = null;
+	let cameras: Value = null;
+	let RA: Value = null;
+	let C: Value = null;
+	let aiPlayer: Value = null;
+	let a: Value = null;
+	let D: Value = null;
+	let p: Value = null;
+	let aiPlayer_0: Value = null;
+	let a_0: Value = null;
+	let D_0: Value = null;
+	let p_0: Value = null;
 	if (danger_level != this.atmosalm) {
 		if (danger_level == 2) {
 			cameras = list();
@@ -167,8 +183,12 @@ rt.def("/area/proc/atmosalert", function atmosalert(f: Frame, danger_level: Valu
 
 // areas.dm:200
 rt.def("/area/proc/ModifyFiredoors", function ModifyFiredoors(f: Frame, opening: Value) {
-	let FD: Value = null, D: Value = null, cont: Value = null, I: Value = null, A: Value = null;
-	let $0: any, $1: any, $e: any;
+	let FD: Value = null;
+	let D: Value = null;
+	let cont: Value = null;
+	let I: Value = null;
+	let A: Value = null;
+	let $1: any;
 	if (!this.firedoors) return f.dot;
 	this.firedoors_last_closed_on = rt.worldTime(f);
 	for (FD of each(this.firedoors)) {
@@ -184,21 +204,14 @@ rt.def("/area/proc/ModifyFiredoors", function ModifyFiredoors(f: Frame, opening:
 		}
 		if (cont && D.is_operational()) {
 			if (D.operating) {
-				$0 = D;
-				if (opening) {
-					$1 = 1;
-				} else {
-					$1 = 2;
-				}
-				$0.nextstate = $1;
+				D.nextstate = opening ? 1 : 2;
 			} else if (!rt.bitXor(D.density, opening)) {
-				$0 = D;
 				if (opening) {
 					$1 = P("/obj/machinery/door/firedoor/proc/open");
 				} else {
 					$1 = P("/obj/machinery/door/firedoor/proc/close");
 				}
-				ImmediateInvokeAsync($0, $1);
+				ImmediateInvokeAsync(D, $1);
 			}
 		}
 	}
@@ -207,7 +220,13 @@ rt.def("/area/proc/ModifyFiredoors", function ModifyFiredoors(f: Frame, opening:
 
 // areas.dm:216
 rt.def("/area/proc/firealert", function firealert(f: Frame, source: Value) {
-	let RA: Value = null, F: Value = null, C: Value = null, a: Value = null, aiPlayer: Value = null, D: Value = null, p: Value = null;
+	let RA: Value = null;
+	let F: Value = null;
+	let C: Value = null;
+	let a: Value = null;
+	let aiPlayer: Value = null;
+	let D: Value = null;
+	let p: Value = null;
 	if (this.always_unpowered == 1) {
 		return f.dot;
 	}
@@ -246,7 +265,12 @@ rt.def("/area/proc/firealert", function firealert(f: Frame, source: Value) {
 
 // areas.dm:242
 rt.def("/area/proc/firereset", function firereset(f: Frame, source: Value) {
-	let RA: Value = null, F: Value = null, aiPlayer: Value = null, a: Value = null, D: Value = null, p: Value = null;
+	let RA: Value = null;
+	let F: Value = null;
+	let aiPlayer: Value = null;
+	let a: Value = null;
+	let D: Value = null;
+	let p: Value = null;
 	for (RA of each(this.related, T("/area"))) {
 		if (RA.fire) {
 			RA.fire = 0;
@@ -296,7 +320,10 @@ rt.def("/area/proc/close_and_lock_door", function* close_and_lock_door(f: Frame,
 
 // areas.dm:274
 rt.def("/area/proc/burglaralert", function* burglaralert(f: Frame, trigger: Value) {
-	let RA: Value = null, DOOR: Value = null, C: Value = null, SILICON: Value = null;
+	let RA: Value = null;
+	let DOOR: Value = null;
+	let C: Value = null;
+	let SILICON: Value = null;
 	if (this.always_unpowered == 1) {
 		return f.dot;
 	}
@@ -417,7 +444,8 @@ rt.def("/area/proc/powered", function powered(f: Frame, chan: Value) {
 
 // areas.dm:374
 rt.def("/area/proc/power_change", function* power_change(f: Frame) {
-	let RA: Value = null, M: Value = null;
+	let RA: Value = null;
+	let M: Value = null;
 	for (RA of each(this.related, T("/area"))) {
 		M = null;
 		for (M of each(RA, T("/obj/machinery"))) {

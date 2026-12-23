@@ -22,7 +22,8 @@ rt.def("/datum/species/fly/proc/handle_chemicals", function* handle_chemicals(f:
 
 // flypeople.dm:16
 rt.def("/datum/species/fly/proc/handle_chemicals", function* handle_chemicals(f: Frame, chem: Value, H: Value) {
-	let nutri_check: Value = null, pos: Value = null;
+	let nutri_check: Value = null;
+	let pos: Value = null;
 	if (rt.istype(chem, T("/datum/reagent/consumable"))) {
 		if ((nutri_check = chem).nutriment_factor > 0) {
 			pos = rt.getStep(f, H, 0);

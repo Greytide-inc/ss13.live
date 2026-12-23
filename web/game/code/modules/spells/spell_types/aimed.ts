@@ -9,7 +9,6 @@ rt.type(11377, "/obj/effect/proc_holder/spell/aimed", "/obj/effect/proc_holder/s
 	deactive_msg: "You discharge your projectile...",
 	active_msg: "You charge your projectile!",
 	base_icon_state: "projectile",
-	active_icon_state: "projectile",
 	projectile_var_overrides: null,
 	projectile_amount: 1,
 	current_amount: 0,
@@ -25,7 +24,9 @@ rt.def("/obj/effect/proc_holder/spell/aimed/proc/<init>", function _init_(f: Fra
 
 // aimed.dm:14
 rt.def("/obj/effect/proc_holder/spell/aimed/proc/Click", function* Click(f: Frame) {
-	let user: Value = null, msg: Value = null, refund_percent: Value = null;
+	let user: Value = null;
+	let msg: Value = null;
+	let refund_percent: Value = null;
 	if (!rt.istype((user = f.usr), T("/mob/living"))) {
 		return f.dot;
 	}
@@ -94,7 +95,8 @@ rt.def("/obj/effect/proc_holder/spell/aimed/proc/cast", function* cast(f: Frame,
 
 // aimed.dm:66
 rt.def("/obj/effect/proc_holder/spell/aimed/proc/fire_projectile", function* fire_projectile(f: Frame, user: Value, target: Value) {
-	let _P: Value = null, V: Value = null;
+	let _P: Value = null;
+	let V: Value = null;
 	this.current_amount--;
 	(_P = (yield* new_(this.projectile_type, user.loc))).current = rt.getStep(f, user, 0);
 	_P.firer = user;
@@ -115,7 +117,6 @@ rt.type(11378, "/obj/effect/proc_holder/spell/aimed/lightningbolt", "/obj/effect
 	invocation: "UN'LTD P'WAH",
 	invocation_type: "shout",
 	cooldown_min: 30,
-	active_icon_state: "lightning",
 	base_icon_state: "lightning",
 	sound: rt.rsc("sound/magic/lightningbolt.ogg"),
 	projectile_var_overrides: null,

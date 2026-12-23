@@ -28,8 +28,10 @@ rt.def("/obj/machinery/abductor/console/proc/<init>", function _init_(f: Frame) 
 
 // console.dm:24
 rt.def("/obj/machinery/abductor/console/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let points: Value = null, credits: Value = null, mode: Value = null, popup: Value = null;
-	let $0: any, $1: any;
+	let points: Value = null;
+	let credits: Value = null;
+	let mode: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -80,13 +82,7 @@ rt.def("/obj/machinery/abductor/console/proc/attack_hand", function* attack_hand
 		}
 		dat += "<br>";
 		dat += fmt("<a href='?src=＃;select_disguise=1'>Select Agent Vest Disguise</a><br>", [this]);
-		$0 = this;
-		if (rt.bitAnd(this.vest.flags, NODROP)) {
-			$1 = "Unlock";
-		} else {
-			$1 = "Lock";
-		}
-		dat += fmt("<a href='?src=＃;toggle_vest=1'>＀ Vest</a><br>", [$0, $1]);
+		dat += fmt("<a href='?src=＃;toggle_vest=1'>＀ Vest</a><br>", [this, rt.bitAnd(this.vest.flags, NODROP) ? "Unlock" : "Lock"]);
 	} else {
 		dat += "<span class='bad'>NO AGENT VEST DETECTED</span>";
 	}
@@ -182,7 +178,9 @@ rt.def("/obj/machinery/abductor/console/proc/Initialize", function* Initialize(f
 
 // console.dm:142
 rt.def("/obj/machinery/abductor/console/proc/LateInitialize", function LateInitialize(f: Frame) {
-	let p: Value = null, e: Value = null, c: Value = null;
+	let p: Value = null;
+	let e: Value = null;
+	let c: Value = null;
 	if (!this.team) {
 		return f.dot;
 	}

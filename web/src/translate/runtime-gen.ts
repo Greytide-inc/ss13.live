@@ -2,7 +2,22 @@
 // can't sleep, as a done iterator), callFromGen, callGen and InlineCall (a generator proc run inline), the g helpers
 // and gDel. Split out of runtime.ts, which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, genFramePool, MOVE_HOOKS, GenRequest, DMList, DMObject, live, asDMError, DMRuntimeError, NotImplementedError, type Value, DMProc, ProcAttr } from "../vm/index.js";
+import {
+	EndProc,
+	Frame,
+	genFramePool,
+	MOVE_HOOKS,
+	GenRequest,
+	DMList,
+	DMObject,
+	live,
+	asDMError,
+	DMRuntimeError,
+	NotImplementedError,
+	type Value,
+	DMProc,
+	ProcAttr,
+} from "../vm/index.js";
 import { vm, plain, gens, nParams, natives, enterHook, type GenLike, type GenFn, type Gen } from "./runtime-state.js";
 import { checkSrc } from "./runtime-ops.js";
 import { Args, resolveArgs, padArgs, callPlain, type ArgKind } from "./runtime-calls.js";
@@ -16,8 +31,12 @@ import { invoke, EntryCall } from "./runtime.js";
  */
 const IMM_RESULT: IteratorReturnResult<Value> = { done: true, value: null };
 export const IMM: GenLike = {
-	next() { return IMM_RESULT; },
-	[Symbol.iterator]() { return this; },
+	next() {
+		return IMM_RESULT;
+	},
+	[Symbol.iterator]() {
+		return this;
+	},
 };
 export function imm(v: Value): GenLike {
 	IMM_RESULT.value = v;
@@ -29,7 +48,12 @@ export function imm(v: Value): GenLike {
  */
 function* req(value: Value): Gen {
 	const r = new GenRequest(value);
-	for (;;) try { return yield r; } catch (e) { probe(e); } // see locateSuspended
+	for (;;)
+		try {
+			return yield r;
+		} catch (e) {
+			probe(e);
+		} // see locateSuspended
 }
 
 /**
@@ -173,13 +197,19 @@ class InlineCall implements Iterator<GenRequest, Value, Value> {
 	}
 	/** The callee returned r (or ended): pop its frame, then the caller goes on. */
 	private finish(r: Value): IteratorResult<GenRequest, Value> {
-		const f = this.f, f2 = this.f2;
+		const f = this.f,
+			f2 = this.f2;
 		this.f = this.f2 = null!;
 		this.inner = null!;
 		const frames = vm.running[vm.running.length - 1].frames;
 		let clean = false;
-		if (frames[frames.length - 1] === f2) { frames.pop(); clean = true; }
-		else { const k = frames.lastIndexOf(f2); if (k >= 0) frames.length = k; }
+		if (frames[frames.length - 1] === f2) {
+			frames.pop();
+			clean = true;
+		} else {
+			const k = frames.lastIndexOf(f2);
+			if (k >= 0) frames.length = k;
+		}
 		vm.frameReturned(f2, r); // VM.finishFrame's release check
 		// popped from the top as usual: no thread or error refers to it any more (errors leave by the throws above).
 		if (clean && genFramePool.length < 64) genFramePool.push(f2);
@@ -194,7 +224,9 @@ class InlineCall implements Iterator<GenRequest, Value, Value> {
 	 * Its generator is then stepped by the VM, ending with its `.` on an EndProc for its frame (EntryCall, as entryGen's).
 	 */
 	private detach(q: GenRequest): IteratorResult<GenRequest, Value> {
-		const f = this.f, f2 = this.f2, it = this.inner;
+		const f = this.f,
+			f2 = this.f2,
+			it = this.inner;
 		this.f = this.f2 = null!;
 		this.inner = null!;
 		const th = vm.running[vm.running.length - 1];

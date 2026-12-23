@@ -6,7 +6,31 @@ const { P } = rt;
 
 // IsBanned.dm:10
 rt.def("/world/proc/IsBanned", function IsBanned(f: Frame, key: Value, address: Value, computer_id: Value) {
-	let ckey: Value = null, ckeytext: Value = null, msg: Value = null, ipquery: Value = null, cidquery: Value = null, query_ban_check: Value = null, pckey: Value = null, ackey: Value = null, reason: Value = null, expiration: Value = null, duration: Value = null, bantime: Value = null, bantype: Value = null, banid: Value = null, expires: Value = null, desc: Value = null, ban: Value = null, bannedckey: Value = null, newmatch: Value = null, C: Value = null, cachedban: Value = null, newmatches: Value = null, newmatches_connected: Value = null, newmatches_admin: Value = null, desc_7: Value = null;
+	let ckey: Value = null;
+	let ckeytext: Value = null;
+	let msg: Value = null;
+	let ipquery: Value = null;
+	let cidquery: Value = null;
+	let query_ban_check: Value = null;
+	let pckey: Value = null;
+	let ackey: Value = null;
+	let reason: Value = null;
+	let expiration: Value = null;
+	let duration: Value = null;
+	let bantime: Value = null;
+	let bantype: Value = null;
+	let banid: Value = null;
+	let expires: Value = null;
+	let desc: Value = null;
+	let ban: Value = null;
+	let bannedckey: Value = null;
+	let newmatch: Value = null;
+	let C: Value = null;
+	let cachedban: Value = null;
+	let newmatches: Value = null;
+	let newmatches_connected: Value = null;
+	let newmatches_admin: Value = null;
+	let desc_7: Value = null;
 	if (!key || !address || !computer_id) {
 		log_access(`Failed Login (invalid data): ${key} ${address}-${computer_id}`);
 		return rt.alist(f, ["reason", "invalid login data", "desc", `Error: Could not check ban status, Please try again. Error message: Your computer provided invalid or blank information to the server on connection (byond username, IP, and Computer ID.) Provided information for reference: Username:'${key}' IP:'${address}' Computer ID:'${computer_id}'. (If you continue to get this error, please restart byond or contact byond support.)`]);

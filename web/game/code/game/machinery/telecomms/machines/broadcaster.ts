@@ -20,7 +20,6 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalmessage_delay", function In
 
 rt.type(10721, "/obj/machinery/telecomms/broadcaster", "/obj/machinery/telecomms", {
 	anchored: 1,
-	machinetype: 5,
 	name: "subspace broadcaster",
 	icon_state: "broadcaster",
 	desc: "A dish-shaped machine used to broadcast processed subspace signals.",
@@ -31,7 +30,8 @@ rt.type(10721, "/obj/machinery/telecomms/broadcaster", "/obj/machinery/telecomms
 
 // broadcaster.dm:25
 rt.def("/obj/machinery/telecomms/broadcaster/proc/receive_information", function* receive_information(f: Frame, signal: Value, machine_from: Value) {
-	let original: Value = null, signal_message: Value = null;
+	let original: Value = null;
+	let signal_message: Value = null;
 	if (rt.index(signal.data, "reject")) {
 		return f.dot;
 	}

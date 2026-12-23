@@ -47,7 +47,8 @@ rt.def("/datum/game_mode/traitor/changeling/proc/can_start", function can_start(
 
 // traitor_chan.dm:27
 rt.def("/datum/game_mode/traitor/changeling/proc/pre_setup", function pre_setup(f: Frame) {
-	let j: Value = null, changeling: Value = null;
+	let j: Value = null;
+	let changeling: Value = null;
 	if (GLOB.config.protect_roles_from_antagonist) {
 		this.restricted_jobs += this.protected_jobs;
 	}

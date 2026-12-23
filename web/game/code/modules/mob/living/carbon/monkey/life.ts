@@ -166,7 +166,9 @@ rt.def("/mob/living/carbon/monkey/proc/has_smoke_protection", function has_smoke
 
 // life.dm:149
 rt.def("/mob/living/carbon/monkey/proc/handle_fire", function* handle_fire(f: Frame) {
-	let head_clothes: Value = null, X: Value = null, I: Value = null;
+	let head_clothes: Value = null;
+	let X: Value = null;
+	let I: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!this.on_fire) return f.dot;
 	let burning_items: Value = list();

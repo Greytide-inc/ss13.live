@@ -20,7 +20,12 @@ rt.def("/datum/controller/global_vars/proc/InitGlobaldepartment_radio_keys", fun
 
 // say.dm:79
 rt.def("/mob/living/proc/say", function* say(f: Frame, message: Value, bubble_type: Value, spans: Value, sanitize: Value, language: Value) {
-	let message_language: Value = null, health_diff: Value = null, message_len: Value = null, L: Value = null, radio_return: Value = null, pressure: Value = null;
+	let message_language: Value = null;
+	let health_diff: Value = null;
+	let message_len: Value = null;
+	let L: Value = null;
+	let radio_return: Value = null;
+	let pressure: Value = null;
 	spans ??= list();
 	sanitize ??= 1;
 	if (sanitize) {
@@ -134,7 +139,8 @@ rt.def("/mob/living/proc/say", function* say(f: Frame, message: Value, bubble_ty
 
 // say.dm:201
 rt.def("/mob/living/proc/Hear", function* Hear(f: Frame, message: Value, speaker: Value, message_language: Value, raw_message: Value, radio_freq: Value, spans: Value, message_mode: Value) {
-	let deaf_message: Value = null, deaf_type: Value = null;
+	let deaf_message: Value = null;
+	let deaf_type: Value = null;
 	if (!this.client) {
 		return f.dot;
 	}
@@ -156,7 +162,12 @@ rt.def("/mob/living/proc/Hear", function* Hear(f: Frame, message: Value, speaker
 
 // say.dm:223
 rt.def("/mob/living/proc/send_speech", function* send_speech(f: Frame, message: Value, message_range: Value, source: Value, bubble_type: Value, spans: Value, message_language: Value, message_mode: Value) {
-	let _M: Value = null, M: Value = null, eavesdropping: Value = null, eavesrendered: Value = null, _AM: Value = null, AM: Value = null;
+	let _M: Value = null;
+	let M: Value = null;
+	let eavesdropping: Value = null;
+	let eavesrendered: Value = null;
+	let _AM: Value = null;
+	let AM: Value = null;
 	message_range ??= 6;
 	source ??= this;
 	bubble_type ??= this.bubble_icon;
@@ -257,7 +268,9 @@ rt.def("/mob/living/proc/get_message_mode", function get_message_mode(f: Frame, 
 
 // say.dm:302
 rt.def("/mob/living/proc/get_message_language", function get_message_language(f: Frame, message: Value) {
-	let key: Value = null, ld: Value = null, LD: Value = null;
+	let key: Value = null;
+	let ld: Value = null;
+	let LD: Value = null;
 	if (copytext(message, 1, 2) == ",") {
 		key = copytext(message, 2, 3);
 		for (ld of each(GLOB.all_languages)) {
@@ -271,8 +284,12 @@ rt.def("/mob/living/proc/get_message_language", function get_message_language(f:
 
 // say.dm:311
 rt.def("/mob/living/proc/handle_inherent_channels", function* handle_inherent_channels(f: Frame, message: Value, message_mode: Value) {
-	let msg: Value = null, _M: Value = null, M: Value = null, link: Value = null, C: Value = null, V: Value = null;
-	let $e: any;
+	let msg: Value = null;
+	let _M: Value = null;
+	let M: Value = null;
+	let link: Value = null;
+	let C: Value = null;
+	let V: Value = null;
 	if (message_mode == "changeling") {
 		const lingcheck = this.lingcheck();
 		if (lingcheck === 3) {
@@ -282,12 +299,12 @@ rt.def("/mob/living/proc/handle_inherent_channels", function* handle_inherent_ch
 					link = fmt("<a href=?src=＃;follow=＃>(F)</a>", [M, this]);
 					to_chat(M, `${link} ${msg}`);
 				} else {
-					const lingcheck_2 = M.lingcheck();
-					if (lingcheck_2 === 3) {
+					const lingcheck_result = M.lingcheck();
+					if (lingcheck_result === 3) {
 						to_chat(M, msg);
-					} else if (lingcheck_2 === 2) {
+					} else if (lingcheck_result === 2) {
 						to_chat(M, msg);
-					} else if (lingcheck_2 === 1) {
+					} else if (lingcheck_result === 1) {
 						if (prob(40)) {
 							to_chat(M, "<i><font color=#800080>We can faintly sense an outsider trying to communicate through the hivemind...</font></i>");
 						}
@@ -303,12 +320,12 @@ rt.def("/mob/living/proc/handle_inherent_channels", function* handle_inherent_ch
 					link = fmt("<a href=?src=＃;follow=＃>(F)</a>", [M, this]);
 					to_chat(M, `${link} ${msg}`);
 				} else {
-					const lingcheck_2 = M.lingcheck();
-					if (lingcheck_2 === 3) {
+					const lingcheck_result = M.lingcheck();
+					if (lingcheck_result === 3) {
 						to_chat(M, msg);
-					} else if (lingcheck_2 === 2) {
+					} else if (lingcheck_result === 2) {
 						to_chat(M, msg);
-					} else if (lingcheck_2 === 1) {
+					} else if (lingcheck_result === 1) {
 						if (prob(40)) {
 							to_chat(M, "<i><font color=#800080>We can faintly sense another of our kind trying to communicate through the hivemind...</font></i>");
 						}
@@ -358,8 +375,9 @@ rt.def("/mob/living/proc/treat_message", function treat_message(f: Frame, messag
 
 // say.dm:381
 rt.def("/mob/living/proc/radio", function* radio(f: Frame, message: Value, message_mode: Value, spans: Value, language: Value) {
-	let r_hand: Value = null, l_hand: Value = null, I: Value = null;
-	let $e: any;
+	let r_hand: Value = null;
+	let l_hand: Value = null;
+	let I: Value = null;
 	if (message_mode === "right hand") {
 		for (r_hand of each((yield* this.get_held_items_for_side("r", { all: 1 })), T("/obj/item"))) {
 			if (r_hand) {

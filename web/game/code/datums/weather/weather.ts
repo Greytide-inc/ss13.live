@@ -58,7 +58,9 @@ rt.def("/datum/weather/proc/Destroy", function* Destroy(f: Frame) {
 
 // weather.dm:52
 rt.def("/datum/weather/proc/telegraph", function* telegraph(f: Frame) {
-	let V: Value = null, A: Value = null, M: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	if (this.stage == STARTUP_STAGE) {
 		return f.dot;
 	}
@@ -96,7 +98,8 @@ rt.def("/datum/weather/proc/telegraph", function* telegraph(f: Frame) {
 
 // weather.dm:76
 rt.def("/datum/weather/proc/start", function* start(f: Frame) {
-	let V: Value = null, M: Value = null;
+	let V: Value = null;
+	let M: Value = null;
 	if (this.stage >= MAIN_STAGE) {
 		return f.dot;
 	}
@@ -122,7 +125,8 @@ rt.def("/datum/weather/proc/start", function* start(f: Frame) {
 
 // weather.dm:91
 rt.def("/datum/weather/proc/wind_down", function* wind_down(f: Frame) {
-	let V: Value = null, M: Value = null;
+	let V: Value = null;
+	let M: Value = null;
 	if (this.stage >= WIND_DOWN_STAGE) {
 		return f.dot;
 	}
@@ -171,8 +175,8 @@ rt.def("/datum/weather/proc/can_impact", function can_impact(f: Frame, L: Value)
 
 // weather.dm:125
 rt.def("/datum/weather/proc/update_areas", function update_areas(f: Frame) {
-	let V: Value = null, N: Value = null;
-	let $e: any;
+	let V: Value = null;
+	let N: Value = null;
 	for (V of each(this.impacted_areas)) {
 		(N = V).layer = this.overlay_layer;
 		N.icon = rt.rsc("icons/effects/weather_effects.dmi");

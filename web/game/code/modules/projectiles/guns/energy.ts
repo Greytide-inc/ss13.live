@@ -64,7 +64,8 @@ rt.def("/obj/item/weapon/gun/energy/proc/Initialize", function* Initialize(f: Fr
 
 // energy.dm:46
 rt.def("/obj/item/weapon/gun/energy/proc/update_ammo_types", function* update_ammo_types(f: Frame) {
-	let shot: Value = null, shottype: Value = null;
+	let shot: Value = null;
+	let shottype: Value = null;
 	let i: Value = 1;
 	while (i <= rt.len(f, this.ammo_type)) {
 		shottype = rt.index(this.ammo_type, i);
@@ -121,7 +122,8 @@ rt.def("/obj/item/weapon/gun/energy/proc/can_shoot", function can_shoot(f: Frame
 
 // energy.dm:82
 rt.def("/obj/item/weapon/gun/energy/proc/recharge_newshot", function* recharge_newshot(f: Frame, no_cyborg_drain: Value) {
-	let R: Value = null, shot: Value = null;
+	let R: Value = null;
+	let shot: Value = null;
 	if (!this.ammo_type || !this.cell) {
 		return f.dot;
 	}
@@ -176,7 +178,9 @@ rt.def("/obj/item/weapon/gun/energy/proc/select_fire", function* select_fire(f: 
 
 // energy.dm:120
 rt.def("/obj/item/weapon/gun/energy/proc/update_icon", function update_icon(f: Frame) {
-	let itemState: Value = null, charge_overlay: Value = null, i: Value = null;
+	let itemState: Value = null;
+	let charge_overlay: Value = null;
+	let i: Value = null;
 	parent_proc();
 	if (!this.automatic_charge_overlays) {
 		return f.dot;
@@ -262,7 +266,8 @@ rt.def("/obj/item/weapon/gun/energy/proc/vv_edit_var", function* vv_edit_var(f: 
 
 // energy.dm:183
 rt.def("/obj/item/weapon/gun/energy/proc/ignition_effect", function* ignition_effect(f: Frame, A: Value, user: Value) {
-	let E: Value = null, BB: Value = null;
+	let E: Value = null;
+	let BB: Value = null;
 	if (!this.can_shoot() || !rt.index(this.ammo_type, this.select)) {
 		this.shoot_with_empty_chamber();
 		f.dot = "";

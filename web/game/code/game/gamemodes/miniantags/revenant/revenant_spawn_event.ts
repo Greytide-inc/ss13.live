@@ -24,8 +24,11 @@ rt.def("/datum/round_event/ghost_role/revenant/proc/New", function New(f: Frame)
 
 // revenant_spawn_event.dm:21
 rt.def("/datum/round_event/ghost_role/revenant/proc/spawn_role", function* spawn_role(f: Frame) {
-	let deadMobs: Value = null, M: Value = null, candidates: Value = null, L: Value = null, revvie: Value = null;
-	let $e: any;
+	let deadMobs: Value = null;
+	let M: Value = null;
+	let candidates: Value = null;
+	let L: Value = null;
+	let revvie: Value = null;
 	if (!this.ignore_mobcheck) {
 		deadMobs = 0;
 		for (M of each(GLOB.dead_mob_list, T("/mob"))) {

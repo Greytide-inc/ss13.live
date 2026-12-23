@@ -1,0 +1,4 @@
+<!-- Shown in chat when you join the controls tutorial. -->
+
+<h1>Welcome to SS13.LIVE: How to play</h1>
+<p>A small quiet room to learn the controls in. The goal card window lists them.</p>

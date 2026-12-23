@@ -31,7 +31,14 @@ rt.def("/obj/item/stack/tile/proc/Initialize", function* Initialize(f: Frame, ma
 
 // tile_types.dm:24
 rt.def("/obj/item/stack/tile/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let WT: Value = null, new_item: Value = null, R: Value = null, replace: Value = null, sheet_type: Value = null, new_item_2: Value = null, R_3: Value = null, replace_4: Value = null;
+	let WT: Value = null;
+	let new_item: Value = null;
+	let R: Value = null;
+	let replace: Value = null;
+	let sheet_type: Value = null;
+	let new_item_2: Value = null;
+	let R_3: Value = null;
+	let replace_4: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/weldingtool"))) {
 		WT = W;
 		if ((yield* g.srcCall(f, "get_amount")) < 4) {

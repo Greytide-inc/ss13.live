@@ -19,7 +19,9 @@ rt.type(11372, "/obj/effect/proc_holder/spell/aoe_turf/knock", "/obj/effect/proc
 
 // knock.dm:16
 rt.def("/obj/effect/proc_holder/spell/aoe_turf/knock/proc/cast", function cast(f: Frame, targets: Value, user: Value) {
-	let _T: Value = null, door: Value = null, C: Value = null;
+	let _T: Value = null;
+	let door: Value = null;
+	let C: Value = null;
 	user ??= f.usr;
 	rt.op(f, "Output", [], [user, sound(rt.rsc("sound/magic/knock.ogg"))], false);
 	for (_T of each(targets, T("/turf"))) {

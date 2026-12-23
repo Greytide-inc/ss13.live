@@ -114,7 +114,7 @@ rt.def("/mob/living/silicon/robot/proc/emp_act", function* emp_act(f: Frame, sev
 
 // robot_defense.dm:90
 rt.def("/mob/living/silicon/robot/proc/emag_act", function* emag_act(f: Frame, user: Value) {
-	let $0: any, $1: any;
+	let $1: any;
 	if (user == this) {
 		return f.dot;
 	}
@@ -163,13 +163,13 @@ rt.def("/mob/living/silicon/robot/proc/emag_act", function* emag_act(f: Frame, u
 	}
 	if (this.shell) {
 		to_chat(user, `<span class='danger'>${this} is remotely controlled! Your emag attempt has triggered a system reset instead!</span>`);
-		$0 = key_name(user);
+		const key_text = key_name(user);
 		if (key_name(this)) {
 			$1 = key_name(this);
 		} else {
 			$1 = this.connected_ai;
 		}
-		log_game(`${$0} attempted to emag an AI shell belonging to ${$1}. The shell has been reset as a result.`);
+		log_game(`${key_text} attempted to emag an AI shell belonging to ${$1}. The shell has been reset as a result.`);
 		yield* this.ResetModule();
 		return f.dot;
 	}

@@ -122,7 +122,6 @@ rt.def("/world/proc/load_motd", function load_motd(f: Frame) {
 // world.dm:259
 rt.def("/world/proc/update_status", function update_status(f: Frame) {
 	let M: Value = null;
-	let $e: any;
 	let s: Value = "";
 	if (GLOB.config && GLOB.config.server_name) {
 		s += `<b>${GLOB.config.server_name}</b> &#8212; `;

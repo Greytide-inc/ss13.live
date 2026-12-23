@@ -186,8 +186,7 @@ rt.def("/obj/item/roller/robo/proc/New", function* New(f: Frame) {
 // bed.dm:143
 rt.def("/obj/item/roller/robo/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, `The dock is ${this.loaded ? "loaded" : "empty"}`);
+	to_chat(user, `The dock is ${this.loaded ? "loaded" : "empty"}`);
 	return f.dot;
 }, false);
 

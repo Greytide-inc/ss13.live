@@ -1,5 +1,5 @@
 // overview-bench - Times ways to capture a whole-station overview for the landing page (a live map / time-lapse), on the lobby snapshot.
-// Usage (from web/, after npm run build): node --max-old-space-size=6000 tools/overview-bench.mjs [SNAP=build/snapshot-cache/world.snap.gz]
+// Usage (from web/, after npm run build): node --max-old-space-size=6000 tools/archive/overview-bench.mjs [SNAP=build/snapshot-cache/world.snap.gz]
 //        [--minutes N=20] [--every S=30] [--out DIR=build/overview] [--blasts]
 // Starts a round as in view-bench.mjs, then every S game seconds captures the station z level four ways and times each:
 //   tiles1: one colour a tile (turf + objects blended by their average colour), mobs as dots, darkened by the tile's light
@@ -13,7 +13,7 @@ import { gunzipSync, deflateSync, gzipSync } from "node:zlib";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
 const argv = process.argv.slice(2);
-const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const web = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
 const snapFile = resolve(argv.find((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--"))) ?? web + "/build/snapshot-cache/world.snap.gz");
 const MINUTES = Number(opt("--minutes", "20")), EVERY = Number(opt("--every", "30")), outDir = resolve(opt("--out", web + "/build/overview"));

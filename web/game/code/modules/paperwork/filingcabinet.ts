@@ -134,7 +134,10 @@ rt.type(12972, "/obj/structure/filingcabinet/security", "/obj/structure/filingca
 
 // filingcabinet.dm:123
 rt.def("/obj/structure/filingcabinet/security/proc/populate", function* populate(f: Frame) {
-	let G: Value = null, S: Value = null, _P: Value = null, counter: Value = null;
+	let G: Value = null;
+	let S: Value = null;
+	let _P: Value = null;
+	let counter: Value = null;
 	if (!this.virgin) return f.dot;
 	for (G of each(GLOB.data_core.general, T("/datum/data/record"))) {
 		if (!(S = find_record("name", rt.index(G.fields, "name"), GLOB.data_core.security))) {
@@ -175,7 +178,10 @@ rt.type(12973, "/obj/structure/filingcabinet/medical", "/obj/structure/filingcab
 
 // filingcabinet.dm:155
 rt.def("/obj/structure/filingcabinet/medical/proc/populate", function* populate(f: Frame) {
-	let G: Value = null, M: Value = null, _P: Value = null, counter: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let _P: Value = null;
+	let counter: Value = null;
 	if (!this.virgin) return f.dot;
 	for (G of each(GLOB.data_core.general, T("/datum/data/record"))) {
 		if (!(M = find_record("name", rt.index(G.fields, "name"), GLOB.data_core.medical))) {
@@ -237,7 +243,8 @@ rt.def("/obj/structure/filingcabinet/employment/proc/Destroy", function* Destroy
 
 // filingcabinet.dm:199
 rt.def("/obj/structure/filingcabinet/employment/proc/fillCurrent", function* fillCurrent(f: Frame) {
-	let record: Value = null, G: Value = null;
+	let record: Value = null;
+	let G: Value = null;
 	for (record of each(GLOB.data_core.locked)) {
 		if (!(G = record)) {
 			continue;

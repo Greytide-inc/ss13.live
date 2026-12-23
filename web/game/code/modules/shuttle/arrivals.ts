@@ -38,7 +38,8 @@ rt.def("/obj/docking_port/mobile/arrivals/proc/Initialize", function* Initialize
 
 // arrivals.dm:36
 rt.def("/obj/docking_port/mobile/arrivals/proc/LateInitialize", function LateInitialize(f: Frame) {
-	let A: Value = null, C: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	this.areas = list();
 	let new_latejoin: Value = list();
 	for (A of each(GLOB.sortedAreas, T("/area/shuttle/arrival"))) {
@@ -131,7 +132,9 @@ rt.def("/obj/docking_port/mobile/arrivals/proc/check", function* check(f: Frame)
 
 // arrivals.dm:112
 rt.def("/obj/docking_port/mobile/arrivals/proc/CheckTurfsPressure", function CheckTurfsPressure(f: Frame) {
-	let I: Value = null, _T: Value = null, pressure: Value = null;
+	let I: Value = null;
+	let _T: Value = null;
+	let pressure: Value = null;
 	for (I of each(GLOB.SSjob.latejoin_trackers)) {
 		_T = rt.getStep(f, I, 0);
 		if ((pressure = _T.air.return_pressure()) < HAZARD_LOW_PRESSURE || pressure > HAZARD_HIGH_PRESSURE) {
@@ -143,7 +146,8 @@ rt.def("/obj/docking_port/mobile/arrivals/proc/CheckTurfsPressure", function Che
 
 // arrivals.dm:120
 rt.def("/obj/docking_port/mobile/arrivals/proc/PersonCheck", function PersonCheck(f: Frame) {
-	let M: Value = null, L: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	for (M of each(rt.bitAnd(GLOB.living_mob_list, GLOB.player_list))) {
 		L = M;
 		if (rt.isIn(f, get_area(M), this.areas) && L.stat != 2) {
@@ -166,17 +170,18 @@ rt.def("/obj/docking_port/mobile/arrivals/proc/NukeDiskCheck", function NukeDisk
 
 // arrivals.dm:134
 rt.def("/obj/docking_port/mobile/arrivals/proc/SendToStation", function* SendToStation(f: Frame) {
-	let $0: any, $1: any;
+	let console_value: Value = null;
+	let $1: any;
 	let dockTime: Value = GLOB.config.arrivals_shuttle_dock_window;
 	if (!(this.mode == "call" && this.timeLeft(1) > dockTime)) return f.dot;
 	if (this.console) {
-		$0 = this.console;
+		console_value = this.console;
 		if (this.damaged) {
 			$1 = "Initiating emergency docking for repairs!";
 		} else {
 			$1 = `Now approaching: ${station_name()}.`;
 		}
-		yield* $0.say($1);
+		yield* console_value.say($1);
 	}
 	this.hyperspace_sound(HYPERSPACE_LAUNCH, this.areas);
 	this.setTimer(dockTime);
@@ -185,7 +190,9 @@ rt.def("/obj/docking_port/mobile/arrivals/proc/SendToStation", function* SendToS
 
 // arrivals.dm:141
 rt.def("/obj/docking_port/mobile/arrivals/proc/dock", function* dock(f: Frame) {
-	let cancel_reason: Value = null, L: Value = null, C: Value = null;
+	let cancel_reason: Value = null;
+	let L: Value = null;
+	let C: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -240,19 +247,12 @@ rt.def("/obj/docking_port/mobile/arrivals/proc/canDock", function canDock(f: Fra
 
 // arrivals.dm:179
 rt.def("/obj/docking_port/mobile/arrivals/proc/Launch", function* Launch(f: Frame, pickingup: Value) {
-	let $0: any, $1: any;
 	if (pickingup) {
 		this.force_depart = 1;
 	}
 	if (this.mode != "idle") return f.dot;
 	if (this.console) {
-		$0 = this.console;
-		if (pickingup) {
-			$1 = "Departing immediately for new employee pickup.";
-		} else {
-			$1 = "Shuttle departing.";
-		}
-		yield* $0.say($1);
+		yield* this.console.say(pickingup ? "Departing immediately for new employee pickup." : "Shuttle departing.");
 	}
 	yield* this.request(GLOB.SSshuttle.getDock("arrivals_stationary"));
 	return f.dot;

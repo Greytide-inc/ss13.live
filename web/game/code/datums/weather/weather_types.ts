@@ -63,7 +63,8 @@ rt.type(1053, "/datum/weather/advanced_darkness", "/datum/weather", {
 
 // weather_types.dm:54
 rt.def("/datum/weather/advanced_darkness/proc/update_areas", function update_areas(f: Frame) {
-	let V: Value = null, A: Value = null;
+	let V: Value = null;
+	let A: Value = null;
 	for (V of each(this.impacted_areas)) {
 		A = V;
 		if (this.stage == MAIN_STAGE) {
@@ -104,7 +105,8 @@ rt.type(1054, "/datum/weather/ash_storm", "/datum/weather", {
 
 // weather_types.dm:95
 rt.def("/datum/weather/ash_storm/proc/impact", function* impact(f: Frame, L: Value) {
-	let H: Value = null, thermal_protection: Value = null;
+	let H: Value = null;
+	let thermal_protection: Value = null;
 	if (rt.istype(L.loc, T("/obj/mecha"))) {
 		return f.dot;
 	}

@@ -50,7 +50,9 @@ rt.def("/client/proc/cmd_admin_pm_panel", function* cmd_admin_pm_panel(f: Frame)
 
 // adminpm.dm:39
 rt.def("/client/proc/cmd_ahelp_reply", function* cmd_ahelp_reply(f: Frame, whom: Value) {
-	let C: Value = null, AH: Value = null, msg: Value = null;
+	let C: Value = null;
+	let AH: Value = null;
+	let msg: Value = null;
 	if (rt.bitAnd(this.prefs.muted, 8)) {
 		to_chat(this, "<font color='red'>Error: Admin-PM: You are unable to use admin PM-s (muted).</font>");
 		return f.dot;
@@ -82,8 +84,14 @@ rt.def("/client/proc/cmd_ahelp_reply", function* cmd_ahelp_reply(f: Frame, whom:
 
 // adminpm.dm:67
 rt.def("/client/proc/cmd_admin_pm", function* cmd_admin_pm(f: Frame, whom: Value, msg: Value) {
-	let recipient: Value = null, AH: Value = null, interaction_message: Value = null, replymsg: Value = null, sender: Value = null, sendername: Value = null, reply: Value = null, X: Value = null;
-	let $e: any;
+	let recipient: Value = null;
+	let AH: Value = null;
+	let interaction_message: Value = null;
+	let replymsg: Value = null;
+	let sender: Value = null;
+	let sendername: Value = null;
+	let reply: Value = null;
+	let X: Value = null;
 	if (rt.bitAnd(this.prefs.muted, 8)) {
 		to_chat(this, "<font color='red'>Error: Admin-PM: You are unable to use admin PM-s (muted).</font>");
 		return f.dot;

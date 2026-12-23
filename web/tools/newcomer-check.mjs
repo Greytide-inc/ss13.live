@@ -5,35 +5,65 @@
 import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { WebSocket } from "ws";
-const dist = process.argv[2] ?? "build/newcomer-dist", port = Number(process.argv[3] ?? "8795");
-const logFile = `build/server-${port}.log`, pepperFile = `build/newcomer-check-${port}.pepper`;
+const dist = process.argv[2] ?? "build/newcomer-dist",
+	port = Number(process.argv[3] ?? "8795");
+const logFile = `build/server-${port}.log`,
+	pepperFile = `build/newcomer-check-${port}.pepper`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fails = [];
-const check = (ok, what) => { console.log(`[newcomer] ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fails.push(what); };
-try { fs.unlinkSync(logFile); } catch {}
-const srv = spawn("node", ["tools/server.mjs", "--dist", dist, "--port", String(port), "--seconds", "500", "--pepper", pepperFile, "--log", logFile], { stdio: "ignore" });
-await sleep(2500);
-const connect = (name, xff, trip) => new Promise((res) => {
-	const ws = new WebSocket(`ws://127.0.0.1:${port}`, { headers: { "X-Forwarded-For": xff } });
-	const r = { ws, you: null, refused: null, closed: false, stat: false, html: [], text: [] };
-	ws.on("open", () => ws.send(JSON.stringify({ type: "hello", player: name, trip })));
-	ws.on("message", (d) => {
-		const m = JSON.parse(String(d));
-		if (m.type === "you") r.you = m;
-		else if (m.type === "refused") r.refused = m.reason;
-		else if (m.type === "stat") r.stat = true;
-		else if (m.type === "browse" && typeof m.html === "string") r.html.push(m.html);
-		else if (m.type !== "view") { const t = JSON.stringify(m); try { r.text.push(decodeURIComponent(t)); } catch { r.text.push(t); } }
-	});
-	ws.on("close", () => { r.closed = true; });
-	ws.on("error", () => {});
-	setTimeout(() => res(r), 1500);
+const check = (ok, what) => {
+	console.log(`[newcomer] ${ok ? "ok  " : "FAIL"} ${what}`);
+	if (!ok) fails.push(what);
+};
+try {
+	fs.unlinkSync(logFile);
+} catch {
+	/* no old log to remove */
+}
+const srv = spawn("node", ["tools/server.mjs", "--dist", dist, "--port", String(port), "--seconds", "500", "--pepper", pepperFile, "--log", logFile], {
+	stdio: "ignore",
 });
+await sleep(2500);
+const connect = (name, xff, trip) =>
+	new Promise((res) => {
+		const ws = new WebSocket(`ws://127.0.0.1:${port}`, { headers: { "X-Forwarded-For": xff } });
+		const r = { ws, you: null, refused: null, closed: false, stat: false, html: [], text: [] };
+		ws.on("open", () => ws.send(JSON.stringify({ type: "hello", player: name, trip })));
+		ws.on("message", (d) => {
+			const m = JSON.parse(String(d));
+			if (m.type === "you") r.you = m;
+			else if (m.type === "refused") r.refused = m.reason;
+			else if (m.type === "stat") r.stat = true;
+			else if (m.type === "browse" && typeof m.html === "string") r.html.push(m.html);
+			else if (m.type !== "view") {
+				const t = JSON.stringify(m);
+				try {
+					r.text.push(decodeURIComponent(t));
+				} catch {
+					r.text.push(t);
+				}
+			}
+		});
+		ws.on("close", () => {
+			r.closed = true;
+		});
+		ws.on("error", () => {});
+		setTimeout(() => res(r), 1500);
+	});
 const send = (p, m) => p.ws.send(JSON.stringify(m));
-const until = async (f, s) => { for (let i = 0; i < s * 2 && !f(); i++) await sleep(500); return f(); };
+const until = async (f, s) => {
+	for (let i = 0; i < s * 2 && !f(); i++) await sleep(500);
+	return f();
+};
 const ooc = (p, words) => send(p, { type: "command", text: `ooc "${words}"` });
 const saw = (p, re) => p.text.some((t) => re.test(t));
-const started = () => { try { return /Game start took/.test(fs.readFileSync(logFile, "utf8")); } catch { return false; } };
+const started = () => {
+	try {
+		return /Game start took/.test(fs.readFileSync(logFile, "utf8"));
+	} catch {
+		return false;
+	}
+};
 
 const alice = await connect("Alice", "198.51.100.1", "alices-secret");
 check(await until(() => alice.stat, 150), "Alice is in, before the round starts");
@@ -73,7 +103,7 @@ check(await until(() => saw(newbie2, /New arrivals can use OOC/), 10), "a new na
 const alice2 = await connect("Alice Alt", "198.51.100.1", "alice-alt-secret");
 await until(() => alice2.stat, 30);
 ooc(alice2, "alice alt here");
-check(await until(() => saw(alice, /alice alt here/), 10) && !saw(alice2, /New arrivals/), "a new name from Alice's (known) address doesn't wait");
+check((await until(() => saw(alice, /alice alt here/), 10)) && !saw(alice2, /New arrivals/), "a new name from Alice's (known) address doesn't wait");
 await sleep(Math.max(0, joinedAt + 125000 - Date.now()));
 ooc(newbie, "newbie after the wait");
 check(await until(() => saw(alice, /newbie after the wait/), 10), "after 2 minutes Newbie's OOC goes through");

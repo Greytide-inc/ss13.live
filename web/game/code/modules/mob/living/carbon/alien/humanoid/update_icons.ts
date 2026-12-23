@@ -6,7 +6,8 @@ import type { Frame, Value } from "#runtime";
 
 // update_icons.dm:3
 rt.def("/mob/living/carbon/alien/humanoid/proc/update_icons", function* update_icons(f: Frame) {
-	let I: Value = null, old_icon: Value = null;
+	let I: Value = null;
+	let old_icon: Value = null;
 	this.cut_overlays();
 	for (I of each(this.overlays_standing)) {
 		this.add_overlay(I);
@@ -92,7 +93,10 @@ rt.def("/mob/living/carbon/alien/humanoid/proc/update_inv_handcuffed", function 
 
 // update_icons.dm:75
 rt.def("/mob/living/carbon/alien/humanoid/royal/proc/update_inv_hands", function* update_inv_hands(f: Frame) {
-	let l_hand: Value = null, itm_state: Value = null, r_hand: Value = null, itm_state_3: Value = null;
+	let l_hand: Value = null;
+	let itm_state: Value = null;
+	let r_hand: Value = null;
+	let itm_state_3: Value = null;
 	yield* parent_proc();
 	this.remove_overlay(HANDS_LAYER);
 	let hands: Value = list();

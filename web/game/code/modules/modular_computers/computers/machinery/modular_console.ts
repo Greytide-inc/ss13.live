@@ -42,7 +42,8 @@ rt.type(10957, "/obj/machinery/modular_computer/console", "/obj/machinery/modula
 
 // modular_console.dm:34
 rt.def("/obj/machinery/modular_computer/console/proc/Initialize", function* Initialize(f: Frame) {
-	let battery_module: Value = null, A: Value = null;
+	let battery_module: Value = null;
+	let A: Value = null;
 	f.dot = (yield* parent_proc());
 	if (battery_module = rt.index(this.cpu.all_components, "CELL")) {
 		yield* qdel(battery_module);

@@ -168,7 +168,9 @@ rt.def("/datum/SDQL_parser/proc/select_item", function select_item(f: Frame, i: 
 
 // SDQL_2_parser.dm:188
 rt.def("/datum/SDQL_parser/proc/selectors", function selectors(f: Frame, i: Value, node: Value) {
-	let tok: Value = null, from: Value = null, where: Value = null;
+	let tok: Value = null;
+	let from: Value = null;
+	let where: Value = null;
 	blk48: {
 		while (true) {
 			if (!this.token(i)) break blk48;
@@ -233,7 +235,8 @@ rt.def("/datum/SDQL_parser/proc/assignment", function assignment(f: Frame, i: Va
 
 // SDQL_2_parser.dm:240
 rt.def("/datum/SDQL_parser/proc/variable", function variable(f: Frame, i: Value, node: Value) {
-	let _arguments: Value = null, expression: Value = null;
+	let _arguments: Value = null;
+	let expression: Value = null;
 	let L: Value = list(this.token(i));
 	rt.setAt(node, ++node.len, L);
 	if (this.token(i) == "{") {
@@ -264,7 +267,8 @@ rt.def("/datum/SDQL_parser/proc/variable", function variable(f: Frame, i: Value,
 
 // SDQL_2_parser.dm:269
 rt.def("/datum/SDQL_parser/proc/array", function array(f: Frame, i: Value, node: Value) {
-	let temp_expression_list: Value = null, tok: Value = null;
+	let temp_expression_list: Value = null;
+	let tok: Value = null;
 	if (copytext(this.token(i), 1, 2) != "[") {
 		this.parse_error(`Expected an array but found '${this.token(i)}'`);
 		return i + 1;
@@ -354,7 +358,8 @@ rt.def("/datum/SDQL_parser/proc/string", function string(f: Frame, i: Value, nod
 
 // SDQL_2_parser.dm:341
 rt.def("/datum/SDQL_parser/proc/call_function", function call_function(f: Frame, i: Value, node: Value, _arguments: Value) {
-	let procname: Value = null, expression_list_temp: Value = null;
+	let procname: Value = null;
+	let expression_list_temp: Value = null;
 	let $t: any;
 	if (rt.length(this.tokenl(i))) {
 		procname = "";
@@ -392,7 +397,8 @@ rt.def("/datum/SDQL_parser/proc/select_function", function select_function(f: Fr
 
 // SDQL_2_parser.dm:372
 rt.def("/datum/SDQL_parser/proc/expression", function expression(f: Frame, i: Value, node: Value) {
-	let expr: Value = null, rhs: Value = null;
+	let expr: Value = null;
+	let rhs: Value = null;
 	if (rt.isIn(f, this.token(i), this.unary_operators)) {
 		i = this.unary_expression(i, node);
 	} else if (this.token(i) == "(") {
@@ -419,7 +425,8 @@ rt.def("/datum/SDQL_parser/proc/expression", function expression(f: Frame, i: Va
 
 // SDQL_2_parser.dm:396
 rt.def("/datum/SDQL_parser/proc/unary_expression", function unary_expression(f: Frame, i: Value, node: Value) {
-	let unary_exp: Value = null, expr: Value = null;
+	let unary_exp: Value = null;
+	let expr: Value = null;
 	if (rt.isIn(f, this.token(i), this.unary_operators)) {
 		unary_exp = list();
 		unary_exp += this.token(i);

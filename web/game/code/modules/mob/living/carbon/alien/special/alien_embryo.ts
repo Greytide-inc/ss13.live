@@ -142,7 +142,8 @@ rt.def("/obj/item/organ/body_egg/alien_embryo/proc/AttemptGrow", function* Attem
 
 // alien_embryo.dm:120
 rt.def("/obj/item/organ/body_egg/alien_embryo/proc/AddInfectionImages", function AddInfectionImages(f: Frame) {
-	let alien: Value = null, I: Value = null;
+	let alien: Value = null;
+	let I: Value = null;
 	for (alien of each(GLOB.player_list, T("/mob/living/carbon/alien"))) {
 		if (alien.client) {
 			I = image(rt.rsc("icons/mob/alien.dmi"), { loc: this.owner, icon_state: `infected${this.stage}` });
@@ -154,7 +155,8 @@ rt.def("/obj/item/organ/body_egg/alien_embryo/proc/AddInfectionImages", function
 
 // alien_embryo.dm:130
 rt.def("/obj/item/organ/body_egg/alien_embryo/proc/RemoveInfectionImages", function* RemoveInfectionImages(f: Frame) {
-	let alien: Value = null, I: Value = null;
+	let alien: Value = null;
+	let I: Value = null;
 	for (alien of each(GLOB.player_list, T("/mob/living/carbon/alien"))) {
 		if (alien.client) {
 			I = null;

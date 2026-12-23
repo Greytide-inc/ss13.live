@@ -23,8 +23,11 @@ rt.def("/datum/antagonist/clockcult/proc/Destroy", function* Destroy(f: Frame) {
 
 // datum_clockcult.dm:13
 rt.def("/datum/antagonist/clockcult/proc/can_be_owned", function* can_be_owned(f: Frame, new_owner: Value) {
-	let R: Value = null, AI: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let R: Value = null;
+	let AI: Value = null;
+	let current: Value = null;
+	let picked: Value = null;
+	let $1: any;
 	f.dot = (yield* parent_proc());
 	if (!f.dot) return f.dot;
 	if (rt.istype(new_owner.current, T("/mob/living/silicon/robot"))) {
@@ -37,35 +40,25 @@ rt.def("/datum/antagonist/clockcult/proc/can_be_owned", function* can_be_owned(f
 	f.dot = is_eligible_servant(new_owner.current);
 	if (!(!this.silent && new_owner.current)) return f.dot;
 	if (f.dot) {
-		$0 = new_owner.current;
+		current = new_owner.current;
 		if (rt.istype(new_owner.current, T("/mob/living/silicon"))) {
 			$1 = "You cannot compute this truth!";
 		} else {
 			$1 = "Your mind is racing!";
 		}
-		$2 = pick("ank", "ink", "unk", "ang");
-		if (GLOB.ratvar_awakens) {
-			$3 = "has been freed from his eternal prison";
-		} else {
-			$3 = "lies in exile, derelict and forgotten in an unseen realm";
-		}
-		to_chat($0, `<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. ${$1} You hear the whooshing steam and cl${$2}ing cogs of a billion billion machines, and all at once it comes to you.<br>Ratvar, the Clockwork Justiciar, ${$3}.</span>`);
+		picked = pick("ank", "ink", "unk", "ang");
+		to_chat(current, `<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. ${$1} You hear the whooshing steam and cl${picked}ing cogs of a billion billion machines, and all at once it comes to you.<br>Ratvar, the Clockwork Justiciar, ${GLOB.ratvar_awakens ? "has been freed from his eternal prison" : "lies in exile, derelict and forgotten in an unseen realm"}.</span>`);
 		yield* flash_color(new_owner.current, { flash_color: list("#BE8700", "#BE8700", "#BE8700", "#000000"), flash_time: 50 });
 	} else {
 		new_owner.current.visible_message(`<span class='boldwarning'>${new_owner.current} seems to resist an unseen force!</span>`, null, null, 7, new_owner.current);
-		$0 = new_owner.current;
+		current = new_owner.current;
 		if (rt.istype(new_owner.current, T("/mob/living/silicon"))) {
 			$1 = "You cannot compute this truth!";
 		} else {
 			$1 = "Your mind is racing!";
 		}
-		$2 = pick("ank", "ink", "unk", "ang");
-		if (GLOB.ratvar_awakens) {
-			$3 = ", and it is here.<br>It is too late";
-		} else {
-			$3 = " in an endless grey void.<br>It cannot be allowed to escape";
-		}
-		to_chat($0, `<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. ${$1} You hear the whooshing steam and cl${$2}ing cogs of a billion billion machines, and the sound</span> <span class='boldwarning'>is a meaningless cacophony.</span><br><span class='userdanger'>You see an abomination of rusting parts${$3}.</span>`);
+		picked = pick("ank", "ink", "unk", "ang");
+		to_chat(current, `<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. ${$1} You hear the whooshing steam and cl${picked}ing cogs of a billion billion machines, and the sound</span> <span class='boldwarning'>is a meaningless cacophony.</span><br><span class='userdanger'>You see an abomination of rusting parts${GLOB.ratvar_awakens ? ", and it is here.<br>It is too late" : " in an endless grey void.<br>It cannot be allowed to escape"}.</span>`);
 		yield* this.owner.current.playsound_local(rt.getStep(f, this.owner.current, 0), rt.rsc("sound/ambience/antag/clockcultalr.ogg"), 40, 1, { frequency: 100000, pressure_affected: 0 });
 		yield* flash_color(new_owner.current, { flash_color: list("#BE8700", "#BE8700", "#BE8700", "#000000"), flash_time: 5 });
 	}
@@ -117,7 +110,12 @@ rt.def("/datum/antagonist/clockcult/proc/on_gain", function* on_gain(f: Frame) {
 
 // datum_clockcult.dm:72
 rt.def("/datum/antagonist/clockcult/proc/apply_innate_effects", function* apply_innate_effects(f: Frame, mob_override: Value) {
-	let S: Value = null, R: Value = null, A: Value = null, AI_frame: Value = null, d: Value = null, R_4: Value = null;
+	let S: Value = null;
+	let R: Value = null;
+	let A: Value = null;
+	let AI_frame: Value = null;
+	let d: Value = null;
+	let R_4: Value = null;
 	f.dot = (yield* parent_proc());
 	let current: Value = this.owner.current;
 	if (rt.istype(mob_override, T("/mob/living"))) {
@@ -180,7 +178,10 @@ rt.def("/datum/antagonist/clockcult/proc/apply_innate_effects", function* apply_
 
 // datum_clockcult.dm:126
 rt.def("/datum/antagonist/clockcult/proc/remove_innate_effects", function* remove_innate_effects(f: Frame, mob_override: Value) {
-	let F: Value = null, S: Value = null, A: Value = null, R: Value = null;
+	let F: Value = null;
+	let S: Value = null;
+	let A: Value = null;
+	let R: Value = null;
 	let current: Value = this.owner.current;
 	if (rt.istype(mob_override, T("/mob/living"))) {
 		current = mob_override;

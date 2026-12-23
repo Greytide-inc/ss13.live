@@ -1,6 +1,6 @@
 // old-garbage - Run a headless boot and sample which code makes long-lived garbage (objects that outlive a minor GC, then die).
-// Usage (from web/, after npm run build): node --max-old-space-size=3072 tools/old-garbage.mjs [--from RE] [--top N] [--pretenure] -- BOOT ARGS...
-//   e.g. tools/old-garbage.mjs -- --ticks 1000000 --after-start 300 --connect LocalPlayer --join AI --log build/og/boot.log --data-out build/og/data
+// Usage (from web/, after npm run build): node --max-old-space-size=3072 tools/archive/old-garbage.mjs [--from RE] [--top N] [--pretenure] -- BOOT ARGS...
+//   e.g. tools/archive/old-garbage.mjs -- --ticks 1000000 --after-start 300 --connect LocalPlayer --join AI --log build/og/boot.log --data-out build/og/data
 // The boot runs unpaced (game time flies). Starts V8's sampling heap profiler at the first boot log line matching RE (default
 // "joining as": the player joins), until the boot stops; rates are per game minute. Keeps objects a major GC freed but not
 // the ones that died young: that is what fills the old heap and sets off Firefox's whole-heap worker GC (plans: solo freezes).
@@ -61,4 +61,4 @@ process.on("exit", () => {
 	console.log("MB, any game proc on the stack:"); for (const [k, v] of [...any].sort((a, b) => b[1] - a[1]).slice(0, top)) console.log(`${mb(v)}  ${k}`);
 });
 process.argv = [process.argv[0], "boot.js", ...bootArgs];
-await import("../build/dist/src/tools/boot.js");
+await import("../../build/dist/src/tools/boot.js");

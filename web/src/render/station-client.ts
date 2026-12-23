@@ -74,7 +74,12 @@ function collectIcons(dump: StationDump): Set<string> {
 // Tinted sprites, made once per image + rect + color (the live view redraws the same tinted sprites,
 // e.g. every lit tile's lighting matrix, many times a second). ponytail: cleared whole when full.
 const tintCache = new Map<string, HTMLCanvasElement>();
-function cachedTint(img: HTMLImageElement, rect: { x: number; y: number; w: number; h: number }, color: string | readonly number[], make: (c: HTMLCanvasElement) => void): HTMLCanvasElement {
+function cachedTint(
+	img: HTMLImageElement,
+	rect: { x: number; y: number; w: number; h: number },
+	color: string | readonly number[],
+	make: (c: HTMLCanvasElement) => void,
+): HTMLCanvasElement {
 	const key = `${img.src}|${rect.x},${rect.y},${rect.w},${rect.h}|${color}`;
 	let c = tintCache.get(key);
 	if (!c) {
@@ -122,7 +127,15 @@ export function frameForState(
 /** Draws one appearance layer at tile-local pixel origin (originX, originY), the tile's top-left in this chunk's
  *  canvas. Same anchoring as draw-client.ts's spriteFor: pixel_y is y-up so it is negated; an icon taller
  *  than 32px extends upward. `frameTime` is deciseconds since the animation's start; omit or 0 for frame 0. */
-export function drawLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime = 0, objectFrameTime: number = frameTime): void {
+export function drawLayer(
+	ctx: CanvasRenderingContext2D,
+	a: Appearance,
+	icons: Map<string, LoadedIcon>,
+	originX: number,
+	originY: number,
+	frameTime = 0,
+	objectFrameTime: number = frameTime,
+): void {
 	if (!a.icon) return;
 	const loaded = icons.get(a.icon);
 	if (!loaded) return;
@@ -154,12 +167,28 @@ export function drawLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: M
 
 /** Draws a layer's icon, then its maptext (if set) on top, clipped to its box. The maptext box moves with the
  *  atom's pixel_x/pixel_y as in BYOND (a wall status display with pixel_x 32 shows its text on its own screen). */
-function drawLayerWithMaptext(ctx: CanvasRenderingContext2D, a: Appearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime: number, objectFrameTime: number): void {
+function drawLayerWithMaptext(
+	ctx: CanvasRenderingContext2D,
+	a: Appearance,
+	icons: Map<string, LoadedIcon>,
+	originX: number,
+	originY: number,
+	frameTime: number,
+	objectFrameTime: number,
+): void {
 	drawLayer(ctx, a, icons, originX, originY, frameTime, objectFrameTime);
 	if (a.maptext) drawMaptext(ctx, a, originX + a.pixelX, originY - a.pixelY, TILE_PX);
 }
 
-export function drawAppearance(ctx: CanvasRenderingContext2D, a: BuiltAppearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime = 0, objectFrameTime: number = frameTime): void {
+export function drawAppearance(
+	ctx: CanvasRenderingContext2D,
+	a: BuiltAppearance,
+	icons: Map<string, LoadedIcon>,
+	originX: number,
+	originY: number,
+	frameTime = 0,
+	objectFrameTime: number = frameTime,
+): void {
 	drawLayerWithMaptext(ctx, a, icons, originX, originY, frameTime, objectFrameTime);
 	// Overlay pixel offsets are relative to the parent's (BYOND adds them), e.g. an APC's screen
 	// overlays have pixel_y 0 and ride along with the casing's pixel_y -24. Overlays share their
@@ -242,7 +271,15 @@ export function matrixTintedRect(img: HTMLImageElement, rect: { x: number; y: nu
 /** Draws one lighting-plane layer, source-over, onto the *lighting* chunk canvas: a separate transparent canvas
  *  stacked on the base canvas with CSS `mix-blend-mode: multiply` (see main()/index.html), so the multiply
  *  happens in the compositor and can be toggled without re-baking. */
-function drawLightingLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime = 0, objectFrameTime: number = frameTime): void {
+function drawLightingLayer(
+	ctx: CanvasRenderingContext2D,
+	a: Appearance,
+	icons: Map<string, LoadedIcon>,
+	originX: number,
+	originY: number,
+	frameTime = 0,
+	objectFrameTime: number = frameTime,
+): void {
 	if (!a.icon) return;
 	const loaded = icons.get(a.icon);
 	if (!loaded) return;
@@ -268,7 +305,15 @@ function drawLightingLayer(ctx: CanvasRenderingContext2D, a: Appearance, icons: 
 	ctx.globalAlpha = 1;
 }
 
-export function drawLighting(ctx: CanvasRenderingContext2D, a: BuiltAppearance, icons: Map<string, LoadedIcon>, originX: number, originY: number, frameTime = 0, objectFrameTime: number = frameTime): void {
+export function drawLighting(
+	ctx: CanvasRenderingContext2D,
+	a: BuiltAppearance,
+	icons: Map<string, LoadedIcon>,
+	originX: number,
+	originY: number,
+	frameTime = 0,
+	objectFrameTime: number = frameTime,
+): void {
 	drawLightingLayer(ctx, a, icons, originX, originY, frameTime, objectFrameTime);
 	for (const o of a.overlays) drawLightingLayer(ctx, o, icons, originX + a.pixelX, originY - a.pixelY, frameTime, objectFrameTime);
 }
@@ -366,12 +411,15 @@ export async function main(): Promise<void> {
 
 	// Center the initial view roughly on the map, at a zoom that fits most of it on screen.
 	const vpRect = viewport.getBoundingClientRect();
-	const worldPxW = numChunksX * CHUNK_PX, worldPxH = numChunksY * CHUNK_PX;
+	const worldPxW = numChunksX * CHUNK_PX,
+		worldPxH = numChunksY * CHUNK_PX;
 	const fitScale = Math.min(vpRect.width / worldPxW, vpRect.height / worldPxH, 1);
 	world.style.transform = `translate(${(vpRect.width - worldPxW * fitScale) / 2}px, ${(vpRect.height - worldPxH * fitScale) / 2}px) scale(${fitScale})`;
 	setupPanZoom(viewport, world, fitScale);
 
-	setStatus(`drew ${dump.tiles.length} tiles, z${dump.z}, ${dump.width}x${dump.height} (built ${dump.builtAt}). Drag to pan, wheel to zoom, L to toggle lighting.`);
+	setStatus(
+		`drew ${dump.tiles.length} tiles, z${dump.z}, ${dump.width}x${dump.height} (built ${dump.builtAt}). Drag to pan, wheel to zoom, L to toggle lighting.`,
+	);
 }
 
 /** Wires up the lighting on/off control: the `#lighting-toggle` checkbox (index.html) and the `L` key flip
@@ -398,11 +446,15 @@ function setupLightingToggle(lightingLayer: HTMLElement): void {
  *  starting pan/scale back off `world`'s already-applied initial transform instead of assuming pan=0,0 scale=1. */
 function setupPanZoom(viewport: HTMLElement, world: HTMLElement, initialScale: number): void {
 	const m = new DOMMatrix(getComputedStyle(world).transform);
-	let panX = m.e, panY = m.f, scale = initialScale;
+	let panX = m.e,
+		panY = m.f,
+		scale = initialScale;
 	const apply = () => {
 		world.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
 	};
-	let dragging = false, lastX = 0, lastY = 0;
+	let dragging = false,
+		lastX = 0,
+		lastY = 0;
 	viewport.addEventListener("pointerdown", (e) => {
 		dragging = true;
 		lastX = e.clientX;
@@ -427,8 +479,10 @@ function setupPanZoom(viewport: HTMLElement, world: HTMLElement, initialScale: n
 		(e) => {
 			e.preventDefault();
 			const rect = viewport.getBoundingClientRect();
-			const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
-			const worldX = (cx - panX) / scale, worldY = (cy - panY) / scale;
+			const cx = e.clientX - rect.left,
+				cy = e.clientY - rect.top;
+			const worldX = (cx - panX) / scale,
+				worldY = (cy - panY) / scale;
 			const factor = Math.exp(-e.deltaY * 0.0015);
 			scale = Math.min(8, Math.max(0.05, scale * factor));
 			panX = cx - worldX * scale;

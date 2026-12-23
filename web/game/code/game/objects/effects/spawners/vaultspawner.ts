@@ -13,7 +13,8 @@ rt.type(11946, "/obj/effect/vaultspawner", "/obj/effect", {
 
 // vaultspawner.dm:8
 rt.def("/obj/effect/vaultspawner/proc/New", function* New(f: Frame, location: Value, lX: Value, uX: Value, lY: Value, uY: Value, type: Value) {
-	let j: Value = null, _T: Value = null;
+	let j: Value = null;
+	let _T: Value = null;
 	lX ??= this.minX;
 	uX ??= this.maxX;
 	lY ??= this.minY;

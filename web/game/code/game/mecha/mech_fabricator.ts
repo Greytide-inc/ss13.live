@@ -65,7 +65,9 @@ rt.def("/obj/item/weapon/circuitboard/machine/mechfab/proc/<init>", function _in
 
 // mech_fabricator.dm:58
 rt.def("/obj/machinery/mecha_part_fabricator/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let M: Value = null, Ma: Value = null, Ml: Value = null;
+	let M: Value = null;
+	let Ma: Value = null;
+	let Ml: Value = null;
 	let _T: Value = 0;
 	for (M of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		_T += M.rating;
@@ -86,7 +88,8 @@ rt.def("/obj/machinery/mecha_part_fabricator/proc/RefreshParts", function Refres
 
 // mech_fabricator.dm:76
 rt.def("/obj/machinery/mecha_part_fabricator/proc/check_access", function check_access(f: Frame, I: Value) {
-	let pda: Value = null, req: Value = null;
+	let pda: Value = null;
+	let req: Value = null;
 	if (rt.istype(I, T("/obj/item/device/pda"))) {
 		I = (pda = I).id;
 	}
@@ -121,8 +124,8 @@ rt.def("/obj/machinery/mecha_part_fabricator/proc/emag_act", function* emag_act(
 
 // mech_fabricator.dm:121
 rt.def("/obj/machinery/mecha_part_fabricator/proc/output_part_cost", function output_part_cost(f: Frame, D: Value) {
-	let output: Value = null, c: Value = null;
-	let $e: any;
+	let output: Value = null;
+	let c: Value = null;
 	let i: Value = 0;
 	for (c of each(D.materials)) {
 		output += `${i ? " | " : null}${this.get_resource_cost_w_coeff(D, c)} ${this.material2name(c)}`;
@@ -182,7 +185,8 @@ rt.def("/obj/machinery/mecha_part_fabricator/proc/update_queue_on_page", functio
 
 // mech_fabricator.dm:180
 rt.def("/obj/machinery/mecha_part_fabricator/proc/add_part_set_to_queue", function add_part_set_to_queue(f: Frame, set_name: Value) {
-	let v: Value = null, D: Value = null;
+	let v: Value = null;
+	let D: Value = null;
 	if (!rt.isIn(f, set_name, this.part_sets)) return f.dot;
 	for (v of each(this.files.known_designs)) {
 		if (rt.bitAnd((D = rt.index(this.files.known_designs, v)).build_type, MECHFAB)) {
@@ -244,7 +248,10 @@ rt.def("/obj/machinery/mecha_part_fabricator/proc/process_queue", function* proc
 
 // mech_fabricator.dm:243
 rt.def("/obj/machinery/mecha_part_fabricator/proc/sync", function* sync(f: Frame) {
-	let RDC: Value = null, v: Value = null, _T: Value = null, D: Value = null;
+	let RDC: Value = null;
+	let v: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
 	this.temp = "Updating local R&D database...";
 	yield* this.updateUsrDialog();
 	yield* sleep(30);
@@ -321,8 +328,12 @@ rt.def("/obj/machinery/mecha_part_fabricator/proc/ui_interact", function* ui_int
 // /obj/machinery/mecha_part_fabricator/proc/ui_data  (tg_js)
 // screen main|parts, part_sets, parts [{id,name,desc,cost,time,can_build}] of the chosen set, queue [{name,can_build}], materials [{id,name,amount}], being_built, processing_queue.
 rt.def("/obj/machinery/mecha_part_fabricator/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let E: Value = null, v: Value = null, D: Value = null, ps: Value = null, mid: Value = null, M: Value = null;
-	let $e: any;
+	let E: Value = null;
+	let v: Value = null;
+	let D: Value = null;
+	let ps: Value = null;
+	let mid: Value = null;
+	let M: Value = null;
 	let data: Value = list();
 	const screen = this.being_built ? "main" : String(this.screen ?? "main");
 	rt.setAt(data, "screen", screen);
@@ -408,7 +419,13 @@ rt.def("/obj/machinery/mecha_part_fabricator/proc/ui_act", function* ui_act(f: F
 
 // mech_fabricator.dm:339
 rt.def("/obj/machinery/mecha_part_fabricator/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let tpart_set: Value = null, _T: Value = null, v: Value = null, D: Value = null, index: Value = null, new_index: Value = null, part: Value = null;
+	let tpart_set: Value = null;
+	let _T: Value = null;
+	let v: Value = null;
+	let D: Value = null;
+	let index: Value = null;
+	let new_index: Value = null;
+	let part: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -530,7 +547,9 @@ rt.def("/obj/machinery/mecha_part_fabricator/proc/on_deconstruction", function* 
 
 // mech_fabricator.dm:423
 rt.def("/obj/machinery/mecha_part_fabricator/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let material_amount: Value = null, inserted: Value = null, mat_overlay: Value = null;
+	let material_amount: Value = null;
+	let inserted: Value = null;
+	let mat_overlay: Value = null;
 	if (this.default_deconstruction_screwdriver(user, "fab-o", "fab-idle", W)) {
 		return 1;
 	}

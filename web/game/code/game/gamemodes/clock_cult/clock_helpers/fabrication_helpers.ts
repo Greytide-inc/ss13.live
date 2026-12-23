@@ -309,16 +309,15 @@ rt.def("/mob/living/proc/fabricator_heal", function* fabricator_heal(f: Frame, u
 	if (!fabricator.fabricator_repair_checks(repair_values, this, user)) {
 		return f.dot;
 	}
-	let $0: any = user;
 	let $1: any = user;
-	let $2: any = fabricator.name;
+	let name_value: any = fabricator.name;
 	if (this == user) {
 		$3 = `g ${user.p_them()}`;
 	} else {
 		$3 = `g ${this}`;
 	}
-	$1 = `<span class='notice'>${$1}'s ${$2} starts coverin${$3} in glowing orange energy...</span>`;
-	$0.visible_message($1, `<span class='alloy'>You start repairin${this == user ? "g yourself" : `g ${this}`}...</span>`);
+	$1 = `<span class='notice'>${$1}'s ${name_value} starts coverin${$3} in glowing orange energy...</span>`;
+	user.visible_message($1, `<span class='alloy'>You start repairin${this == user ? "g yourself" : `g ${this}`}...</span>`);
 	fabricator.repairing = this;
 	while (fabricator && user && this) {
 		if (!(yield* do_after(user, rt.at(repair_values, "healing_for_cycle") * fabricator.speed_multiplier, { target: this, extra_checks: (yield* new_(T("/datum/callback"), fabricator, P("/obj/item/clockwork/replica_fabricator/proc/fabricator_repair_checks"), repair_values, this, user, 1)) }))) {
@@ -348,61 +347,65 @@ rt.def("/mob/living/simple_animal/proc/fabricator_heal_tick", function* fabricat
 
 // fabrication_helpers.dm:308
 rt.def("/mob/living/silicon/proc/fabrication_vals", function* fabrication_vals(f: Frame, user: Value, fabricator: Value, silent: Value) {
-	let $0: any, $1: any, $2: any, $3: any;
+	let name_value: Value = null;
+	let $1: any;
+	let $3: any;
 	f.dot = 1;
 	if (this.health == this.maxHealth) {
 		return 0;
 	} else {
 		if (!((yield* this.fabricator_heal(user, fabricator)) && user)) return f.dot;
-		$0 = user;
 		$1 = user;
-		$2 = fabricator.name;
+		name_value = fabricator.name;
 		if (this == user) {
 			$3 = `g ${user.p_them()}`;
 		} else {
 			$3 = `g ${this}`;
 		}
-		$1 = `<span class='notice'>${$1}'s ${$2} stops coverin${$3} with glowing orange energy.</span>`;
+		$1 = `<span class='notice'>${$1}'s ${name_value} stops coverin${$3} with glowing orange energy.</span>`;
 		if (this == user) {
-			$2 = "g yourself. You are";
+			name_value = "g yourself. You are";
 		} else {
-			$2 = `g ${this}. ${this.p_they(1)} ${this.p_are()}`;
+			name_value = `g ${this}. ${this.p_they(1)} ${this.p_are()}`;
 		}
-		$0.visible_message($1, `<span class='alloy'>You finish repairin${$2} now at <b>${rt.op(f, "Abs", [], [-100 - this.health])}/${rt.op(f, "Abs", [], [-100 - this.maxHealth])}</b> health.</span>`);
+		user.visible_message($1, `<span class='alloy'>You finish repairin${name_value} now at <b>${rt.op(f, "Abs", [], [-100 - this.health])}/${rt.op(f, "Abs", [], [-100 - this.maxHealth])}</b> health.</span>`);
 	}
 	return f.dot;
 }, true);
 
 // fabrication_helpers.dm:317
 rt.def("/mob/living/simple_animal/hostile/clockwork/proc/fabrication_vals", function* fabrication_vals(f: Frame, user: Value, fabricator: Value, silent: Value) {
-	let $0: any, $1: any, $2: any, $3: any;
+	let name_value: Value = null;
+	let $1: any;
+	let $3: any;
 	f.dot = 1;
 	if (this.health == this.maxHealth) {
 		return 0;
 	} else {
 		if (!((yield* this.fabricator_heal(user, fabricator)) && user)) return f.dot;
-		$0 = user;
 		$1 = user;
-		$2 = fabricator.name;
+		name_value = fabricator.name;
 		if (this == user) {
 			$3 = `g ${user.p_them()}`;
 		} else {
 			$3 = `g ${this}`;
 		}
-		$1 = `<span class='notice'>${$1}'s ${$2} stops coverin${$3} with glowing orange energy.</span>`;
+		$1 = `<span class='notice'>${$1}'s ${name_value} stops coverin${$3} with glowing orange energy.</span>`;
 		if (this == user) {
-			$2 = "g yourself. You are";
+			name_value = "g yourself. You are";
 		} else {
-			$2 = `g ${this}. ${this.p_they(1)} ${this.p_are()}`;
+			name_value = `g ${this}. ${this.p_they(1)} ${this.p_are()}`;
 		}
-		$0.visible_message($1, `<span class='alloy'>You finish repairin${$2} now at <b>${this.health}/${this.maxHealth}</b> health.</span>`);
+		user.visible_message($1, `<span class='alloy'>You finish repairin${name_value} now at <b>${this.health}/${this.maxHealth}</b> health.</span>`);
 	}
 	return f.dot;
 }, true);
 
 // fabrication_helpers.dm:326
 rt.def("/mob/living/simple_animal/drone/cogscarab/proc/fabrication_vals", function* fabrication_vals(f: Frame, user: Value, fabricator: Value, silent: Value) {
-	let $0: any, $1: any, $2: any, $3: any;
+	let name_value: Value = null;
+	let $1: any;
+	let $3: any;
 	f.dot = 1;
 	if (this.stat == 2) {
 		yield* this.try_reactivate(user);
@@ -412,39 +415,27 @@ rt.def("/mob/living/simple_animal/drone/cogscarab/proc/fabrication_vals", functi
 		return 0;
 	} else {
 		if (rt.bitAnd(this.flags, 4096)) return f.dot;
-		$0 = user;
 		$1 = user;
-		$2 = fabricator.name;
+		name_value = fabricator.name;
 		if (this == user) {
 			$3 = `g ${user.p_them()}`;
 		} else {
 			$3 = `g ${this}`;
 		}
-		$1 = `<span class='notice'>${$1}'s ${$2} starts coverin${$3} in glowing orange energy...</span>`;
-		if (this == user) {
-			$2 = "g yourself";
-		} else {
-			$2 = `g ${this}`;
-		}
-		$0.visible_message($1, `<span class='alloy'>You start repairin${$2}...</span>`);
+		$1 = `<span class='notice'>${$1}'s ${name_value} starts coverin${$3} in glowing orange energy...</span>`;
+		user.visible_message($1, `<span class='alloy'>You start repairin${(this == user) ? "g yourself" : `g ${this}`}...</span>`);
 		fabricator.repairing = this;
 		if (yield* do_after(user, (this.maxHealth - this.health) * 2, { target: this })) {
 			yield* this.adjustHealth(-this.maxHealth);
-			$0 = user;
 			$1 = user;
-			$2 = fabricator.name;
+			name_value = fabricator.name;
 			if (this == user) {
 				$3 = `g ${user.p_them()}`;
 			} else {
 				$3 = `g ${this}`;
 			}
-			$1 = `<span class='notice'>${$1}'s ${$2} stops coverin${$3} with glowing orange energy.</span>`;
-			if (this == user) {
-				$2 = "g yourself";
-			} else {
-				$2 = `g ${this}`;
-			}
-			$0.visible_message($1, `<span class='alloy'>You finish repairin${$2}.</span>`);
+			$1 = `<span class='notice'>${$1}'s ${name_value} stops coverin${$3} with glowing orange energy.</span>`;
+			user.visible_message($1, `<span class='alloy'>You finish repairin${(this == user) ? "g yourself" : `g ${this}`}.</span>`);
 		}
 		if (!fabricator) return f.dot;
 		fabricator.repairing = null;

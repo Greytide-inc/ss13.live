@@ -6,7 +6,8 @@ import type { Frame, Value } from "#runtime";
 
 // Dreaming.dm:12
 rt.def("/mob/living/carbon/proc/dream", function* dream(f: Frame) {
-	let i: Value = null, dream_image: Value = null;
+	let i: Value = null;
+	let dream_image: Value = null;
 	let $e: any;
 	this.dreaming = 1;
 	let dreams: Value = list("an ID card", "a bottle", "a familiar face", "a crewmember", "a toolbox", "a security officer", "the captain", "voices from all around", "deep space", "a doctor", "the engine", "a traitor", "an ally", "darkness", "light", "a scientist", "a monkey", "a catastrophe", "a loved one", "a gun", "warmth", "freezing", "the sun", "a hat", "the Luna", "a ruined station", "a planet", "plasma", "air", "the medical bay", "the bridge", "blinking lights", "a blue light", "an abandoned laboratory", "Nanotrasen", "The Syndicate", "blood", "healing", "power", "respect", "riches", "space", "a crash", "happiness", "pride", "a fall", "water", "flames", "ice", "melons", "flying");

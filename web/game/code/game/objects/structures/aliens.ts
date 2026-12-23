@@ -62,7 +62,6 @@ rt.def("/obj/structure/alien/gelpod/proc/deconstruct", function* deconstruct(f: 
 }, true);
 
 rt.type(12712, "/obj/structure/alien/resin", "/obj/structure/alien", {
-	resintype: null,
 	anchored: 1,
 	canSmoothWith: null,
 	smooth: 1,
@@ -100,7 +99,6 @@ rt.def("/obj/structure/alien/resin/proc/Move", function* Move(f: Frame) {
 }, true);
 
 rt.type(12713, "/obj/structure/alien/resin/wall", "/obj/structure/alien/resin", {
-	resintype: "wall",
 	name: "resin wall",
 	desc: "Thick resin solidified into a wall.",
 	icon: rt.rsc("icons/obj/smooth_structures/alien/resin_wall.dmi"),
@@ -116,7 +114,6 @@ rt.def("/obj/structure/alien/resin/wall/proc/<init>", function _init_(f: Frame) 
 });
 
 rt.type(12714, "/obj/structure/alien/resin/membrane", "/obj/structure/alien/resin", {
-	resintype: "membrane",
 	canSmoothWith: null,
 	name: "resin membrane",
 	desc: "Resin just thin enough to let light pass through.",
@@ -192,7 +189,8 @@ rt.def("/obj/structure/alien/weeds/proc/Initialize", function Initialize(f: Fram
 
 // aliens.dm:154
 rt.def("/obj/structure/alien/weeds/proc/expand", function* expand(f: Frame) {
-	let U: Value = null, _T: Value = null;
+	let U: Value = null;
+	let _T: Value = null;
 	if (is_type_in_typecache((U = rt.getStep(f, this, 0)), rt.gl("blacklisted_turfs#2"))) {
 		yield* qdel(this);
 		return 0;
@@ -278,7 +276,6 @@ rt.type(12718, "/obj/structure/alien/egg", "/obj/structure/alien", {
 
 // aliens.dm:231
 rt.def("/obj/structure/alien/egg/proc/Initialize", function* Initialize(f: Frame, mapload: Value) {
-	let $1: any;
 	yield* parent_proc();
 	yield* this.update_icon();
 	if (this.status == "growing" || this.status == "grown") {
@@ -287,13 +284,7 @@ rt.def("/obj/structure/alien/egg/proc/Initialize", function* Initialize(f: Frame
 	if (this.status == "growing") {
 		yield* addtimer((yield* new_(T("/datum/callback"), this, P("/obj/structure/alien/egg/proc/Grow"))), rand(MIN_GROWTH_TIME, MAX_GROWTH_TIME));
 	}
-	let $0: any = this;
-	if (this.status == "grown") {
-		$1 = 1;
-	} else {
-		$1 = 0;
-	}
-	this.proximity_monitor = (yield* new_(T("/datum/proximity_monitor"), $0, $1));
+	this.proximity_monitor = (yield* new_(T("/datum/proximity_monitor"), this, (this.status == "grown") ? 1 : 0));
 	if (this.status != "burst") return f.dot;
 	this.obj_integrity = this.integrity_failure;
 	return f.dot;

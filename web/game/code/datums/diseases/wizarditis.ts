@@ -66,7 +66,8 @@ rt.def("/datum/disease/wizarditis/proc/stage_act", function* stage_act(f: Frame)
 
 // wizarditis.dm:58
 rt.def("/datum/disease/wizarditis/proc/spawn_wizard_clothes", function* spawn_wizard_clothes(f: Frame, chance: Value) {
-	let H: Value = null, S: Value = null;
+	let H: Value = null;
+	let S: Value = null;
 	chance ??= 0;
 	if (rt.istype(this.affected_mob, T("/mob/living/carbon/human"))) {
 		H = this.affected_mob;
@@ -109,7 +110,10 @@ rt.def("/datum/disease/wizarditis/proc/spawn_wizard_clothes", function* spawn_wi
 
 // wizarditis.dm:87
 rt.def("/datum/disease/wizarditis/proc/teleport", function* teleport(f: Frame) {
-	let S: Value = null, _T: Value = null, clear: Value = null, O: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
+	let clear: Value = null;
+	let O: Value = null;
 	let theareas: Value = get_areas_in_range(80, this.affected_mob);
 	for (S of each(theareas, T("/area/space"))) {
 		theareas -= S;

@@ -694,7 +694,8 @@ rt.def("/datum/chemical_reaction/mix_virus/proc/<init>", function _init_(f: Fram
 
 // others.dm:299
 rt.def("/datum/chemical_reaction/mix_virus/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let B: Value = null, D: Value = null;
+	let B: Value = null;
+	let D: Value = null;
 	if (!((B = rt.locateIn(f, T("/datum/reagent/blood"), holder.reagent_list)) && B.data)) return f.dot;
 	if (!(D = rt.locateIn(f, T("/datum/disease/advance"), rt.index(B.data, "viruses")))) return f.dot;
 	yield* D.Evolve(this.level_min, this.level_max);
@@ -883,7 +884,8 @@ rt.def("/datum/chemical_reaction/mix_virus/rem_virus/proc/<init>", function _ini
 
 // others.dm:403
 rt.def("/datum/chemical_reaction/mix_virus/rem_virus/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let B: Value = null, D: Value = null;
+	let B: Value = null;
+	let D: Value = null;
 	if (!((B = rt.locateIn(f, T("/datum/reagent/blood"), holder.reagent_list)) && B.data)) return f.dot;
 	if (!(D = rt.locateIn(f, T("/datum/disease/advance"), rt.index(B.data, "viruses")))) return f.dot;
 	yield* D.Devolve();
@@ -921,7 +923,8 @@ rt.def("/datum/chemical_reaction/foam/proc/<init>", function _init_(f: Frame) {
 
 // others.dm:427
 rt.def("/datum/chemical_reaction/foam/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let M: Value = null, s: Value = null;
+	let M: Value = null;
+	let s: Value = null;
 	let location: Value = rt.getStep(f, holder.my_atom, 0);
 	for (M of each(viewers(5, location), T("/mob"))) {
 		to_chat(M, "<span class='danger'>The solution spews out foam!</span>");
@@ -948,7 +951,8 @@ rt.def("/datum/chemical_reaction/metalfoam/proc/<init>", function _init_(f: Fram
 
 // others.dm:444
 rt.def("/datum/chemical_reaction/metalfoam/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let M: Value = null, s: Value = null;
+	let M: Value = null;
+	let s: Value = null;
 	let location: Value = rt.getStep(f, holder.my_atom, 0);
 	for (M of each(viewers(5, location), T("/mob"))) {
 		to_chat(M, "<span class='danger'>The solution spews out a metallic foam!</span>");
@@ -975,7 +979,8 @@ rt.def("/datum/chemical_reaction/ironfoam/proc/<init>", function _init_(f: Frame
 
 // others.dm:461
 rt.def("/datum/chemical_reaction/ironfoam/proc/on_reaction", function* on_reaction(f: Frame, holder: Value, created_volume: Value) {
-	let M: Value = null, s: Value = null;
+	let M: Value = null;
+	let s: Value = null;
 	let location: Value = rt.getStep(f, holder.my_atom, 0);
 	for (M of each(viewers(5, location), T("/mob"))) {
 		to_chat(M, "<span class='danger'>The solution spews out a metallic foam!</span>");

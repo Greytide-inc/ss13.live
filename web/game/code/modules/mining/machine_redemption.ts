@@ -16,7 +16,6 @@ rt.type(10931, "/obj/machinery/mineral/ore_redemption", "/obj/machinery/mineral"
 	materials: null,
 	files: null,
 	inserted_disk: null,
-	req_access_reclaim: 54,
 	anchored: 1,
 	input_dir: 1,
 	output_dir: 2,
@@ -75,7 +74,9 @@ rt.def("/obj/item/weapon/circuitboard/machine/ore_redemption/proc/<init>", funct
 
 // machine_redemption.dm:55
 rt.def("/obj/machinery/mineral/ore_redemption/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null, L: Value = null;
+	let B: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	let ore_pickup_rate_temp: Value = 15;
 	let point_upgrade_temp: Value = 1;
 	let sheet_per_ore_temp: Value = 1;
@@ -114,7 +115,10 @@ rt.def("/obj/machinery/mineral/ore_redemption/proc/smelt_ore", function* smelt_o
 
 // machine_redemption.dm:85
 rt.def("/obj/machinery/mineral/ore_redemption/proc/can_smelt_alloy", function can_smelt_alloy(f: Frame, D: Value) {
-	let mat_id: Value = null, M: Value = null, redemption_mat: Value = null, smeltable_sheets: Value = null;
+	let mat_id: Value = null;
+	let M: Value = null;
+	let redemption_mat: Value = null;
+	let smeltable_sheets: Value = null;
 	if (rt.len(f, D.make_reagents)) {
 		return 0;
 	}
@@ -151,7 +155,10 @@ rt.def("/obj/machinery/mineral/ore_redemption/proc/process_ores", function* proc
 
 // machine_redemption.dm:117
 rt.def("/obj/machinery/mineral/ore_redemption/proc/send_console_message", function* send_console_message(f: Frame) {
-	let mat_id: Value = null, M: Value = null, mineral_amount: Value = null, D: Value = null;
+	let mat_id: Value = null;
+	let M: Value = null;
+	let mineral_amount: Value = null;
+	let D: Value = null;
 	if (this.z != ZLEVEL_STATION) {
 		return f.dot;
 	}
@@ -179,7 +186,8 @@ rt.def("/obj/machinery/mineral/ore_redemption/proc/send_console_message", functi
 
 // machine_redemption.dm:140
 rt.def("/obj/machinery/mineral/ore_redemption/proc/process", function* process(f: Frame) {
-	let OB: Value = null, O: Value = null;
+	let OB: Value = null;
+	let O: Value = null;
 	if (this.panel_open || !this.powered()) {
 		return f.dot;
 	}
@@ -209,7 +217,9 @@ rt.def("/obj/machinery/mineral/ore_redemption/proc/process", function* process(f
 
 // machine_redemption.dm:161
 rt.def("/obj/machinery/mineral/ore_redemption/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let I: Value = null, S: Value = null, inserted: Value = null;
+	let I: Value = null;
+	let S: Value = null;
+	let inserted: Value = null;
 	if (yield* this.exchange_parts(user, W)) {
 		return f.dot;
 	}
@@ -290,8 +300,14 @@ rt.def("/obj/machinery/mineral/ore_redemption/proc/ui_interact", function* ui_in
 
 // machine_redemption.dm:221
 rt.def("/obj/machinery/mineral/ore_redemption/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, mat_id: Value = null, M: Value = null, sheet_amount: Value = null, v: Value = null, D: Value = null, index: Value = null, thisdesign: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let mat_id: Value = null;
+	let M: Value = null;
+	let sheet_amount: Value = null;
+	let v: Value = null;
+	let D: Value = null;
+	let index: Value = null;
+	let thisdesign: Value = null;
 	rt.setAt((data = list()), "unclaimedPoints", this.points);
 	if (this.inserted_id) {
 		rt.setAt(data, "hasID", 1);
@@ -326,7 +342,23 @@ rt.def("/obj/machinery/mineral/ore_redemption/proc/ui_data", function ui_data(f:
 
 // machine_redemption.dm:249
 rt.def("/obj/machinery/mineral/ore_redemption/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let I: Value = null, out: Value = null, mat_id: Value = null, mat: Value = null, stored_amount: Value = null, desired: Value = null, sheets_to_remove: Value = null, disk: Value = null, n: Value = null, alloy_id: Value = null, alloy: Value = null, smelt_amount: Value = null, desired_3: Value = null, amount: Value = null, output: Value = null, produced_alloy: Value = null, output_3: Value = null;
+	let I: Value = null;
+	let out: Value = null;
+	let mat_id: Value = null;
+	let mat: Value = null;
+	let stored_amount: Value = null;
+	let desired: Value = null;
+	let sheets_to_remove: Value = null;
+	let disk: Value = null;
+	let n: Value = null;
+	let alloy_id: Value = null;
+	let alloy: Value = null;
+	let smelt_amount: Value = null;
+	let desired_3: Value = null;
+	let amount: Value = null;
+	let output: Value = null;
+	let produced_alloy: Value = null;
+	let output_3: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

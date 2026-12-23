@@ -14,7 +14,11 @@ export function compiledMaps(vm: VM): CompiledMap[] {
 	const files = vm.tree.json.MapFiles?.map((f) => vm.compiledMapSwaps?.[f] ?? f);
 	if (!files) return (vm.tree.json.Maps ?? []) as CompiledMap[];
 	const t0 = performance.now();
-	const maps = parseDmms(files, (f) => vm.vfs.readText(f), (p) => vm.tree.getType(p));
+	const maps = parseDmms(
+		files,
+		(f) => vm.vfs.readText(f),
+		(p) => vm.tree.getType(p),
+	);
 	vm.mapReadMs = performance.now() - t0;
 	return maps;
 }
@@ -27,7 +31,9 @@ export function compiledMaps(vm: VM): CompiledMap[] {
 export function loadCompiledMaps(vm: VM): void {
 	const maps = compiledMaps(vm);
 	if (maps.length === 0) return;
-	let mx = 0, my = 0, mz = 0;
+	let mx = 0,
+		my = 0,
+		mz = 0;
 	for (const m of maps) {
 		mx = Math.max(mx, m.MaxX);
 		my = Math.max(my, m.MaxY);
@@ -44,7 +50,8 @@ export function loadCompiledMaps(vm: VM): void {
 	const turfOverrides = new Map<DMAtom, Record<string, unknown>>();
 	for (const m of maps) {
 		for (const block of m.Blocks) {
-			let bx = 1, by = 1;
+			let bx = 1,
+				by = 1;
 			for (const cellName of block.Cells) {
 				const cell = m.CellDefinitions[cellName];
 				const turf = vm.map.turfAt(block.X + bx - 1, block.Y + block.Height - by, block.Z);

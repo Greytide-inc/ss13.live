@@ -82,7 +82,9 @@ rt.def("/obj/machinery/power/am_control_unit/proc/process", function* process(f:
 
 // control.dm:76
 rt.def("/obj/machinery/power/am_control_unit/proc/produce_power", function* produce_power(f: Frame) {
-	let core_power: Value = null, fuel: Value = null, AMS: Value = null;
+	let core_power: Value = null;
+	let fuel: Value = null;
+	let AMS: Value = null;
 	playsound(this.loc, rt.rsc("sound/effects/bang.ogg"), 25, 1);
 	if ((core_power = this.reported_core_efficiency) <= 0) {
 		return 0;

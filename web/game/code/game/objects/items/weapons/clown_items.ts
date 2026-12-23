@@ -37,7 +37,8 @@ rt.def("/obj/item/weapon/soap/proc/Crossed", function* Crossed(f: Frame, AM: Val
 
 // clown_items.dm:57
 rt.def("/obj/item/weapon/soap/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let H: Value = null, C: Value = null;
+	let H: Value = null;
+	let C: Value = null;
 	if (!proximity || !this.check_allowed_items(target)) {
 		return f.dot;
 	}

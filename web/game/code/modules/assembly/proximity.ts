@@ -104,18 +104,11 @@ rt.def("/obj/item/device/assembly/prox_sensor/proc/toggle_scan");
 
 // proximity.dm:72
 rt.def("/obj/item/device/assembly/prox_sensor/proc/toggle_scan", function* toggle_scan(f: Frame, scan: Value) {
-	let $1: any;
 	if (!this.secured) {
 		return 0;
 	}
 	this.scanning = scan;
-	let $0: any = this.proximity_monitor;
-	if (this.scanning) {
-		$1 = this.sensitivity;
-	} else {
-		$1 = 0;
-	}
-	yield* $0.SetRange($1);
+	yield* this.proximity_monitor.SetRange(this.scanning ? this.sensitivity : 0);
 	yield* this.update_icon();
 	return f.dot;
 }, true);
@@ -149,23 +142,11 @@ rt.def("/obj/item/device/assembly/prox_sensor/proc/update_icon", function* updat
 
 // proximity.dm:98
 rt.def("/obj/item/device/assembly/prox_sensor/proc/interact", function interact(f: Frame, user: Value) {
-	let $0: any, $1: any;
 	if (!this.is_secured(user)) return f.dot;
 	let second: Value = this.time % 60;
 	let minute: Value = (this.time - second) / 60;
-	if (this.timing) {
-		$0 = fmt("<A href='?src=＃;time=0'>Arming</A>", [this]);
-	} else {
-		$0 = fmt("<A href='?src=＃;time=1'>Not Arming</A>", [this]);
-	}
-	let dat: Value = fmt("<TT><B>Proximity Sensor</B>\n＀ ＀:＀\n<A href='?src=＃;tp=-30'>-</A> <A href='?src=＃;tp=-1'>-</A> <A href='?src=＃;tp=1'>+</A> <A href='?src=＃;tp=30'>+</A>\n</TT>", [$0, minute, second, this, this, this, this]);
-	$0 = this;
-	if (this.scanning) {
-		$1 = "0'>Armed";
-	} else {
-		$1 = "1'>Unarmed";
-	}
-	dat += fmt("<BR><A href='?src=＃;scanning=＀</A> (Movement sensor active when armed!)", [$0, $1]);
+	let dat: Value = fmt("<TT><B>Proximity Sensor</B>\n＀ ＀:＀\n<A href='?src=＃;tp=-30'>-</A> <A href='?src=＃;tp=-1'>-</A> <A href='?src=＃;tp=1'>+</A> <A href='?src=＃;tp=30'>+</A>\n</TT>", [this.timing ? fmt("<A href='?src=＃;time=0'>Arming</A>", [this]) : fmt("<A href='?src=＃;time=1'>Not Arming</A>", [this]), minute, second, this, this, this, this]);
+	dat += fmt("<BR><A href='?src=＃;scanning=＀</A> (Movement sensor active when armed!)", [this, this.scanning ? "0'>Armed" : "1'>Unarmed"]);
 	dat += fmt("<BR>Detection range: <A href='?src=＃;sense=down'>-</A> ＀ <A href='?src=＃;sense=up'>+</A>", [this, this.sensitivity, this]);
 	dat += fmt("<BR><BR><A href='?src=＃;refresh=1'>Refresh</A>", [this]);
 	dat += fmt("<BR><BR><A href='?src=＃;close=1'>Close</A>", [this]);
@@ -177,7 +158,6 @@ rt.def("/obj/item/device/assembly/prox_sensor/proc/interact", function interact(
 // proximity.dm:112
 rt.def("/obj/item/device/assembly/prox_sensor/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
 	let tp: Value = null;
-	let $0: any;
 	yield* parent_proc();
 	if (f.usr.incapacitated() || !(get_dist(this.loc, f.usr) <= 1)) {
 		rt.op(f, "Browse", [], [f.usr, null, "window=prox"], false);
@@ -185,12 +165,7 @@ rt.def("/obj/item/device/assembly/prox_sensor/proc/Topic", function* Topic(f: Fr
 		return f.dot;
 	}
 	if (rt.at(href_list, "sense")) {
-		if (rt.at(href_list, "sense") == "up") {
-			$0 = 1;
-		} else {
-			$0 = -1;
-		}
-		yield* this.sensitivity_change($0);
+		yield* this.sensitivity_change((rt.at(href_list, "sense") == "up") ? 1 : (-1));
 	}
 	if (rt.at(href_list, "scanning")) {
 		yield* this.toggle_scan(text2num(rt.at(href_list, "scanning")));

@@ -57,7 +57,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/chem_master/proc/<init>", function
 
 // chem_master.dm:37
 rt.def("/obj/item/weapon/circuitboard/machine/chem_master/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let new_name: Value = null, new_path: Value = null;
+	let new_name: Value = null;
+	let new_path: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
 		new_name = "ChemMaster";
 		new_path = T("/obj/machinery/chem_master");
@@ -208,11 +209,11 @@ rt.def("/obj/machinery/chem_master/proc/ui_interact", function* ui_interact(f: F
 
 // chem_master.dm:148
 rt.def("/obj/machinery/chem_master/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, R: Value = null, N: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let R: Value = null;
+	let N: Value = null;
 	let $0: any = (data = list());
-	let $1: any = "isBeakerLoaded";
-	rt.setAt($0, $1, this.beaker ? 1 : 0);
+	rt.setAt($0, "isBeakerLoaded", this.beaker ? 1 : 0);
 	rt.setAt(data, "beakerCurrentVolume", this.beaker ? this.beaker.reagents.total_volume : null);
 	rt.setAt(data, "beakerMaxVolume", this.beaker ? this.beaker.volume : null);
 	rt.setAt(data, "mode", this.mode);
@@ -243,8 +244,21 @@ rt.def("/obj/machinery/chem_master/proc/ui_data", function ui_data(f: Frame, use
 
 // chem_master.dm:179
 rt.def("/obj/machinery/chem_master/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let id: Value = null, amount: Value = null, many: Value = null, vol_each: Value = null, name: Value = null, _P: Value = null, i: Value = null, name_1: Value = null, _P_2: Value = null, amount_full: Value = null, vol_part: Value = null, R: Value = null, state: Value = null, _T: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let id: Value = null;
+	let amount: Value = null;
+	let many: Value = null;
+	let vol_each: Value = null;
+	let name: Value = null;
+	let _P: Value = null;
+	let i: Value = null;
+	let name_1: Value = null;
+	let _P_2: Value = null;
+	let amount_full: Value = null;
+	let vol_part: Value = null;
+	let R: Value = null;
+	let state: Value = null;
+	let _T: Value = null;
+	let _default: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -362,15 +376,12 @@ rt.def("/obj/machinery/chem_master/proc/ui_act", function* ui_act(f: Frame, acti
 			return f.dot;
 		}
 		if (this.condi) {
-			$0 = f.usr;
-			$1 = "Name:";
-			$2 = "Name your bottle!";
 			if (this.reagents.total_volume) {
-				$3 = this.reagents.get_master_reagent_name();
+				_default = this.reagents.get_master_reagent_name();
 			} else {
-				$3 = " ";
+				_default = " ";
 			}
-			if (!(name_1 = (yield* stripped_input($0, $1, $2, $3, 42))) || !this.reagents.total_volume || !this || !this || this.gc_destroyed || !(yield* f.usr.canUseTopic(this, { be_close: 1 }))) {
+			if (!(name_1 = (yield* stripped_input(f.usr, "Name:", "Name your bottle!", _default, 42))) || !this.reagents.total_volume || !this || !this || this.gc_destroyed || !(yield* f.usr.canUseTopic(this, { be_close: 1 }))) {
 				return f.dot;
 			}
 			(_P_2 = (yield* new_(T("/obj/item/weapon/reagent_containers/food/condiment"), this.loc))).originalname = name_1;
@@ -383,15 +394,12 @@ rt.def("/obj/machinery/chem_master/proc/ui_act", function* ui_act(f: Frame, acti
 				amount_full = round(this.reagents.total_volume / 30);
 				vol_part = this.reagents.total_volume % 30;
 			}
-			$0 = f.usr;
-			$1 = "Name:";
-			$2 = "Name your bottle!";
 			if (this.reagents.total_volume) {
-				$3 = this.reagents.get_master_reagent_name();
+				_default = this.reagents.get_master_reagent_name();
 			} else {
-				$3 = " ";
+				_default = " ";
 			}
-			if (!(name = (yield* stripped_input($0, $1, $2, $3, 42))) || !this.reagents.total_volume || !this || !this || this.gc_destroyed || !(yield* f.usr.canUseTopic(this, { be_close: 1 }))) {
+			if (!(name = (yield* stripped_input(f.usr, "Name:", "Name your bottle!", _default, 42))) || !this.reagents.total_volume || !this || !this || this.gc_destroyed || !(yield* f.usr.canUseTopic(this, { be_close: 1 }))) {
 				return f.dot;
 			}
 			_P = null;

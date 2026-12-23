@@ -6,7 +6,8 @@ const { T } = rt;
 
 // lighting_setup.dm:2
 rt.def("/proc/create_all_lighting_objects", function* create_all_lighting_objects(f: Frame) {
-	let A: Value = null, _T: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	for (A of each(rt.world(), T("/area"))) {
 		if (!A.dynamic_lighting) {
 			continue;

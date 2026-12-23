@@ -93,7 +93,10 @@ rt.def("/obj/item/weapon/clipboard/proc/attack_self", function* attack_self(f: F
 
 // clipboard.dm:68
 rt.def("/obj/item/weapon/clipboard/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let held: Value = null, W: Value = null, _P: Value = null, newtop: Value = null;
+	let held: Value = null;
+	let W: Value = null;
+	let _P: Value = null;
+	let newtop: Value = null;
 	yield* parent_proc();
 	if (f.usr.stat || f.usr.restrained()) {
 		return f.dot;

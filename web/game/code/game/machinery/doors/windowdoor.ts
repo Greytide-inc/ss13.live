@@ -101,7 +101,8 @@ rt.def("/obj/machinery/door/window/proc/open_and_close", function* open_and_clos
 
 // windowdoor.dm:63
 rt.def("/obj/machinery/door/window/proc/Bumped", function* Bumped(f: Frame, AM: Value) {
-	let mecha: Value = null, M: Value = null;
+	let mecha: Value = null;
+	let M: Value = null;
 	if (this.operating || !this.density) {
 		return f.dot;
 	}
@@ -296,9 +297,7 @@ rt.def("/obj/machinery/door/window/proc/ratvar_act", function* ratvar_act(f: Fra
 
 // windowdoor.dm:200
 rt.def("/obj/machinery/door/window/proc/temperature_expose", function* temperature_expose(f: Frame, air: Value, exposed_temperature: Value, exposed_volume: Value) {
-	let $0: any = exposed_temperature;
-	let $1: any = T0C;
-	if ($0 > $1 + (this.reinf ? 1600 : 800)) {
+	if (exposed_temperature > T0C + (this.reinf ? 1600 : 800)) {
 		yield* this.take_damage(round(exposed_volume / 200), "fire", 0, 0);
 	}
 	yield* parent_proc();
@@ -325,8 +324,8 @@ rt.def("/obj/machinery/door/window/proc/emag_act", function* emag_act(f: Frame, 
 
 // windowdoor.dm:223
 rt.def("/obj/machinery/door/window/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WA: Value = null, ae: Value = null;
-	let $0: any, $1: any;
+	let WA: Value = null;
+	let ae: Value = null;
 	if (this.operating) {
 		return f.dot;
 	}
@@ -339,13 +338,7 @@ rt.def("/obj/machinery/door/window/proc/attackby", function* attackby(f: Frame, 
 			}
 			playsound(this.loc, I.usesound, 50, 1);
 			this.panel_open = (!this.panel_open ? 1 : 0);
-			$0 = user;
-			if (this.panel_open) {
-				$1 = "open";
-			} else {
-				$1 = "close";
-			}
-			to_chat($0, `<span class='notice'>You ${$1} the maintenance panel of the ${this.name}.</span>`);
+			to_chat(user, `<span class='notice'>You ${this.panel_open ? "open" : "close"} the maintenance panel of the ${this.name}.</span>`);
 			return f.dot;
 		}
 		if (rt.istype(I, T("/obj/item/weapon/crowbar"))) {

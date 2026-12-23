@@ -165,7 +165,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/dragon/proc/fire_walls", fun
 
 // dragon.dm:137
 rt.def("/mob/living/simple_animal/hostile/megafauna/dragon/proc/fire_wall", function* fire_wall(f: Frame, dir: Value) {
-	let J: Value = null, L: Value = null;
+	let J: Value = null;
+	let L: Value = null;
 	let hit_things: Value = list(this);
 	let E: Value = get_edge_target_turf(this, dir);
 	let range: Value = 10;
@@ -202,7 +203,13 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/dragon/proc/triple_swoop", f
 
 // dragon.dm:162
 rt.def("/mob/living/simple_animal/hostile/megafauna/dragon/proc/swoop_attack", function* swoop_attack(f: Frame, fire_rain: Value, manual_target: Value, swoop_duration: Value) {
-	let negative: Value = null, i: Value = null, L: Value = null, swoop_speed: Value = null, throw_dir: Value = null, throwtarget: Value = null, M: Value = null;
+	let negative: Value = null;
+	let i: Value = null;
+	let L: Value = null;
+	let swoop_speed: Value = null;
+	let throw_dir: Value = null;
+	let throwtarget: Value = null;
+	let M: Value = null;
 	let $e: any;
 	swoop_duration ??= 40;
 	if (this.stat || this.swooping) {
@@ -374,7 +381,9 @@ rt.def("/obj/effect/temp_visual/target/proc/Initialize", function* Initialize(f:
 
 // dragon.dm:308
 rt.def("/obj/effect/temp_visual/target/proc/fall", function* fall(f: Frame, flame_hit: Value) {
-	let _T: Value = null, M: Value = null, L: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	playsound((_T = rt.getStep(f, this, 0)), rt.rsc("sound/magic/fleshtostone.ogg"), 80, 1);
 	yield* new_(T("/obj/effect/temp_visual/fireball"), _T);
 	yield* sleep(this.duration);

@@ -58,8 +58,12 @@ rt.def("/mob/living/carbon/human/proc/regenerate_icons", function* regenerate_ic
 
 // update_icons.dm:101
 rt.def("/mob/living/carbon/human/proc/update_inv_w_uniform", function* update_inv_w_uniform(f: Frame, invdrop: Value) {
-	let inv: Value = null, U: Value = null, t_color: Value = null, uniform_overlay: Value = null, G: Value = null, thing: Value = null;
-	let $e: any;
+	let inv: Value = null;
+	let U: Value = null;
+	let t_color: Value = null;
+	let uniform_overlay: Value = null;
+	let G: Value = null;
+	let thing: Value = null;
 	invdrop ??= 1;
 	this.remove_overlay(UNIFORM_LAYER);
 	if (this.client && this.hud_used) {
@@ -124,7 +128,9 @@ rt.def("/mob/living/carbon/human/proc/update_inv_wear_id", function update_inv_w
 
 // update_icons.dm:168
 rt.def("/mob/living/carbon/human/proc/update_inv_gloves", function update_inv_gloves(f: Frame) {
-	let inv: Value = null, bloody_overlay: Value = null, t_state: Value = null;
+	let inv: Value = null;
+	let bloody_overlay: Value = null;
+	let t_state: Value = null;
 	this.remove_overlay(GLOVES_LAYER);
 	if (this.client && this.hud_used && rt.index(this.hud_used.inv_slots, slot_gloves)) {
 		(inv = rt.index(this.hud_used.inv_slots, slot_gloves)).update_icon();
@@ -233,7 +239,8 @@ rt.def("/mob/living/carbon/human/proc/update_inv_shoes", function update_inv_sho
 
 // update_icons.dm:265
 rt.def("/mob/living/carbon/human/proc/update_inv_s_store", function update_inv_s_store(f: Frame) {
-	let inv: Value = null, t_state: Value = null;
+	let inv: Value = null;
+	let t_state: Value = null;
 	this.remove_overlay(SUIT_STORE_LAYER);
 	if (this.client && this.hud_used) {
 		(inv = rt.index(this.hud_used.inv_slots, slot_s_store)).update_icon();
@@ -262,7 +269,8 @@ rt.def("/mob/living/carbon/human/proc/update_inv_head", function* update_inv_hea
 
 // update_icons.dm:289
 rt.def("/mob/living/carbon/human/proc/update_inv_belt", function update_inv_belt(f: Frame) {
-	let inv: Value = null, t_state: Value = null;
+	let inv: Value = null;
+	let t_state: Value = null;
 	this.remove_overlay(BELT_LAYER);
 	if (this.client && this.hud_used) {
 		(inv = rt.index(this.hud_used.inv_slots, slot_belt)).update_icon();
@@ -425,8 +433,12 @@ rt.def("/mob/living/carbon/human/proc/update_hud_back", function update_hud_back
 
 // update_icons.dm:455
 rt.def("/obj/item/proc/build_worn_icon", function build_worn_icon(f: Frame, state: Value, default_layer: Value, default_icon_file: Value, isinhands: Value, femaleuniform: Value) {
-	let file2use: Value = null, layer2use: Value = null, standing: Value = null, worn_overlays: Value = null, M: Value = null, L: Value = null;
-	let $1: any;
+	let file2use: Value = null;
+	let layer2use: Value = null;
+	let standing: Value = null;
+	let worn_overlays: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	state ??= "";
 	default_layer ??= 0;
 	isinhands ??= 0;
@@ -452,13 +464,8 @@ rt.def("/obj/item/proc/build_worn_icon", function build_worn_icon(f: Frame, stat
 	if ((worn_overlays = this.worn_overlays(isinhands)) && rt.len(f, worn_overlays)) {
 		standing.overlays.Add(worn_overlays);
 	}
-	let $0: any = standing;
-	if (isinhands) {
-		$1 = this.inhand_x_dimension;
-	} else {
-		$1 = this.worn_x_dimension;
-	}
-	standing = center_image($0, $1, isinhands ? this.inhand_y_dimension : this.worn_y_dimension);
+	let I: any = standing;
+	standing = center_image(I, isinhands ? this.inhand_x_dimension : this.worn_x_dimension, isinhands ? this.inhand_y_dimension : this.worn_y_dimension);
 	if (rt.istype((M = this.loc), T("/mob"))) {
 		if (L = this.get_held_offsets()) {
 			standing.pixel_x += rt.at(L, "x");
@@ -472,7 +479,8 @@ rt.def("/obj/item/proc/build_worn_icon", function build_worn_icon(f: Frame, stat
 
 // update_icons.dm:497
 rt.def("/obj/item/proc/get_held_offsets", function get_held_offsets(f: Frame) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	if (ismob(this.loc)) {
 		L = (M = this.loc).get_item_offsets_for_index(M.get_held_index_of_item(this));
 	}
@@ -492,7 +500,8 @@ rt.def("/mob/proc/get_item_offsets_for_index", function get_item_offsets_for_ind
 
 // update_icons.dm:517
 rt.def("/mob/living/carbon/human/proc/generate_icon_render_key", function generate_icon_render_key(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	f.dot = `${this.dna.species.limbs_id}`;
 	if (this.dna.check_mutation("Hulk")) {
 		f.dot += "-coloured-hulk";
@@ -534,7 +543,8 @@ rt.def("/mob/living/carbon/human/proc/load_limb_from_cache", function* load_limb
 
 // update_icons.dm:554
 rt.def("/mob/living/carbon/human/proc/update_observer_view", function update_observer_view(f: Frame, I: Value, inventory: Value) {
-	let M: Value = null, observe: Value = null;
+	let M: Value = null;
+	let observe: Value = null;
 	if (!(this.observers && rt.len(f, this.observers))) return f.dot;
 	for (M of each(this.observers)) {
 		if ((observe = M).client && observe.client.eye == this) {

@@ -176,7 +176,8 @@ rt.def("/turf/open/floor/proc/attackby", function* attackby(f: Frame, C: Value, 
 
 // floor.dm:145
 rt.def("/turf/open/floor/proc/try_replace_tile", function* try_replace_tile(f: Frame, _T: Value, user: Value, params: Value) {
-	let CB: Value = null, _P: Value = null;
+	let CB: Value = null;
+	let _P: Value = null;
 	if (_T.turf_type == this.type) {
 		return f.dot;
 	}
@@ -293,7 +294,8 @@ rt.def("/turf/open/floor/proc/rcd_vals", function rcd_vals(f: Frame, user: Value
 
 // floor.dm:219
 rt.def("/turf/open/floor/proc/rcd_act", function* rcd_act(f: Frame, user: Value, the_rcd: Value, passed_mode: Value) {
-	let A: Value = null, G: Value = null;
+	let A: Value = null;
+	let G: Value = null;
 	if (passed_mode === 1) {
 		to_chat(user, "<span class='notice'>You build a wall.</span>");
 		yield* this.ChangeTurf(T("/turf/closed/wall"));

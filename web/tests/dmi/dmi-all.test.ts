@@ -42,9 +42,7 @@ function findDmiFiles(baseDir: string): string[] {
 }
 
 // Collect all .dmi files from icons/
-const dmiFiles = [
-	...findDmiFiles(join(repoRoot, "icons")),
-];
+const dmiFiles = [...findDmiFiles(join(repoRoot, "icons"))];
 
 let filesChecked = 0;
 let filesOK = 0;
@@ -89,23 +87,17 @@ for (const filePath of dmiFiles) {
 
 	// Check 4: image width/height are whole multiples of icon width/height
 	if (dmi.imageWidth % dmi.width !== 0) {
-		warnings.push(
-			`imageWidth ${dmi.imageWidth} not multiple of width ${dmi.width}`
-		);
+		warnings.push(`imageWidth ${dmi.imageWidth} not multiple of width ${dmi.width}`);
 	}
 	if (dmi.imageHeight % dmi.height !== 0) {
-		warnings.push(
-			`imageHeight ${dmi.imageHeight} not multiple of height ${dmi.height}`
-		);
+		warnings.push(`imageHeight ${dmi.imageHeight} not multiple of height ${dmi.height}`);
 	}
 
 	// Check 3 & 5: for each state, cells fit in image and delay list is correct
 	for (const state of dmi.states) {
 		// Check 5: if frames > 1, delay list must have one entry per frame
 		if (state.frames > 1 && state.delay.length !== state.frames) {
-			warnings.push(
-				`state "${state.name}": frames=${state.frames} but delay.length=${state.delay.length}`
-			);
+			warnings.push(`state "${state.name}": frames=${state.frames} but delay.length=${state.delay.length}`);
 		}
 
 		// Check 3: every state's cells fit inside the image
@@ -113,12 +105,9 @@ for (const filePath of dmiFiles) {
 			for (const cellIndex of dirCells) {
 				const rect = cellRect(dmi, cellIndex);
 				// Check if the cell fits within the image bounds
-				if (
-					rect.x + rect.w > dmi.imageWidth ||
-					rect.y + rect.h > dmi.imageHeight
-				) {
+				if (rect.x + rect.w > dmi.imageWidth || rect.y + rect.h > dmi.imageHeight) {
 					warnings.push(
-						`state "${state.name}": cell ${cellIndex} at (${rect.x}, ${rect.y}) size (${rect.w}x${rect.h}) exceeds image (${dmi.imageWidth}x${dmi.imageHeight})`
+						`state "${state.name}": cell ${cellIndex} at (${rect.x}, ${rect.y}) size (${rect.w}x${rect.h}) exceeds image (${dmi.imageWidth}x${dmi.imageHeight})`,
 					);
 					break; // only report once per state
 				}
@@ -140,9 +129,7 @@ for (const problem of problems) {
 }
 
 // Print summary
-console.log(
-	`\n${filesChecked} files checked, ${filesOK} OK, ${filesWithProblems} with problems, ${totalStates} total states`
-);
+console.log(`\n${filesChecked} files checked, ${filesOK} OK, ${filesWithProblems} with problems, ${totalStates} total states`);
 
 // Exit 1 only if any file failed to parse or crashed
 process.exit(parseFailures > 0 ? 1 : 0);

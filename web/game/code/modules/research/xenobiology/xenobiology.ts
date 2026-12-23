@@ -107,7 +107,8 @@ rt.def("/obj/item/slimepotion/sentience/proc/<init>", function _init_(f: Frame) 
 
 // xenobiology.dm:171
 rt.def("/obj/item/slimepotion/sentience/proc/afterattack", function* afterattack(f: Frame, M: Value, user: Value) {
-	let SM: Value = null, theghost: Value = null;
+	let SM: Value = null;
+	let theghost: Value = null;
 	if (this.being_used || !ismob(M)) {
 		return f.dot;
 	}
@@ -292,7 +293,9 @@ rt.type(10102, "/obj/item/slimepotion/speed", "/obj/item/slimepotion", {
 
 // xenobiology.dm:332
 rt.def("/obj/item/slimepotion/speed/proc/afterattack", function* afterattack(f: Frame, C: Value, user: Value) {
-	let I: Value = null, V: Value = null, R: Value = null;
+	let I: Value = null;
+	let V: Value = null;
+	let R: Value = null;
 	yield* parent_proc();
 	if (!rt.istype(C, T("/obj"))) {
 		to_chat(user, "<span class='warning'>The potion can only be used on items or vehicles!</span>");
@@ -419,7 +422,8 @@ rt.def("/obj/effect/golemrune/proc/Destroy", function* Destroy(f: Frame) {
 
 // xenobiology.dm:497
 rt.def("/obj/effect/golemrune/proc/process", function process(f: Frame) {
-	let ghost: Value = null, O: Value = null;
+	let ghost: Value = null;
+	let O: Value = null;
 	for (O of each(this.loc, T("/mob/dead/observer"))) {
 		if (!O.client) {
 			continue;
@@ -443,7 +447,9 @@ rt.def("/obj/effect/golemrune/proc/process", function process(f: Frame) {
 
 // xenobiology.dm:513
 rt.def("/obj/effect/golemrune/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let ghost: Value = null, O: Value = null, G: Value = null;
+	let ghost: Value = null;
+	let O: Value = null;
+	let G: Value = null;
 	for (O of each(this.loc, T("/mob/dead/observer"))) {
 		if (!O.client) {
 			continue;
@@ -506,7 +512,9 @@ rt.def("/obj/effect/timestop/proc/<init>", function _init_(f: Frame) {
 
 // xenobiology.dm:564
 rt.def("/obj/effect/timestop/proc/Initialize", function Initialize(f: Frame) {
-	let M: Value = null, L: Value = null, _T: Value = null;
+	let M: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
 	f.dot = parent_proc();
 	for (M of each(GLOB.living_mob_list)) {
 		L = M;
@@ -521,7 +529,14 @@ rt.def("/obj/effect/timestop/proc/Initialize", function Initialize(f: Frame) {
 
 // xenobiology.dm:574
 rt.def("/obj/effect/timestop/proc/timestop", function* timestop(f: Frame) {
-	let i: Value = null, A: Value = null, M: Value = null, H: Value = null, _P: Value = null, M_1: Value = null, M_0: Value = null, _P_0: Value = null;
+	let i: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let H: Value = null;
+	let _P: Value = null;
+	let M_1: Value = null;
+	let M_0: Value = null;
+	let _P_0: Value = null;
 	let $e: any;
 	playsound(rt.getStep(f, this, 0), rt.rsc("sound/magic/timeparadox2.ogg"), 100, 1, -1);
 	rt.forRange(f, 0, 1, this.duration - 1, 1);

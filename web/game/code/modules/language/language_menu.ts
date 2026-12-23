@@ -27,7 +27,14 @@ rt.def("/datum/language_menu/proc/ui_interact", function* ui_interact(f: Frame, 
 
 // language_menu.dm:18
 rt.def("/datum/language_menu/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let AM: Value = null, ld: Value = null, result: Value = null, shadow: Value = null, LD: Value = null, L: Value = null, LD_3: Value = null, L_4: Value = null;
+	let AM: Value = null;
+	let ld: Value = null;
+	let result: Value = null;
+	let shadow: Value = null;
+	let LD: Value = null;
+	let L: Value = null;
+	let LD_3: Value = null;
+	let L_4: Value = null;
 	let data: Value = list();
 	if (rt.istype((AM = this.language_holder.get_atom()), T("/mob/living"))) {
 		rt.setAt(data, "is_living", 1);
@@ -72,8 +79,9 @@ rt.def("/datum/language_menu/proc/ui_data", function* ui_data(f: Frame, user: Va
 
 // language_menu.dm:64
 rt.def("/datum/language_menu/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let language_datum: Value = null, ld: Value = null, LD: Value = null;
-	let $0: any, $1: any, $e: any;
+	let language_datum: Value = null;
+	let ld: Value = null;
+	let LD: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -114,20 +122,10 @@ rt.def("/datum/language_menu/proc/ui_act", function* ui_act(f: Frame, action: Va
 		if (!(is_admin || rt.istype(AM, T("/mob/dead/observer")))) return f.dot;
 		this.language_holder.omnitongue = (!this.language_holder.omnitongue ? 1 : 0);
 		if (is_admin) {
-			$0 = key_name_admin(user);
-			if (this.language_holder.omnitongue) {
-				$1 = "enabled";
-			} else {
-				$1 = "disabled";
-			}
-			message_admins(`${$0} ${$1} the ability to speak all languages (that they know) of ${key_name_admin(AM)}.`);
-			$0 = key_name(user);
-			if (this.language_holder.omnitongue) {
-				$1 = "enabled";
-			} else {
-				$1 = "disabled";
-			}
-			log_admin(`${$0} ${$1} the ability to speak all languages (that_they know) of ${key_name(AM)}.`);
+			const admin_key_text = key_name_admin(user);
+			message_admins(`${admin_key_text} ${this.language_holder.omnitongue ? "enabled" : "disabled"} the ability to speak all languages (that they know) of ${key_name_admin(AM)}.`);
+			const key_text = key_name(user);
+			log_admin(`${key_text} ${this.language_holder.omnitongue ? "enabled" : "disabled"} the ability to speak all languages (that_they know) of ${key_name(AM)}.`);
 		}
 		f.dot = 1;
 	}

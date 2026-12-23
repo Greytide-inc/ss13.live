@@ -57,7 +57,8 @@ rt.type(12072, "/obj/effect/holodeck_effect/sparks", "/obj/effect/holodeck_effec
 
 // holo_effect.dm:59
 rt.def("/obj/effect/holodeck_effect/sparks/proc/activate", function* activate(f: Frame, HC: Value) {
-	let _T: Value = null, s: Value = null;
+	let _T: Value = null;
+	let s: Value = null;
 	if (!(_T = rt.getStep(f, this, 0))) return f.dot;
 	yield* (s = (yield* new_(T("/datum/effect_system/spark_spread")))).set_up(3, 1, _T);
 	yield* s.start();

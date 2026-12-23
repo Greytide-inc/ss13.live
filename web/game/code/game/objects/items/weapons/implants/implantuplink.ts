@@ -23,7 +23,8 @@ rt.def("/obj/item/weapon/implant/uplink/proc/New", function* New(f: Frame) {
 
 // implantuplink.dm:15
 rt.def("/obj/item/weapon/implant/uplink/proc/implant", function* implant(f: Frame) {
-	let X: Value = null, imp_e: Value = null;
+	let X: Value = null;
+	let imp_e: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 0;
 	}

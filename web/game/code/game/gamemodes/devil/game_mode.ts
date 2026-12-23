@@ -6,7 +6,9 @@ const { T } = rt;
 
 // game_mode.dm:7
 rt.def("/datum/game_mode/proc/auto_declare_completion_sintouched", function auto_declare_completion_sintouched(f: Frame) {
-	let sintouchedUnique: Value = null, S: Value = null, sintouched_mind: Value = null;
+	let sintouchedUnique: Value = null;
+	let S: Value = null;
+	let sintouched_mind: Value = null;
 	let text: Value = "";
 	if (rt.len(f, this.sintouched)) {
 		text += "<br><span class='big'><b>The sintouched were:</b></span>";
@@ -24,7 +26,8 @@ rt.def("/datum/game_mode/proc/auto_declare_completion_sintouched", function auto
 
 // game_mode.dm:20
 rt.def("/datum/game_mode/proc/auto_declare_completion_devils", function auto_declare_completion_devils(f: Frame) {
-	let D: Value = null, devil: Value = null;
+	let D: Value = null;
+	let devil: Value = null;
 	let text: Value = "";
 	if (rt.len(f, this.devils)) {
 		text += "<br><span class='big'><b>The devils were:</b></span>";
@@ -42,7 +45,9 @@ rt.def("/datum/game_mode/proc/auto_declare_completion_devils", function auto_dec
 
 // game_mode.dm:33
 rt.def("/datum/game_mode/proc/add_devil_objectives", function* add_devil_objectives(f: Frame, devil_mind: Value, quantity: Value) {
-	let i: Value = null, type: Value = null, objective: Value = null;
+	let i: Value = null;
+	let type: Value = null;
+	let objective: Value = null;
 	let $e: any;
 	let validtypes: Value = list(T("/datum/objective/devil/soulquantity"), T("/datum/objective/devil/soulquality"), T("/datum/objective/devil/sintouch"), T("/datum/objective/devil/buy_target"));
 	rt.forRange(f, 0, 1, quantity, 1);

@@ -54,7 +54,8 @@ rt.def("/obj/item/weapon/flamethrower/proc/Destroy", function* Destroy(f: Frame)
 
 // flamethrower.dm:38
 rt.def("/obj/item/weapon/flamethrower/proc/process", function* process(f: Frame) {
-	let location: Value = null, M: Value = null;
+	let location: Value = null;
+	let M: Value = null;
 	if (!this.lit || !this.igniter) {
 		this.isprocessing = 0;
 		GLOB.SSobj.processing -= this;
@@ -94,7 +95,8 @@ rt.def("/obj/item/weapon/flamethrower/proc/update_icon", function* update_icon(f
 
 // flamethrower.dm:69
 rt.def("/obj/item/weapon/flamethrower/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, flag: Value) {
-	let H: Value = null, target_turf: Value = null;
+	let H: Value = null;
+	let target_turf: Value = null;
 	if (flag) {
 		return f.dot;
 	}
@@ -118,8 +120,8 @@ rt.def("/obj/item/weapon/flamethrower/proc/afterattack", function* afterattack(f
 
 // flamethrower.dm:85
 rt.def("/obj/item/weapon/flamethrower/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, I: Value = null;
-	let $0: any, $1: any, $2: any;
+	let _T: Value = null;
+	let I: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/wrench")) && !this.status) {
 		_T = rt.getStep(f, this, 0);
 		if (this.weldtool) {
@@ -139,15 +141,7 @@ rt.def("/obj/item/weapon/flamethrower/proc/attackby", function* attackby(f: Fram
 		return f.dot;
 	} else if (rt.istype(W, T("/obj/item/weapon/screwdriver")) && this.igniter && !this.lit) {
 		this.status = (!this.status ? 1 : 0);
-		$0 = user;
-		$1 = this.igniter;
-		if (this.status) {
-
-			$2 = "secured";
-		} else {
-			$2 = "unsecured";
-		}
-		to_chat($0, `<span class='notice'>${$1} is now ${$2}!</span>`);
+		to_chat(user, `<span class='notice'>${this.igniter} is now ${this.status ? "secured" : "unsecured"}!</span>`);
 		yield* this.update_icon();
 		return f.dot;
 	} else if (rt.istype(W, T("/obj/item/device/assembly/igniter"))) {
@@ -219,8 +213,7 @@ rt.def("/obj/item/weapon/flamethrower/proc/toggle_igniter", function* toggle_ign
 		to_chat(user, "<span class='notice'>Secure the igniter first!</span>");
 		return f.dot;
 	}
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You ${this.lit ? "extinguish" : "ignite"} ${this}!</span>`);
+	to_chat(user, `<span class='notice'>You ${this.lit ? "extinguish" : "ignite"} ${this}!</span>`);
 	this.lit = (!this.lit ? 1 : 0);
 	if (this.lit) {
 		if (!this.isprocessing) {
@@ -253,7 +246,9 @@ rt.def("/obj/item/weapon/flamethrower/proc/CheckParts", function* CheckParts(f: 
 
 // flamethrower.dm:180
 rt.def("/obj/item/weapon/flamethrower/proc/flame_turf", function* flame_turf(f: Frame, turflist: Value) {
-	let _T: Value = null, turfs_sharing_with_prev: Value = null, M: Value = null;
+	let _T: Value = null;
+	let turfs_sharing_with_prev: Value = null;
+	let M: Value = null;
 	if (!this.lit || this.operating) {
 		return f.dot;
 	}

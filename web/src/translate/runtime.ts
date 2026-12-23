@@ -17,7 +17,22 @@
 //   expose their JS locals with `f.vars`; the temporary threads are marked `rootsKnown` so safe points
 //   (locate(ref), new /savefile, a Del() candidate's release on return) still run inside them.
 
-import { EndProc, Frame, GenRequest, type VM, live, isTruthy, type Value, DMProc, type ProcMeta, errorSource, noteBundle, declaredPaths, setGlobalInit, setTailStarter } from "../vm/index.js";
+import {
+	EndProc,
+	Frame,
+	GenRequest,
+	type VM,
+	live,
+	isTruthy,
+	type Value,
+	DMProc,
+	type ProcMeta,
+	errorSource,
+	noteBundle,
+	declaredPaths,
+	setGlobalInit,
+	setTailStarter,
+} from "../vm/index.js";
 import { installFastAir } from "./fast-air.js";
 import { vm, setVM, defs, plain, gens, nParams, natives, fullStack, enterHook, setHook, type PlainFn, type GenFn, type Gen } from "./runtime-state.js";
 import { installVarProps } from "./runtime-vars.js";
@@ -36,23 +51,29 @@ export { isTruthy as truthy, isEqual } from "../vm/index.js";
 export type { Frame } from "../vm/index.js";
 export type { Value } from "../vm/index.js";
 
-
 export { EndProc };
-
 
 /** fn(f, ...args) without the spread, with `this` = src (game code reads src's vars as `this.health`): a translated proc
  * declares exactly its DM args (extra ones are only seen through `args`, i.e. f.args), and `a` is padded to at least n. */
 export function invoke<R>(fn: (f: Frame, ...args: Value[]) => R, f: Frame, a: Value[], n: number): R {
 	const s = f.src;
 	switch (n) {
-		case 0: return fn.call(s, f);
-		case 1: return fn.call(s, f, a[0]);
-		case 2: return fn.call(s, f, a[0], a[1]);
-		case 3: return fn.call(s, f, a[0], a[1], a[2]);
-		case 4: return fn.call(s, f, a[0], a[1], a[2], a[3]);
-		case 5: return fn.call(s, f, a[0], a[1], a[2], a[3], a[4]);
-		case 6: return fn.call(s, f, a[0], a[1], a[2], a[3], a[4], a[5]);
-		default: return fn.call(s, f, ...a);
+		case 0:
+			return fn.call(s, f);
+		case 1:
+			return fn.call(s, f, a[0]);
+		case 2:
+			return fn.call(s, f, a[0], a[1]);
+		case 3:
+			return fn.call(s, f, a[0], a[1], a[2]);
+		case 4:
+			return fn.call(s, f, a[0], a[1], a[2], a[3]);
+		case 5:
+			return fn.call(s, f, a[0], a[1], a[2], a[3], a[4]);
+		case 6:
+			return fn.call(s, f, a[0], a[1], a[2], a[3], a[4], a[5]);
+		default:
+			return fn.call(s, f, ...a);
 	}
 }
 
@@ -104,21 +125,26 @@ export function install(v: VM): number {
 	// Paths to procs once, here: the i-th rt.def is the i-th proc the type tree was declared with (both lists come from
 	// the same rt.def statements: build/game-types.js has their paths, build/translated-tg.js the calls).
 	const decl = declaredPaths();
-	if (v.tree.procs.length !== decl.length) throw new Error(`the tree has ${v.tree.procs.length} procs, the type bundle ${decl.length}: build the tree from typedefs.gameProgram()`);
-	if (decl.length !== defs.length) throw new Error(`the proc bundle has ${defs.length} rt.def calls, the type bundle ${decl.length}: rebuild both (node tools/translate-tg.mjs)`);
+	if (v.tree.procs.length !== decl.length)
+		throw new Error(`the tree has ${v.tree.procs.length} procs, the type bundle ${decl.length}: build the tree from typedefs.gameProgram()`);
+	if (decl.length !== defs.length)
+		throw new Error(`the proc bundle has ${defs.length} rt.def calls, the type bundle ${decl.length}: rebuild both (node tools/translate-tg.mjs)`);
 	for (let i = 0; i < defs.length; i++) {
-		const d = defs[i], id = i;
+		const d = defs[i],
+			id = i;
 		if (decl[i] !== d.path) throw new Error(`rt.def #${i} is ${d.path} in the proc bundle but ${decl[i]} in the type bundle: rebuild both`);
 		const proc = v.tree.procs[id];
 		if (!proc || proc.path !== d.path) throw new Error(`translated proc ${id} ${d.path} doesn't match the program (${proc?.path})`);
 		if (!d.fn) {
-			if (proc.hasBody && !proc.isNative) throw new Error(`rt.def("${d.path}") #${i}: no body (a proc with a body needs its function; there is no bytecode)`);
+			if (proc.hasBody && !proc.isNative)
+				throw new Error(`rt.def("${d.path}") #${i}: no body (a proc with a body needs its function; there is no bytecode)`);
 			continue;
 		}
 		if (proc.isNative) continue; // the VM replaced this DM proc with a native (VM.overrideWithNative)
 		// Its JS params: all of the DM args, or none (a proc that uses `args` reads them from f.args).
 		const np = d.fn.length - 1;
-		if (np !== 0 && np !== proc.argNames.length) throw new Error(`translated proc ${id} ${d.path} takes ${np} args, the program says ${proc.argNames.length}`);
+		if (np !== 0 && np !== proc.argNames.length)
+			throw new Error(`translated proc ${id} ${d.path} takes ${np} args, the program says ${proc.argNames.length}`);
 		nParams[id] = np;
 		if (d.gen) {
 			const fn = d.fn as GenFn;
@@ -143,9 +169,11 @@ export function install(v: VM): number {
 
 /** makes `proc` run `fn` (a hand-written stand-in for its translation, src/translate/fast-air.ts); returns the translation. */
 export function override(proc: DMProc, fn: PlainFn | GenFn, gen: boolean): PlainFn | GenFn | undefined {
-	const id = proc.id, old = gen ? gens[id] : plain[id];
+	const id = proc.id,
+		old = gen ? gens[id] : plain[id];
 	standIns.add(id);
-	if (old === undefined || nParams[id] !== fn.length - 1) throw new Error(`fast-air: can't override ${proc.path} (${old === undefined ? "not translated as " + (gen ? "a generator" : "plain") : "arg count"})`);
+	if (old === undefined || nParams[id] !== fn.length - 1)
+		throw new Error(`fast-air: can't override ${proc.path} (${old === undefined ? "not translated as " + (gen ? "a generator" : "plain") : "arg count"})`);
 	if (gen) {
 		gens[id] = fn as GenFn;
 		proc.translated = (f) => entryGen(fn as GenFn, f, nParams[id]);
@@ -158,7 +186,10 @@ export function override(proc: DMProc, fn: PlainFn | GenFn, gen: boolean): Plain
 /** the rt.def calls of the file hotSwap is loading (null: not loading one). */
 export let hot: { path: string; fn: PlainFn | GenFn | undefined; gen: boolean }[] | null = null;
 /** a proc's text without what an edit elsewhere in its file moves (the bundler's per-file slot numbers and their padding). */
-const hotText = (fn: unknown): string => String(fn).replace(/\$(?:[qP]\[\d+\]|M?\.s\d+)/g, "$").replace(/\s+/g, " ");
+const hotText = (fn: unknown): string =>
+	String(fn)
+		.replace(/\$(?:[qP]\[\d+\]|M?\.s\d+)/g, "$")
+		.replace(/\s+/g, " ");
 /** procs running a hand-written stand-in (override): a hot swap leaves them alone. */
 const standIns = new Set<number>();
 /**
@@ -174,14 +205,26 @@ export function hotSwap(ns: unknown, file: string, js: string, firstId: number, 
 	const got: NonNullable<typeof hot> = [];
 	hot = got;
 	// The file's lines stay where they are (the wrapper is on line 1), so a stack names hot/FILE.ts:line.
-	try { ((0, eval)(`(function (rt) {${js}\n})\n//# sourceURL=hot/${file}`) as (rt: unknown) => void)(ns); } finally { hot = null; }
+	try {
+		((0, eval)(`(function (rt) {${js}\n})\n//# sourceURL=hot/${file}`) as (rt: unknown) => void)(ns);
+	} finally {
+		hot = null;
+	}
 	if (got.length !== paths.length) throw new Error(`${file} has ${got.length} rt.def calls, the running world ${paths.length}: restart`);
-	const todo: { id: number; fn: PlainFn | GenFn; gen: boolean; np: number }[] = [], changed: string[] = [], left: string[] = [];
+	const todo: { id: number; fn: PlainFn | GenFn; gen: boolean; np: number }[] = [],
+		changed: string[] = [],
+		left: string[] = [];
 	for (let i = 0; i < got.length; i++) {
-		const d = got[i], id = firstId + i, proc = vm.tree.procs[id];
-		if (!proc || proc.path !== d.path || paths[i] !== d.path) throw new Error(`${file}: rt.def #${i} is ${d.path}, the running world has ${proc?.path} there: restart`);
+		const d = got[i],
+			id = firstId + i,
+			proc = vm.tree.procs[id];
+		if (!proc || proc.path !== d.path || paths[i] !== d.path)
+			throw new Error(`${file}: rt.def #${i} is ${d.path}, the running world has ${proc?.path} there: restart`);
 		if (!d.fn || proc.isNative) continue;
-		if (standIns.has(id)) { left.push(`${d.path} (runs a fast-air stand-in)`); continue; }
+		if (standIns.has(id)) {
+			left.push(`${d.path} (runs a fast-air stand-in)`);
+			continue;
+		}
 		const np = d.fn.length - 1;
 		if (np !== 0 && np !== proc.argNames.length) throw new Error(`${d.path} takes ${np} args, the running world says ${proc.argNames.length}: restart`);
 		if (hotText(plain[id] ?? gens[id]) !== hotText(d.fn)) changed.push(d.path);
@@ -189,8 +232,8 @@ export function hotSwap(ns: unknown, file: string, js: string, firstId: number, 
 	}
 	for (const { id, fn, gen, np } of todo) {
 		nParams[id] = np;
-		plain[id] = gen ? undefined : fn as PlainFn;
-		gens[id] = gen ? fn as GenFn : undefined;
+		plain[id] = gen ? undefined : (fn as PlainFn);
+		gens[id] = gen ? (fn as GenFn) : undefined;
 		vm.tree.procs[id].translated = gen ? (f) => entryGen(fn as GenFn, f, np) : (f) => entryPlain(fn as PlainFn, f, np);
 	}
 	return { procs: todo.length, changed, left };
@@ -215,7 +258,10 @@ function entryGen(fn: GenFn, f: Frame, n: number): Gen {
  * generator object per call and a result object per request).
  */
 export class EntryCall {
-	constructor(readonly f: Frame, readonly inner: Gen) {}
+	constructor(
+		readonly f: Frame,
+		readonly inner: Gen,
+	) {}
 	next(v: Value): IteratorResult<GenRequest, Value> {
 		try {
 			return this.inner.next(v);
@@ -257,7 +303,11 @@ function entryPlain(fn: PlainFn, f: Frame, n: number): Gen {
 }
 /** entryPlain's one step, as an iterator (was a generator that never yielded). */
 class PlainEntry {
-	constructor(readonly fn: PlainFn, readonly f: Frame, readonly n: number) {}
+	constructor(
+		readonly fn: PlainFn,
+		readonly f: Frame,
+		readonly n: number,
+	) {}
 	next(): IteratorResult<GenRequest, Value> {
 		const f = this.f;
 		try {
@@ -298,7 +348,8 @@ const procTables: { file: string; paths: string[]; procs: DMProc[] }[] = [];
 /** (The bundler puts `const $P = rt.procTable(file, [paths])` on each file's import line): an array that install fills. */
 export function procTable(file: string, paths: string[]): DMProc[] {
 	const procs: DMProc[] = new Array(paths.length).fill(null);
-	if (hot !== null) { // the world is installed, so fill it now
+	if (hot !== null) {
+		// the world is installed, so fill it now
 		for (let k = 0; k < paths.length; k++) {
 			const id = procByPath.get(paths[k]);
 			if (id === undefined) throw new Error(`game/${file}: P("${paths[k]}"): no rt.def has that path (a new proc needs a restart)`);
@@ -309,8 +360,6 @@ export function procTable(file: string, paths: string[]): DMProc[] {
 	procTables.push({ file, paths, procs });
 	return procs;
 }
-
-
 
 export { isTruthy, live };
 // True when the world runs on a server (tools/server-prelude.mjs sets the flag), false in a single-player tab.

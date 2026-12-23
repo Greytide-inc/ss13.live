@@ -49,7 +49,16 @@ rt.def("/proc/get_path_to", function* get_path_to(f: Frame, caller: Value, end: 
 
 // AStar.dm:72
 rt.def("/proc/AStar", function* AStar(f: Frame, caller: Value, end: Value, dist: Value, maxnodes: Value, maxnodedepth: Value, mintargetdist: Value, adjacent: Value, id: Value, exclude: Value, simulated_only: Value) {
-	let start: Value = null, path: Value = null, cur: Value = null, closeenough: Value = null, L: Value = null, _T: Value = null, newg: Value = null, _P: Value = null, newnode: Value = null, i: Value = null;
+	let start: Value = null;
+	let path: Value = null;
+	let cur: Value = null;
+	let closeenough: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
+	let newg: Value = null;
+	let _P: Value = null;
+	let newnode: Value = null;
+	let i: Value = null;
 	maxnodedepth ??= 30;
 	adjacent ??= P("/turf/proc/reachableAdjacentTurfs");
 	simulated_only ??= 1;
@@ -120,7 +129,8 @@ rt.def("/proc/AStar", function* AStar(f: Frame, caller: Value, end: Value, dist:
 
 // AStar.dm:155
 rt.def("/turf/proc/reachableAdjacentTurfs", function reachableAdjacentTurfs(f: Frame, caller: Value, ID: Value, simulated_only: Value) {
-	let _T: Value = null, dir: Value = null;
+	let _T: Value = null;
+	let dir: Value = null;
 	let L: Value = new_(T("/list"));
 	for (dir of each(GLOB.cardinal)) {
 		_T = rt.getStep(f, this, dir);
@@ -136,7 +146,8 @@ rt.def("/turf/proc/reachableAdjacentTurfs", function reachableAdjacentTurfs(f: F
 
 // AStar.dm:171
 rt.def("/turf/proc/LinkBlockedWithAccess", function LinkBlockedWithAccess(f: Frame, _T: Value, caller: Value, ID: Value) {
-	let W: Value = null, O: Value = null;
+	let W: Value = null;
+	let O: Value = null;
 	let adir: Value = rt.getDir(f, this, _T);
 	let rdir: Value = rt.getDir(f, _T, this);
 	for (W of each(this, T("/obj/structure/window"))) {

@@ -34,15 +34,8 @@ rt.type(874, "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_ears", "/
 
 // preferences_toggles.dm:30
 rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_ears/verb/toggle_ghost_ears", function toggle_ghost_ears(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "chat_toggles", 4, rt.bitXor));
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.chat_toggles, 4)) {
-		$1 = "see all speech in the world";
-	} else {
-		$1 = "only see speech from nearby mobs";
-	}
-	to_chat($0, `As a ghost, you will now ${$1}.`);
+	to_chat(f.usr, `As a ghost, you will now ${rt.bitAnd(f.usr.client.prefs.chat_toggles, 4) ? "see all speech in the world" : "only see speech from nearby mobs"}.`);
 	f.usr.client.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Show/Hide GhostEars", category: "Preferences", desc: "See All Speech" } });
@@ -59,15 +52,8 @@ rt.type(875, "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_sight", "
 
 // preferences_toggles.dm:41
 rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_sight/verb/toggle_ghost_sight", function toggle_ghost_sight(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "chat_toggles", 8, rt.bitXor));
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.chat_toggles, 8)) {
-		$1 = "see all emotes in the world";
-	} else {
-		$1 = "only see emotes from nearby mobs";
-	}
-	to_chat($0, `As a ghost, you will now ${$1}.`);
+	to_chat(f.usr, `As a ghost, you will now ${rt.bitAnd(f.usr.client.prefs.chat_toggles, 8) ? "see all emotes in the world" : "only see emotes from nearby mobs"}.`);
 	f.usr.client.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Show/Hide GhostSight", category: "Preferences", desc: "See All Emotes" } });
@@ -84,15 +70,8 @@ rt.type(876, "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_whispers"
 
 // preferences_toggles.dm:52
 rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_whispers/verb/toggle_ghost_whispers", function toggle_ghost_whispers(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "chat_toggles", 128, rt.bitXor));
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.chat_toggles, 128)) {
-		$1 = "see all whispers in the world";
-	} else {
-		$1 = "only see whispers from nearby mobs";
-	}
-	to_chat($0, `As a ghost, you will now ${$1}.`);
+	to_chat(f.usr, `As a ghost, you will now ${rt.bitAnd(f.usr.client.prefs.chat_toggles, 128) ? "see all whispers in the world" : "only see whispers from nearby mobs"}.`);
 	f.usr.client.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Show/Hide GhostWhispers", category: "Preferences", desc: "See All Whispers" } });
@@ -109,15 +88,8 @@ rt.type(877, "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_radio", "
 
 // preferences_toggles.dm:63
 rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_radio/verb/toggle_ghost_radio", function toggle_ghost_radio(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "chat_toggles", 512, rt.bitXor));
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.chat_toggles, 512)) {
-		$1 = "see radio chatter";
-	} else {
-		$1 = "not see radio chatter";
-	}
-	to_chat($0, `As a ghost, you will now ${$1}.`);
+	to_chat(f.usr, `As a ghost, you will now ${rt.bitAnd(f.usr.client.prefs.chat_toggles, 512) ? "see radio chatter" : "not see radio chatter"}.`);
 	f.usr.client.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Show/Hide GhostRadio", category: "Preferences", desc: "See All Radio Chatter" } });
@@ -134,15 +106,8 @@ rt.type(878, "/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_pda", "/d
 
 // preferences_toggles.dm:74
 rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/toggle_ghost_pda/verb/toggle_ghost_pda", function toggle_ghost_pda(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "chat_toggles", 256, rt.bitXor));
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.chat_toggles, 256)) {
-		$1 = "see all pda messages in the world";
-	} else {
-		$1 = "only see pda messages from nearby mobs";
-	}
-	to_chat($0, `As a ghost, you will now ${$1}.`);
+	to_chat(f.usr, `As a ghost, you will now ${rt.bitAnd(f.usr.client.prefs.chat_toggles, 256) ? "see all pda messages in the world" : "only see pda messages from nearby mobs"}.`);
 	f.usr.client.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Show/Hide GhostPDA", category: "Preferences", desc: "See All PDA Messages" } });
@@ -159,16 +124,9 @@ rt.type(880, "/datum/verbs/menu/Settings/Ghost/chatterbox/Events/toggle_deathrat
 
 // preferences_toggles.dm:89
 rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/Events/toggle_deathrattle/verb/toggle_deathrattle", function toggle_deathrattle(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "toggles", 4096, rt.bitXor));
 	f.usr.client.prefs.save_preferences();
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.toggles, 4096)) {
-		$1 = "no longer";
-	} else {
-		$1 = "now";
-	}
-	to_chat($0, `You will ${$1} get messages when a sentient mob dies.`);
+	to_chat(f.usr, `You will ${rt.bitAnd(f.usr.client.prefs.toggles, 4096) ? "no longer" : "now"} get messages when a sentient mob dies.`);
 	return f.dot;
 }, false, { verb: { name: "Toggle Deathrattle", category: "Preferences", desc: "Death" } });
 
@@ -184,15 +142,8 @@ rt.type(881, "/datum/verbs/menu/Settings/Ghost/chatterbox/Events/toggle_arrivalr
 
 // preferences_toggles.dm:100
 rt.def("/datum/verbs/menu/Settings/Ghost/chatterbox/Events/toggle_arrivalrattle/verb/toggle_arrivalrattle", function toggle_arrivalrattle(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "toggles", 8192, rt.bitXor));
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.toggles, 8192)) {
-		$1 = "no longer";
-	} else {
-		$1 = "now";
-	}
-	to_chat($0, `You will ${$1} get messages when someone joins the station.`);
+	to_chat(f.usr, `You will ${rt.bitAnd(f.usr.client.prefs.toggles, 8192) ? "no longer" : "now"} get messages when someone joins the station.`);
 	f.usr.client.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Toggle Arrivalrattle", category: "Preferences", desc: "New Player Arrival" } });
@@ -334,15 +285,8 @@ rt.type(889, "/datum/verbs/menu/Settings/Sound/toggle_announcement_sound", "/dat
 
 // preferences_toggles.dm:205
 rt.def("/datum/verbs/menu/Settings/Sound/toggle_announcement_sound/verb/toggle_announcement_sound", function toggle_announcement_sound(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "toggles", 2048, rt.bitXor));
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.toggles, 2048)) {
-		$1 = "hear announcement sounds";
-	} else {
-		$1 = "no longer hear announcements";
-	}
-	to_chat($0, `You will now ${$1}.`);
+	to_chat(f.usr, `You will now ${rt.bitAnd(f.usr.client.prefs.toggles, 2048) ? "hear announcement sounds" : "no longer hear announcements"}.`);
 	f.usr.client.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Hear/Silence Announcements", category: "Preferences", desc: "Hear Announcement Sound" } });
@@ -389,16 +333,9 @@ rt.type(891, "/datum/verbs/menu/Settings/listen_ooc", "/datum/verbs/menu/Setting
 
 // preferences_toggles.dm:240
 rt.def("/datum/verbs/menu/Settings/listen_ooc/verb/listen_ooc", function listen_ooc(f: Frame) {
-	let $1: any;
 	(rt.modField(f, f.usr.client.prefs, "chat_toggles", 1, rt.bitXor));
 	f.usr.client.prefs.save_preferences();
-	let $0: any = f.usr;
-	if (rt.bitAnd(f.usr.client.prefs.chat_toggles, 1)) {
-		$1 = "now";
-	} else {
-		$1 = "no longer";
-	}
-	to_chat($0, `You will ${$1} see messages on the OOC channel.`);
+	to_chat(f.usr, `You will ${rt.bitAnd(f.usr.client.prefs.chat_toggles, 1) ? "now" : "no longer"} see messages on the OOC channel.`);
 	return f.dot;
 }, false, { verb: { name: "Show/Hide OOC", category: "Preferences", desc: "Show OOC Chat" } });
 
@@ -416,7 +353,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalghost_forms", function Init
 
 // preferences_toggles.dm:254
 rt.def("/client/proc/pick_form", function* pick_form(f: Frame) {
-	let new_form: Value = null, O: Value = null;
+	let new_form: Value = null;
+	let O: Value = null;
 	if (!(new_form = (yield* g.op(f, "Prompt", [1], [null, "Ghost form", "Choose your ghostly form:", this, GLOB.ghost_forms])))) return f.dot;
 	this.prefs.ghost_form = new_form;
 	this.prefs.save_preferences();
@@ -434,7 +372,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalghost_orbits", function Ini
 
 // preferences_toggles.dm:268
 rt.def("/client/proc/pick_ghost_orbit", function* pick_ghost_orbit(f: Frame) {
-	let new_orbit: Value = null, O: Value = null;
+	let new_orbit: Value = null;
+	let O: Value = null;
 	if (!(new_orbit = (yield* g.op(f, "Prompt", [1], [null, "Ghost orbit", "Choose your ghostly orbit:", this, GLOB.ghost_orbits])))) return f.dot;
 	this.prefs.ghost_orbit = new_orbit;
 	this.prefs.save_preferences();
@@ -445,7 +384,8 @@ rt.def("/client/proc/pick_ghost_orbit", function* pick_ghost_orbit(f: Frame) {
 
 // preferences_toggles.dm:280
 rt.def("/client/proc/pick_ghost_accs", function* pick_ghost_accs(f: Frame) {
-	let new_ghost_accs: Value = null, O: Value = null;
+	let new_ghost_accs: Value = null;
+	let O: Value = null;
 	if (!(new_ghost_accs = (yield* alert("Do you want your ghost to show full accessories where possible, hide accessories but still use the directional sprites where possible, or also ignore the directions and stick to the default sprites?", null, "full accessories", "only directional sprites", "default sprites")))) return f.dot;
 	if (new_ghost_accs === "full accessories") {
 		this.prefs.ghost_accs = GHOST_ACCS_FULL;
@@ -476,7 +416,8 @@ rt.def("/client/verb/pick_ghost_customization", function* pick_ghost_customizati
 
 // preferences_toggles.dm:313
 rt.def("/client/verb/pick_ghost_others", function* pick_ghost_others(f: Frame) {
-	let new_ghost_others: Value = null, O: Value = null;
+	let new_ghost_others: Value = null;
+	let O: Value = null;
 	if (!(new_ghost_others = (yield* alert("Do you want the ghosts of others to show up as their own setting, as their default sprites or always as the default white ghost?", null, "Their Setting", "Default Sprites", "White Ghost")))) return f.dot;
 	if (new_ghost_others === "Their Setting") {
 		this.prefs.ghost_others = GHOST_OTHERS_THEIR_SETTING;
@@ -493,15 +434,8 @@ rt.def("/client/verb/pick_ghost_others", function* pick_ghost_others(f: Frame) {
 
 // preferences_toggles.dm:331
 rt.def("/client/verb/toggle_intent_style", function toggle_intent_style(f: Frame) {
-	let $1: any;
 	(rt.modField(f, this.prefs, "toggles", 32, rt.bitXor));
-	let $0: any = this;
-	if (rt.bitAnd(this.prefs.toggles, 32)) {
-		$1 = "Clicking directly on intents selects them.";
-	} else {
-		$1 = "Clicking on intents rotates selection clockwise.";
-	}
-	to_chat($0, `${$1}`);
+	to_chat(this, `${rt.bitAnd(this.prefs.toggles, 32) ? "Clicking directly on intents selects them." : "Clicking on intents rotates selection clockwise."}`);
 	this.prefs.save_preferences();
 	return f.dot;
 }, false, { verb: { name: "Toggle Intent Selection Style", category: "Preferences", desc: "Toggle between directly clicking the desired intent or clicking to rotate through." } });
@@ -509,8 +443,7 @@ rt.def("/client/verb/toggle_intent_style", function toggle_intent_style(f: Frame
 // preferences_toggles.dm:341
 rt.def("/client/verb/toggle_ghost_hud_pref", function* toggle_ghost_hud_pref(f: Frame) {
 	this.prefs.ghost_hud = (!this.prefs.ghost_hud ? 1 : 0);
-	let $0: any = this;
-	to_chat($0, `Ghost HUD will now be ${this.prefs.ghost_hud ? "visible" : "hidden"}.`);
+	to_chat(this, `Ghost HUD will now be ${this.prefs.ghost_hud ? "visible" : "hidden"}.`);
 	this.prefs.save_preferences();
 	if (rt.istype(this.mob, T("/mob/dead/observer"))) {
 		yield* this.mob.hud_used.show_hud();
@@ -537,44 +470,29 @@ rt.def("/client/proc/toggleadminhelpsound", function toggleadminhelpsound(f: Fra
 	}
 	(rt.modField(f, this.prefs, "toggles", 1, rt.bitXor));
 	this.prefs.save_preferences();
-	let $0: any = f.usr;
-	to_chat($0, `You will ${rt.bitAnd(this.prefs.toggles, 1) ? "now" : "no longer"} hear a sound when adminhelps arrive.`);
+	to_chat(f.usr, `You will ${rt.bitAnd(this.prefs.toggles, 1) ? "now" : "no longer"} hear a sound when adminhelps arrive.`);
 	return f.dot;
 }, false, { verb: { name: "Hear/Silence Adminhelps", category: "Preferences", desc: "Toggle hearing a notification when admin PMs are received" } });
 
 // preferences_toggles.dm:377
 rt.def("/client/proc/toggleannouncelogin", function toggleannouncelogin(f: Frame) {
-	let $1: any;
 	if (!this.holder) {
 		return f.dot;
 	}
 	(rt.modField(f, this.prefs, "toggles", 1024, rt.bitXor));
 	this.prefs.save_preferences();
-	let $0: any = f.usr;
-	if (rt.bitAnd(this.prefs.toggles, 1024)) {
-		$1 = "now";
-	} else {
-		$1 = "no longer";
-	}
-	to_chat($0, `You will ${$1} have an announcement to other admins when you login.`);
+	to_chat(f.usr, `You will ${rt.bitAnd(this.prefs.toggles, 1024) ? "now" : "no longer"} have an announcement to other admins when you login.`);
 	return f.dot;
 }, false, { verb: { name: "Do/Don't Announce Login", category: "Preferences", desc: "Toggle if you want an announcement to admins when you login during a round" } });
 
 // preferences_toggles.dm:388
 rt.def("/client/proc/toggle_hear_radio", function toggle_hear_radio(f: Frame) {
-	let $1: any;
 	if (!this.holder) {
 		return f.dot;
 	}
 	(rt.modField(f, this.prefs, "chat_toggles", 32, rt.bitXor));
 	this.prefs.save_preferences();
-	let $0: any = f.usr;
-	if (rt.bitAnd(this.prefs.chat_toggles, 32)) {
-		$1 = "now";
-	} else {
-		$1 = "no longer";
-	}
-	to_chat($0, `You will ${$1} see radio chatter from nearby radios or speakers`);
+	to_chat(f.usr, `You will ${rt.bitAnd(this.prefs.chat_toggles, 32) ? "now" : "no longer"} see radio chatter from nearby radios or speakers`);
 	return f.dot;
 }, false, { verb: { name: "Show/Hide Radio Chatter", category: "Preferences", desc: "Toggle seeing radiochatter from nearby radios and speakers" } });
 
@@ -582,8 +500,7 @@ rt.def("/client/proc/toggle_hear_radio", function toggle_hear_radio(f: Frame) {
 rt.def("/client/proc/deadchat", function deadchat(f: Frame) {
 	(rt.modField(f, this.prefs, "chat_toggles", 2, rt.bitXor));
 	this.prefs.save_preferences();
-	let $0: any = this;
-	to_chat($0, `You will ${rt.bitAnd(this.prefs.chat_toggles, 2) ? "now" : "no longer"} see deadchat.`);
+	to_chat(this, `You will ${rt.bitAnd(this.prefs.chat_toggles, 2) ? "now" : "no longer"} see deadchat.`);
 	return f.dot;
 }, false, { verb: { name: "Show/Hide Deadchat", category: "Preferences", desc: "Toggles seeing deadchat" } });
 
@@ -591,7 +508,6 @@ rt.def("/client/proc/deadchat", function deadchat(f: Frame) {
 rt.def("/client/proc/toggleprayers", function toggleprayers(f: Frame) {
 	(rt.modField(f, this.prefs, "chat_toggles", 16, rt.bitXor));
 	this.prefs.save_preferences();
-	let $0: any = this;
-	to_chat($0, `You will ${rt.bitAnd(this.prefs.chat_toggles, 16) ? "now" : "no longer"} see prayerchat.`);
+	to_chat(this, `You will ${rt.bitAnd(this.prefs.chat_toggles, 16) ? "now" : "no longer"} see prayerchat.`);
 	return f.dot;
 }, false, { verb: { name: "Show/Hide Prayers", category: "Preferences", desc: "Toggles seeing prayers" } });

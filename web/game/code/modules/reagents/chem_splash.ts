@@ -6,7 +6,25 @@ const { T } = rt;
 
 // chem_splash.dm:9
 rt.def("/proc/chem_splash", function* chem_splash(f: Frame, epicenter: Value, affected_range: Value, reactants: Value, extra_heat: Value, threatscale: Value, adminlog: Value) {
-	let has_reagents: Value = null, total_reagents: Value = null, R: Value = null, splash_holder: Value = null, R_4: Value = null, steam: Value = null, viewable: Value = null, accessible: Value = null, i: Value = null, turflist: Value = null, _T: Value = null, thing: Value = null, NT: Value = null, reactable: Value = null, _T_8: Value = null, A: Value = null, thing_8: Value = null, distance: Value = null, fraction: Value = null;
+	let has_reagents: Value = null;
+	let total_reagents: Value = null;
+	let R: Value = null;
+	let splash_holder: Value = null;
+	let R_4: Value = null;
+	let steam: Value = null;
+	let viewable: Value = null;
+	let accessible: Value = null;
+	let i: Value = null;
+	let turflist: Value = null;
+	let _T: Value = null;
+	let thing: Value = null;
+	let NT: Value = null;
+	let reactable: Value = null;
+	let _T_8: Value = null;
+	let A: Value = null;
+	let thing_8: Value = null;
+	let distance: Value = null;
+	let fraction: Value = null;
 	affected_range ??= 3;
 	reactants ??= list();
 	extra_heat ??= 0;

@@ -58,7 +58,8 @@ rt.def("/obj/item/weapon/storage/backpack/holding/proc/content_can_dump", functi
 
 // backpack.dm:71
 rt.def("/obj/item/weapon/storage/backpack/holding/proc/handle_item_insertion", function* handle_item_insertion(f: Frame) {
-	let safety: Value = null, singulo: Value = null;
+	let safety: Value = null;
+	let singulo: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -201,7 +202,8 @@ rt.def("/obj/item/weapon/storage/backpack/satchel/flat/secret/proc/Initialize", 
 
 // backpack.dm:313
 rt.def("/obj/item/weapon/storage/backpack/satchel/flat/secret/proc/hide", function* hide(f: Frame, intact: Value) {
-	let reward: Value = null, R: Value = null;
+	let reward: Value = null;
+	let R: Value = null;
 	yield* parent_proc();
 	if (!(!intact && !this.revealed)) return f.dot;
 	if (rt.len(f, this.reward_one_of_these) > 0) {

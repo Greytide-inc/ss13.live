@@ -175,7 +175,8 @@ rt.def("/obj/machinery/computer/proc/emp_act", function* emp_act(f: Frame, sever
 
 // computer.dm:119
 rt.def("/obj/machinery/computer/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value, user: Value) {
-	let A: Value = null, C: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	disassembled ??= 1;
 	yield* this.on_deconstruction();
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {

@@ -71,7 +71,8 @@ rt.def("/obj/item/toy/balloon/proc/throw_impact", function* throw_impact(f: Fram
 
 // toys.dm:87
 rt.def("/obj/item/toy/balloon/proc/balloon_burst", function* balloon_burst(f: Frame, AT: Value) {
-	let _T: Value = null, A: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
 	if (!(this.reagents.total_volume >= 1)) return f.dot;
 	if (AT) {
 		_T = rt.getStep(f, AT, 0);
@@ -127,8 +128,7 @@ rt.def("/obj/item/toy/gun/proc/<init>", function _init_(f: Frame) {
 // toys.dm:148
 rt.def("/obj/item/toy/gun/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, fmt("There ＀ ＀ cap５ left.", [this.bullets == 1 ? "is" : "are", this.bullets]));
+	to_chat(user, fmt("There ＀ ＀ cap５ left.", [this.bullets == 1 ? "is" : "are", this.bullets]));
 	return f.dot;
 }, false);
 
@@ -206,8 +206,7 @@ rt.def("/obj/item/toy/ammo/gun/proc/update_icon", function update_icon(f: Frame)
 // toys.dm:203
 rt.def("/obj/item/toy/ammo/gun/proc/examine", function examine(f: Frame, user: Value) {
 	parent_proc();
-	let $0: any = user;
-	to_chat($0, fmt("There ＀ ＀ cap５ left.", [this.amount_left == 1 ? "is" : "are", this.amount_left]));
+	to_chat(user, fmt("There ＀ ＀ cap５ left.", [this.amount_left == 1 ? "is" : "are", this.amount_left]));
 	return f.dot;
 }, false);
 
@@ -251,21 +250,9 @@ rt.def("/obj/item/toy/sword/proc/attack_self", function* attack_self(f: Frame, u
 // toys.dm:242
 rt.def("/obj/item/toy/sword/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
 	let newSaber: Value = null;
-	let $0: any, $1: any, $2: any;
 	if (rt.istype(W, T("/obj/item/toy/sword"))) {
 		if (rt.bitAnd(W.flags, NODROP) || rt.bitAnd(this.flags, NODROP)) {
-			$0 = user;
-			if (rt.bitAnd(this.flags, NODROP)) {
-				$1 = this;
-			} else {
-				$1 = W;
-			}
-			if (rt.bitAnd(this.flags, NODROP)) {
-				$2 = W;
-			} else {
-				$2 = this;
-			}
-			to_chat($0, fmt("<span class='warning'>％！ is stuck to your hand, you can't attach it to ％！!</span>", [$1, $2]));
+			to_chat(user, fmt("<span class='warning'>％！ is stuck to your hand, you can't attach it to ％！!</span>", [rt.bitAnd(this.flags, NODROP) ? this : W, rt.bitAnd(this.flags, NODROP) ? W : this]));
 			return f.dot;
 		} else {
 			to_chat(user, "<span class='notice'>You attach the ends of the two plastic swords, making a single double-bladed toy! You're fake-cool.</span>");
@@ -450,7 +437,8 @@ rt.def("/obj/item/toy/talking/proc/attack_alien", function* attack_alien(f: Fram
 
 // toys.dm:498
 rt.def("/obj/item/toy/talking/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let messages: Value = null, message: Value = null;
+	let messages: Value = null;
+	let message: Value = null;
 	if (!this.cooldown) {
 		messages = this.generate_messages();
 		this.activation_message(user);
@@ -666,7 +654,8 @@ rt.def("/obj/item/toy/cards/deck/proc/attack_self", function attack_self(f: Fram
 
 // toys.dm:678
 rt.def("/obj/item/toy/cards/deck/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let SC: Value = null, CH: Value = null;
+	let SC: Value = null;
+	let CH: Value = null;
 	if (rt.istype(I, T("/obj/item/toy/cards/singlecard"))) {
 		if ((SC = I).parentdeck == this) {
 			if (!(yield* user.temporarilyRemoveItemFromInventory(SC))) {
@@ -701,7 +690,8 @@ rt.def("/obj/item/toy/cards/deck/proc/attackby", function* attackby(f: Frame, I:
 
 // toys.dm:706
 rt.def("/obj/item/toy/cards/deck/proc/MouseDrop", function* MouseDrop(f: Frame, over_object: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	if (!rt.istype((M = f.usr), T("/mob/living")) || f.usr.incapacitated() || f.usr.lying) {
 		return f.dot;
 	}
@@ -747,7 +737,8 @@ rt.def("/obj/item/toy/cards/cardhand/proc/attack_self", function* attack_self(f:
 
 // toys.dm:739
 rt.def("/obj/item/toy/cards/cardhand/proc/interact", function* interact(f: Frame, user: Value) {
-	let t: Value = null, popup: Value = null;
+	let t: Value = null;
+	let popup: Value = null;
 	let dat: Value = "You have:<BR>";
 	for (t of each(this.currenthand)) {
 		dat += fmt("<A href='?src=＃;pick=＀'>A ＀.</A><BR>", [this, t, t]);
@@ -761,7 +752,9 @@ rt.def("/obj/item/toy/cards/cardhand/proc/interact", function* interact(f: Frame
 
 // toys.dm:750
 rt.def("/obj/item/toy/cards/cardhand/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let choice: Value = null, C: Value = null, N: Value = null;
+	let choice: Value = null;
+	let C: Value = null;
+	let N: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -892,7 +885,9 @@ rt.def("/obj/item/toy/cards/singlecard/verb/Flip", function Flip(f: Frame) {
 
 // toys.dm:859
 rt.def("/obj/item/toy/cards/singlecard/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let C: Value = null, H: Value = null, H_0: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let H_0: Value = null;
 	if (rt.istype(I, T("/obj/item/toy/cards/singlecard"))) {
 		if ((C = I).parentdeck == this.parentdeck) {
 			(H = (yield* new_(T("/obj/item/toy/cards/cardhand"), user.loc))).currenthand += C.cardname;
@@ -1112,7 +1107,8 @@ rt.type(9729, "/obj/item/toy/toy_xeno", "/obj/item/toy", {
 
 // toys.dm:1075
 rt.def("/obj/item/toy/toy_xeno/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let possible_sounds: Value = null, chosen_sound: Value = null;
+	let possible_sounds: Value = null;
+	let chosen_sound: Value = null;
 	if (this.cooldown <= rt.worldTime(f)) {
 		this.cooldown = rt.worldTime(f) + 50;
 		user.visible_message(`<span class='notice'>${user} pulls back the string on ${this}.</span>`);

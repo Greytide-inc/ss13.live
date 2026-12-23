@@ -48,7 +48,8 @@ rt.def("/obj/structure/reflector/proc/bullet_act", function* bullet_act(f: Frame
 
 // reflector.dm:44
 rt.def("/obj/structure/reflector/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let WT: Value = null, S: Value = null;
+	let WT: Value = null;
+	let S: Value = null;
 	if (this.admin) {
 		return f.dot;
 	}

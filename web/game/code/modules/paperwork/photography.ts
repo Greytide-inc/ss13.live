@@ -52,10 +52,9 @@ rt.def("/obj/item/weapon/photo/proc/examine", function examine(f: Frame, user: V
 // photography.dm:64
 rt.def("/obj/item/weapon/photo/proc/show", function show(f: Frame, user: Value) {
 	rt.op(f, "BrowseResource", [], [user, this.img, "tmp_photo.png"], false);
-	let $0: any = user;
 	let $1: any = `<html><head><title>${this.name}</title></head>` + "<body style='overflow:hidden;margin:0;text-align:center'>" + "<img src='tmp_photo.png' width='192' style='-ms-interpolation-mode:nearest-neighbor' />";
 	$1 = $1 + `${this.scribble ? `<br>Written on the back:<br><i>${this.scribble}</i>` : ""}` + "</body></html>";
-	rt.op(f, "Browse", [], [$0, $1, `window=book;size=192x${this.scribble ? 400 : 192}`], false);
+	rt.op(f, "Browse", [], [user, $1, `window=book;size=192x${this.scribble ? 400 : 192}`], false);
 	onclose(user, `${this.name}`);
 	return f.dot;
 });
@@ -174,7 +173,19 @@ rt.def("/obj/item/device/camera/proc/examine", function examine(f: Frame, user: 
 
 // photography.dm:187
 rt.def("/obj/item/device/camera/proc/camera_get_icon", function camera_get_icon(f: Frame, turfs: Value, center: Value) {
-	let _T: Value = null, A: Value = null, O: Value = null, j: Value = null, i: Value = null, c: Value = null, c2: Value = null, A_4: Value = null, img: Value = null, L: Value = null, offX: Value = null, offY: Value = null, _T_4: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let O: Value = null;
+	let j: Value = null;
+	let i: Value = null;
+	let c: Value = null;
+	let c2: Value = null;
+	let A_4: Value = null;
+	let img: Value = null;
+	let L: Value = null;
+	let offX: Value = null;
+	let offY: Value = null;
+	let _T_4: Value = null;
 	let $e: any;
 	let atoms: Value = list();
 	for (_T of each(turfs, T("/turf"))) {
@@ -235,8 +246,12 @@ rt.def("/obj/item/device/camera/proc/camera_get_icon", function camera_get_icon(
 
 // photography.dm:238
 rt.def("/obj/item/device/camera/proc/camera_get_mobs", function camera_get_mobs(f: Frame, the_turf: Value) {
-	let mob_detail: Value = null, M: Value = null, O: Value = null, holding: Value = null, L: Value = null, I: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let mob_detail: Value = null;
+	let M: Value = null;
+	let O: Value = null;
+	let holding: Value = null;
+	let L: Value = null;
+	let I: Value = null;
 	for (M of each(the_turf, T("/mob"))) {
 		if (M.invisibility) {
 			if (this.see_ghosts && rt.istype(M, T("/mob/dead/observer"))) {
@@ -265,31 +280,9 @@ rt.def("/obj/item/device/camera/proc/camera_get_mobs", function camera_get_mobs(
 			}
 			holding = holding.Join();
 			if (!mob_detail) {
-				$0 = L;
-				if (L.health < L.maxHealth * 0.75) {
-					$1 = ` - ${L} looks hurt`;
-				} else {
-					$1 = "";
-				}
-				if (holding) {
-					$2 = ` ${holding}`;
-				} else {
-					$2 = ".";
-				}
-				mob_detail = `You can see ${$0} on the photo${$1}.${$2}. `;
+				mob_detail = `You can see ${L} on the photo${(L.health < L.maxHealth * 0.75) ? ` - ${L} looks hurt` : ""}.${holding ? ` ${holding}` : "."}. `;
 			} else {
-				$0 = L;
-				if (L.health < L.maxHealth * 0.75) {
-					$1 = ` - ${L} looks hurt`;
-				} else {
-					$1 = "";
-				}
-				if (holding) {
-					$2 = ` ${holding}`;
-				} else {
-					$2 = ".";
-				}
-				mob_detail += `You can also see ${$0} on the photo${$1}.${$2}.`;
+				mob_detail += `You can also see ${L} on the photo${(L.health < L.maxHealth * 0.75) ? ` - ${L} looks hurt` : ""}.${holding ? ` ${holding}` : "."}.`;
 			}
 		}
 	}
@@ -298,7 +291,9 @@ rt.def("/obj/item/device/camera/proc/camera_get_mobs", function camera_get_mobs(
 
 // photography.dm:273
 rt.def("/obj/item/device/camera/proc/captureimage", function* captureimage(f: Frame, target: Value, user: Value, flag: Value) {
-	let seen: Value = null, _T: Value = null, temp: Value = null;
+	let seen: Value = null;
+	let _T: Value = null;
+	let temp: Value = null;
 	let mobs: Value = "";
 	let isAi: Value = (rt.istype(user, T("/mob/living/silicon/ai")) ? 1 : 0);
 	if (!isAi) {
@@ -389,7 +384,8 @@ rt.def("/datum/picture/proc/<init>", function _init_(f: Frame) {
 
 // photography.dm:355
 rt.def("/obj/item/device/camera/proc/injectaialbum", function injectaialbum(f: Frame, icon: Value, img: Value, desc: Value, pixel_x: Value, pixel_y: Value, blueprintsinject: Value) {
-	let picture: Value = null, _P: Value = null;
+	let picture: Value = null;
+	let _P: Value = null;
 	let numberer: Value = 1;
 	for (picture of each(this.aipictures, T("/datum"))) {
 		numberer++;
@@ -408,7 +404,9 @@ rt.def("/obj/item/device/camera/proc/injectaialbum", function injectaialbum(f: F
 
 // photography.dm:372
 rt.def("/obj/item/device/camera/proc/injectmasteralbum", function injectmasteralbum(f: Frame, icon: Value, img: Value, desc: Value, pixel_x: Value, pixel_y: Value, blueprintsinject: Value) {
-	let C: Value = null, picture: Value = null, _P: Value = null;
+	let C: Value = null;
+	let picture: Value = null;
+	let _P: Value = null;
 	let numberer: Value = 1;
 	if ((C = this.loc).connected_ai) {
 		for (picture of each(C.connected_ai.aicamera.aipictures, T("/datum"))) {
@@ -436,7 +434,8 @@ rt.type(9425, "/obj/item/device/camera/siliconcam", "/obj/item/device/camera", {
 
 // photography.dm:390
 rt.def("/obj/item/device/camera/siliconcam/proc/selectpicture", function* selectpicture(f: Frame, targetloc: Value) {
-	let t: Value = null, q: Value = null;
+	let t: Value = null;
+	let q: Value = null;
 	let nametemp: Value = list();
 	if (rt.len(f, targetloc.aipictures) == 0) {
 		to_chat(f.usr, "<span class='boldannounce'>No images saved</span>");
@@ -471,7 +470,9 @@ rt.def("/obj/item/device/camera/siliconcam/proc/viewpichelper", function* viewpi
 
 // photography.dm:415
 rt.def("/obj/item/device/camera/siliconcam/proc/viewpictures", function* viewpictures(f: Frame, user: Value) {
-	let C: Value = null, Cinfo: Value = null, Ainfo: Value = null;
+	let C: Value = null;
+	let Cinfo: Value = null;
+	let Ainfo: Value = null;
 	if (rt.istype(user, T("/mob/living/silicon/robot"))) {
 		C = this.loc;
 		if (C.connected_ai) {
@@ -533,7 +534,11 @@ rt.def("/obj/item/device/camera/siliconcam/proc/camera_mode_on", function camera
 
 // photography.dm:459
 rt.def("/obj/item/device/camera/siliconcam/robot_camera/proc/borgprint", function* borgprint(f: Frame) {
-	let selection: Value = null, targetcam: Value = null, t: Value = null, q: Value = null, p: Value = null;
+	let selection: Value = null;
+	let targetcam: Value = null;
+	let t: Value = null;
+	let q: Value = null;
+	let p: Value = null;
 	let nametemp: Value = list();
 	let C: Value = this.loc;
 	if (C.toner < 20) {
@@ -644,7 +649,8 @@ rt.def("/obj/item/wallframe/picture/proc/update_icon", function update_icon(f: F
 
 // photography.dm:538
 rt.def("/obj/item/wallframe/picture/proc/after_attach", function* after_attach(f: Frame, O: Value) {
-	let PF: Value = null, I: Value = null;
+	let PF: Value = null;
+	let I: Value = null;
 	yield* parent_proc();
 	(PF = O).copy_overlays(this);
 	if (this.displayed) {
@@ -665,30 +671,13 @@ rt.type(12699, "/obj/structure/sign/picture_frame", "/obj/structure/sign", {
 
 // photography.dm:556
 rt.def("/obj/structure/sign/picture_frame/proc/New", function* New(f: Frame, loc: Value, dir: Value, building: Value) {
-	let $0: any;
 	yield* parent_proc();
 	if (dir) {
 		yield* this.setDir(dir);
 	}
 	if (!building) return f.dot;
-	if (rt.bitAnd(dir, 3)) {
-		$0 = 0;
-	} else if (dir == 4) {
-		$0 = -30;
-	} else {
-		$0 = 30;
-	}
-	this.pixel_x = $0;
-	if (rt.bitAnd(dir, 3)) {
-		if (dir == 1) {
-			$0 = -30;
-		} else {
-			$0 = 30;
-		}
-	} else {
-		$0 = 0;
-	}
-	this.pixel_y = $0;
+	this.pixel_x = rt.bitAnd(dir, 3) ? 0 : ((dir == 4) ? (-30) : 30);
+	this.pixel_y = rt.bitAnd(dir, 3) ? ((dir == 1) ? (-30) : 30) : 0;
 	return f.dot;
 }, true);
 
@@ -747,7 +736,8 @@ rt.def("/obj/structure/sign/picture_frame/proc/update_icon", function update_ico
 
 // photography.dm:601
 rt.def("/obj/structure/sign/picture_frame/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value) {
-	let F: Value = null, I: Value = null;
+	let F: Value = null;
+	let I: Value = null;
 	disassembled ??= 1;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		F = (yield* new_(T("/obj/item/wallframe/picture"), this.loc));

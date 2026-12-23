@@ -105,7 +105,8 @@ rt.def("/obj/item/weapon/cartridge/captain/proc/New", function* New(f: Frame) {
 
 // cart.dm:200
 rt.def("/obj/item/weapon/cartridge/proc/post_status", function* post_status(f: Frame, command: Value, data1: Value, data2: Value) {
-	let frequency: Value = null, status_signal: Value = null;
+	let frequency: Value = null;
+	let status_signal: Value = null;
 	if (!(frequency = GLOB.SSradio.return_frequency(1435))) {
 		return f.dot;
 	}
@@ -141,7 +142,24 @@ function cdRef(v: Value) {
 
 // Added by tg_js.
 rt.def("/obj/item/weapon/cartridge/proc/cart_data", function* cart_data(f: Frame, user: Value) {
-	let R: Value = null, L: Value = null, pm: Value = null, n: Value = null, term: Value = null, A: Value = null, c: Value = null, cl: Value = null, M: Value = null, ml: Value = null, B: Value = null, ch: Value = null, cur: Value = null, msg: Value = null, cm: Value = null, sup: Value = null, out: Value = null, sub: Value = null;
+	let R: Value = null;
+	let L: Value = null;
+	let pm: Value = null;
+	let n: Value = null;
+	let term: Value = null;
+	let A: Value = null;
+	let c: Value = null;
+	let cl: Value = null;
+	let M: Value = null;
+	let ml: Value = null;
+	let B: Value = null;
+	let ch: Value = null;
+	let cur: Value = null;
+	let msg: Value = null;
+	let cm: Value = null;
+	let sup: Value = null;
+	let out: Value = null;
+	let sub: Value = null;
 	let d: Value = list();
 	if (!this.host_pda) {
 		return d;
@@ -181,12 +199,12 @@ rt.def("/obj/item/weapon/cartridge/proc/cart_data", function* cart_data(f: Frame
 			rt.setAt(d, "avail", this.powmonitor.attached.powernet.viewavail);
 			rt.setAt(d, "load", num2text(this.powmonitor.attached.powernet.viewload, 10));
 			out = list();
-			const S_1 = ["Off", "AOff", "On", "AOn"], chg = ["N", "C", "F"];
+			const S = ["Off", "AOff", "On", "AOn"], chg = ["N", "C", "F"];
 			A = null;
 			for (A of each(L, T("/obj/machinery/power/apc"))) {
 				cdPush(out, cdRow([
 					"area", A.area.name,
-					"eqp", S_1[Number(A.equipment)], "lgt", S_1[Number(A.lighting)], "env", S_1[Number(A.environ)],
+					"eqp", S[Number(A.equipment)], "lgt", S[Number(A.lighting)], "env", S[Number(A.environ)],
 					"load", A.lastused_total,
 					"cell", A.cell ? round(A.cell.percent()) : null,
 					"charging", chg[Number(A.charging)]]));
@@ -328,7 +346,13 @@ rt.def("/obj/item/weapon/cartridge/proc/cart_data", function* cart_data(f: Frame
 
 // cart.dm:553
 rt.def("/obj/item/weapon/cartridge/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let S: Value = null, new_frequency: Value = null, pnum: Value = null, host_pda_owner_name: Value = null, message: Value = null, current: Value = null, chan: Value = null;
+	let S: Value = null;
+	let new_frequency: Value = null;
+	let pnum: Value = null;
+	let host_pda_owner_name: Value = null;
+	let message: Value = null;
+	let current: Value = null;
+	let chan: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	if (!f.usr.canmove || f.usr.stat || f.usr.restrained() || !(get_dist(this.loc, f.usr) <= 1) || !f.usr.canUseTopic(this.loc)) {
@@ -337,79 +361,76 @@ rt.def("/obj/item/weapon/cartridge/proc/Topic", function* Topic(f: Frame, href: 
 		rt.op(f, "Browse", [], [f.usr, null, "window=pda"], false);
 		return f.dot;
 	}
-	let $0: any = rt.at(href_list, "choice");
-	if (typeof $0 === "string" && (CART_CHOICE_ACCESS[$0] !== undefined && !rt.bitAnd(this.access, CART_CHOICE_ACCESS[$0])
-		|| CART_SIGNAL_CHOICES.includes($0) && !this.radio)) {
-		$0 = null;
+	let choice: any = rt.at(href_list, "choice");
+	if (typeof choice === "string" && (CART_CHOICE_ACCESS[choice] !== undefined && !rt.bitAnd(this.access, CART_CHOICE_ACCESS[choice])
+		|| CART_SIGNAL_CHOICES.includes(choice) && !this.radio)) {
+		choice = null;
 	}
-	if ($0 === "Medical Records") {
+	if (choice === "Medical Records") {
 		this.active1 = find_record("id", rt.at(href_list, "target"), GLOB.data_core.general);
-		if (this.active1) {
-			this.active2 = find_record("id", rt.at(href_list, "target"), GLOB.data_core.medical);
-		}
+		this.active2 = this.active1 ? find_record("id", rt.at(href_list, "target"), GLOB.data_core.medical) : null; // tg_js: a failed lookup kept the last patient's record
 		this.host_pda.mode = 441;
 		if (!this.active2) {
 			this.active1 = null;
 		}
-	} else if ($0 === "Security Records") {
+	} else if (choice === "Security Records") {
 		this.active1 = find_record("id", rt.at(href_list, "target"), GLOB.data_core.general);
-		if (this.active1) {
-			this.active3 = find_record("id", rt.at(href_list, "target"), GLOB.data_core.security);
-		}
+		this.active3 = this.active1 ? find_record("id", rt.at(href_list, "target"), GLOB.data_core.security) : null;
 		this.host_pda.mode = 451;
 		if (!this.active3) {
 			this.active1 = null;
 		}
-	} else if ($0 === "Send Signal") {
+	} else if (choice === "Send Signal") {
 		rt.spawnTail(f, 0, "/obj/item/weapon/cartridge/proc/Topic: spawn at game/objects/items/devices/PDA/cart.dm:578", S, new_frequency, pnum, host_pda_owner_name, message, current, chan);
-	} else if ($0 === "Signal Frequency") {
+	} else if (choice === "Signal Frequency") {
 		S = this.radio;
 		new_frequency = sanitize_frequency(S.frequency + text2num(rt.at(href_list, "sfreq")));
 		yield* S.set_frequency(new_frequency);
-	} else if ($0 === "Signal Code") {
+	} else if (choice === "Signal Code") {
 		(S = this.radio).code += text2num(rt.at(href_list, "scode"));
 		S.code = round(S.code);
 		S.code = min(100, S.code);
 		S.code = max(1, S.code);
-	} else if ($0 === "Status") {
-		$0 = rt.at(href_list, "statdisp");
-		if ($0 === "message") {
+	} else if (choice === "Status") {
+		choice = rt.at(href_list, "statdisp");
+		if (choice === "message") {
 			yield* this.post_status("message", this.message1, this.message2);
-		} else if ($0 === "alert") {
+		} else if (choice === "alert") {
 			yield* this.post_status("alert", rt.at(href_list, "alert"));
-		} else if ($0 === "setmsg1") {
+		} else if (choice === "setmsg1") {
 			this.message1 = reject_bad_text((yield* g.op(f, "Prompt", [3], [null, this.message1, "Enter Message Text", "Line 1", null])), 40);
 			yield* this.updateSelfDialog();
-		} else if ($0 === "setmsg2") {
+		} else if (choice === "setmsg2") {
 			this.message2 = reject_bad_text((yield* g.op(f, "Prompt", [3], [null, this.message2, "Enter Message Text", "Line 2", null])), 40);
 			yield* this.updateSelfDialog();
 		} else {
 			yield* this.post_status(rt.at(href_list, "statdisp"));
 		}
-	} else if ($0 === "Power Select") {
+	} else if (choice === "Power Select") {
 		pnum = text2num(rt.at(href_list, "target"));
 		// tg_js fix (2017 tg bug): a target outside the list of power monitors (0, 99, 1.5, text) was a "list index out of bounds" runtime.
 		if (typeof pnum === "number" && Number.isInteger(pnum) && pnum >= 1 && pnum <= rt.len(f, this.powermonitors)) {
 			this.powmonitor = rt.index(this.powermonitors, pnum);
 			this.host_pda.mode = 433;
 		}
-	} else if ($0 === "Supply Orders") {
+	} else if (choice === "Supply Orders") {
 		this.host_pda.mode = 47;
-	} else if ($0 === "Newscaster Access") {
+	} else if (choice === "Newscaster Access") {
 		this.host_pda.mode = 53;
-	} else if ($0 === "Newscaster Message") {
+	} else if (choice === "Newscaster Message") {
 		if (this.host_pda.id) {
-			$0 = `${this.host_pda.id.registered_name} (${this.host_pda.id.assignment})`;
+			choice = `${this.host_pda.id.registered_name} (${this.host_pda.id.assignment})`;
 		} else {
-			$0 = "Unknown";
+			choice = "Unknown";
 		}
-		host_pda_owner_name = $0;
-		message = (yield* this.host_pda.msg_input());
+		host_pda_owner_name = choice;
 		for (chan of each(GLOB.news_network.network_channels, T("/datum/newscaster/feed_channel"))) {
 			if (chan.channel_name == this.current_channel) {
 				current = chan;
 			}
 		}
+		if (!current) return f.dot; // tg_js: no channel picked read null.locked (after asking for the text)
+		message = (yield* this.host_pda.msg_input());
 		if (current.locked && current.author != host_pda_owner_name) {
 			this.host_pda.mode = 99;
 			yield* this.host_pda.Topic(null, rt.alist(f, ["choice", "Refresh"]));
@@ -418,7 +439,7 @@ rt.def("/obj/item/weapon/cartridge/proc/Topic", function* Topic(f: Frame, href: 
 		yield* GLOB.news_network.SubmitArticle(message, this.host_pda.owner, this.current_channel);
 		yield* this.host_pda.Topic(null, rt.alist(f, ["choice", num2text(this.host_pda.mode)]));
 		return f.dot;
-	} else if ($0 === "Newscaster Switch Channel") {
+	} else if (choice === "Newscaster Switch Channel") {
 		this.current_channel = (yield* this.host_pda.msg_input());
 		yield* this.host_pda.Topic(null, rt.alist(f, ["choice", num2text(this.host_pda.mode)]));
 		return f.dot;
@@ -434,7 +455,8 @@ rt.def("/obj/item/weapon/cartridge/proc/Topic", function* Topic(f: Frame, href: 
 	}
 	// tg_js fix (2017 tg bug): any bot could be controlled by its ref; only one the Bots Access list shows (on, on this z, remote
 	// control on, a kind this cartridge's bot_access_flags allow), checked again at every command. The user is next to the PDA.
-	const B: Value = this.active_bot, here: Value = rt.getStep(f, f.usr, 0);
+	const B: Value = this.active_bot;
+	const here: Value = rt.getStep(f, f.usr, 0);
 	if (B !== null && !(B.on && here && B.z == here.z && !B.remote_disabled && rt.bitAnd(this.bot_access_flags, B.bot_type))) {
 		this.active_bot = null;
 	}

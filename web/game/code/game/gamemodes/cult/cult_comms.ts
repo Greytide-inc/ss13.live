@@ -35,8 +35,9 @@ rt.def("/datum/action/innate/cult/comm/proc/Activate", function* Activate(f: Fra
 
 // cult_comms.dm:27
 rt.def("/proc/cultist_commune", function* cultist_commune(f: Frame, user: Value, message: Value) {
-	let M: Value = null, link: Value = null;
-	let $2: any, $e: any;
+	let M: Value = null;
+	let link: Value = null;
+	let $2: any;
 	if (!message) {
 		return f.dot;
 	}
@@ -54,14 +55,12 @@ rt.def("/proc/cultist_commune", function* cultist_commune(f: Frame, user: Value,
 	} else if (!rt.istype(user, T("/mob/living/carbon/human"))) {
 		title = "Construct";
 	}
-	let $0: any = span;
-	let $1: any = title;
 	if (findtextEx(user.name, user.real_name)) {
 		$2 = user.name;
 	} else {
 		$2 = `${user.real_name} (as ${user.name})`;
 	}
-	let my_message: Value = `<span class='${$0}'><b>${$1} ${$2}:</b> ${message}</span>`;
+	let my_message: Value = `<span class='${span}'><b>${title} ${$2}:</b> ${message}</span>`;
 	for (M of each(GLOB.mob_list, T("/mob"))) {
 		if (iscultist(M)) {
 			to_chat(M, my_message);
@@ -111,7 +110,10 @@ rt.def("/datum/action/innate/cult/mastervote/proc/Activate", function* Activate(
 
 // cult_comms.dm:97
 rt.def("/proc/pollCultists", function* pollCultists(f: Frame, Nominee: Value) {
-	let B: Value = null, B_1: Value = null, B_2: Value = null, vote: Value = null;
+	let B: Value = null;
+	let B_1: Value = null;
+	let B_2: Value = null;
+	let vote: Value = null;
 	if (rt.worldTime(f) < 2400) {
 		to_chat(Nominee, `It would be premature to select a leader while everyone is still settling in, try again in ${round((2400 - rt.worldTime(f)) / 10)} seconds.`);
 		return f.dot;
@@ -209,7 +211,13 @@ rt.type(95, "/datum/action/innate/cult/master/finalreck", "/datum/action/innate/
 
 // cult_comms.dm:160
 rt.def("/datum/action/innate/cult/master/finalreck/proc/Activate", function* Activate(f: Frame) {
-	let i: Value = null, destinations: Value = null, _T: Value = null, B: Value = null, mobloc: Value = null, final: Value = null, S: Value = null;
+	let i: Value = null;
+	let destinations: Value = null;
+	let _T: Value = null;
+	let B: Value = null;
+	let mobloc: Value = null;
+	let final: Value = null;
+	let S: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, 4, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {
@@ -356,7 +364,9 @@ rt.def("/obj/effect/proc_holder/cultmark/proc/toggle", function* toggle(f: Frame
 
 // cult_comms.dm:262
 rt.def("/obj/effect/proc_holder/cultmark/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let _T: Value = null, A: Value = null, B: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -480,7 +490,8 @@ rt.def("/obj/effect/proc_holder/pulse/proc/toggle", function* toggle(f: Frame, u
 
 // cult_comms.dm:354
 rt.def("/obj/effect/proc_holder/pulse/proc/InterceptClickOn", function* InterceptClickOn(f: Frame, caller: Value, params: Value, target: Value) {
-	let _T: Value = null, distance: Value = null;
+	let _T: Value = null;
+	let distance: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

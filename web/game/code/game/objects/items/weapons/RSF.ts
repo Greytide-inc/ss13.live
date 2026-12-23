@@ -196,7 +196,8 @@ rt.def("/obj/item/weapon/cookiesynth/proc/process", function process(f: Frame) {
 
 // RSF.dm:159
 rt.def("/obj/item/weapon/cookiesynth/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let R: Value = null, R_2: Value = null;
+	let R: Value = null;
+	let R_2: Value = null;
 	if (this.cooldown > rt.worldTime(f)) {
 		return f.dot;
 	}

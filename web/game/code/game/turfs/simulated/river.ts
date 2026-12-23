@@ -6,7 +6,16 @@ const { T } = rt;
 
 // river.dm:8
 rt.def("/proc/spawn_rivers", function* spawn_rivers(f: Frame, target_z: Value, nodes: Value, turf_type: Value, whitelist_area: Value, min_x: Value, min_y: Value, max_x: Value, max_y: Value) {
-	let F: Value = null, A: Value = null, W: Value = null, cur_turf: Value = null, target_turf: Value = null, detouring: Value = null, cur_dir: Value = null, new_area: Value = null, river_turf: Value = null, WP: Value = null;
+	let F: Value = null;
+	let A: Value = null;
+	let W: Value = null;
+	let cur_turf: Value = null;
+	let target_turf: Value = null;
+	let detouring: Value = null;
+	let cur_dir: Value = null;
+	let new_area: Value = null;
+	let river_turf: Value = null;
+	let WP: Value = null;
 	target_z ??= 5;
 	nodes ??= 4;
 	turf_type ??= T("/turf/open/floor/plating/lava/smooth/lava_land_surface");
@@ -66,7 +75,12 @@ rt.def("/proc/spawn_rivers", function* spawn_rivers(f: Frame, target_z: Value, n
 
 // river.dm:66
 rt.def("/turf/proc/Spread", function* Spread(f: Frame, probability: Value, prob_loss: Value, whitelisted_area: Value) {
-	let logged_turf_type: Value = null, F: Value = null, _T: Value = null, new_area: Value = null, M: Value = null, M_5: Value = null;
+	let logged_turf_type: Value = null;
+	let F: Value = null;
+	let _T: Value = null;
+	let new_area: Value = null;
+	let M: Value = null;
+	let M_5: Value = null;
 	probability ??= 30;
 	prob_loss ??= 25;
 	if (probability <= 0) {

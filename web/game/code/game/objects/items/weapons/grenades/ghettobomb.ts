@@ -40,7 +40,8 @@ rt.def("/obj/item/weapon/grenade/iedcasing/proc/Initialize", function* Initializ
 
 // ghettobomb.dm:33
 rt.def("/obj/item/weapon/grenade/iedcasing/proc/CheckParts", function* CheckParts(f: Frame, parts_list: Value) {
-	let can: Value = null, can_underlay: Value = null;
+	let can: Value = null;
+	let can_underlay: Value = null;
 	yield* parent_proc();
 	if (!(can = rt.locateIn(f, T("/obj/item/weapon/reagent_containers/food/drinks/soda_cans"), this.contents))) return f.dot;
 	can.pixel_x = 0;
@@ -54,7 +55,6 @@ rt.def("/obj/item/weapon/grenade/iedcasing/proc/CheckParts", function* CheckPart
 // ghettobomb.dm:45
 rt.def("/obj/item/weapon/grenade/iedcasing/proc/attack_self", function* attack_self(f: Frame, user: Value) {
 	let C: Value = null;
-	let $2: any;
 	if (this.active) return f.dot;
 	if (!(yield* this.clown_check(user))) return f.dot;
 	to_chat(user, `<span class='warning'>You light the ${this.name}!</span>`);
@@ -65,13 +65,7 @@ rt.def("/obj/item/weapon/grenade/iedcasing/proc/attack_self", function* attack_s
 	let bombturf: Value = rt.getStep(f, this, 0);
 	let A: Value = get_area(bombturf);
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	let $1: any = this.name;
-	if (bombturf) {
-		$2 = `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	message_admins(`${$0} has primed a ${$1} for detonation at ${`${$2}`}.`);
+	message_admins(`${$0} has primed a ${this.name} for detonation at ${`${bombturf ? `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 	log_game(`${key_name(f.usr)} has primed a ${this.name} for detonation at ${A.name} ${`(${bombturf.x},${bombturf.y},${bombturf.z})`}.`);
 	if (rt.istype(user, T("/mob/living/carbon"))) {
 		(C = user).throw_mode_on();

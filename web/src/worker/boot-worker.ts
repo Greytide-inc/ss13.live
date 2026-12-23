@@ -56,7 +56,22 @@ import { startWorld, stopWorld, type WorldStartCtx } from "./world-start.js";
 import { makeJoins } from "./run-joins.js";
 import { sendViews, type ViewsCtx } from "./run-views.js";
 import { loadWorld } from "./load-world.js";
-import { installInput, onKey, onStep, onCommand, onTyping, onAnswer, onStat, onTopic, onWinclose, onClick, onMenu, onMenuPick, onMouse, onBugState } from "./input.js";
+import {
+	installInput,
+	onKey,
+	onStep,
+	onCommand,
+	onTyping,
+	onAnswer,
+	onStat,
+	onTopic,
+	onWinclose,
+	onClick,
+	onMenu,
+	onMenuPick,
+	onMouse,
+	onBugState,
+} from "./input.js";
 import type { StartMsg, HotMsg, SnapFetch, ClickMsg, MenuMsg, MenuPickMsg, MouseMsg } from "./messages.js";
 import { Joins, ckeyOf } from "./joins.js";
 import { parseDmiBytes } from "../dmi/dmi-browser.js";
@@ -95,7 +110,10 @@ const normPath = (path: string) => path.replace(/\\/g, "/").replace(/^\.\//, "")
 // ?snap=NAME: world-NAME.snap.gz instead, a snapshot tools/make-snapshot.mjs made (e.g. mid-round; pass its ?map= too).
 function snapFiles(map?: string, snap?: string): { gz: string; zst: string; meta: string } {
 	if (snap) return { gz: `world-${snap}.snap.gz`, zst: `world-${snap}.snap.zst`, meta: `world-${snap}-snap.json` };
-	const slug = (map || "").toLowerCase().replace(/station$/, "").replace(/[^a-z0-9]/g, "");
+	const slug = (map || "")
+		.toLowerCase()
+		.replace(/station$/, "")
+		.replace(/[^a-z0-9]/g, "");
 	const sfx = !slug || slug === "box" ? "" : "-" + slug;
 	return { gz: `world${sfx}.snap.gz`, zst: `world${sfx}.snap.zst`, meta: `world${sfx}-snap.json` };
 }
@@ -114,19 +132,26 @@ async function fetchSnapshot(stage: (text: string) => void, map?: string, snap?:
 		const src = r.body.getReader();
 		const first = await src.read();
 		if (first.done) return { why: `${nm.gz} is empty` };
-		let got = first.value.length, lastShown = 0;
+		let got = first.value.length,
+			lastShown = 0;
 		const gzipped = first.value[0] === 0x1f && first.value[1] === 0x8b;
 		// unpacked on arrival: the counter counts unpacked bytes, shown scaled to the download's size (Content-Length) when there is one
-		const enc = r.headers.get("Content-Encoding") || "none", sent = gzipped ? meta.gz : Number(r.headers.get("Content-Length")) || meta.raw;
+		const enc = r.headers.get("Content-Encoding") || "none",
+			sent = gzipped ? meta.gz : Number(r.headers.get("Content-Length")) || meta.raw;
 		const shown = (n: number) => (gzipped ? n : (n * sent) / meta.raw);
 		// the fetched stream again, first chunk included, counting download progress for the loading screen
 		const body = new ReadableStream<Uint8Array>({
-			start(c) { c.enqueue(first.value); },
+			start(c) {
+				c.enqueue(first.value);
+			},
 			async pull(c) {
 				const x = await src.read();
 				if (x.done) return c.close();
 				got += x.value.length;
-				if (got - lastShown > 4e6) { lastShown = got; stage(`Loading the station... ${Math.round(shown(got) / 1e6)} / ${Math.round(sent / 1e6)} MB`); }
+				if (got - lastShown > 4e6) {
+					lastShown = got;
+					stage(`Loading the station... ${Math.round(shown(got) / 1e6)} / ${Math.round(sent / 1e6)} MB`);
+				}
 				c.enqueue(x.value);
 			},
 		});
@@ -147,7 +172,6 @@ async function fetchSnapshot(stage: (text: string) => void, map?: string, snap?:
 	}
 }
 
-
 const post = (m: unknown) => (self as unknown as Worker).postMessage(m);
 // Log level: quiet = no per-input lines; normal; chatty = every "to client:" line and no length cuts on them.
 // Set by the start message (?log=, server.mjs --log-level) and, from the server only, a {type:"loglevel"} message.
@@ -155,12 +179,18 @@ type LogLevel = "quiet" | "normal" | "chatty";
 let logLevel: LogLevel = "normal";
 const asLevel = (v: unknown): LogLevel | null => (v === "quiet" || v === "normal" || v === "chatty" ? v : null);
 const cutAt = (n: number): number => (logLevel === "chatty" ? Infinity : n);
-const inLog = (line: string): void => { if (logLevel !== "quiet") post({ type: "log", line }); }; // every per-input line goes through here
+const inLog = (line: string): void => {
+	if (logLevel !== "quiet") post({ type: "log", line });
+}; // every per-input line goes through here
 // web/build/dist/src/worker/boot-worker.js -> web/build/. On ss13.live the page starts this worker with ?b=BUILD (tools/site-pages.mjs), passed
 // on here: Cloudflare's cache kept a big file (the saved world, translated-tg.js) at its old address for 4 h after a deploy, and the new
 // build rejected the old build's world and did a full boot (F9 2026-10-23 18:50). A new address each build can't be stale.
 const BUILD_ID = new URL(import.meta.url).searchParams.get("b");
-const buildUrl = (name: string) => { const u = new URL(`../../../${name}`, import.meta.url); if (BUILD_ID) u.searchParams.set("b", BUILD_ID); return u; };
+const buildUrl = (name: string) => {
+	const u = new URL(`../../../${name}`, import.meta.url);
+	if (BUILD_ID) u.searchParams.set("b", BUILD_ID);
+	return u;
+};
 const fetchJson = async <T>(name: string): Promise<T> => {
 	const r = await fetch(buildUrl(name));
 	if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
@@ -176,14 +206,24 @@ const heapMB = () => {
 const freeBytes = (b: Uint8Array) => {
 	try {
 		(b.buffer as ArrayBuffer & { transfer?: (n: number) => ArrayBuffer }).transfer?.(0);
-	} catch { /* already detached, or no ArrayBuffer.transfer (older browsers): the GC frees it later */ }
+	} catch {
+		/* already detached, or no ArrayBuffer.transfer (older browsers): the GC frees it later */
+	}
 };
 // One channel for good: a new MessageChannel's first message may wait on another thread, leaving the worker's queue empty
 // for a moment, which starts Firefox's 5 s idle GC (tick-wait.ts). Suspected after the slow spawn tick.
 const yieldPort = new MessageChannel();
 let yieldWake: (() => void) | null = null;
-yieldPort.port1.onmessage = () => { const w = yieldWake; yieldWake = null; w?.(); };
-const yieldNow = () => new Promise<void>((r) => { yieldWake = r; yieldPort.port2.postMessage(0); });
+yieldPort.port1.onmessage = () => {
+	const w = yieldWake;
+	yieldWake = null;
+	w?.();
+};
+const yieldNow = () =>
+	new Promise<void>((r) => {
+		yieldWake = r;
+		yieldPort.port2.postMessage(0);
+	});
 
 let stopRequested = false;
 const resyncRequested = new Set<string>(); // players asked for a full view ("" = the first player)
@@ -219,14 +259,24 @@ self.onmessage = (e: MessageEvent) => {
 	// that throws must not take the whole worker (every player's round) down with it.
 	const t = (m as { type?: unknown } | null)?.type;
 	if (t !== "start" && t !== "stop" && t !== "connect" && t !== "disconnect" && t !== "hot" && t !== "loglevel" && !inputOk(m)) return;
-	try { handleMessage(m); } catch (err) { post({ type: "log", line: `[vm-boot] input message ${String(t)} failed: ${String((err as Error).stack ?? err).slice(0, 600)}` }); }
+	try {
+		handleMessage(m);
+	} catch (err) {
+		post({ type: "log", line: `[vm-boot] input message ${String(t)} failed: ${String((err as Error).stack ?? err).slice(0, 600)}` });
+	}
 };
 function handleMessage(m: InMsg): void {
 	const pl = (m as { player?: string }).player; // which player sent it (a ckey); none = the first
-	if (inputAt === null && (m.type === "key" || m.type === "step" || m.type === "click" || m.type === "mouse" || m.type === "command")) inputAt = performance.now();
+	if (inputAt === null && (m.type === "key" || m.type === "step" || m.type === "click" || m.type === "mouse" || m.type === "command"))
+		inputAt = performance.now();
 	if (m.type === "stop") stopRequested = true;
-	else if (m.type === "loglevel") { const l = asLevel(m.level); if (l) { logLevel = l; post({ type: "log", line: `[vm-boot] log level now ${l}` }); } }
-	else if (m.type === "resync") resyncRequested.add(((m as { player?: string }).player ?? "").toLowerCase());
+	else if (m.type === "loglevel") {
+		const l = asLevel(m.level);
+		if (l) {
+			logLevel = l;
+			post({ type: "log", line: `[vm-boot] log level now ${l}` });
+		}
+	} else if (m.type === "resync") resyncRequested.add(((m as { player?: string }).player ?? "").toLowerCase());
 	else if (m.type === "connect") joins.connect({ key: m.key, job: m.job ?? "Assistant", near: m.near, address: m.address });
 	else if (m.type === "disconnect") joins.disconnect(m.key);
 	else if (m.type === "key") onKey?.(m.key, m.down, pl);
@@ -243,9 +293,14 @@ function handleMessage(m: InMsg): void {
 	else if (m.type === "menupick") onMenuPick?.(m);
 	else if (m.type === "mouse") onMouse?.(m);
 	else if (m.type === "bugstate") onBugState?.(pl);
-	else if (m.type === "hot") { if (onHot) onHot(m); else post({ type: "hotResult", id: m.id, ok: false, lines: ["the world isn't up yet (or the server wasn't started with --hot)"] }); }
-	else if (m.type === "start") { joins = new Joins(ckeyOf(m.playerKey ?? "LocalPlayer")); void run(m).catch((err) => post({ type: "log", line: `[vm-boot] worker FATAL: ${(err as Error).stack ?? err}` })); }
-};
+	else if (m.type === "hot") {
+		if (onHot) onHot(m);
+		else post({ type: "hotResult", id: m.id, ok: false, lines: ["the world isn't up yet (or the server wasn't started with --hot)"] });
+	} else if (m.type === "start") {
+		joins = new Joins(ckeyOf(m.playerKey ?? "LocalPlayer"));
+		void run(m).catch((err) => post({ type: "log", line: `[vm-boot] worker FATAL: ${(err as Error).stack ?? err}` }));
+	}
+}
 
 async function run(opts: StartMsg): Promise<void> {
 	logLevel = asLevel(opts.log) ?? logLevel;
@@ -258,10 +313,28 @@ async function run(opts: StartMsg): Promise<void> {
 	const waitMode: WaitMode = busyWait ? "firefox" : (globalThis as { tgjsServer?: boolean }).tgjsServer ? "server" : "browser";
 	const secs = () => ((Date.now() - t0) / 1000).toFixed(1);
 	const log = (line: string) => post({ type: "log", line });
-	const world = await loadWorld({ opts, log, secs, post, buildUrl, fetchJson, fetchPixels, fetchSnapshot, normPath, PIXEL_FILES, setOnHot: (f) => { onHot = f; }, setFreshAsk: (a) => { freshAsk = a; } });
+	const world = await loadWorld({
+		opts,
+		log,
+		secs,
+		post,
+		buildUrl,
+		fetchJson,
+		fetchPixels,
+		fetchSnapshot,
+		normPath,
+		PIXEL_FILES,
+		setOnHot: (f) => {
+			onHot = f;
+		},
+		setFreshAsk: (a) => {
+			freshAsk = a;
+		},
+	});
 	opts = world.opts;
 	const { vm, tree, bundle, pixels, scenarioText, scenarioName, stage, snapNote, saveStore, startStore, fixIcons, fixAppIcons, runtimeIconsReady } = world;
-	let scenarioPlayer = null as ScriptPlayer | null, scenarioStart = -1; // set at the spawn (run-joins.ts, startScenario)
+	let scenarioPlayer = null as ScriptPlayer | null,
+		scenarioStart = -1; // set at the spawn (run-joins.ts, startScenario)
 	const joinJob = opts.join ?? "";
 	const playerKey = opts.playerKey ?? "LocalPlayer"; // multiplayer: the first player's key (tools/server.mjs passes the first connection's name)
 	// ?roundstart=1 (with join): connect in the lobby, set that job to High (the only job), click Ready and start the
@@ -272,7 +345,8 @@ async function run(opts: StartMsg): Promise<void> {
 	// ?nolobby=1 (the boot checks) keeps the old client-less boot; ?lobby=SECONDS shortens the pregame countdown.
 	const lobbyMode = !joinJob && opts.lobby !== false;
 	if (opts.round && opts.round > 1) log(`[vm-boot] world ${opts.round} in this tab (the previous world called world.Reboot())`);
-	let initDone = false, skinText: string | null = null;
+	let initDone = false,
+		skinText: string | null = null;
 	if (joinJob || lobbyMode) {
 		const r = await fetch(new URL("/interface/skin.dmf", import.meta.url));
 		if (!r.ok) throw new Error(`interface/skin.dmf: HTTP ${r.status}`);
@@ -282,7 +356,7 @@ async function run(opts: StartMsg): Promise<void> {
 
 	const ROUND_START_RE = /^Game start took [\d.]+s$/;
 	let afterStartLimit: number | null = null;
-	let roundStart: { ms: number; ticks: number; } | null = null;
+	let roundStart: { ms: number; ticks: number } | null = null;
 	let ticks = 0;
 	// Real-time pacing (after round start, or from the lobby join): see pace.ts.
 	const pace: Pace = { wall: 0, tick: 0 };
@@ -310,9 +384,13 @@ async function run(opts: StartMsg): Promise<void> {
 			pace.wall = Date.now();
 			pace.tick = vm.sched.tick;
 			post({ type: "milestone", name: "round-start", s: Number(secs()) });
-			if (opts.rounddelay != null) { // config.txt's ROUND_END_COUNTDOWN, for quick round-end checks
+			if (opts.rounddelay != null) {
+				// config.txt's ROUND_END_COUNTDOWN, for quick round-end checks
 				const cfg = live(vm.globals[vm.tree.globalNames.indexOf("config")]);
-				if (cfg instanceof DMObject) { cfg.setVar("round_end_countdown", opts.rounddelay); log(`[vm-boot] rounddelay: config.round_end_countdown = ${opts.rounddelay} (config.txt: 90)`); }
+				if (cfg instanceof DMObject) {
+					cfg.setVar("round_end_countdown", opts.rounddelay);
+					log(`[vm-boot] rounddelay: config.round_end_countdown = ${opts.rounddelay} (config.txt: 90)`);
+				}
 			}
 			if (afterStartSeconds !== null) {
 				afterStartLimit = Date.now() + afterStartSeconds * 1000;
@@ -321,30 +399,147 @@ async function run(opts: StartMsg): Promise<void> {
 		}
 	};
 	vm.onRuntimeError = (e) =>
-		log(`[vm-boot] ${e.message.startsWith("not implemented:") ? "VM gap" : "runtime"}: ${e.message} | ${e.proc} (${e.source}) | ${e.callStack.slice(1, 6).join(" <- ")}`);
+		log(
+			`[vm-boot] ${e.message.startsWith("not implemented:") ? "VM gap" : "runtime"}: ${e.message} | ${e.proc} (${e.source}) | ${e.callStack.slice(1, 6).join(" <- ")}`,
+		);
 	const hardLimit = t0 + maxSeconds * 1000;
 	const deadline = () => (afterStartLimit !== null ? Math.min(hardLimit, afterStartLimit) : hardLimit);
 
 	// Per-10 s cost after round start: VM ms per tick against tick_lag, and snapshot building.
 	// slowest tick, ticks over tick_lag, how late the worker woke from its sleep (a blocked thread: JS GC), and how
 	// long page input (key/click/mouse messages) waited in the worker before the tick that runs it.
-	const stats = makeRunStats({ vm, log, heapMB, secs, t0, get ticks() { return ticks; }, get roundStart() { return roundStart; }, get fatal() { return fatal; } });
+	const stats = makeRunStats({
+		vm,
+		log,
+		heapMB,
+		secs,
+		t0,
+		get ticks() {
+			return ticks;
+		},
+		get roundStart() {
+			return roundStart;
+		},
+		get fatal() {
+			return fatal;
+		},
+	});
 	const { live_, lateWakes, liveLine } = stats;
 
 	let fatal: unknown = null;
-	const wctx: WorldStartCtx = { opts, vm, tree, bundle, log, post, secs, stage, snapNote, startStore, saveStore, skinText, busyWait, ROUND_START_RE, heapMB, yieldNow, freeBytes, world, setTicks: (n) => { ticks = n; }, setInitDone: () => { initDone = true; }, summary: () => stats.summary(), get fatal() { return fatal; } };
+	const wctx: WorldStartCtx = {
+		opts,
+		vm,
+		tree,
+		bundle,
+		log,
+		post,
+		secs,
+		stage,
+		snapNote,
+		startStore,
+		saveStore,
+		skinText,
+		busyWait,
+		ROUND_START_RE,
+		heapMB,
+		yieldNow,
+		freeBytes,
+		world,
+		setTicks: (n) => {
+			ticks = n;
+		},
+		setInitDone: () => {
+			initDone = true;
+		},
+		summary: () => stats.summary(),
+		get fatal() {
+			return fatal;
+		},
+	};
 	try {
-		if (await startWorld(wctx) === "snapfail") return;
+		if ((await startWorld(wctx)) === "snapfail") return;
 		hookGameLog(); // again: a snapshot load dropped the first hook
 		let lastYield = Date.now();
-		const js = makeJoins({ opts, vm, log, post, secs, playerKey, joinJob, lobbyMode, roundstartJoin, wantGender, pace, scenarioText, joins: () => joins,
-			get ticks() { return ticks; }, get initDone() { return initDone; }, get roundStart() { return roundStart; },
-			startScenario: (mobPath) => { scenarioPlayer = new ScriptPlayer(vm, scenarioText!, log, scenarioName); scenarioStart = ticks + 1; log(`[scenario] ${scenarioName}: spawned as ${mobPath}, world.time ${vm.sched.time}, tick ${ticks}; script tick 0 = tick ${scenarioStart}`); } });
+		const js = makeJoins({
+			opts,
+			vm,
+			log,
+			post,
+			secs,
+			playerKey,
+			joinJob,
+			lobbyMode,
+			roundstartJoin,
+			wantGender,
+			pace,
+			scenarioText,
+			joins: () => joins,
+			get ticks() {
+				return ticks;
+			},
+			get initDone() {
+				return initDone;
+			},
+			get roundStart() {
+				return roundStart;
+			},
+			startScenario: (mobPath) => {
+				scenarioPlayer = new ScriptPlayer(vm, scenarioText!, log, scenarioName);
+				scenarioStart = ticks + 1;
+				log(`[scenario] ${scenarioName}: spawned as ${mobPath}, world.time ${vm.sched.time}, tick ${ticks}; script tick 0 = tick ${scenarioStart}`);
+			},
+		});
 		const { players, early, playerOf, by, firstC, isJoined } = js;
-		const aids = makeTickAids({ opts, vm, log, post, firstC, players, get joinAt() { return js.joinAt; }, get ticks() { return ticks; }, get freshAsk() { return freshAsk; }, set freshAsk(v) { freshAsk = v; } });
+		const aids = makeTickAids({
+			opts,
+			vm,
+			log,
+			post,
+			firstC,
+			players,
+			get joinAt() {
+				return js.joinAt;
+			},
+			get ticks() {
+				return ticks;
+			},
+			get freshAsk() {
+				return freshAsk;
+			},
+			set freshAsk(v) {
+				freshAsk = v;
+			},
+		});
 		const vctx: ViewsCtx = { opts, vm, log, post, players, resyncRequested, fixIcons, fixAppIcons, runtimeIconsReady, live_, lastCheck: 0 };
 		let idle = false; // netcode 1: between ticks (the VM is not running anything), so a click can run at once
-		installInput({ opts, vm, log, post, inLog, cutAt, get logLevel() { return logLevel; }, players, early, playerOf, by, pixels, fetchPixels, normPath, fixAppIcons, resyncRequested, lateWakes, get joined() { return isJoined(); }, get idle() { return idle; } });
+		installInput({
+			opts,
+			vm,
+			log,
+			post,
+			inLog,
+			cutAt,
+			get logLevel() {
+				return logLevel;
+			},
+			players,
+			early,
+			playerOf,
+			by,
+			pixels,
+			fetchPixels,
+			normPath,
+			fixAppIcons,
+			resyncRequested,
+			lateWakes,
+			get joined() {
+				return isJoined();
+			},
+			get idle() {
+				return idle;
+			},
+		});
 		while (ticks < maxTicks && Date.now() < deadline() && !stopRequested) {
 			const due = vm.nextDue();
 			if (due === null) break;
@@ -353,24 +548,60 @@ async function run(opts: StartMsg): Promise<void> {
 				// lost time instead of running the missed ticks back to back (pace.ts).
 				const target = paceStep(pace, due, vm.sched.tickLag * 100);
 				const wait = target - Date.now();
-				if (wait > 0) { await waitUntil(target, waitMode); const late = Date.now() - target; if (roundStart !== null) { live_.lateMax = Math.max(live_.lateMax, late); if (late > 50) live_.late50++; if (late > 200) { lateWakes.push(`${late.toFixed(0)} ms at world.time ${vm.sched.time}`); if (lateWakes.length > 10) lateWakes.shift(); log(`[vm-boot] woke ${late.toFixed(0)} ms late at world.time ${vm.sched.time} (stalled between ticks, not in game code: usually a Firefox full GC of the worker)`); } } }
+				if (wait > 0) {
+					await waitUntil(target, waitMode);
+					const late = Date.now() - target;
+					if (roundStart !== null) {
+						live_.lateMax = Math.max(live_.lateMax, late);
+						if (late > 50) live_.late50++;
+						if (late > 200) {
+							lateWakes.push(`${late.toFixed(0)} ms at world.time ${vm.sched.time}`);
+							if (lateWakes.length > 10) lateWakes.shift();
+							log(
+								`[vm-boot] woke ${late.toFixed(0)} ms late at world.time ${vm.sched.time} (stalled between ticks, not in game code: usually a Firefox full GC of the worker)`,
+							);
+						}
+					}
+				}
 				if (paceStart(pace, Date.now())) live_.rebased++;
 				lastYield = Date.now();
 			}
 			idle = false;
 			const tt = performance.now();
 			vm.sched.skipTicks(due - vm.sched.tick - 1);
-			if (inputAt !== null) { const w = tt - inputAt; inputAt = null; live_.inN++; live_.inWait += w; live_.inMax = Math.max(live_.inMax, w); }
-			if (isJoined()) vm.clients.runInput(); else vm.clients.runAssetConfirms();
-			if (scenarioPlayer && scenarioStart >= 0) { try { scenarioPlayer.step(ticks - scenarioStart); } catch (e) { log(`[scenario] ${scenarioName}: script stopped: ${(e as Error).message}`); scenarioPlayer = null; } }
+			if (inputAt !== null) {
+				const w = tt - inputAt;
+				inputAt = null;
+				live_.inN++;
+				live_.inWait += w;
+				live_.inMax = Math.max(live_.inMax, w);
+			}
+			if (isJoined()) vm.clients.runInput();
+			else vm.clients.runAssetConfirms();
+			if (scenarioPlayer && scenarioStart >= 0) {
+				try {
+					scenarioPlayer.step(ticks - scenarioStart);
+				} catch (e) {
+					log(`[scenario] ${scenarioName}: script stopped: ${(e as Error).message}`);
+					scenarioPlayer = null;
+				}
+			}
 			vm.runTick();
 			ticks++;
-			if (vm.rebootRequested) { // this world is over (after the loop: the page starts the next one)
-				for (const p of players) if (p.outLines.length) { post({ type: "output", player: p.ckey, lines: p.outLines }); p.outLines = []; } // "Rebooting world..."
-				log(`[vm-boot] world.Reboot(${JSON.stringify(vm.rebootRequested.reason)}) at world.time ${vm.rebootRequested.time}, ${secs()} s wall: this world is over, the page starts the next one`);
+			if (vm.rebootRequested) {
+				// this world is over (after the loop: the page starts the next one)
+				for (const p of players)
+					if (p.outLines.length) {
+						post({ type: "output", player: p.ckey, lines: p.outLines });
+						p.outLines = [];
+					} // "Rebooting world..."
+				log(
+					`[vm-boot] world.Reboot(${JSON.stringify(vm.rebootRequested.reason)}) at world.time ${vm.rebootRequested.time}, ${secs()} s wall: this world is over, the page starts the next one`,
+				);
 				break;
 			}
-			if (opts.ssoff && roundStart !== null) { // ?ssoff=air,machines (test aid): stop those subsystems once, at round start
+			if (opts.ssoff && roundStart !== null) {
+				// ?ssoff=air,machines (test aid): stop those subsystems once, at round start
 				for (const n of opts.ssoff.split(",")) {
 					const ss = live(vm.globals[vm.tree.globalNames.indexOf(`SS${n}`)]);
 					if (ss instanceof DMObject) ss.setVar("can_fire", 0);
@@ -378,7 +609,8 @@ async function run(opts: StartMsg): Promise<void> {
 				}
 				opts.ssoff = undefined;
 			}
-			if (opts.endround != null && js.joinAt !== Infinity) { // ?endround=N, N seconds after spawning, through tg's own path
+			if (opts.endround != null && js.joinAt !== Infinity) {
+				// ?endround=N, N seconds after spawning, through tg's own path
 				if (endRoundAt === null) endRoundAt = vm.sched.time + opts.endround * 10;
 				else if (endRoundAt >= 0 && vm.sched.time >= endRoundAt) {
 					endRoundAt = -1;
@@ -389,12 +621,20 @@ async function run(opts: StartMsg): Promise<void> {
 			}
 			if (roundStart !== null) {
 				const ms = performance.now() - tt;
-				live_.ticks++; live_.vmMs += ms; if (ms > live_.maxTick) live_.maxAt = vm.sched.time; live_.maxTick = Math.max(live_.maxTick, ms); live_.ms.push(ms);
-				if (ms > vm.sched.tickLag * 100) { live_.slow++; if (ms > 200) log(`[vm-boot] long tick ${ms.toFixed(0)} ms at world.time ${vm.sched.time}, heap ${heapMB()} MB`); }
+				live_.ticks++;
+				live_.vmMs += ms;
+				if (ms > live_.maxTick) live_.maxAt = vm.sched.time;
+				live_.maxTick = Math.max(live_.maxTick, ms);
+				live_.ms.push(ms);
+				if (ms > vm.sched.tickLag * 100) {
+					live_.slow++;
+					if (ms > 200) log(`[vm-boot] long tick ${ms.toFixed(0)} ms at world.time ${vm.sched.time}, heap ${heapMB()} MB`);
+				}
 			}
 			// the world is ready for the first player: read the messages that came during the boot first (the loop has not yielded since),
 			// so a player who left or came meanwhile is known before anyone is let in
-			if (joins.mode === "waiting" && (lobbyMode ? initDone : !!joinJob && (roundstartJoin ? initDone : roundStart !== null))) await new Promise((r) => setTimeout(r, 1));
+			if (joins.mode === "waiting" && (lobbyMode ? initDone : !!joinJob && (roundstartJoin ? initDone : roundStart !== null)))
+				await new Promise((r) => setTimeout(r, 1));
 			js.step();
 			if (isJoined()) {
 				// the view's changes since the last tick (a full view first, and after a page resync).

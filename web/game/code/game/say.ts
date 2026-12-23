@@ -29,7 +29,8 @@ rt.def("/atom/movable/proc/say", function* say(f: Frame, message: Value, languag
 
 // say.dm:38
 rt.def("/atom/movable/proc/send_speech", function* send_speech(f: Frame, message: Value, range: Value, source: Value, bubble_type: Value, spans: Value, message_language: Value, message_mode: Value) {
-	let _AM: Value = null, AM: Value = null;
+	let _AM: Value = null;
+	let AM: Value = null;
 	range ??= 7;
 	source ??= this;
 	let rendered: Value = (yield* this.compose_message(this, message_language, message, null, spans, message_mode));
@@ -99,7 +100,8 @@ rt.def("/atom/movable/proc/say_quote", function say_quote(f: Frame, input: Value
 
 // say.dm:98
 rt.def("/atom/movable/proc/lang_treat", function* lang_treat(f: Frame, speaker: Value, language: Value, raw_message: Value, spans: Value, message_mode: Value) {
-	let AM: Value = null, D: Value = null;
+	let AM: Value = null;
+	let D: Value = null;
 	if (yield* this.has_language(language)) {
 		if (AM = speaker.GetSource()) {
 			return AM.say_quote(raw_message, spans, message_mode);

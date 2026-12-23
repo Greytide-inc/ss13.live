@@ -33,7 +33,9 @@ rt.def("/datum/controller/subsystem/assets/proc/<init>", function _init_(f: Fram
 
 // assets.dm:8
 rt.def("/datum/controller/subsystem/assets/proc/Initialize", function* Initialize(f: Frame, timeofday: Value) {
-	let type: Value = null, A: Value = null, C: Value = null;
+	let type: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	for (type of each(typesof(T("/datum/asset")) - list(T("/datum/asset"), T("/datum/asset/simple")))) {
 		yield* (A = (yield* new_(type))).register();
 	}

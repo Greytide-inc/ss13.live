@@ -162,7 +162,9 @@ rt.def("/atom/movable/proc/Move", function* Move(f: Frame) {
 
 // atoms_movable.dm:127
 rt.def("/atom/movable/proc/Moved", function* Moved(f: Frame, OldLoc: Value, Dir: Value) {
-	let thing: Value = null, O: Value = null, proximity_monitor: Value = null;
+	let thing: Value = null;
+	let O: Value = null;
+	let proximity_monitor: Value = null;
 	if (!this.inertia_moving) {
 		this.inertia_next_move = rt.worldTime(f) + this.inertia_move_delay;
 		yield* this.newtonian_move(Dir);
@@ -189,7 +191,10 @@ rt.def("/atom/movable/proc/Moved", function* Moved(f: Frame, OldLoc: Value, Dir:
 
 // atoms_movable.dm:150
 rt.def("/atom/movable/proc/clean_on_move", function* clean_on_move(f: Frame) {
-	let tile: Value = null, A: Value = null, cleaned_item: Value = null, cleaned_human: Value = null;
+	let tile: Value = null;
+	let A: Value = null;
+	let cleaned_item: Value = null;
+	let cleaned_human: Value = null;
 	if (!isturf((tile = this.loc))) return f.dot;
 	tile.clean_blood();
 	for (A of each(tile)) {
@@ -225,19 +230,21 @@ rt.def("/atom/movable/proc/clean_on_move", function* clean_on_move(f: Frame) {
 
 // atoms_movable.dm:179
 rt.def("/atom/movable/proc/Destroy", function* Destroy(f: Frame, force: Value) {
-	let _T: Value = null, currentturf: Value = null, targetturf: Value = null, AM: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let _T: Value = null;
+	let currentturf: Value = null;
+	let targetturf: Value = null;
+	let AM: Value = null;
+	let $1: any;
 	let inform_admins: Value = this.secondary_flags ? rt.index(this.secondary_flags, "inform_admins_on_relocate") : 0;
 	let stationloving: Value = this.secondary_flags ? rt.index(this.secondary_flags, "stationloving") : 0;
 	if (inform_admins && force) {
 		_T = rt.getStep(f, this, 0);
-		$0 = this;
 		if (_T) {
 			$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
 		} else {
 			$1 = "nonexistent location";
 		}
-		message_admins(`${$0} has been !!force deleted!! in ${`${$1}`}.`);
+		message_admins(`${this} has been !!force deleted!! in ${`${$1}`}.`);
 		log_game(`${this} has been !!force deleted!! in ${`(${_T.x},${_T.y},${_T.z})`}.`);
 	}
 	if (stationloving && !force) {
@@ -245,19 +252,13 @@ rt.def("/atom/movable/proc/Destroy", function* Destroy(f: Frame, force: Value) {
 		targetturf = (yield* this.relocate());
 		log_game(`${this} has been destroyed in ${`(${currentturf.x},${currentturf.y},${currentturf.z})`}. Moving it to ${`(${targetturf.x},${targetturf.y},${targetturf.z})`}.`);
 		if (inform_admins) {
-			$0 = this;
 			if (currentturf) {
 				$1 = `${`(${currentturf.x},${currentturf.y},${currentturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${currentturf.x};Y=${currentturf.y};Z=${currentturf.z}'>JMP</a>)`}`;
 			} else {
 				$1 = "nonexistent location";
 			}
 			$1 = `${$1}`;
-			if (targetturf) {
-				$2 = `${`(${targetturf.x},${targetturf.y},${targetturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${targetturf.x};Y=${targetturf.y};Z=${targetturf.z}'>JMP</a>)`}`;
-			} else {
-				$2 = "nonexistent location";
-			}
-			message_admins(`${$0} has been destroyed in ${$1}. Moving it to ${`${$2}`}.`);
+			message_admins(`${this} has been destroyed in ${$1}. Moving it to ${`${targetturf ? `${`(${targetturf.x},${targetturf.y},${targetturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${targetturf.x};Y=${targetturf.y};Z=${targetturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 		}
 		return QDEL_HINT_LETMELIVE;
 	}
@@ -303,7 +304,11 @@ rt.def("/atom/movable/proc/Bump", function* Bump(f: Frame, A: Value, yes: Value)
 
 // atoms_movable.dm:232
 rt.def("/atom/movable/proc/forceMove", function* forceMove(f: Frame, destination: Value) {
-	let oldloc: Value = null, same_loc: Value = null, old_area: Value = null, destarea: Value = null, AM: Value = null;
+	let oldloc: Value = null;
+	let same_loc: Value = null;
+	let old_area: Value = null;
+	let destarea: Value = null;
+	let AM: Value = null;
 	if (destination) {
 		if (this.pulledby) {
 			yield* this.pulledby.stop_pulling();
@@ -420,7 +425,10 @@ rt.def("/atom/movable/proc/hitby", function* hitby(f: Frame) {
 
 // atoms_movable.dm:322
 rt.def("/atom/movable/proc/throw_at", function* throw_at(f: Frame, target: Value, range: Value, speed: Value, thrower: Value, spin: Value, diagonals_first: Value, callback: Value) {
-	let user_momentum: Value = null, TT: Value = null, olddist_x: Value = null, olddx: Value = null;
+	let user_momentum: Value = null;
+	let TT: Value = null;
+	let olddist_x: Value = null;
+	let olddx: Value = null;
 	spin ??= 1;
 	diagonals_first ??= 0;
 	if (!target || rt.bitAnd(this.flags, 2) || speed <= 0) {
@@ -503,15 +511,23 @@ rt.def("/atom/movable/proc/throw_at", function* throw_at(f: Frame, target: Value
 // No thrownthing, callback, spin, per-step Move/Entered/Crossed, and nothing is hit at the end (no throw_impact on the thing that
 // stopped it). Space drift (newtonian_move) still happens at the end like in thrownthing/finalize.
 rt.def("/atom/movable/proc/blast_fling", function* blast_fling(f: Frame, target: Value, range: Value, epi: Value) {
-	let step: Value = null, L: Value = null, O: Value = null;
-	let $e: any;
+	let step: Value = null;
+	let L: Value = null;
+	let O: Value = null;
 	let start: Value = this.loc;
 	if (!target || !rt.call(f, P("/proc/isturf"), null, [start])) {
 		return 0;
 	}
 	const counting = truthy(rt.call(f, P("/proc/stress_counts_on"), null, []));
-	const tx = target.x, ty = target.y, sx = start.x, sy = start.y;
-	let dist_x = Math.abs(tx - sx), dist_y = Math.abs(ty - sy), dx = tx > sx ? 4 : 8, dy = ty > sy ? 1 : 2, pure_diagonal = false;
+	const tx = target.x;
+	const ty = target.y;
+	const sx = start.x;
+	const sy = start.y;
+	let dist_x = Math.abs(tx - sx);
+	let dist_y = Math.abs(ty - sy);
+	let dx = tx > sx ? 4 : 8;
+	let dy = ty > sy ? 1 : 2;
+	let pure_diagonal = false;
 	if (dist_x === dist_y) {
 		pure_diagonal = true;
 	} else if (dist_x <= dist_y) {
@@ -519,7 +535,8 @@ rt.def("/atom/movable/proc/blast_fling", function* blast_fling(f: Frame, target:
 		dist_x = dist_y; dist_y = od; dx = dy; dy = odx;
 	}
 	let err = dist_x / 2 - dist_y;
-	const init_dir = rt.getDir(f, start, target), maxd = Math.max(dist_x, dist_y);
+	const init_dir = rt.getDir(f, start, target);
+	const maxd = Math.max(dist_x, dist_y);
 	let target_turf: Value = rt.getStep(f, target, 0);
 	let cur: Value = start;
 	let travelled = 0;
@@ -561,7 +578,8 @@ rt.def("/atom/movable/proc/blast_fling", function* blast_fling(f: Frame, target:
 
 // atoms_movable.dm:400
 rt.def("/atom/movable/proc/handle_buckled_mob_movement", function* handle_buckled_mob_movement(f: Frame, newloc: Value, direct: Value) {
-	let m: Value = null, buckled_mob: Value = null;
+	let m: Value = null;
+	let buckled_mob: Value = null;
 	for (m of each(this.buckled_mobs)) {
 		if (!(yield* (buckled_mob = m).Move(newloc, direct))) {
 			this.loc = buckled_mob.loc;
@@ -588,7 +606,10 @@ rt.def("/atom/movable/proc/CanPass", function CanPass(f: Frame) {
 
 // atoms_movable.dm:419
 rt.def("/atom/movable/proc/get_spacemove_backup", function* get_spacemove_backup(f: Frame) {
-	let dense_object_backup: Value = null, A: Value = null, turf: Value = null, AM: Value = null;
+	let dense_object_backup: Value = null;
+	let A: Value = null;
+	let turf: Value = null;
+	let AM: Value = null;
 	for (A of each(orange(1, rt.getStep(f, this, 0)))) {
 		if (isarea(A)) {
 			continue;
@@ -642,7 +663,8 @@ rt.def("/atom/movable/proc/do_attack_animation", function* do_attack_animation(f
 
 // atoms_movable.dm:470
 rt.def("/atom/movable/proc/do_item_attack_animation", function* do_item_attack_animation(f: Frame, A: Value, visual_effect_icon: Value, used_item: Value) {
-	let I: Value = null, direction: Value = null;
+	let I: Value = null;
+	let direction: Value = null;
 	if (visual_effect_icon) {
 		I = image(rt.rsc("icons/effects/effects.dmi"), A, visual_effect_icon, A.layer + 0.1);
 	} else if (used_item) {
@@ -746,7 +768,9 @@ rt.def("/atom/movable/proc/set_stationloving", function set_stationloving(f: Fra
 
 // atoms_movable.dm:568
 rt.def("/atom/movable/proc/relocate", function* relocate(f: Frame) {
-	let targetturf: Value = null, M: Value = null, S: Value = null;
+	let targetturf: Value = null;
+	let M: Value = null;
+	let S: Value = null;
 	if (!(targetturf = find_safe_turf(ZLEVEL_STATION))) {
 		if (rt.len(f, GLOB.blobstart) > 0) {
 			targetturf = rt.getStep(f, pick(GLOB.blobstart), 0);
@@ -766,8 +790,9 @@ rt.def("/atom/movable/proc/relocate", function* relocate(f: Frame) {
 
 // atoms_movable.dm:587
 rt.def("/atom/movable/proc/check_in_bounds", function* check_in_bounds(f: Frame) {
-	let currentturf: Value = null, targetturf: Value = null;
-	let $0: any, $1: any, $2: any;
+	let currentturf: Value = null;
+	let targetturf: Value = null;
+	let $1: any;
 	if (this.in_bounds()) {
 		return f.dot;
 	} else {
@@ -776,19 +801,13 @@ rt.def("/atom/movable/proc/check_in_bounds", function* check_in_bounds(f: Frame)
 		targetturf = (yield* this.relocate());
 		log_game(`${this} has been moved out of bounds in ${`(${currentturf.x},${currentturf.y},${currentturf.z})`}. Moving it to ${`(${targetturf.x},${targetturf.y},${targetturf.z})`}.`);
 		if (!(this.secondary_flags ? rt.index(this.secondary_flags, "inform_admins_on_relocate") : 0)) return f.dot;
-		$0 = this;
 		if (currentturf) {
 			$1 = `${`(${currentturf.x},${currentturf.y},${currentturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${currentturf.x};Y=${currentturf.y};Z=${currentturf.z}'>JMP</a>)`}`;
 		} else {
 			$1 = "nonexistent location";
 		}
 		$1 = `${$1}`;
-		if (targetturf) {
-			$2 = `${`(${targetturf.x},${targetturf.y},${targetturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${targetturf.x};Y=${targetturf.y};Z=${targetturf.z}'>JMP</a>)`}`;
-		} else {
-			$2 = "nonexistent location";
-		}
-		message_admins(`${$0} has been moved out of bounds in ${$1}. Moving it to ${`${$2}`}.`);
+		message_admins(`${this} has been moved out of bounds in ${$1}. Moving it to ${`${targetturf ? `${`(${targetturf.x},${targetturf.y},${targetturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${targetturf.x};Y=${targetturf.y};Z=${targetturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 	}
 	return f.dot;
 }, true);
@@ -880,7 +899,12 @@ rt.def("/atom/movable/proc/can_speak_in_language", function* can_speak_in_langua
 
 // atoms_movable.dm:660
 rt.def("/atom/movable/proc/get_default_language", function* get_default_language(f: Frame) {
-	let H: Value = null, chosen_langtype: Value = null, highest_priority: Value = null, lt: Value = null, langtype: Value = null, pri: Value = null;
+	let H: Value = null;
+	let chosen_langtype: Value = null;
+	let highest_priority: Value = null;
+	let lt: Value = null;
+	let langtype: Value = null;
+	let pri: Value = null;
 	if ((H = (yield* this.get_language_holder())).selected_default_language) {
 		if (yield* this.can_speak_in_language(H.selected_default_language)) {
 			return H.selected_default_language;

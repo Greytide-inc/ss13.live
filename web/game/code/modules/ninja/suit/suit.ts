@@ -55,8 +55,9 @@ rt.def("/obj/item/clothing/suit/space/space_ninja/proc/<init>", function _init_(
 
 // suit.dm:64
 rt.def("/obj/item/clothing/suit/space/space_ninja/proc/New", function* New(f: Frame) {
-	let _T: Value = null, reagent_amount: Value = null, reagent_id: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let reagent_amount: Value = null;
+	let reagent_id: Value = null;
 	yield* parent_proc();
 	this.spark_system = (yield* new_(T("/datum/effect_system/spark_spread")));
 	yield* this.spark_system.set_up(5, 0, this);
@@ -183,8 +184,7 @@ rt.def("/obj/item/clothing/suit/space/space_ninja/proc/examine", function examin
 	if (!this.s_initialized) return f.dot;
 	if (user != this.affecting) return f.dot;
 	to_chat(user, `All systems operational. Current energy capacity: <B>${this.cell.charge}</B>.`);
-	let $0: any = user;
-	to_chat($0, `The CLOAK-tech device is <B>${this.s_active ? "active" : "inactive"}</B>.`);
+	to_chat(user, `The CLOAK-tech device is <B>${this.s_active ? "active" : "inactive"}</B>.`);
 	to_chat(user, fmt("There are <B>＀</B> smoke bomb５ remaining.", [this.s_bombs]));
 	to_chat(user, fmt("There are <B>＀</B> adrenaline booster５ remaining.", [this.a_boost]));
 	return f.dot;

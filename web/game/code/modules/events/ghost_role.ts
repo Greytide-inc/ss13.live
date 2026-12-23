@@ -28,7 +28,8 @@ rt.def("/datum/round_event/ghost_role/proc/start", function* start(f: Frame) {
 
 // ghost_role.dm:19
 rt.def("/datum/round_event/ghost_role/proc/try_spawning", function* try_spawning(f: Frame, sanity: Value, retry: Value) {
-	let status: Value = null, waittime: Value = null;
+	let status: Value = null;
+	let waittime: Value = null;
 	sanity ??= 0;
 	retry ??= 0;
 	this.processing = 0;
@@ -63,7 +64,8 @@ rt.def("/datum/round_event/ghost_role/proc/try_spawning", function* try_spawning
 
 // ghost_role.dm:59
 rt.def("/datum/round_event/ghost_role/proc/get_candidates", function* get_candidates(f: Frame, jobban: Value, gametypecheck: Value, be_special: Value) {
-	let regular_candidates: Value = null, candidates: Value = null;
+	let regular_candidates: Value = null;
+	let candidates: Value = null;
 	if (rt.len(f, this.priority_candidates) < this.minimum_required) {
 		regular_candidates = (yield* pollGhostCandidates(`Do you wish to be considered for the special role of '${this.role_name}'?`, jobban, gametypecheck, be_special));
 	} else {

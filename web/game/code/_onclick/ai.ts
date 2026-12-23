@@ -24,8 +24,10 @@ rt.def("/mob/living/silicon/ai/proc/DblClickOn", function* DblClickOn(f: Frame, 
 
 // ai.dm:26
 rt.def("/mob/living/silicon/ai/proc/ClickOn", function* ClickOn(f: Frame, A: Value, params: Value) {
-	let turf_visible: Value = null, modifiers: Value = null;
-	let $0: any, $1: any, $2: any;
+	let turf_visible: Value = null;
+	let modifiers: Value = null;
+	let timeofday: Value = null;
+	let $2: any;
 	if (rt.worldTime(f) <= this.next_click) {
 		return f.dot;
 	}
@@ -46,30 +48,22 @@ rt.def("/mob/living/silicon/ai/proc/ClickOn", function* ClickOn(f: Frame, A: Val
 			} else {
 				if (pixel_turf.obscured) {
 					log_admin(`${key_name_admin(this)} might be running a modified client! (failed checkTurfVis on AI click of ${A}(${`(${pixel_turf.x},${pixel_turf.y},${pixel_turf.z})`})`);
-					$0 = key_name_admin(this);
-					$1 = A;
-					if (pixel_turf) {
-						$2 = `${`(${pixel_turf.x},${pixel_turf.y},${pixel_turf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${pixel_turf.x};Y=${pixel_turf.y};Z=${pixel_turf.z}'>JMP</a>)`}`;
-					} else {
-						$2 = "nonexistent location";
-					}
-					message_admins(`${$0} might be running a modified client! (failed checkTurfVis on AI click of ${$1}(${`${$2}`}))`);
-					$0 = rt.world().timeofday;
-					$1 = 864000;
+					const admin_key_text = key_name_admin(this);
+					message_admins(`${admin_key_text} might be running a modified client! (failed checkTurfVis on AI click of ${A}(${`${pixel_turf ? `${`(${pixel_turf.x},${pixel_turf.y},${pixel_turf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${pixel_turf.x};Y=${pixel_turf.y};Z=${pixel_turf.z}'>JMP</a>)`}` : "nonexistent location"}`}))`);
+					timeofday = rt.world().timeofday;
 					if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 						$2 = update_midnight_rollover();
 					} else {
 						$2 = GLOB.midnight_rollovers;
 					}
-					if ($0 + $1 * $2 >= this.chnotify + 9000) {
-						$0 = rt.world().timeofday;
-						$1 = 864000;
+					if (timeofday + 864000 * $2 >= this.chnotify + 9000) {
+						timeofday = rt.world().timeofday;
 						if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 							$2 = update_midnight_rollover();
 						} else {
 							$2 = GLOB.midnight_rollovers;
 						}
-						this.chnotify = $0 + $1 * $2;
+						this.chnotify = timeofday + 864000 * $2;
 					}
 				}
 				return f.dot;

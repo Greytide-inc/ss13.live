@@ -73,7 +73,10 @@ rt.def("/obj/effect/hotspot/proc/New", function* New(f: Frame) {
 
 // LINDA_fire.dm:71
 rt.def("/obj/effect/hotspot/proc/perform_exposure", function* perform_exposure(f: Frame) {
-	let location: Value = null, affected: Value = null, A: Value = null, AT: Value = null;
+	let location: Value = null;
+	let affected: Value = null;
+	let A: Value = null;
+	let AT: Value = null;
 	if (!rt.istype((location = this.loc), T("/turf/open")) || !location.air) {
 		return 0;
 	}
@@ -105,7 +108,10 @@ rt.def("/obj/effect/hotspot/proc/perform_exposure", function* perform_exposure(f
 
 // LINDA_fire.dm:106
 rt.def("/obj/effect/hotspot/proc/process", function* process(f: Frame) {
-	let location: Value = null, radiated_temperature: Value = null, t: Value = null, _T: Value = null;
+	let location: Value = null;
+	let radiated_temperature: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	if (this.just_spawned) {
 		this.just_spawned = 0;
 		return 0;
@@ -167,7 +173,8 @@ rt.def("/obj/effect/hotspot/proc/Destroy", function* Destroy(f: Frame) {
 
 // LINDA_fire.dm:163
 rt.def("/obj/effect/hotspot/proc/DestroyTurf", function* DestroyTurf(f: Frame) {
-	let _T: Value = null, chance_of_deletion: Value = null;
+	let _T: Value = null;
+	let chance_of_deletion: Value = null;
 	if (!isturf(this.loc)) return f.dot;
 	if (!(_T = this.loc).to_be_destroyed) return f.dot;
 	if (_T.heat_capacity) {

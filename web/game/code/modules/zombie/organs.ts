@@ -109,15 +109,15 @@ rt.def("/obj/item/organ/zombie_infection/proc/zombify", function* zombify(f: Fra
 		return f.dot;
 	}
 	yield* this.owner.grab_ghost();
-	let $0: any = this.owner;
-	let $1: any = this.owner;
+	let owner: any = this.owner;
+	let owner_value: any = this.owner;
 	let $2: any = this.owner.p_they();
 	if (stand_up) {
 		$3 = ` stagger to ${this.owner.p_their()} feet and`;
 	} else {
 		$3 = "";
 	}
-	$0.visible_message(`<span class='danger'>${$1} suddenly convulses, as ${$2}${$3} gain a ravenous hunger in ${this.owner.p_their()} eyes!</span>`, "<span class='alien'>You HUNGER!</span>");
+	owner.visible_message(`<span class='danger'>${owner_value} suddenly convulses, as ${$2}${$3} gain a ravenous hunger in ${this.owner.p_their()} eyes!</span>`, "<span class='alien'>You HUNGER!</span>");
 	playsound(this.owner.loc, rt.rsc("sound/hallucinations/far_noise.ogg"), 50, 1);
 	this.owner.do_jitter_animation(this.living_transformation_time);
 	yield* this.owner.Stun(this.living_transformation_time);

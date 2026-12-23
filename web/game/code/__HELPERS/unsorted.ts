@@ -25,8 +25,10 @@ rt.def("/proc/Get_Angle", function Get_Angle(f: Frame, start: Value, end: Value)
 
 // unsorted.dm:65
 rt.def("/proc/get_teleport_loc", function get_teleport_loc(f: Frame, location: Value, target: Value, distance: Value, density: Value, errorx: Value, errory: Value, eoffsetx: Value, eoffsety: Value) {
-	let destination: Value = null, destination_list: Value = null, center: Value = null, _T: Value = null;
-	let $e: any;
+	let destination: Value = null;
+	let destination_list: Value = null;
+	let center: Value = null;
+	let _T: Value = null;
 	distance ??= 1;
 	density ??= 0;
 	errorx ??= 0;
@@ -172,8 +174,8 @@ rt.def("/proc/IsGuestKey", function IsGuestKey(f: Frame, key: Value) {
 
 // unsorted.dm:190
 rt.def("/mob/proc/rename_self", function* rename_self(f: Frame, role: Value, C: Value) {
-	let newname: Value = null, M: Value = null;
-	let $e: any;
+	let newname: Value = null;
+	let M: Value = null;
 	if (!C) {
 		C = this.client;
 	}
@@ -261,7 +263,8 @@ rt.def("/proc/active_ais", function active_ais(f: Frame, check_mind: Value) {
 
 // unsorted.dm:260
 rt.def("/proc/select_active_ai_with_fewest_borgs", function select_active_ai_with_fewest_borgs(f: Frame) {
-	let selected: Value = null, A: Value = null;
+	let selected: Value = null;
+	let A: Value = null;
 	let active: Value = active_ais();
 	for (A of each(active, T("/mob/living/silicon/ai"))) {
 		if (!selected || rt.len(f, selected.connected_robots) > rt.len(f, A.connected_robots)) {
@@ -299,7 +302,9 @@ rt.def("/proc/select_active_ai", function* select_active_ai(f: Frame, user: Valu
 
 // unsorted.dm:287
 rt.def("/proc/getpois", function* getpois(f: Frame, mobs_only: Value, skip_mindless: Value) {
-	let M: Value = null, name: Value = null, A: Value = null;
+	let M: Value = null;
+	let name: Value = null;
+	let A: Value = null;
 	mobs_only ??= 0;
 	skip_mindless ??= 0;
 	let mobs: Value = (yield* sortmobs());
@@ -402,7 +407,10 @@ rt.def("/proc/sortmobs", function* sortmobs(f: Frame) {
 
 // unsorted.dm:366
 rt.def("/proc/key_name", function key_name(f: Frame, whom: Value, include_link: Value, include_name: Value) {
-	let M: Value = null, C: Value = null, key: Value = null, ckey: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let key: Value = null;
+	let ckey: Value = null;
 	include_name ??= 1;
 	if (!whom) {
 		return "*null*";
@@ -541,7 +549,8 @@ rt.def("/proc/get_offset_target_turf", function get_offset_target_turf(f: Frame,
 
 // unsorted.dm:491
 rt.def("/atom/proc/GetAllContents", function GetAllContents(f: Frame) {
-	let A: Value = null, a: Value = null;
+	let A: Value = null;
+	let a: Value = null;
 	let processing_list: Value = list(this);
 	let assembled: Value = list();
 	while (rt.len(f, processing_list)) {
@@ -559,7 +568,8 @@ rt.def("/atom/proc/GetAllContents", function GetAllContents(f: Frame) {
 
 // unsorted.dm:508
 rt.def("/proc/can_see", function can_see(f: Frame, source: Value, target: Value, length: Value) {
-	let thing: Value = null, A: Value = null;
+	let thing: Value = null;
+	let A: Value = null;
 	length ??= 5;
 	let current: Value = rt.getStep(f, source, 0);
 	let target_turf: Value = rt.getStep(f, target, 0);
@@ -588,7 +598,8 @@ rt.def("/proc/can_see", function can_see(f: Frame, source: Value, target: Value,
 
 // unsorted.dm:528
 rt.def("/proc/is_blocked_turf", function is_blocked_turf(f: Frame, _T: Value, exclude_mobs: Value) {
-	let i: Value = null, A: Value = null;
+	let i: Value = null;
+	let A: Value = null;
 	if (_T.density) {
 		return 1;
 	}
@@ -602,7 +613,8 @@ rt.def("/proc/is_blocked_turf", function is_blocked_turf(f: Frame, _T: Value, ex
 
 // unsorted.dm:537
 rt.def("/proc/is_anchored_dense_turf", function is_anchored_dense_turf(f: Frame, _T: Value) {
-	let i: Value = null, A: Value = null;
+	let i: Value = null;
+	let A: Value = null;
 	if (_T.density) {
 		return 1;
 	}
@@ -643,7 +655,12 @@ rt.def("/area/proc/addSorted", function* addSorted(f: Frame) {
 
 // unsorted.dm:600
 rt.def("/proc/get_areas", function get_areas(f: Frame, areatype: Value, subtypes: Value) {
-	let areatemp: Value = null, cache: Value = null, V: Value = null, A: Value = null, V_1: Value = null, A_2: Value = null;
+	let areatemp: Value = null;
+	let cache: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let V_1: Value = null;
+	let A_2: Value = null;
 	subtypes ??= 1;
 	if (istext(areatype)) {
 		areatype = text2path(areatype);
@@ -673,7 +690,14 @@ rt.def("/proc/get_areas", function get_areas(f: Frame, areatype: Value, subtypes
 
 // unsorted.dm:625
 rt.def("/proc/get_area_turfs", function get_area_turfs(f: Frame, areatype: Value, target_z: Value, subtypes: Value) {
-	let areatemp: Value = null, cache: Value = null, V: Value = null, A: Value = null, _T: Value = null, V_1: Value = null, A_2: Value = null, _T_3: Value = null;
+	let areatemp: Value = null;
+	let cache: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let V_1: Value = null;
+	let A_2: Value = null;
+	let _T_3: Value = null;
 	target_z ??= 0;
 	subtypes ??= 0;
 	if (istext(areatype)) {
@@ -887,7 +911,9 @@ rt.def("/proc/format_text", function format_text(f: Frame, text: Value) {
 
 // unsorted.dm:836
 rt.def("/obj/proc/atmosanalyzer_scan", function atmosanalyzer_scan(f: Frame, air_contents: Value, user: Value, target: Value) {
-	let cached_gases: Value = null, id: Value = null, gas_concentration: Value = null;
+	let cached_gases: Value = null;
+	let id: Value = null;
+	let gas_concentration: Value = null;
 	target ??= this;
 	let icon: Value = target;
 	user.visible_message(`${user} has used the analyzer on ${bicon(icon)} ${target}.`, `<span class='notice'>You use the analyzer on ${bicon(icon)} ${target}.</span>`);
@@ -999,7 +1025,8 @@ rt.def("/proc/center_image", function center_image(f: Frame, I: Value, x_dimensi
 
 // unsorted.dm:1007
 rt.def("/proc/urange", function urange(f: Frame, dist: Value, center: Value, orange: Value, areas: Value) {
-	let V: Value = null, _T: Value = null;
+	let V: Value = null;
+	let _T: Value = null;
 	dist ??= 0;
 	center ??= f.usr;
 	orange ??= 0;
@@ -1027,7 +1054,10 @@ rt.def("/proc/urange", function urange(f: Frame, dist: Value, center: Value, ora
 
 // unsorted.dm:1026
 rt.def("/proc/spiral_range", function spiral_range(f: Frame, dist: Value, center: Value, orange: Value) {
-	let t_center: Value = null, _T: Value = null, y: Value = null, x: Value = null;
+	let t_center: Value = null;
+	let _T: Value = null;
+	let y: Value = null;
+	let x: Value = null;
 	let $e: any;
 	dist ??= 0;
 	center ??= f.usr;
@@ -1098,7 +1128,10 @@ rt.def("/proc/spiral_range", function spiral_range(f: Frame, dist: Value, center
 
 // unsorted.dm:1084
 rt.def("/proc/spiral_range_turfs", function* spiral_range_turfs(f: Frame, dist: Value, center: Value, orange: Value, outlist: Value, tick_checked: Value) {
-	let t_center: Value = null, _T: Value = null, y: Value = null, x: Value = null;
+	let t_center: Value = null;
+	let _T: Value = null;
+	let y: Value = null;
+	let x: Value = null;
 	let $e: any;
 	dist ??= 0;
 	center ??= f.usr;
@@ -1194,7 +1227,9 @@ rt.def("/proc/flick_overlay_static", function* flick_overlay_static(f: Frame, O:
 
 // unsorted.dm:1152
 rt.def("/proc/get_areas_in_z", function get_areas_in_z(f: Frame, zlevel: Value) {
-	let V: Value = null, A: Value = null, _T: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	f.dot = list();
 	let validarea: Value = 0;
 	for (V of each(GLOB.sortedAreas)) {
@@ -1216,7 +1251,10 @@ rt.def("/proc/get_areas_in_z", function get_areas_in_z(f: Frame, zlevel: Value) 
 
 // unsorted.dm:1167
 rt.def("/proc/get_closest_atom", function get_closest_atom(f: Frame, type: Value, list: Value, source: Value) {
-	let closest_atom: Value = null, closest_distance: Value = null, A: Value = null, distance: Value = null;
+	let closest_atom: Value = null;
+	let closest_distance: Value = null;
+	let A: Value = null;
+	let distance: Value = null;
 	for (A of each(list)) {
 		if (!rt.op(f, "IsType", [], [A, type])) {
 			continue;
@@ -1281,7 +1319,8 @@ rt.def("/proc/stoplag", function* stoplag(f: Frame) {
 
 // unsorted.dm:1229
 rt.def("/proc/flash_color", function flash_color(f: Frame, mob_or_client: Value, flash_color: Value, flash_time: Value) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	flash_color ??= "#960000";
 	flash_time ??= 20;
 	if (ismob(mob_or_client)) {
@@ -1406,7 +1445,8 @@ rt.def("/mob/dview/proc/Destroy", function* Destroy(f: Frame) {
 
 // unsorted.dm:1334
 rt.def("/proc/valid_window_location", function valid_window_location(f: Frame, _T: Value, dir_to_check: Value) {
-	let O: Value = null, W: Value = null;
+	let O: Value = null;
+	let W: Value = null;
 	if (!_T) {
 		return 0;
 	}
@@ -1430,7 +1470,9 @@ rt.def("/proc/valid_window_location", function valid_window_location(f: Frame, _
 
 // unsorted.dm:1414
 rt.def("/proc/get_mob_or_brainmob", function get_mob_or_brainmob(f: Frame, occupant: Value) {
-	let mob_occupant: Value = null, head: Value = null, brain: Value = null;
+	let mob_occupant: Value = null;
+	let head: Value = null;
+	let brain: Value = null;
 	if (rt.istype(occupant, T("/mob/living"))) {
 		mob_occupant = occupant;
 	} else if (rt.istype(occupant, T("/obj/item/bodypart"))) {

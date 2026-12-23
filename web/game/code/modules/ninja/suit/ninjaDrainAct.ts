@@ -102,7 +102,11 @@ rt.def("/obj/item/weapon/stock_parts/cell/proc/ninjadrain_act", function* ninjad
 
 // ninjaDrainAct.dm:119
 rt.def("/obj/machinery/computer/rdconsole/proc/ninjadrain_act", function* ninjadrain_act(f: Frame, S: Value, H: Value, G: Value) {
-	let location: Value = null, AI: Value = null, current_data: Value = null, id: Value = null, analyzing_data: Value = null;
+	let location: Value = null;
+	let AI: Value = null;
+	let current_data: Value = null;
+	let id: Value = null;
+	let analyzing_data: Value = null;
 	if (!S || !H || !G) {
 		return "INVALID";
 	}
@@ -136,24 +140,21 @@ rt.def("/obj/machinery/computer/rdconsole/proc/ninjadrain_act", function* ninjad
 
 // a spawn(0) body of /obj/machinery/computer/rdconsole/proc/ninjadrain_act, a named tail so a world snapshot can hold it while it waits.
 rt.tail("/obj/machinery/computer/rdconsole/proc/ninjadrain_act: spawn at modules/ninja/suit/ninjaDrainAct.dm:125", function* (f: Frame, S: Value, H: Value, G: Value, location: Value, AI: Value, current_data: Value, id: Value, analyzing_data: Value) {
-	let $0: any, $1: any, $e: any;
 	location = rt.getStep(f, H, 0);
 	AI = null;
 	for (AI of each(GLOB.player_list, T("/mob/living/silicon/ai"))) {
-		$0 = AI;
-		if (location) {
-			$1 = ` in ${location}`;
-		} else {
-			$1 = ". Unable to pinpoint location";
-		}
-		to_chat($0, `<span class='userdanger'>Network Alert: Hacking attempt detected${$1}</span>.`);
+		to_chat(AI, `<span class='userdanger'>Network Alert: Hacking attempt detected${location ? ` in ${location}` : ". Unable to pinpoint location"}</span>.`);
 	}
 	return null;
 });
 
 // ninjaDrainAct.dm:151
 rt.def("/obj/machinery/r_n_d/server/proc/ninjadrain_act", function* ninjadrain_act(f: Frame, S: Value, H: Value, G: Value) {
-	let location: Value = null, AI: Value = null, current_data: Value = null, id: Value = null, analyzing_data: Value = null;
+	let location: Value = null;
+	let AI: Value = null;
+	let current_data: Value = null;
+	let id: Value = null;
+	let analyzing_data: Value = null;
 	if (!S || !H || !G) {
 		return "INVALID";
 	}
@@ -187,24 +188,19 @@ rt.def("/obj/machinery/r_n_d/server/proc/ninjadrain_act", function* ninjadrain_a
 
 // a spawn(0) body of /obj/machinery/r_n_d/server/proc/ninjadrain_act, a named tail so a world snapshot can hold it while it waits.
 rt.tail("/obj/machinery/r_n_d/server/proc/ninjadrain_act: spawn at modules/ninja/suit/ninjaDrainAct.dm:157", function* (f: Frame, S: Value, H: Value, G: Value, location: Value, AI: Value, current_data: Value, id: Value, analyzing_data: Value) {
-	let $0: any, $1: any, $e: any;
 	location = rt.getStep(f, H, 0);
 	AI = null;
 	for (AI of each(GLOB.player_list, T("/mob/living/silicon/ai"))) {
-		$0 = AI;
-		if (location) {
-			$1 = ` in ${location}`;
-		} else {
-			$1 = ". Unable to pinpoint location";
-		}
-		to_chat($0, `<span class='userdanger'>Network Alert: Hacking attempt detected${$1}</span>.`);
+		to_chat(AI, `<span class='userdanger'>Network Alert: Hacking attempt detected${location ? ` in ${location}` : ". Unable to pinpoint location"}</span>.`);
 	}
 	return null;
 });
 
 // ninjaDrainAct.dm:182
 rt.def("/obj/structure/cable/proc/ninjadrain_act", function* ninjadrain_act(f: Frame, S: Value, H: Value, G: Value) {
-	let drained: Value = null, _T: Value = null, AP: Value = null;
+	let drained: Value = null;
+	let _T: Value = null;
+	let AP: Value = null;
 	if (!S || !H || !G) {
 		return "INVALID";
 	}

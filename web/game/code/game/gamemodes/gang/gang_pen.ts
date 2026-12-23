@@ -20,8 +20,9 @@ rt.def("/obj/item/weapon/pen/gang/proc/New", function* New(f: Frame) {
 
 // gang_pen.dm:15
 rt.def("/obj/item/weapon/pen/gang/proc/attack", function* attack(f: Frame) {
-	let G: Value = null, recruitable: Value = null, O: Value = null;
-	let $e: any;
+	let G: Value = null;
+	let recruitable: Value = null;
+	let O: Value = null;
 	if (f.args[2] === null) {
 		f.args[2] = 1;
 	}
@@ -70,7 +71,6 @@ rt.def("/obj/item/weapon/pen/gang/proc/attack", function* attack(f: Frame) {
 // gang_pen.dm:49
 rt.def("/obj/item/weapon/pen/gang/proc/cooldown", function* cooldown(f: Frame, gang: Value) {
 	let M: Value = null;
-	let $3: any;
 	let cooldown_time: Value = 600 + 600 * rt.len(f, gang.bosses);
 	this.cooldown = 1;
 	this.icon_state = "pen_blink";
@@ -88,14 +88,8 @@ rt.def("/obj/item/weapon/pen/gang/proc/cooldown", function* cooldown(f: Frame, g
 	yield* sleep(cooldown_time);
 	this.cooldown = 0;
 	this.icon_state = "pen";
-	let $0: any = (M = get(this, T("/mob")));
-	let $1: any = bicon(this);
-	let $2: any = this;
-	if (this.loc == M) {
-		$3 = "";
-	} else {
-		$3 = ` in your ${this.loc}`;
-	}
-	to_chat($0, `<span class='notice'>${$1} ${$2}${$3} vibrates softly. It is ready to be used again.</span>`);
+	let target: any = (M = get(this, T("/mob")));
+	let icon_html: any = bicon(this);
+	to_chat(target, `<span class='notice'>${icon_html} ${this}${(this.loc == M) ? "" : ` in your ${this.loc}`} vibrates softly. It is ready to be used again.</span>`);
 	return f.dot;
 }, true, { waitfor: false });

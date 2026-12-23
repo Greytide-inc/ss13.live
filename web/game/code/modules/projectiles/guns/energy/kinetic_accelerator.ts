@@ -42,7 +42,8 @@ rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/<init>", function _
 
 // kinetic_accelerator.dm:30
 rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/examine", function examine(f: Frame, user: Value) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	parent_proc();
 	if (!this.max_mod_capacity) return f.dot;
 	to_chat(user, `<b>${this.get_remaining_mod_capacity()}%</b> mod capacity remaining.`);
@@ -55,7 +56,8 @@ rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/examine", function 
 
 // kinetic_accelerator.dm:38
 rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/attackby", function* attackby(f: Frame, A: Value, user: Value) {
-	let M: Value = null, MK: Value = null;
+	let M: Value = null;
+	let MK: Value = null;
 	if (rt.istype(A, T("/obj/item/weapon/crowbar"))) {
 		if (rt.len(f, this.modkits)) {
 			to_chat(user, "<span class='notice'>You pry the modifications out.</span>");
@@ -76,7 +78,8 @@ rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/attackby", function
 
 // kinetic_accelerator.dm:54
 rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/get_remaining_mod_capacity", function get_remaining_mod_capacity(f: Frame) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	let current_capacity_used: Value = 0;
 	for (A of each(this.get_modkits())) {
 		current_capacity_used += (M = A).cost;
@@ -96,7 +99,8 @@ rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/get_modkits", funct
 
 // kinetic_accelerator.dm:66
 rt.def("/obj/item/weapon/gun/energy/kinetic_accelerator/proc/modify_projectile", function modify_projectile(f: Frame, K: Value) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	K.kinetic_gun = this;
 	for (A of each(this.get_modkits())) {
 		(M = A).modify_projectile(K);
@@ -237,7 +241,10 @@ rt.def("/obj/item/projectile/kinetic/proc/Destroy", function* Destroy(f: Frame) 
 
 // kinetic_accelerator.dm:175
 rt.def("/obj/item/projectile/kinetic/proc/prehit", function* prehit(f: Frame, target: Value) {
-	let target_turf: Value = null, mods: Value = null, M: Value = null, pressure: Value = null;
+	let target_turf: Value = null;
+	let mods: Value = null;
+	let M: Value = null;
+	let pressure: Value = null;
 	if (!isturf((target_turf = rt.getStep(f, target, 0)))) {
 		return f.dot;
 	}
@@ -273,7 +280,11 @@ rt.def("/obj/item/projectile/kinetic/proc/on_hit", function* on_hit(f: Frame, ta
 
 // kinetic_accelerator.dm:200
 rt.def("/obj/item/projectile/kinetic/proc/strike_thing", function* strike_thing(f: Frame, target: Value) {
-	let target_turf: Value = null, mods: Value = null, M: Value = null, M_1: Value = null, K: Value = null;
+	let target_turf: Value = null;
+	let mods: Value = null;
+	let M: Value = null;
+	let M_1: Value = null;
+	let K: Value = null;
 	if (!(target_turf = rt.getStep(f, target, 0))) {
 		target_turf = rt.getStep(f, this, 0);
 	}
@@ -356,7 +367,9 @@ rt.def("/obj/item/borg/upgrade/modkit/proc/action", function* action(f: Frame, R
 
 // kinetic_accelerator.dm:252
 rt.def("/obj/item/borg/upgrade/modkit/proc/install", function* install(f: Frame, KA: Value, user: Value) {
-	let number_of_denied: Value = null, A: Value = null, M: Value = null;
+	let number_of_denied: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	f.dot = 1;
 	if (this.denied_type) {
 		number_of_denied = 0;
@@ -457,7 +470,10 @@ rt.def("/obj/item/borg/upgrade/modkit/aoe/proc/modify_projectile", function modi
 
 // kinetic_accelerator.dm:352
 rt.def("/obj/item/borg/upgrade/modkit/aoe/proc/projectile_strike", function* projectile_strike(f: Frame, K: Value, target_turf: Value, target: Value, KA: Value) {
-	let _T: Value = null, M: Value = null, L: Value = null, armor: Value = null;
+	let _T: Value = null;
+	let M: Value = null;
+	let L: Value = null;
+	let armor: Value = null;
 	if (this.stats_stolen) {
 		return f.dot;
 	}
@@ -563,7 +579,8 @@ rt.def("/obj/item/borg/upgrade/modkit/bounty/proc/<init>", function _init_(f: Fr
 
 // kinetic_accelerator.dm:443
 rt.def("/obj/item/borg/upgrade/modkit/bounty/proc/projectile_prehit", function* projectile_prehit(f: Frame, K: Value, target: Value, KA: Value) {
-	let i: Value = null, SM: Value = null;
+	let i: Value = null;
+	let SM: Value = null;
 	if (!rt.istype(target, T("/mob/living"))) return f.dot;
 	let L: Value = target;
 	let existing_marks: Value = L.has_status_effect_list(T("/datum/status_effect/syphon_mark"));

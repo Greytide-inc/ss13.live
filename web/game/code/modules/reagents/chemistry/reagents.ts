@@ -22,7 +22,6 @@ rt.type(3356, "/datum/reagent", "/datum", {
 	color: "#000000",
 	can_synth: 1,
 	metabolization_rate: 0.4,
-	overrides_metab: 0,
 	overdose_threshold: 0,
 	addiction_threshold: 0,
 	addiction_stage: 0,
@@ -38,7 +37,8 @@ rt.def("/datum/reagent/proc/Destroy", function* Destroy(f: Frame) {
 
 // reagents.dm:40
 rt.def("/datum/reagent/proc/reaction_mob", function* reaction_mob(f: Frame, M: Value, method: Value, reac_volume: Value, show_message: Value, touch_protection: Value) {
-	let modifier: Value = null, amount: Value = null;
+	let modifier: Value = null;
+	let amount: Value = null;
 	method ??= TOUCH;
 	show_message ??= 1;
 	touch_protection ??= 0;

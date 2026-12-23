@@ -12,8 +12,25 @@ if (process.argv[2] !== "--child") {
 	const out = execFileSync(process.execPath, [import.meta.filename, "--child"], { encoding: "utf8", maxBuffer: 1 << 26 });
 	const lb = out.split("\n").filter((l) => /^[RE] /.test(l));
 	let fail = 0;
-	const want = ["ret:42", "sleep:null", "caught:Cannot execute null.boom()", "uncaught:9", "del:null", "nested:null", "inner-throw-caught:Cannot execute null.boom()", "woke:sleeper", "woke:nested", "after-del-src:1", "new-sleep-throws:1", "plain-sleeps:2"];
-	for (const w of want) if (!lb.some((l) => l.startsWith("R " + w))) { fail++; console.log(`FAIL missing ${w}`); }
+	const want = [
+		"ret:42",
+		"sleep:null",
+		"caught:Cannot execute null.boom()",
+		"uncaught:9",
+		"del:null",
+		"nested:null",
+		"inner-throw-caught:Cannot execute null.boom()",
+		"woke:sleeper",
+		"woke:nested",
+		"after-del-src:1",
+		"new-sleep-throws:1",
+		"plain-sleeps:2",
+	];
+	for (const w of want)
+		if (!lb.some((l) => l.startsWith("R " + w))) {
+			fail++;
+			console.log(`FAIL missing ${w}`);
+		}
 	console.log(lb.join("\n"));
 	console.log(fail ? `plain-gen-calls: ${fail} FAILED` : `plain-gen-calls: OK (${lb.length} lines)`);
 	process.exit(fail ? 1 : 0);
@@ -37,7 +54,23 @@ out.length = 0;
 const pick = (gen) => {
 	for (const p of tree.procs) {
 		if (p.isNative || p.argNames.length !== 0 || used.has(p) || !p.path.startsWith("/obj/")) continue;
-		try { rt.override(p, gen ? function* (f) { return null; } : function (f) { return null; }, gen); used.add(p); return p; } catch { /* other kind */ }
+		try {
+			rt.override(
+				p,
+				gen
+					? function* (f) {
+							return null;
+						}
+					: function (f) {
+							return null;
+						},
+				gen,
+			);
+			used.add(p);
+			return p;
+		} catch {
+			/* other kind */
+		}
 	}
 	throw new Error("no proc to take over");
 };
@@ -49,50 +82,122 @@ for (const k of ["ret", "sleep", "throw", "del", "nested", "innerThrow"]) G[k] =
 const caller = pick(false);
 const src = vm.newObject(tree.getType("/datum"));
 const victim = vm.newObject(tree.getType("/datum"));
-rt.override(G.ret, function* (f) { return 42; }, true);
-rt.override(G.sleep, function* (f) { yield* g.call(f, SLEEP, null, [1]); R("woke:sleeper"); return 7; }, true);
-rt.override(G.throw, function* (f) { f.dot = 3; rt.callName(f, null, "boom", []); return 1; }, true);
-rt.override(G.del, function* (f) { f.dot = 5; yield* g.del(f, rt.live(f.src)); R("not reached"); return 6; }, true);
-rt.override(G.nested, function* (f) { const v = yield* g.call(f, G.sleep, null, []); R("woke:nested " + v); return 8; }, true);
-rt.override(G.innerThrow, function* (f) { yield* g.call(f, G.throw, null, []); return 2; }, true);
-rt.override(caller, function (f) {
-	R("ret:" + rt.call(f, G.ret, null, []));
-	R("sleep:" + rt.call(f, G.sleep, null, []));
-	rt.tryOpen(f);
-	try {
-		rt.call(f, G.throw, null, []);
-		rt.tryClose(f);
-		R("no throw");
-	} catch (e) {
-		const v = rt.catchValue(f, e);
-		R("caught:" + (v?.getVar?.("name") ?? v));
-	}
-	R("uncaught:" + (rt.call(f, G.throw, null, []) + 6));
-	R("del:" + rt.call(f, G.del, victim, []));
-	R("after-del-src:" + (victim.deleted ? 1 : 0));
-	R("nested:" + rt.call(f, G.nested, null, []));
-	rt.tryOpen(f);
-	try {
-		R("inner-throw:" + rt.call(f, G.innerThrow, null, []));
-		rt.tryClose(f);
-	} catch (e) {
-		const v = rt.catchValue(f, e);
-		R("inner-throw-caught:" + (v?.getVar?.("name") ?? v));
-	}
-	return 1;
-}, false);
+rt.override(
+	G.ret,
+	function* (f) {
+		return 42;
+	},
+	true,
+);
+rt.override(
+	G.sleep,
+	function* (f) {
+		yield* g.call(f, SLEEP, null, [1]);
+		R("woke:sleeper");
+		return 7;
+	},
+	true,
+);
+rt.override(
+	G.throw,
+	function* (f) {
+		f.dot = 3;
+		rt.callName(f, null, "boom", []);
+		return 1;
+	},
+	true,
+);
+rt.override(
+	G.del,
+	function* (f) {
+		f.dot = 5;
+		yield* g.del(f, rt.live(f.src));
+		R("not reached");
+		return 6;
+	},
+	true,
+);
+rt.override(
+	G.nested,
+	function* (f) {
+		const v = yield* g.call(f, G.sleep, null, []);
+		R("woke:nested " + v);
+		return 8;
+	},
+	true,
+);
+rt.override(
+	G.innerThrow,
+	function* (f) {
+		yield* g.call(f, G.throw, null, []);
+		return 2;
+	},
+	true,
+);
+rt.override(
+	caller,
+	function (f) {
+		R("ret:" + rt.call(f, G.ret, null, []));
+		R("sleep:" + rt.call(f, G.sleep, null, []));
+		rt.tryOpen(f);
+		try {
+			rt.call(f, G.throw, null, []);
+			rt.tryClose(f);
+			R("no throw");
+		} catch (e) {
+			const v = rt.catchValue(f, e);
+			R("caught:" + (v?.getVar?.("name") ?? v));
+		}
+		R("uncaught:" + (rt.call(f, G.throw, null, []) + 6));
+		R("del:" + rt.call(f, G.del, victim, []));
+		R("after-del-src:" + (victim.deleted ? 1 : 0));
+		R("nested:" + rt.call(f, G.nested, null, []));
+		rt.tryOpen(f);
+		try {
+			R("inner-throw:" + rt.call(f, G.innerThrow, null, []));
+			rt.tryClose(f);
+		} catch (e) {
+			const v = rt.catchValue(f, e);
+			R("inner-throw-caught:" + (v?.getVar?.("name") ?? v));
+		}
+		return 1;
+	},
+	false,
+);
 // A New() that sleeps, called by `new` from a plain proc (translated callers of such a New are generators): must throw, not run on silently.
-const newType = (() => { for (const t of tree.types.values?.() ?? []) { const n = t.procs.get("New"); if (n && !n.isNative && n.argNames.length === 0 && n.path.startsWith("/obj/") && !used.has(n)) return { t, n }; } return null; })();
+const newType = (() => {
+	for (const t of tree.types.values?.() ?? []) {
+		const n = t.procs.get("New");
+		if (n && !n.isNative && n.argNames.length === 0 && n.path.startsWith("/obj/") && !used.has(n)) return { t, n };
+	}
+	return null;
+})();
 if (!newType) throw new Error("no type with a 0-arg New to take over");
 used.add(newType.n);
-rt.override(newType.n, function* (f) { yield* g.call(f, SLEEP, null, [1]); return null; }, true);
+rt.override(
+	newType.n,
+	function* (f) {
+		yield* g.call(f, SLEEP, null, [1]);
+		return null;
+	},
+	true,
+);
 const newCaller = pick(false);
-rt.override(newCaller, function (f) {
-	rt.new_(f, newType.t, []);
-	return 1;
-}, false);
+rt.override(
+	newCaller,
+	function (f) {
+		rt.new_(f, newType.t, []);
+		return 1;
+	},
+	false,
+);
 vm.call(caller, [], src);
 R("plain-sleeps:" + [...rt.plainSleeps.values()].reduce((a, b) => a + b, 0)); // the sleeper and the nested one: counted for the boot log
-try { vm.call(newCaller, [], src); R("new-sleep-throws:0"); } catch (e) { R("new-sleep-throws:" + (/slept under a plain proc's new/.test(e.message) ? 1 : "other " + e.message)); }
+try {
+	vm.call(newCaller, [], src);
+	R("new-sleep-throws:0");
+} catch (e) {
+	R("new-sleep-throws:" + (/slept under a plain proc's new/.test(e.message) ? 1 : "other " + e.message));
+}
 for (let i = 0; i < 5; i++) vm.runTick();
 for (const l of out) console.log(l);

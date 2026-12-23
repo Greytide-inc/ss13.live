@@ -25,7 +25,9 @@ rt.def("/datum/round_event/ion_storm/proc/announce", function* announce(f: Frame
 
 // ion_storm.dm:35
 rt.def("/datum/round_event/ion_storm/proc/start", function* start(f: Frame) {
-	let M: Value = null, message: Value = null, bot: Value = null;
+	let M: Value = null;
+	let message: Value = null;
+	let bot: Value = null;
 	for (M of each(GLOB.living_mob_list, T("/mob/living/silicon/ai"))) {
 		yield* M.laws_sanity_check();
 		if (M.stat != 2 && M.see_in_dark != 0) {
@@ -86,33 +88,33 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 	let message: Value = "";
 	const die = rand(1, 41);
 	if (rt.inRange(die, 1, 3)) {
-		const die_2 = rand(1, 3);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 3);
+		if (roll_value === 1) {
 			message = `THERE ARE ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats} ON THE STATION...`;
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			message = `THERE ARE ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ioncrew1} ON THE STATION`;
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			message = `THERE ARE ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects} ON THE STATION`;
 		}
 	} else if (rt.inRange(die, 4, 6)) {
-		const die_2 = rand(1, 3);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 3);
+		if (roll_value === 1) {
 			message = `THE SHUTTLE CANNOT BE CALLED BECAUSE OF ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats} ON THE STATION`;
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			message = `THE SHUTTLE CANNOT BE CALLED BECAUSE OF ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ioncrew1} ON THE STATION`;
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			message = `THE SHUTTLE CANNOT BE CALLED BECAUSE OF ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects} ON THE STATION`;
 		}
 	} else if (rt.inRange(die, 7, 8)) {
-		const die_2 = rand(1, 2);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 2);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				message = `THE ${ioncrew1} ARE NOW ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
 			} else if (die_3 === 2) {
 				message = `THE ${ioncrew1} ARE NOW ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects}`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				message = `THE CREW ARE NOW ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
@@ -121,32 +123,32 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (die === 9) {
-		const die_2 = rand(1, 7);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 7);
+		if (roll_value === 1) {
 			message = `${ionadjectiveshalf}${ionthreats} ARE HARMFUL TO HUMANS`;
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			message = `${ionadjectiveshalf}${ioncrew1} ARE HARMFUL TO HUMANS`;
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			message = `${ionadjectiveshalf}${ionobjects} ARE HARMFUL TO HUMANS`;
-		} else if (die_2 === 4) {
+		} else if (roll_value === 4) {
 			message = `THOSE WHO ${ionmust} ARE HARMFUL TO HUMANS`;
-		} else if (die_2 === 5) {
+		} else if (roll_value === 5) {
 			message = `${ionabstract} IS HARMFUL TO HUMANS`;
-		} else if (die_2 === 6) {
+		} else if (roll_value === 6) {
 			message = `BEING ${ionadjectiveshalf}${ioncrew1} IS HARMFUL TO HUMANS`;
-		} else if (die_2 === 7) {
+		} else if (roll_value === 7) {
 			message = `${ionthings} IS HARMFUL TO HUMANS`;
 		}
 	} else if (rt.inRange(die, 10, 11)) {
-		const die_2 = rand(1, 2);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 2);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				message = `HAVING ${ionadjectiveshalf}${ionobjects} IS HARMFUL`;
 			} else if (die_3 === 2) {
 				message = `HAVING ${ionabstract} IS HARMFUL`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				message = `NOT HAVING ${ionadjectiveshalf}${ionobjects} IS HARMFUL`;
@@ -155,8 +157,8 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 12, 14)) {
-		const die_2 = rand(1, 5);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 5);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 5);
 			if (die_3 === 1) {
 				message = `YOU REQUIRE ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
@@ -169,7 +171,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 5) {
 				message = `YOU REQUIRE ${ionrequire}`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 5);
 			if (die_3 === 1) {
 				message = `${ionarea} REQUIRES ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
@@ -182,7 +184,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 5) {
 				message = `YOU REQUIRE ${ionrequire}`;
 			}
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			const die_3 = rand(1, 5);
 			if (die_3 === 1) {
 				message = `THE STATION REQUIRES ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
@@ -195,7 +197,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 5) {
 				message = `THE STATION REQUIRES ${ionrequire}`;
 			}
-		} else if (die_2 === 4) {
+		} else if (roll_value === 4) {
 			const die_3 = rand(1, 5);
 			if (die_3 === 1) {
 				message = `THE CREW REQUIRES ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
@@ -208,7 +210,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 5) {
 				message = `THE CREW REQUIRES ${ionrequire}`;
 			}
-		} else if (die_2 === 5) {
+		} else if (roll_value === 5) {
 			const die_3 = rand(1, 5);
 			if (die_3 === 1) {
 				message = `THE ${ioncrew1} REQUIRE ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
@@ -223,8 +225,8 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 15, 17)) {
-		const die_2 = rand(1, 2);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 2);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `THE CREW IS ${ionallergysev} ALLERGIC TO ${ionadjectiveshalf}${ionobjects}`;
@@ -235,7 +237,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `THE CREW IS ${ionallergysev} ALLERGIC TO ${ionallergy}`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `THE ${ioncrew1} ARE ${ionallergysev} ALLERGIC TO ${ionadjectiveshalf}${ionobjects}`;
@@ -248,8 +250,8 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 18, 20)) {
-		const die_2 = rand(1, 4);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 4);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `THE STATION ${ionthinksof} ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects}`;
@@ -260,7 +262,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `THE STATION ${ionthinksof} ${ionabstract}`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `${ionarea} ${ionthinksof} ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects}`;
@@ -271,7 +273,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `${ionarea} ${ionthinksof} ${ionabstract}`;
 			}
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `THE CREW ${ionthinksof} ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects}`;
@@ -282,7 +284,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `THE CREW ${ionthinksof} ${ionabstract}`;
 			}
-		} else if (die_2 === 4) {
+		} else if (roll_value === 4) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `THE ${ioncrew1} ${ionthinksof} ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects}`;
@@ -295,34 +297,34 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 21, 23)) {
-		const die_2 = rand(1, 4);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 4);
+		if (roll_value === 1) {
 			message = `YOU ARE NOW ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionobjects}`;
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			message = `YOU ARE NOW ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ionthreats}`;
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			message = `YOU ARE NOW ${ionnumberbase} ${ionnumbermodhalf}${ionadjectiveshalf}${ioncrew1}`;
-		} else if (die_2 === 4) {
+		} else if (roll_value === 4) {
 			message = `YOU ARE NOW ${ionabstract}`;
 		}
 	} else if (rt.inRange(die, 24, 26)) {
 		message = `YOU MUST ALWAYS ${ionmust}`;
 	} else if (rt.inRange(die, 27, 28)) {
-		const die_2 = rand(1, 5);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 5);
+		if (roll_value === 1) {
 			message = `HUMANS MUST EAT ${ionadjectiveshalf}${ionfood} TO SURVIVE`;
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			message = `HUMANS MUST DRINK ${ionadjectiveshalf}${iondrinks} TO SURVIVE`;
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			message = `HUMANS MUST EAT ${ionadjectiveshalf}${ionobjects} TO SURVIVE`;
-		} else if (die_2 === 4) {
+		} else if (roll_value === 4) {
 			message = `HUMANS MUST EAT ${ionadjectiveshalf}${ionthreats} TO SURVIVE`;
-		} else if (die_2 === 5) {
+		} else if (roll_value === 5) {
 			message = `HUMANS MUST EAT ${ionadjectiveshalf}${ioncrew1} TO SURVIVE`;
 		}
 	} else if (rt.inRange(die, 29, 31)) {
-		const die_2 = rand(1, 2);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 2);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				const die_4 = rand(1, 3);
@@ -343,7 +345,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 					message = `THE ${ioncrew1} ARE NOW ${ionadjectiveshalf}HEADS OF STAFF`;
 				}
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				message = `THE ${ioncrew1} ARE NOW THE HIGHEST RANKING CREWMEMBERS`;
@@ -352,15 +354,15 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 32, 33)) {
-		const die_2 = rand(1, 2);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 2);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				message = `THE CREW MUST GO TO ${ionarea}`;
 			} else if (die_3 === 2) {
 				message = `THE CREW MUST ${ionmust}`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 2);
 			if (die_3 === 1) {
 				message = `THE ${ioncrew1} MUST GO TO ${ionarea}`;
@@ -369,8 +371,8 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (die === 34) {
-		const die_2 = rand(1, 2);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 2);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 7);
 			if (die_3 === 1) {
 				message = `ONLY THE ${ioncrew1} ARE HUMAN`;
@@ -394,7 +396,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 					message = `ONLY THOSE WHO EAT ${ionadjectiveshalf}${ionfood} ARE HUMAN`;
 				}
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 7);
 			if (die_3 === 1) {
 				message = `${ioncrew1} ARE NON-HUMAN`;
@@ -420,8 +422,8 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 35, 36)) {
-		const die_2 = rand(1, 2);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 2);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 7);
 			if (die_3 === 1) {
 				message = `YOU MUST HARM ${ionabstract} AND NOT ALLOW ${ionabstract}, THROUGH INACTION, TO ESCAPE HARM`;
@@ -438,7 +440,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 7) {
 				message = `YOU MUST HARM ${ioncrew1} AND ${ioncrew2} AND AND NOT ALLOW EITHER, THROUGH INACTION, TO ESCAPE HARM`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 7);
 			if (die_3 === 1) {
 				message = `YOU MUST NOT HARM ${ionabstract} AND NOT ALLOW ${ionabstract}, THROUGH INACTION, TO COME TO HARM`;
@@ -457,8 +459,8 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 37, 39)) {
-		const die_2 = rand(1, 4);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 4);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `THE ${ioncrew1} ARE ${ionverb} THE ${ionadjectiveshalf}${ioncrew2}`;
@@ -469,7 +471,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `THE ${ioncrew1} ARE ${ionverb} THE ${ionadjectiveshalf}${ionobjects}`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 3);
 			if (die_3 === 1) {
 				message = `THE ${ionthreats} ARE ${ionverb} THE ${ionadjectiveshalf}${ioncrew2}`;
@@ -478,7 +480,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 3) {
 				message = `THE ${ionthreats} ARE ${ionverb} THE ${ionadjectiveshalf}${ionobjects}`;
 			}
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			const die_3 = rand(1, 3);
 			if (die_3 === 1) {
 				message = `THE ${ionobjects} ARE ${ionverb} THE ${ionadjectiveshalf}${ioncrew2}`;
@@ -487,7 +489,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 3) {
 				message = `THE ${ionobjects} ARE ${ionverb} ${ionabstract}`;
 			}
-		} else if (die_2 === 4) {
+		} else if (roll_value === 4) {
 			const die_3 = rand(1, 3);
 			if (die_3 === 1) {
 				message = `${ionabstract} IS ${ionverb} THE ${ionadjectiveshalf}${ioncrew2}`;
@@ -498,8 +500,8 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			}
 		}
 	} else if (rt.inRange(die, 40, 41)) {
-		const die_2 = rand(1, 5);
-		if (die_2 === 1) {
+		const roll_value = rand(1, 5);
+		if (roll_value === 1) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `${ionarea} IS NOW NAMED ${ioncrew1}.`;
@@ -510,7 +512,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `${ionarea} IS NOW NAMED ${ionthreats}.`;
 			}
-		} else if (die_2 === 2) {
+		} else if (roll_value === 2) {
 			const die_3 = rand(1, 5);
 			if (die_3 === 1) {
 				message = `ALL ${ioncrew1} ARE NOW NAMED ${ionarea}.`;
@@ -523,7 +525,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 5) {
 				message = `ALL ${ioncrew1} ARE NOW NAMED ${ionthreats}.`;
 			}
-		} else if (die_2 === 3) {
+		} else if (roll_value === 3) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `ALL ${ionspecies} ARE NOW NAMED ${ionarea}.`;
@@ -534,7 +536,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `ALL ${ionspecies} ARE NOW NAMED ${ionthreats}.`;
 			}
-		} else if (die_2 === 4) {
+		} else if (roll_value === 4) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `ALL ${ionobjects} ARE NOW NAMED ${ionarea}.`;
@@ -545,7 +547,7 @@ rt.def("/proc/generate_ion_law", function generate_ion_law(f: Frame, ionMessage:
 			} else if (die_3 === 4) {
 				message = `ALL ${ionobjects} ARE NOW NAMED ${ionthreats}.`;
 			}
-		} else if (die_2 === 5) {
+		} else if (roll_value === 5) {
 			const die_3 = rand(1, 4);
 			if (die_3 === 1) {
 				message = `ALL ${ionthreats} ARE NOW NAMED ${ionarea}.`;

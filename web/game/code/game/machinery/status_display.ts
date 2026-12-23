@@ -66,7 +66,10 @@ rt.def("/obj/machinery/status_display/proc/emp_act", function* emp_act(f: Frame,
 
 // status_display.dm:76
 rt.def("/obj/machinery/status_display/proc/update", function update(f: Frame) {
-	let line1: Value = null, line2: Value = null, message1_len: Value = null, message2_len: Value = null;
+	let line1: Value = null;
+	let line2: Value = null;
+	let message1_len: Value = null;
+	let message2_len: Value = null;
 	if (this.friendc && this.mode != 4) {
 		this.set_picture("ai_friend");
 		return f.dot;
@@ -174,7 +177,9 @@ rt.def("/obj/machinery/status_display/proc/remove_display", function remove_disp
 
 // status_display.dm:166
 rt.def("/obj/machinery/status_display/proc/display_shuttle_status", function display_shuttle_status(f: Frame) {
-	let shuttle: Value = null, line1: Value = null, line2: Value = null;
+	let shuttle: Value = null;
+	let line1: Value = null;
+	let line2: Value = null;
 	if (this.mode == 1) {
 		shuttle = GLOB.SSshuttle.emergency;
 	} else {

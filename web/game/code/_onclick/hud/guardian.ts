@@ -40,7 +40,8 @@ rt.type(71, "/datum/hud/dextrous/guardian", "/datum/hud/dextrous", {});
 
 // guardian.dm:38
 rt.def("/datum/hud/dextrous/guardian/proc/New", function* New(f: Frame) {
-	let using: Value = null, inv_box: Value = null;
+	let using: Value = null;
+	let inv_box: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = rt.rsc("icons/mob/screen_midnight.dmi");
 	}

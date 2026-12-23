@@ -40,13 +40,14 @@ export function buildClientView(vm: VM): { builtAt: string; worldTime: number; c
 		const ck = stringify(c.getVar("ckey"));
 		const screen = live(c.getVar("screen"));
 		const images = live(c.getVar("images"));
-		const screenObjs = screen instanceof DMList
-			? screen.items.map((x) => {
-				const o = live(x);
-				if (!(o instanceof DMObject)) return { value: String(o) };
-				return { type: o.type.path, screen_loc: o.hasVar("screen_loc") ? live(o.getVar("screen_loc")) : null, appearance: buildAppearance(o) };
-			})
-			: [];
+		const screenObjs =
+			screen instanceof DMList
+				? screen.items.map((x) => {
+						const o = live(x);
+						if (!(o instanceof DMObject)) return { value: String(o) };
+						return { type: o.type.path, screen_loc: o.hasVar("screen_loc") ? live(o.getVar("screen_loc")) : null, appearance: buildAppearance(o) };
+					})
+				: [];
 		const mine = vm.clients.outbox.filter((m) => m.client === ck);
 		const counts: Record<string, number> = {};
 		const firsts: OutMsg[] = [];
@@ -57,9 +58,7 @@ export function buildClientView(vm: VM): { builtAt: string; worldTime: number; c
 		const view = live(c.getVar("view"));
 		// The mob's sight vars: which invisibility levels, and how far in the dark, it sees.
 		const m = live(c.getVar("mob"));
-		const sight = m instanceof DMObject
-			? Object.fromEntries(["see_invisible", "see_in_dark", "sight"].map((k) => [k, live(vm.getField(m, k))]))
-			: null;
+		const sight = m instanceof DMObject ? Object.fromEntries(["see_invisible", "see_in_dark", "sight"].map((k) => [k, live(vm.getField(m, k))])) : null;
 		const { eyeTile, viewTiles } = viewAround(vm, c);
 		return {
 			key: c.getVar("key"),

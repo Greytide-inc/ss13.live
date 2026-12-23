@@ -54,7 +54,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/cyborgrecharger/proc/<init>", func
 
 // rechargestation.dm:35
 rt.def("/obj/machinery/recharge_station/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let C: Value = null, M: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	this.recharge_speed = 0;
 	this.repairs = 0;
 	for (C of each(this.component_parts, T("/obj/item/weapon/stock_parts/capacitor"))) {

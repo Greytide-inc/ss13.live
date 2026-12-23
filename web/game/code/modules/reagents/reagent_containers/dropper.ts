@@ -17,7 +17,13 @@ rt.type(6516, "/obj/item/weapon/reagent_containers/dropper", "/obj/item/weapon/r
 
 // dropper.dm:12
 rt.def("/obj/item/weapon/reagent_containers/dropper/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let trans: Value = null, fraction: Value = null, victim: Value = null, safe_thing: Value = null, M: Value = null, R: Value = null, A: Value = null;
+	let trans: Value = null;
+	let fraction: Value = null;
+	let victim: Value = null;
+	let safe_thing: Value = null;
+	let M: Value = null;
+	let R: Value = null;
+	let A: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}

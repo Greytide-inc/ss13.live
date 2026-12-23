@@ -62,7 +62,12 @@ rt.def("/obj/item/stack/rods/proc/update_icon", function update_icon(f: Frame) {
 
 // rods.dm:39
 rt.def("/obj/item/stack/rods/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let WT: Value = null, new_item: Value = null, R: Value = null, replace: Value = null, S: Value = null, A: Value = null;
+	let WT: Value = null;
+	let new_item: Value = null;
+	let R: Value = null;
+	let replace: Value = null;
+	let S: Value = null;
+	let A: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/weldingtool"))) {
 		WT = W;
 		if ((yield* g.srcCall(f, "get_amount")) < 2) {

@@ -124,7 +124,8 @@ rt.def("/mob/living/carbon/monkey/proc/battle_screech", function* battle_screech
 
 // combat.dm:72
 rt.def("/mob/living/carbon/monkey/proc/equip_item", function* equip_item(f: Frame, I: Value) {
-	let W: Value = null, C: Value = null;
+	let W: Value = null;
+	let C: Value = null;
 	if (I.loc == this) {
 		return 1;
 	}
@@ -190,8 +191,16 @@ rt.def("/mob/living/carbon/monkey/proc/should_target", function should_target(f:
 
 // combat.dm:136
 rt.def("/mob/living/carbon/monkey/proc/handle_combat", function* handle_combat(f: Frame) {
-	let M: Value = null, around: Value = null, L: Value = null, I: Value = null, H: Value = null, W: Value = null, M_1: Value = null, W_1: Value = null, olddist: Value = null, olddist_0: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let around: Value = null;
+	let L: Value = null;
+	let I: Value = null;
+	let H: Value = null;
+	let W: Value = null;
+	let M_1: Value = null;
+	let W_1: Value = null;
+	let olddist: Value = null;
+	let olddist_0: Value = null;
 	if (ismob(this.loc)) {
 		return 1;
 	}
@@ -508,7 +517,8 @@ rt.def("/mob/living/carbon/monkey/proc/bullet_act", function* bullet_act(f: Fram
 
 // combat.dm:451
 rt.def("/mob/living/carbon/monkey/proc/hitby", function* hitby(f: Frame) {
-	let I: Value = null, H: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}

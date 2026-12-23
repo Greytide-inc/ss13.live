@@ -51,7 +51,8 @@ rt.def("/datum/controller/subsystem/icon_smooth/proc/fire", function fire(f: Fra
 
 // icon_smooth.dm:21
 rt.def("/datum/controller/subsystem/icon_smooth/proc/Initialize", function* Initialize(f: Frame) {
-	let V: Value = null, A: Value = null;
+	let V: Value = null;
+	let A: Value = null;
 	smooth_zlevel(1, 1);
 	smooth_zlevel(2, 1);
 	let queue: Value = this.smooth_queue;

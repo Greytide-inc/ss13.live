@@ -8,7 +8,9 @@ rt.type(323, "/datum/round_event/spontaneous_appendicitis", "/datum/round_event"
 
 // spontaneous_appendicitis.dm:10
 rt.def("/datum/round_event/spontaneous_appendicitis/proc/start", function* start(f: Frame) {
-	let H: Value = null, foundAlready: Value = null, D: Value = null;
+	let H: Value = null;
+	let foundAlready: Value = null;
+	let D: Value = null;
 	for (H of each(shuffle(GLOB.living_mob_list), T("/mob/living/carbon/human"))) {
 		foundAlready = 0;
 		D = null;

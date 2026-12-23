@@ -6,7 +6,8 @@ const { T, g, add, fmt } = rt;
 
 // computer_ui.dm:3
 rt.def("/obj/item/device/modular_computer/proc/ui_interact", function* ui_interact(f: Frame, user: Value, ui_key: Value, ui: Value, force_open: Value, master_ui: Value, state: Value) {
-	let hard_drive: Value = null, assets: Value = null;
+	let hard_drive: Value = null;
+	let assets: Value = null;
 	ui_key ??= "main";
 	force_open ??= 0;
 	state ??= GLOB.default_state;
@@ -48,7 +49,9 @@ rt.def("/obj/item/device/modular_computer/proc/ui_interact", function* ui_intera
 
 // computer_ui.dm:43
 rt.def("/obj/item/device/modular_computer/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, _P: Value = null, running: Value = null;
+	let data: Value = null;
+	let _P: Value = null;
+	let running: Value = null;
 	rt.setAt((data = this.get_header_data()), "programs", list());
 	let hard_drive: Value = rt.at(this.all_components, "HDD");
 	for (_P of each(hard_drive.stored_files, T("/datum/computer_file/program"))) {
@@ -66,7 +69,12 @@ rt.def("/obj/item/device/modular_computer/proc/ui_data", function ui_data(f: Fra
 
 // computer_ui.dm:61
 rt.def("/obj/item/device/modular_computer/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let user: Value = null, prog: Value = null, _P: Value = null, user_3: Value = null, PU: Value = null, new_color: Value = null;
+	let user: Value = null;
+	let prog: Value = null;
+	let _P: Value = null;
+	let user_3: Value = null;
+	let PU: Value = null;
+	let new_color: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

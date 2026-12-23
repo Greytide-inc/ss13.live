@@ -94,7 +94,8 @@ rt.type(12094, "/obj/effect/nettingportal", "/obj/effect", {
 
 // energy.dm:69
 rt.def("/obj/effect/nettingportal/proc/Initialize", function* Initialize(f: Frame) {
-	let teletarget: Value = null, com: Value = null;
+	let teletarget: Value = null;
+	let com: Value = null;
 	f.dot = (yield* parent_proc());
 	for (com of each(GLOB.machines, T("/obj/machinery/computer/teleporter"))) {
 		if (com.target) {

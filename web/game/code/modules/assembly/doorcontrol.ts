@@ -6,7 +6,6 @@ const { T, P } = rt;
 
 rt.type(9363, "/obj/item/device/assembly/control", "/obj/item/device/assembly", {
 	id: null,
-	can_change_id: 0,
 	cooldown: 0,
 	attachable: 1,
 	name: "blast door controller",
@@ -25,7 +24,8 @@ rt.def("/obj/item/device/assembly/control/proc/examine", function examine(f: Fra
 
 // doorcontrol.dm:20
 rt.def("/obj/item/device/assembly/control/proc/activate", function* activate(f: Frame) {
-	let openclose: Value = null, M: Value = null;
+	let openclose: Value = null;
+	let M: Value = null;
 	this.cooldown = 1;
 	for (M of each(GLOB.machines, T("/obj/machinery/door/poddoor"))) {
 		if (M.id == this.id) {
@@ -60,7 +60,7 @@ rt.type(9364, "/obj/item/device/assembly/control/airlock", "/obj/item/device/ass
 // doorcontrol.dm:51
 rt.def("/obj/item/device/assembly/control/airlock/proc/activate", function* activate(f: Frame) {
 	let D: Value = null;
-	let $0: any, $1: any, $e: any;
+	let $1: any;
 	this.cooldown = 1;
 	let doors_need_closing: Value = 0;
 	let open_or_close: Value = list();
@@ -97,13 +97,12 @@ rt.def("/obj/item/device/assembly/control/airlock/proc/activate", function* acti
 	}
 	D = null;
 	for (D of each(open_or_close)) {
-		$0 = D;
 		if (doors_need_closing) {
 			$1 = P("/obj/machinery/door/airlock/proc/close");
 		} else {
 			$1 = P("/obj/machinery/door/airlock/proc/open");
 		}
-		yield* ImmediateInvokeAsync($0, $1);
+		yield* ImmediateInvokeAsync(D, $1);
 	}
 	yield* sleep(10);
 	this.cooldown = 0;

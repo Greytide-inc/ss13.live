@@ -6,7 +6,8 @@ const { T } = rt;
 
 // ninja_net.dm:5
 rt.def("/obj/item/clothing/suit/space/space_ninja/proc/ninjanet", function* ninjanet(f: Frame, C: Value) {
-	let _T: Value = null, E: Value = null;
+	let _T: Value = null;
+	let E: Value = null;
 	if (!(!this.ninjacost(200, N_STEALTH_CANCEL) && rt.istype(C, T("/mob/living/carbon")))) return f.dot;
 	let H: Value = this.affecting;
 	if (C.client) {

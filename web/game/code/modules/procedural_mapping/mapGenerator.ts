@@ -100,18 +100,11 @@ rt.def("/datum/mapGenerator/proc/syncModules", function syncModules(f: Frame) {
 // mapGenerator.dm:148
 rt.def("/client/proc/debugNatureMapGenerator", function* debugNatureMapGenerator(f: Frame) {
 	let M: Value = null;
-	let $2: any, $e: any;
 	let N: Value = (yield* new_(T("/datum/mapGenerator/nature")));
 	let startInput: Value = (yield* g.op(f, "Prompt", [2], ["1;1;1", "Map Gen Settings", "Start turf of Map, (X;Y;Z)", f.usr, null]));
-	let $0: any = rt.world().maxx;
-	let $1: any = rt.world().maxy;
-	if (this.mob) {
-		$2 = this.mob.z;
-	} else {
-
-		$2 = 1;
-	}
-	let endInput: Value = (yield* g.op(f, "Prompt", [2], [`${$0};${$1};${$2}`, "Map Gen Settings", "End turf of Map (X;Y;Z)", f.usr, null]));
+	let maxx: any = rt.world().maxx;
+	let maxy: any = rt.world().maxy;
+	let endInput: Value = (yield* g.op(f, "Prompt", [2], [`${maxx};${maxy};${this.mob ? this.mob.z : 1}`, "Map Gen Settings", "End turf of Map (X;Y;Z)", f.usr, null]));
 	if (!startInput || !endInput) {
 		to_chat(this, "Missing Input");
 		return f.dot;

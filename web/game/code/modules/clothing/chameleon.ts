@@ -11,7 +11,8 @@ rt.type(236, "/datum/action/item_action/chameleon/drone/randomise", "/datum/acti
 
 // chameleon.dm:8
 rt.def("/datum/action/item_action/chameleon/drone/randomise/proc/Trigger", function* Trigger(f: Frame) {
-	let X: Value = null, Z: Value = null;
+	let X: Value = null;
+	let Z: Value = null;
 	if (!(yield* this.IsAvailable())) {
 		return f.dot;
 	}
@@ -41,7 +42,8 @@ rt.def("/datum/action/item_action/chameleon/drone/togglehatmask/proc/New", funct
 
 // chameleon.dm:34
 rt.def("/datum/action/item_action/chameleon/drone/togglehatmask/proc/Trigger", function* Trigger(f: Frame) {
-	let D: Value = null, new_headgear: Value = null;
+	let D: Value = null;
+	let new_headgear: Value = null;
 	if (!(yield* this.IsAvailable())) {
 		return f.dot;
 	}
@@ -86,7 +88,9 @@ rt.def("/datum/action/item_action/chameleon/change/proc/<init>", function _init_
 
 // chameleon.dm:80
 rt.def("/datum/action/item_action/chameleon/change/proc/initialize_disguises", function initialize_disguises(f: Frame) {
-	let V: Value = null, I: Value = null, chameleon_item_name: Value = null;
+	let V: Value = null;
+	let I: Value = null;
+	let chameleon_item_name: Value = null;
 	if (this.button) {
 		this.button.name = `Change ${this.chameleon_name} Appearance`;
 	}
@@ -109,7 +113,8 @@ rt.def("/datum/action/item_action/chameleon/change/proc/initialize_disguises", f
 
 // chameleon.dm:97
 rt.def("/datum/action/item_action/chameleon/change/proc/select_look", function* select_look(f: Frame, user: Value) {
-	let picked_item: Value = null, picked_name: Value = null;
+	let picked_item: Value = null;
+	let picked_name: Value = null;
 	if (!(picked_name = (yield* g.op(f, "Prompt", [1], [null, picked_name, `Chameleon ${this.chameleon_name}`, `Select ${this.chameleon_name} to change into`, this.chameleon_list])))) {
 		return f.dot;
 	}
@@ -133,7 +138,8 @@ rt.def("/datum/action/item_action/chameleon/change/proc/random_look", function* 
 
 // chameleon.dm:120
 rt.def("/datum/action/item_action/chameleon/change/proc/update_look", function* update_look(f: Frame, user: Value, picked_item: Value) {
-	let CG: Value = null, C: Value = null;
+	let CG: Value = null;
+	let C: Value = null;
 	if (rt.istype(this.target, T("/obj/item/weapon/gun/energy/laser/chameleon"))) {
 		yield* (CG = this.target).get_chameleon_projectile(picked_item);
 	}
@@ -150,7 +156,9 @@ rt.def("/datum/action/item_action/chameleon/change/proc/update_look", function* 
 
 // chameleon.dm:133
 rt.def("/datum/action/item_action/chameleon/change/proc/update_item", function update_item(f: Frame, picked_item: Value) {
-	let I: Value = null, CL: Value = null, PCL: Value = null;
+	let I: Value = null;
+	let CL: Value = null;
+	let PCL: Value = null;
 	this.target.name = rt.initial(f, picked_item, "name");
 	this.target.desc = rt.initial(f, picked_item, "desc");
 	this.target.icon_state = rt.initial(f, picked_item, "icon_state");
@@ -435,7 +443,8 @@ rt.def("/obj/item/clothing/head/chameleon/drone/proc/<init>", function _init_(f:
 
 // chameleon.dm:320
 rt.def("/obj/item/clothing/head/chameleon/drone/proc/New", function* New(f: Frame) {
-	let togglehatmask_action: Value = null, randomise_action: Value = null;
+	let togglehatmask_action: Value = null;
+	let randomise_action: Value = null;
 	yield* parent_proc();
 	yield* this.chameleon_action.random_look();
 	yield* (togglehatmask_action = (yield* new_(T("/datum/action/item_action/chameleon/drone/togglehatmask"), this))).UpdateButtonIcon();
@@ -486,8 +495,7 @@ rt.def("/obj/item/clothing/mask/chameleon/proc/emp_act", function* emp_act(f: Fr
 // chameleon.dm:357
 rt.def("/obj/item/clothing/mask/chameleon/proc/attack_self", function attack_self(f: Frame, user: Value) {
 	this.vchange = (!this.vchange ? 1 : 0);
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>The voice changer is now ${this.vchange ? "on" : "off"}!</span>`);
+	to_chat(user, `<span class='notice'>The voice changer is now ${this.vchange ? "on" : "off"}!</span>`);
 	return f.dot;
 });
 
@@ -506,7 +514,8 @@ rt.def("/obj/item/clothing/mask/chameleon/drone/proc/<init>", function _init_(f:
 
 // chameleon.dm:369
 rt.def("/obj/item/clothing/mask/chameleon/drone/proc/New", function* New(f: Frame) {
-	let togglehatmask_action: Value = null, randomise_action: Value = null;
+	let togglehatmask_action: Value = null;
+	let randomise_action: Value = null;
 	yield* parent_proc();
 	yield* this.chameleon_action.random_look();
 	yield* (togglehatmask_action = (yield* new_(T("/datum/action/item_action/chameleon/drone/togglehatmask"), this))).UpdateButtonIcon();
@@ -637,7 +646,8 @@ rt.def("/obj/item/weapon/gun/energy/laser/chameleon/proc/reset_chameleon_vars", 
 
 // chameleon.dm:462
 rt.def("/obj/item/weapon/gun/energy/laser/chameleon/proc/set_chameleon_ammo", function* set_chameleon_ammo(f: Frame, AC: Value, passthrough: Value, reset: Value) {
-	let V: Value = null, _P: Value = null;
+	let V: Value = null;
+	let _P: Value = null;
 	passthrough ??= 1;
 	reset ??= 0;
 	if (!rt.istype(AC, T("/obj/item/ammo_casing"))) {
@@ -659,7 +669,8 @@ rt.def("/obj/item/weapon/gun/energy/laser/chameleon/proc/set_chameleon_ammo", fu
 
 // chameleon.dm:475
 rt.def("/obj/item/weapon/gun/energy/laser/chameleon/proc/set_chameleon_projectile", function* set_chameleon_projectile(f: Frame, _P: Value) {
-	let V: Value = null, AC: Value = null;
+	let V: Value = null;
+	let AC: Value = null;
 	if (!rt.istype(_P, T("/obj/item/projectile"))) {
 		CRASH(`${_P} is not /obj/item/projectile!`);
 		return 0;
@@ -682,7 +693,14 @@ rt.def("/obj/item/weapon/gun/energy/laser/chameleon/proc/set_chameleon_projectil
 
 // chameleon.dm:491
 rt.def("/obj/item/weapon/gun/energy/laser/chameleon/proc/set_chameleon_gun", function* set_chameleon_gun(f: Frame, G: Value, passthrough: Value) {
-	let V: Value = null, BG: Value = null, AB: Value = null, AC: Value = null, MG: Value = null, AC_1: Value = null, EG: Value = null, AC_0: Value = null;
+	let V: Value = null;
+	let BG: Value = null;
+	let AB: Value = null;
+	let AC: Value = null;
+	let MG: Value = null;
+	let AC_1: Value = null;
+	let EG: Value = null;
+	let AC_0: Value = null;
 	passthrough ??= 1;
 	if (!rt.istype(G, T("/obj/item/weapon/gun"))) {
 		CRASH(`${G} is not /obj/item/weapon/gun!`);

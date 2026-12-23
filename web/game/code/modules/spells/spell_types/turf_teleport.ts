@@ -18,7 +18,12 @@ rt.type(11340, "/obj/effect/proc_holder/spell/targeted/turf_teleport", "/obj/eff
 
 // turf_teleport.dm:15
 rt.def("/obj/effect/proc_holder/spell/targeted/turf_teleport/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let target: Value = null, turfs: Value = null, _T: Value = null, turfs_to_pick_from: Value = null, _T_3: Value = null, picked: Value = null;
+	let target: Value = null;
+	let turfs: Value = null;
+	let _T: Value = null;
+	let turfs_to_pick_from: Value = null;
+	let _T_3: Value = null;
+	let picked: Value = null;
 	user ??= f.usr;
 	playsound(rt.getStep(f, user, 0), this.sound1, 50, 1);
 	for (target of each(targets, T("/mob/living"))) {

@@ -383,7 +383,8 @@ rt.def("/obj/item/conveyor_switch_construct/proc/Initialize", function* Initiali
 
 // conveyor2.dm:336
 rt.def("/obj/item/conveyor_switch_construct/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let C: Value = null, NC: Value = null;
+	let C: Value = null;
+	let NC: Value = null;
 	if (!proximity || user.stat || !rt.istype(A, T("/turf/open/floor")) || rt.istype(A, T("/area/shuttle"))) {
 		return f.dot;
 	}

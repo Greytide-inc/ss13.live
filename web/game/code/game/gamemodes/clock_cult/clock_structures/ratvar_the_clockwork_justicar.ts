@@ -59,7 +59,8 @@ rt.def("/obj/structure/destructible/clockwork/massive/ratvar/proc/Destroy", func
 
 // ratvar_the_clockwork_justicar.dm:42
 rt.def("/obj/structure/destructible/clockwork/massive/ratvar/proc/attack_ghost", function* attack_ghost(f: Frame, O: Value) {
-	let alertresult: Value = null, R: Value = null;
+	let alertresult: Value = null;
+	let R: Value = null;
 	if ((alertresult = (yield* alert(O, "Embrace the Justiciar's light? You can no longer be cloned!", null, "Yes", "No"))) == "No" || !O || O.gc_destroyed || !rt.istype(O, T("/mob/dead/observer")) || !O.key) {
 		return 0;
 	}
@@ -80,7 +81,9 @@ rt.def("/obj/structure/destructible/clockwork/massive/ratvar/proc/Bump", functio
 
 // ratvar_the_clockwork_justicar.dm:61
 rt.def("/obj/structure/destructible/clockwork/massive/ratvar/proc/process", function* process(f: Frame) {
-	let I: Value = null, _T: Value = null, L: Value = null;
+	let I: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
 	if (this.clashing) {
 		return f.dot;
 	}
@@ -142,8 +145,10 @@ rt.def("/obj/structure/destructible/clockwork/massive/ratvar/proc/clash", functi
 
 // ratvar_the_clockwork_justicar.dm:110
 rt.def("/obj/structure/destructible/clockwork/massive/ratvar/proc/clash_of_the_titans", function* clash_of_the_titans(f: Frame, narsie: Value) {
-	let M: Value = null, ratvar_chance: Value = null, narsie_chance: Value = null, M_4: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let ratvar_chance: Value = null;
+	let narsie_chance: Value = null;
+	let M_4: Value = null;
 	let winner: Value = "Undeclared";
 	let base_victory_chance: Value = 1;
 	while (this && narsie) {

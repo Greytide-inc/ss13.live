@@ -66,18 +66,11 @@ rt.def("/obj/effect/rune/proc/Initialize", function Initialize(f: Frame, mapload
 
 // runes.dm:50
 rt.def("/obj/effect/rune/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any;
 	parent_proc();
 	if (!(iscultist(user) || user.stat == 2)) return f.dot;
 	to_chat(user, `<b>Name:</b> ${this.cultist_name}`);
 	to_chat(user, `<b>Effects:</b> ${capitalize(this.cultist_desc)}`);
-	let $0: any = user;
-	if (this.req_cultists_text) {
-		$1 = `${this.req_cultists_text}`;
-	} else {
-		$1 = `${this.req_cultists}`;
-	}
-	to_chat($0, `<b>Required Acolytes:</b> ${$1}`);
+	to_chat(user, `<b>Required Acolytes:</b> ${this.req_cultists_text ? `${this.req_cultists_text}` : `${this.req_cultists}`}`);
 	if (!(this.req_keyword && this.keyword)) return f.dot;
 	to_chat(user, `<b>Keyword:</b> ${this.keyword}`);
 	return f.dot;
@@ -141,7 +134,10 @@ rt.def("/obj/effect/rune/proc/talismanreveal", function talismanreveal(f: Frame)
 
 // runes.dm:106
 rt.def("/obj/effect/rune/proc/can_invoke", function can_invoke(f: Frame, user: Value) {
-	let L: Value = null, H: Value = null, i: Value = null, L_3: Value = null;
+	let L: Value = null;
+	let H: Value = null;
+	let i: Value = null;
+	let L_3: Value = null;
 	let $e: any;
 	let invokers: Value = list();
 	let chanters: Value = list();
@@ -188,7 +184,8 @@ rt.def("/obj/effect/rune/proc/can_invoke", function can_invoke(f: Frame, user: V
 
 // runes.dm:137
 rt.def("/obj/effect/rune/proc/invoke", function* invoke(f: Frame, invokers: Value) {
-	let M: Value = null, L: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	for (M of each(invokers)) {
 		L = M;
 		if (this.invocation) {
@@ -272,7 +269,9 @@ rt.type(11427, "/obj/effect/rune/imbue", "/obj/effect/rune", {
 
 // runes.dm:198
 rt.def("/obj/effect/rune/imbue/proc/invoke", function* invoke(f: Frame, invokers: Value) {
-	let I: Value = null, J: Value = null, talisman_cult_name: Value = null;
+	let I: Value = null;
+	let J: Value = null;
+	let talisman_cult_name: Value = null;
 	let user: Value = rt.index(invokers, 1);
 	let papers_on_rune: Value = this.checkpapers();
 	let possible_talismans: Value = list();
@@ -358,8 +357,10 @@ rt.def("/obj/effect/rune/teleport/proc/Destroy", function* Destroy(f: Frame) {
 
 // runes.dm:266
 rt.def("/obj/effect/rune/teleport/proc/invoke", function* invoke(f: Frame, invokers: Value) {
-	let R: Value = null, _T: Value = null, target: Value = null, A: Value = null;
-	let $0: any, $1: any, $e: any;
+	let R: Value = null;
+	let _T: Value = null;
+	let target: Value = null;
+	let A: Value = null;
 	let user: Value = rt.index(invokers, 1);
 	let potential_runes: Value = list();
 	let teleportnames: Value = list();
@@ -408,13 +409,7 @@ rt.def("/obj/effect/rune/teleport/proc/invoke", function* invoke(f: Frame, invok
 	if (movedsomething) {
 		yield* parent_proc();
 		this.visible_message("<span class='warning'>There is a sharp crack of inrushing air, and everything above the rune disappears!</span>", null, "<i>You hear a sharp crack.</i>");
-		$0 = user;
-		if (moveuserlater) {
-			$1 = "r vision blurs, and you suddenly appear somewhere else";
-		} else {
-			$1 = " send everything above the rune away";
-		}
-		to_chat($0, `<span class='cult'>You${$1}.</span>`);
+		to_chat(user, `<span class='cult'>You${moveuserlater ? "r vision blurs, and you suddenly appear somewhere else" : " send everything above the rune away"}.</span>`);
 		if (moveuserlater) {
 			yield* user.forceMove(target);
 		}
@@ -485,7 +480,7 @@ rt.def("/obj/effect/rune/convert/proc/invoke", function* invoke(f: Frame, invoke
 // runes.dm:372
 rt.def("/obj/effect/rune/convert/proc/do_convert", function* do_convert(f: Frame, convertee: Value, invokers: Value) {
 	let M: Value = null;
-	let $2: any, $e: any;
+	let $2: any;
 	if (rt.len(f, invokers) < 2) {
 		for (M of each(invokers)) {
 			to_chat(M, `<span class='warning'>You need more invokers to convert ${convertee}!</span>`);
@@ -507,14 +502,12 @@ rt.def("/obj/effect/rune/convert/proc/do_convert", function* do_convert(f: Frame
 		yield* convertee.adjustBruteLoss(-(brutedamage * 0.75));
 		yield* convertee.adjustFireLoss(-(burndamage * 0.75));
 	}
-	let $0: any = convertee;
-	let $1: any = convertee;
 	if (brutedamage || burndamage) {
 		$2 = `even as ${convertee.p_their()} wounds heal and close`;
 	} else {
 		$2 = `as the markings below ${convertee.p_them()} glow a bloody red`;
 	}
-	$0.visible_message(`<span class='warning'>${$1} writhes in pain ${$2}!</span>`, "<span class='cultlarge'><i>AAAAAAAAAAAAAA-</i></span>");
+	convertee.visible_message(`<span class='warning'>${convertee} writhes in pain ${$2}!</span>`, "<span class='cultlarge'><i>AAAAAAAAAAAAAA-</i></span>");
 	yield* GLOB.SSticker.mode.add_cultist(convertee.mind, 1);
 	yield* new_(T("/obj/item/weapon/tome"), rt.getStep(f, this, 0));
 	convertee.mind.special_role = "Cultist";
@@ -667,7 +660,8 @@ rt.def("/obj/effect/rune/raise_dead/proc/examine", function examine(f: Frame, us
 
 // runes.dm:516
 rt.def("/obj/effect/rune/raise_dead/proc/invoke", function* invoke(f: Frame, invokers: Value) {
-	let mob_to_revive: Value = null, M: Value = null;
+	let mob_to_revive: Value = null;
+	let M: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	let potential_revive_mobs: Value = list();
 	let user: Value = rt.index(invokers, 1);
@@ -775,24 +769,24 @@ rt.type(11432, "/obj/effect/rune/emp", "/obj/effect/rune", {
 
 // runes.dm:601
 rt.def("/obj/effect/rune/emp/proc/invoke", function* invoke(f: Frame, invokers: Value) {
-	let M: Value = null, L: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let L: Value = null;
 	let E: Value = rt.getStep(f, this, 0);
 	yield* parent_proc();
 	this.visible_message(`<span class='warning'>${this} glows blue for a moment before vanishing.</span>`);
-	const length_2 = rt.len(f, invokers);
-	if (rt.inRange(length_2, 1, 2)) {
+	const count = rt.len(f, invokers);
+	if (rt.inRange(count, 1, 2)) {
 		playsound(E, rt.rsc("sound/items/welder2.ogg"), 25, 1);
 		for (M of each(invokers)) {
 			to_chat(M, "<span class='warning'>You feel a minute vibration pass through you...</span>");
 		}
-	} else if (rt.inRange(length_2, 3, 6)) {
+	} else if (rt.inRange(count, 3, 6)) {
 		playsound(E, rt.rsc("sound/magic/disable_tech.ogg"), 50, 1);
 		M = null;
 		for (M of each(invokers)) {
 			to_chat(M, "<span class='danger'>Your hair stands on end as a shockwave emanates from the rune!</span>");
 		}
-	} else if (rt.inRange(length_2, 7, 1e+31)) {
+	} else if (rt.inRange(count, 7, 1e+31)) {
 		playsound(E, rt.rsc("sound/magic/disable_tech.ogg"), 100, 1);
 		M = null;
 		for (M of each(invokers)) {
@@ -923,7 +917,7 @@ rt.def("/obj/effect/rune/wall/proc/Destroy", function* Destroy(f: Frame) {
 // runes.dm:721
 rt.def("/obj/effect/rune/wall/proc/invoke", function* invoke(f: Frame, invokers: Value) {
 	let C: Value = null;
-	let $2: any, $4: any;
+	let $2: any;
 	if (this.recharging) {
 		return f.dot;
 	}
@@ -935,7 +929,6 @@ rt.def("/obj/effect/rune/wall/proc/invoke", function* invoke(f: Frame, invokers:
 		yield* this.spread_density();
 	}
 	let carbon_user: Value = (rt.istype(user, T("/mob/living/carbon")) ? 1 : 0);
-	let $0: any = user;
 	let $1: any = user;
 	if (carbon_user) {
 
@@ -943,25 +936,8 @@ rt.def("/obj/effect/rune/wall/proc/invoke", function* invoke(f: Frame, invokers:
 	} else {
 		$2 = "stares intently at";
 	}
-	let $3: any = this;
-	if (this.density) {
-		$4 = "the air above it begins to shimmer";
-	} else {
-		$4 = "the shimmer above it fades";
-	}
-	$1 = `<span class='warning'>${$1} ${$2} ${$3}, and ${$4}.</span>`;
-	if (carbon_user) {
-		$2 = "your life ";
-	} else {
-		$2 = "";
-	}
-	$3 = this;
-	if (this.density) {
-		$4 = "temporarily preventing";
-	} else {
-		$4 = "allowing";
-	}
-	$0.visible_message($1, `<span class='cultitalic'>You channel ${$2}energy into ${$3}, ${$4} passage above it.</span>`);
+	$1 = `<span class='warning'>${$1} ${$2} ${this}, and ${this.density ? "the air above it begins to shimmer" : "the shimmer above it fades"}.</span>`;
+	user.visible_message($1, `<span class='cultitalic'>You channel ${carbon_user ? "your life " : ""}energy into ${this}, ${this.density ? "temporarily preventing" : "allowing"} passage above it.</span>`);
 	if (!carbon_user) return f.dot;
 	yield* (C = user).apply_damage(2, "brute", pick("l_arm", "r_arm"));
 	return f.dot;
@@ -969,7 +945,8 @@ rt.def("/obj/effect/rune/wall/proc/invoke", function* invoke(f: Frame, invokers:
 
 // runes.dm:735
 rt.def("/obj/effect/rune/wall/proc/spread_density", function* spread_density(f: Frame) {
-	let R: Value = null, W: Value = null;
+	let R: Value = null;
+	let W: Value = null;
 	for (R of each(GLOB.wall_runes)) {
 		if ((W = R).z == this.z && get_dist(this, W) <= 2 && !W.density && !W.recharging) {
 			W.density = 1;
@@ -1091,7 +1068,8 @@ rt.type(11436, "/obj/effect/rune/blood_boil", "/obj/effect/rune", {
 
 // runes.dm:837
 rt.def("/obj/effect/rune/blood_boil/proc/invoke", function* invoke(f: Frame, invokers: Value) {
-	let L: Value = null, N: Value = null;
+	let L: Value = null;
+	let N: Value = null;
 	if (this.rune_in_use) {
 		return f.dot;
 	}
@@ -1138,7 +1116,8 @@ rt.def("/obj/effect/rune/blood_boil/proc/invoke", function* invoke(f: Frame, inv
 
 // runes.dm:871
 rt.def("/obj/effect/rune/blood_boil/proc/do_area_burn", function* do_area_burn(f: Frame, _T: Value, multiplier: Value) {
-	let L: Value = null, N: Value = null;
+	let L: Value = null;
+	let N: Value = null;
 	this.set_light(6, 1, this.color);
 	for (L of each(viewers(_T), T("/mob/living"))) {
 		if (!iscultist(L) && L.blood_volume) {
@@ -1211,8 +1190,9 @@ rt.def("/obj/effect/rune/manifest/proc/can_invoke", function* can_invoke(f: Fram
 
 // runes.dm:925
 rt.def("/obj/effect/rune/manifest/proc/invoke", function* invoke(f: Frame, invokers: Value) {
-	let O: Value = null, new_human: Value = null, I: Value = null;
-	let $1: any, $e: any;
+	let O: Value = null;
+	let new_human: Value = null;
+	let I: Value = null;
 	let user: Value = rt.index(invokers, 1);
 	let ghosts_on_rune: Value = list();
 	for (O of each(rt.getStep(f, this, 0), T("/mob/dead/observer"))) {
@@ -1228,13 +1208,7 @@ rt.def("/obj/effect/rune/manifest/proc/invoke", function* invoke(f: Frame, invok
 	yield* parent_proc();
 	this.ghosts++;
 	playsound(this, rt.rsc("sound/magic/exit_blood.ogg"), 50, 1);
-	let $0: any = this;
-	if (new_human.gender == "female") {
-		$1 = "wo";
-	} else {
-		$1 = "";
-	}
-	this.visible_message(`<span class='warning'>A cloud of red mist forms above ${$0}, and from within steps... a ${$1}man.</span>`);
+	this.visible_message(`<span class='warning'>A cloud of red mist forms above ${this}, and from within steps... a ${(new_human.gender == "female") ? "wo" : ""}man.</span>`);
 	to_chat(user, `<span class='cultitalic'>Your blood begins flowing into ${this}. You must remain in place and conscious to maintain the forms of those summoned. This will hurt you slowly but surely...</span>`);
 	let _T: Value = rt.getStep(f, this, 0);
 	let N: Value = (yield* new_(T("/obj/structure/emergency_shield/invoker"), _T));

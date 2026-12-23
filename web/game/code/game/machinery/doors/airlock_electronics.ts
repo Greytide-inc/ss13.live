@@ -33,7 +33,11 @@ rt.def("/obj/item/weapon/electronics/airlock/proc/ui_interact", function* ui_int
 
 // airlock_electronics.dm:16
 rt.def("/obj/item/weapon/electronics/airlock/proc/ui_data", function ui_data(f: Frame) {
-	let i: Value = null, region: Value = null, accesses: Value = null, j: Value = null, access: Value = null;
+	let i: Value = null;
+	let region: Value = null;
+	let accesses: Value = null;
+	let j: Value = null;
+	let access: Value = null;
 	let $e: any;
 	let data: Value = list();
 	let regions: Value = list();

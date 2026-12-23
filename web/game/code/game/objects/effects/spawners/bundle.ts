@@ -14,7 +14,8 @@ rt.type(11841, "/obj/effect/spawner/bundle", "/obj/effect/spawner", {
 
 // bundle.dm:10
 rt.def("/obj/effect/spawner/bundle/proc/Initialize", function* Initialize(f: Frame, mapload: Value) {
-	let _T: Value = null, path: Value = null;
+	let _T: Value = null;
+	let path: Value = null;
 	yield* parent_proc();
 	if (this.items && rt.len(f, this.items)) {
 		_T = rt.getStep(f, this, 0);

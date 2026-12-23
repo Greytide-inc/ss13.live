@@ -48,7 +48,9 @@ rt.def("/turf/closed/wall/proc/handle_ricochet", function handle_ricochet(f: Fra
 
 // walls.dm:47
 rt.def("/turf/closed/wall/proc/dismantle_wall", function* dismantle_wall(f: Frame, devastated: Value, explode: Value) {
-	let newgirder: Value = null, O: Value = null, _P: Value = null;
+	let newgirder: Value = null;
+	let O: Value = null;
+	let _P: Value = null;
 	devastated ??= 0;
 	explode ??= 0;
 	if (devastated) {
@@ -268,7 +270,9 @@ rt.def("/turf/closed/wall/proc/try_destroy", function* try_destroy(f: Frame, W: 
 
 // walls.dm:224
 rt.def("/turf/closed/wall/proc/thermitemelt", function* thermitemelt(f: Frame, user: Value) {
-	let O: Value = null, burning_time: Value = null, F: Value = null;
+	let O: Value = null;
+	let burning_time: Value = null;
+	let F: Value = null;
 	this.cut_overlays();
 	(O = (yield* new_(T("/obj/effect/overlay"), this))).name = "thermite";
 	O.desc = "Looks hot.";

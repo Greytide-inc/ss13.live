@@ -7,7 +7,7 @@ const { T } = rt;
 // deadsay.dm:5
 rt.def("/client/proc/dsay", function dsay(f: Frame, msg: Value) {
 	let M: Value = null;
-	let $0: any, $e: any;
+	let $0: any;
 	if (!this.holder) {
 		to_chat(this, "Only administrators may use this command.");
 		return f.dot;

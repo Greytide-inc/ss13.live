@@ -38,7 +38,8 @@ rt.def("/obj/structure/closet/crate/bin/proc/update_icon", function update_icon(
 
 // bins.dm:26
 rt.def("/obj/structure/closet/crate/bin/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, O: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/storage/bag/trash"))) {
 		_T = W;
 		to_chat(user, "<span class='notice'>You fill the bag.</span>");

@@ -14,7 +14,7 @@ rt.def("/mob/dead/new_player/proc/Login", function* Login(f: Frame) {
 	}
 	yield* parent_proc();
 	if (GLOB.join_motd) {
-		const motd = is_creative() ? file2text("config/motd-creative.txt") + "<br>" : GLOB.join_motd; // tg_js: Creative has its own text
+		const motd = is_tutorial() ? file2text("config/motd-tutorial.txt") + "<br>" : is_creative() ? file2text("config/motd-creative.txt") + "<br>" : GLOB.join_motd; // tg_js: Creative and the tutorial have their own text
 		to_chat(this, `<div class="motd">${motd}</div>`);
 	}
 	if (GLOB.admin_notice) {
@@ -33,6 +33,6 @@ rt.def("/mob/dead/new_player/proc/Login", function* Login(f: Frame) {
 	} else {
 		postfix = "soon";
 	}
-	if (!is_creative()) to_chat(this, `Please set up your character and select "Ready". The game will start ${postfix}.`);
+	if (!quiet_start()) to_chat(this, `Please set up your character and select "Ready". The game will start ${postfix}.`);
 	return f.dot;
 }, true);

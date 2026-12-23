@@ -6,7 +6,23 @@ const { T, g } = rt;
 
 // transform_procs.dm:7
 rt.def("/mob/living/carbon/proc/monkeyize", function* monkeyize(f: Frame, tr_flags: Value) {
-	let X: Value = null, IMP: Value = null, cavity_object: Value = null, CH: Value = null, Itemlist: Value = null, W: Value = null, R: Value = null, D: Value = null, Y: Value = null, IMP_7: Value = null, X_6: Value = null, I: Value = null, missing_zone: Value = null, BP: Value = null, X_9: Value = null, G: Value = null, A: Value = null;
+	let X: Value = null;
+	let IMP: Value = null;
+	let cavity_object: Value = null;
+	let CH: Value = null;
+	let Itemlist: Value = null;
+	let W: Value = null;
+	let R: Value = null;
+	let D: Value = null;
+	let Y: Value = null;
+	let IMP_7: Value = null;
+	let X_6: Value = null;
+	let I: Value = null;
+	let missing_zone: Value = null;
+	let BP: Value = null;
+	let X_9: Value = null;
+	let G: Value = null;
+	let A: Value = null;
 	tr_flags ??= 67;
 	if (this.notransform) {
 		return f.dot;
@@ -144,7 +160,26 @@ rt.def("/mob/living/carbon/proc/monkeyize", function* monkeyize(f: Frame, tr_fla
 
 // transform_procs.dm:153
 rt.def("/mob/living/carbon/proc/humanize", function* humanize(f: Frame, tr_flags: Value) {
-	let X: Value = null, IMP: Value = null, cavity_object: Value = null, CH: Value = null, Itemlist: Value = null, W: Value = null, C: Value = null, R: Value = null, D: Value = null, Y: Value = null, IMP_7: Value = null, X_6: Value = null, I: Value = null, HF: Value = null, missing_zone: Value = null, BP: Value = null, X_9: Value = null, G: Value = null, HF_7: Value = null, A: Value = null;
+	let X: Value = null;
+	let IMP: Value = null;
+	let cavity_object: Value = null;
+	let CH: Value = null;
+	let Itemlist: Value = null;
+	let W: Value = null;
+	let C: Value = null;
+	let R: Value = null;
+	let D: Value = null;
+	let Y: Value = null;
+	let IMP_7: Value = null;
+	let X_6: Value = null;
+	let I: Value = null;
+	let HF: Value = null;
+	let missing_zone: Value = null;
+	let BP: Value = null;
+	let X_9: Value = null;
+	let G: Value = null;
+	let HF_7: Value = null;
+	let A: Value = null;
 	tr_flags ??= 67;
 	if (this.notransform) {
 		return f.dot;
@@ -326,7 +361,9 @@ rt.def("/mob/living/carbon/proc/AIize", function* AIize(f: Frame) {
 
 // transform_procs.dm:322
 rt.def("/mob/proc/AIize", function* AIize(f: Frame, transfer_after: Value) {
-	let loc_landmark: Value = null, sloc: Value = null, tripai: Value = null;
+	let loc_landmark: Value = null;
+	let sloc: Value = null;
+	let tripai: Value = null;
 	transfer_after ??= 1;
 	if (this.client) {
 		this.stop_sound_channel(1024);
@@ -369,7 +406,9 @@ rt.def("/mob/proc/AIize", function* AIize(f: Frame, transfer_after: Value) {
 
 // transform_procs.dm:353
 rt.def("/mob/living/carbon/human/proc/Robotize", function* Robotize(f: Frame, delete_items: Value, transfer_after: Value) {
-	let W: Value = null, t: Value = null, R: Value = null;
+	let W: Value = null;
+	let t: Value = null;
+	let R: Value = null;
 	delete_items ??= 0;
 	transfer_after ??= 1;
 	if (this.notransform) {
@@ -430,8 +469,9 @@ rt.def("/mob/living/carbon/human/proc/Robotize", function* Robotize(f: Frame, de
 
 // transform_procs.dm:408
 rt.def("/mob/living/carbon/human/proc/Alienize", function* Alienize(f: Frame) {
-	let W: Value = null, t: Value = null, new_xeno: Value = null;
-	let $e: any;
+	let W: Value = null;
+	let t: Value = null;
+	let new_xeno: Value = null;
 	if (this.notransform) {
 		return f.dot;
 	}
@@ -464,7 +504,13 @@ rt.def("/mob/living/carbon/human/proc/Alienize", function* Alienize(f: Frame) {
 
 // transform_procs.dm:438
 rt.def("/mob/living/carbon/human/proc/slimeize", function* slimeize(f: Frame, reproduce: Value) {
-	let W: Value = null, t: Value = null, new_slime: Value = null, number: Value = null, babies: Value = null, i: Value = null, M: Value = null;
+	let W: Value = null;
+	let t: Value = null;
+	let new_slime: Value = null;
+	let number: Value = null;
+	let babies: Value = null;
+	let i: Value = null;
+	let M: Value = null;
 	if (this.notransform) {
 		return f.dot;
 	}
@@ -517,7 +563,9 @@ rt.def("/mob/proc/become_overmind", function* become_overmind(f: Frame, mode_mad
 
 // transform_procs.dm:480
 rt.def("/mob/living/carbon/human/proc/corgize", function* corgize(f: Frame) {
-	let W: Value = null, t: Value = null, new_corgi: Value = null;
+	let W: Value = null;
+	let t: Value = null;
+	let new_corgi: Value = null;
 	if (this.notransform) {
 		return f.dot;
 	}
@@ -542,7 +590,10 @@ rt.def("/mob/living/carbon/human/proc/corgize", function* corgize(f: Frame) {
 
 // transform_procs.dm:500
 rt.def("/mob/living/carbon/human/proc/Animalize", function* Animalize(f: Frame) {
-	let mobpath: Value = null, W: Value = null, t: Value = null, new_mob: Value = null;
+	let mobpath: Value = null;
+	let W: Value = null;
+	let t: Value = null;
+	let new_mob: Value = null;
 	let mobtypes: Value = typesof(T("/mob/living/simple_animal"));
 	if (!this.safe_animal((mobpath = (yield* g.op(f, "Prompt", [0], [null, null, "Choose a type", `Which type of mob should ${this} turn into?`, mobtypes]))))) {
 		to_chat(f.usr, "<span class='danger'>Sorry but this mob type is currently unavailable.</span>");
@@ -572,7 +623,8 @@ rt.def("/mob/living/carbon/human/proc/Animalize", function* Animalize(f: Frame) 
 
 // transform_procs.dm:533
 rt.def("/mob/proc/Animalize", function* Animalize(f: Frame) {
-	let mobpath: Value = null, new_mob: Value = null;
+	let mobpath: Value = null;
+	let new_mob: Value = null;
 	let mobtypes: Value = typesof(T("/mob/living/simple_animal"));
 	if (!this.safe_animal((mobpath = (yield* g.op(f, "Prompt", [0], [null, null, "Choose a type", `Which type of mob should ${this} turn into?`, mobtypes]))))) {
 		to_chat(f.usr, "<span class='danger'>Sorry but this mob type is currently unavailable.</span>");

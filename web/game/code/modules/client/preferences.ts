@@ -131,33 +131,31 @@ rt.def("/datum/preferences/proc/New", function* New(f: Frame, C: Value) {
 
 // preferences.dm:140
 rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, user: Value) {
-	let S: Value = null, name: Value = null, i: Value = null, button_name: Value = null, p_map: Value = null, VM: Value = null, i_2: Value = null, popup: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let S: Value = null;
+	let name: Value = null;
+	let i: Value = null;
+	let button_name: Value = null;
+	let p_map: Value = null;
+	let VM: Value = null;
+	let i_2: Value = null;
+	let popup: Value = null;
+	let color: Value = null;
+	let $2: any;
 	if (!user || !user.client) {
 		return f.dot;
 	}
 	yield* this.update_preview_icon();
 	rt.op(f, "BrowseResource", [], [user, this.preview_icon, "previewicon.png"], false);
 	let dat: Value = "<center>";
-	if (this.current_tab == 0) {
-		$0 = "class='linkOn'";
-	} else {
-		$0 = "";
-	}
-	dat += `<a href='?_src_=prefs;preference=tab;tab=0' ${$0}>Character Settings</a> `;
-	if (this.current_tab == 1) {
-		$0 = "class='linkOn'";
-	} else {
-		$0 = "";
-	}
-	dat += `<a href='?_src_=prefs;preference=tab;tab=1' ${$0}>Game Preferences</a>`;
+	dat += `<a href='?_src_=prefs;preference=tab;tab=0' ${(this.current_tab == 0) ? "class='linkOn'" : ""}>Character Settings</a> `;
+	dat += `<a href='?_src_=prefs;preference=tab;tab=1' ${(this.current_tab == 1) ? "class='linkOn'" : ""}>Game Preferences</a>`;
 	if (!this.path) {
 		dat += "<div class='notice'>Please create an account to save your preferences</div>";
 	}
 	dat += "</center>";
 	dat += "<HR>";
-	$0 = this.current_tab;
-	if ($0 === 0) {
+	const current_tab = this.current_tab;
+	if (current_tab === 0) {
 		if (this.path) {
 			if (S = (yield* new_(T("/savefile"), this.path))) {
 				dat += "<center>";
@@ -168,13 +166,7 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 					if (!name) {
 						name = `Character${i}`;
 					}
-					$0 = i;
-					if (i == this.default_slot) {
-						$1 = "class='linkOn'";
-					} else {
-						$1 = "";
-					}
-					dat += `<a style='white-space:nowrap;' href='?_src_=prefs;preference=changeslot;num=${$0};' ${$1}>${name}</a> `;
+					dat += `<a style='white-space:nowrap;' href='?_src_=prefs;preference=changeslot;num=${i};' ${(i == this.default_slot) ? "class='linkOn'" : ""}>${name}</a> `;
 					i++;
 				}
 				dat += "</center>";
@@ -188,20 +180,10 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 			dat += "<b>You are banned from using custom names and appearances. You can continue to adjust your characters, but you will be randomised once you join the game.</b><br>";
 		}
 		dat += "<a href='?_src_=prefs;preference=name;task=random'>Random Name</A> ";
-		if (this.be_random_name) {
-			$0 = "Yes";
-		} else {
-			$0 = "No";
-		}
-		dat += `<a href='?_src_=prefs;preference=name'>Always Random Name: ${$0}</a><BR>`;
+		dat += `<a href='?_src_=prefs;preference=name'>Always Random Name: ${this.be_random_name ? "Yes" : "No"}</a><BR>`;
 		dat += "<b>Name:</b> ";
 		dat += `<a href='?_src_=prefs;preference=name;task=input'>${this.real_name}</a><BR>`;
-		if (this.gender == "male") {
-			$0 = "Male";
-		} else {
-			$0 = "Female";
-		}
-		dat += `<b>Gender:</b> <a href='?_src_=prefs;preference=gender'>${$0}</a><BR>`;
+		dat += `<b>Gender:</b> <a href='?_src_=prefs;preference=gender'>${(this.gender == "male") ? "Male" : "Female"}</a><BR>`;
 		dat += `<b>Age:</b> <a href='?_src_=prefs;preference=age;task=input'>${this.age}</a><BR>`;
 		dat += "<b>Special Names:</b><BR>";
 		dat += `<a href ='?_src_=prefs;preference=clown_name;task=input'><b>Clown:</b> ${rt.at(this.custom_names, "clown")}</a> `;
@@ -217,12 +199,7 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 		dat += "</td></tr></table>";
 		dat += "<h2>Body</h2>";
 		dat += "<a href='?_src_=prefs;preference=all;task=random'>Random Body</A> ";
-		if (this.be_random_body) {
-			$0 = "Yes";
-		} else {
-			$0 = "No";
-		}
-		dat += `<a href='?_src_=prefs;preference=all'>Always Random Body: ${$0}</A><br>`;
+		dat += `<a href='?_src_=prefs;preference=all'>Always Random Body: ${this.be_random_body ? "Yes" : "No"}</A><br>`;
 		dat += "<table width='100%'><tr><td width='24%' valign='top'>";
 		if (GLOB.config.mutant_races) {
 			dat += `<b>Species:</b><BR><a href='?_src_=prefs;preference=species;task=input'>${this.pref_species.name}</a><BR>`;
@@ -330,95 +307,35 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 			}
 		}
 		dat += "</tr></table>";
-	} else if ($0 === 1) {
+	} else if (current_tab === 1) {
 		dat += "<table><tr><td width='340px' height='300px' valign='top'>";
 		dat += "<h2>General Settings</h2>";
 		dat += `<b>UI Style:</b> <a href='?_src_=prefs;task=input;preference=ui'>${this.UI_style}</a><br>`;
-		if (this.tgui_fancy) {
-			$0 = "Fancy";
-		} else {
-			$0 = "No Frills";
-		}
-		dat += `<b>tgui Style:</b> <a href='?_src_=prefs;preference=tgui_fancy'>${$0}</a><br>`;
-		if (this.tgui_lock) {
-			$0 = "Primary";
-		} else {
-			$0 = "All";
-		}
-		dat += `<b>tgui Monitors:</b> <a href='?_src_=prefs;preference=tgui_lock'>${$0}</a><br>`;
-		if (this.windowflashing) {
-			$0 = "Yes";
-		} else {
-			$0 = "No";
-		}
-		dat += `<b>Window Flashing:</b> <a href='?_src_=prefs;preference=winflash'>${$0}</a><br>`;
-		if (rt.bitAnd(this.toggles, 2)) {
-			$0 = "Yes";
-		} else {
-			$0 = "No";
-		}
-		dat += `<b>Play admin midis:</b> <a href='?_src_=prefs;preference=hear_midis'>${$0}</a><br>`;
-		if (rt.bitAnd(this.toggles, 8)) {
-			$0 = "Yes";
-		} else {
-			$0 = "No";
-		}
-		dat += `<b>Play lobby music:</b> <a href='?_src_=prefs;preference=lobby_music'>${$0}</a><br>`;
-		if (rt.bitAnd(this.chat_toggles, 4)) {
-			$0 = "All Speech";
-		} else {
-			$0 = "Nearest Creatures";
-		}
-		dat += `<b>Ghost ears:</b> <a href='?_src_=prefs;preference=ghost_ears'>${$0}</a><br>`;
-		if (rt.bitAnd(this.chat_toggles, 8)) {
-			$0 = "All Emotes";
-		} else {
-			$0 = "Nearest Creatures";
-		}
-		dat += `<b>Ghost sight:</b> <a href='?_src_=prefs;preference=ghost_sight'>${$0}</a><br>`;
-		if (rt.bitAnd(this.chat_toggles, 128)) {
-			$0 = "All Speech";
-		} else {
-			$0 = "Nearest Creatures";
-		}
-		dat += `<b>Ghost whispers:</b> <a href='?_src_=prefs;preference=ghost_whispers'>${$0}</a><br>`;
-		if (rt.bitAnd(this.chat_toggles, 512)) {
-			$0 = "Yes";
-		} else {
-			$0 = "No";
-		}
-		dat += `<b>Ghost radio:</b> <a href='?_src_=prefs;preference=ghost_radio'>${$0}</a><br>`;
-		if (rt.bitAnd(this.chat_toggles, 256)) {
-			$0 = "All Messages";
-		} else {
-			$0 = "Nearest Creatures";
-		}
-		dat += `<b>Ghost pda:</b> <a href='?_src_=prefs;preference=ghost_pda'>${$0}</a><br>`;
+		dat += `<b>tgui Style:</b> <a href='?_src_=prefs;preference=tgui_fancy'>${this.tgui_fancy ? "Fancy" : "No Frills"}</a><br>`;
+		dat += `<b>tgui Monitors:</b> <a href='?_src_=prefs;preference=tgui_lock'>${this.tgui_lock ? "Primary" : "All"}</a><br>`;
+		dat += `<b>Window Flashing:</b> <a href='?_src_=prefs;preference=winflash'>${this.windowflashing ? "Yes" : "No"}</a><br>`;
+		dat += `<b>Play admin midis:</b> <a href='?_src_=prefs;preference=hear_midis'>${rt.bitAnd(this.toggles, 2) ? "Yes" : "No"}</a><br>`;
+		dat += `<b>Play lobby music:</b> <a href='?_src_=prefs;preference=lobby_music'>${rt.bitAnd(this.toggles, 8) ? "Yes" : "No"}</a><br>`;
+		dat += `<b>Ghost ears:</b> <a href='?_src_=prefs;preference=ghost_ears'>${rt.bitAnd(this.chat_toggles, 4) ? "All Speech" : "Nearest Creatures"}</a><br>`;
+		dat += `<b>Ghost sight:</b> <a href='?_src_=prefs;preference=ghost_sight'>${rt.bitAnd(this.chat_toggles, 8) ? "All Emotes" : "Nearest Creatures"}</a><br>`;
+		dat += `<b>Ghost whispers:</b> <a href='?_src_=prefs;preference=ghost_whispers'>${rt.bitAnd(this.chat_toggles, 128) ? "All Speech" : "Nearest Creatures"}</a><br>`;
+		dat += `<b>Ghost radio:</b> <a href='?_src_=prefs;preference=ghost_radio'>${rt.bitAnd(this.chat_toggles, 512) ? "Yes" : "No"}</a><br>`;
+		dat += `<b>Ghost pda:</b> <a href='?_src_=prefs;preference=ghost_pda'>${rt.bitAnd(this.chat_toggles, 256) ? "All Messages" : "Nearest Creatures"}</a><br>`;
 		if (GLOB.config.allow_Metadata) {
 			dat += "<b>OOC Notes:</b> <a href='?_src_=prefs;preference=metadata;task=input'>Edit </a><br>";
 		}
 		if (user.client) {
 			if (user.client.holder) {
-				if (rt.bitAnd(this.toggles, 1)) {
-					$0 = "On";
-				} else {
-					$0 = "Off";
-				}
-				dat += `<b>Adminhelp Sound:</b> <a href='?_src_=prefs;preference=hear_adminhelps'>${$0}</a><br>`;
-				if (rt.bitAnd(this.toggles, 1024)) {
-					$0 = "On";
-				} else {
-					$0 = "Off";
-				}
-				dat += `<b>Announce Login:</b> <a href='?_src_=prefs;preference=announce_login'>${$0}</a><br>`;
+				dat += `<b>Adminhelp Sound:</b> <a href='?_src_=prefs;preference=hear_adminhelps'>${rt.bitAnd(this.toggles, 1) ? "On" : "Off"}</a><br>`;
+				dat += `<b>Announce Login:</b> <a href='?_src_=prefs;preference=announce_login'>${rt.bitAnd(this.toggles, 1024) ? "On" : "Off"}</a><br>`;
 			}
 			if (this.unlock_content || check_rights_for(user.client, 2)) {
 				if (this.ooccolor) {
-					$0 = this.ooccolor;
+					color = this.ooccolor;
 				} else {
-					$0 = GLOB.normal_ooc_colour;
+					color = GLOB.normal_ooc_colour;
 				}
-				dat += `<b>OOC:</b> <span style='border: 1px solid #161616; background-color: ${$0};'>&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=ooccolor;task=input'>Change</a><br>`;
+				dat += `<b>OOC:</b> <span style='border: 1px solid #161616; background-color: ${color};'>&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=ooccolor;task=input'>Change</a><br>`;
 			}
 			if (this.unlock_content) {
 				dat += `<b>Ghost Form:</b> <a href='?_src_=prefs;task=input;preference=ghostform'>${this.ghost_form}</a><br>`;
@@ -485,14 +402,13 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 			if (jobban_isbanned(user, i_2)) {
 				dat += `<b>Be ${capitalize(i_2)}:</b> BANNED<br>`;
 			} else {
-				$0 = capitalize(i_2);
-				$1 = i_2;
+				color = capitalize(i_2);
 				if (rt.isIn(f, i_2, this.be_special)) {
 					$2 = "Yes";
 				} else {
 					$2 = "No";
 				}
-				dat += `<b>Be ${$0}:</b> <a href='?_src_=prefs;preference=be_special;be_special_type=${$1}'>${$2}</a><br>`;
+				dat += `<b>Be ${color}:</b> <a href='?_src_=prefs;preference=be_special;be_special_type=${i_2}'>${$2}</a><br>`;
 			}
 		}
 		dat += "</td></tr></table>";
@@ -511,7 +427,18 @@ rt.def("/datum/preferences/proc/ShowChoices", function* ShowChoices(f: Frame, us
 
 // preferences.dm:494
 rt.def("/datum/preferences/proc/SetChoices", function* SetChoices(f: Frame, user: Value, limit: Value, splitJobs: Value, widthPerColumn: Value, height: Value) {
-	let index: Value = null, lastJob: Value = null, job: Value = null, i: Value = null, rank: Value = null, prefLevelLabel: Value = null, prefLevelColor: Value = null, prefUpperLevel: Value = null, prefLowerLevel: Value = null, i_4: Value = null, message: Value = null, popup: Value = null;
+	let index: Value = null;
+	let lastJob: Value = null;
+	let job: Value = null;
+	let i: Value = null;
+	let rank: Value = null;
+	let prefLevelLabel: Value = null;
+	let prefLevelColor: Value = null;
+	let prefUpperLevel: Value = null;
+	let prefLowerLevel: Value = null;
+	let i_4: Value = null;
+	let message: Value = null;
+	let popup: Value = null;
 	limit ??= 17;
 	splitJobs ??= list("Chief Engineer");
 	widthPerColumn ??= 295;
@@ -749,17 +676,65 @@ rt.def("/datum/preferences/proc/GetJobDepartment", function GetJobDepartment(f: 
 
 // preferences.dm:754
 rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, user: Value, href_list: Value) {
-	let be_special_type: Value = null, new_form: Value = null, new_orbit: Value = null, new_ghost_accs: Value = null, new_ghost_others: Value = null, new_name: Value = null, new_age: Value = null, new_metadata: Value = null, new_hair: Value = null, new_hair_style: Value = null, new_facial: Value = null, new_facial_hair_style: Value = null, new_underwear: Value = null, new_undershirt: Value = null, new_socks: Value = null, new_eyes: Value = null, result: Value = null, newtype: Value = null, temp_hsv: Value = null, new_mutantcolor: Value = null, temp_hsv_1: Value = null, new_tail: Value = null, new_snout: Value = null, new_horns: Value = null, new_ears: Value = null, new_wings: Value = null, new_frills: Value = null, new_spines: Value = null, new_body_markings: Value = null, new_legs: Value = null, new_s_tone: Value = null, new_ooccolor: Value = null, new_backbag: Value = null, new_loc: Value = null, new_clown_name: Value = null, new_mime_name: Value = null, new_ai_name: Value = null, new_cyborg_name: Value = null, new_religion_name: Value = null, new_deity_name: Value = null, department: Value = null, maplist: Value = null, _default: Value = null, M: Value = null, VM: Value = null, friendlyname: Value = null, pickedmap: Value = null, version_message: Value = null, desiredfps: Value = null, pickedui: Value = null;
-	let $e: any;
+	let be_special_type: Value = null;
+	let new_form: Value = null;
+	let new_orbit: Value = null;
+	let new_ghost_accs: Value = null;
+	let new_ghost_others: Value = null;
+	let new_name: Value = null;
+	let new_age: Value = null;
+	let new_metadata: Value = null;
+	let new_hair: Value = null;
+	let new_hair_style: Value = null;
+	let new_facial: Value = null;
+	let new_facial_hair_style: Value = null;
+	let new_underwear: Value = null;
+	let new_undershirt: Value = null;
+	let new_socks: Value = null;
+	let new_eyes: Value = null;
+	let result: Value = null;
+	let newtype: Value = null;
+	let temp_hsv: Value = null;
+	let new_mutantcolor: Value = null;
+	let temp_hsv_1: Value = null;
+	let new_tail: Value = null;
+	let new_snout: Value = null;
+	let new_horns: Value = null;
+	let new_ears: Value = null;
+	let new_wings: Value = null;
+	let new_frills: Value = null;
+	let new_spines: Value = null;
+	let new_body_markings: Value = null;
+	let new_legs: Value = null;
+	let new_s_tone: Value = null;
+	let new_ooccolor: Value = null;
+	let new_backbag: Value = null;
+	let new_loc: Value = null;
+	let new_clown_name: Value = null;
+	let new_mime_name: Value = null;
+	let new_ai_name: Value = null;
+	let new_cyborg_name: Value = null;
+	let new_religion_name: Value = null;
+	let new_deity_name: Value = null;
+	let department: Value = null;
+	let maplist: Value = null;
+	let _default: Value = null;
+	let M: Value = null;
+	let VM: Value = null;
+	let friendlyname: Value = null;
+	let pickedmap: Value = null;
+	let version_message: Value = null;
+	let desiredfps: Value = null;
+	let pickedui: Value = null;
 	if (rt.at(href_list, "preference") == "job") {
-		const item_2 = rt.at(href_list, "task");
-		if (item_2 === "close") {
+		const task = rt.at(href_list, "task");
+		if (task === "close") {
 			rt.op(f, "Browse", [], [user, null, "window=mob_occupation"], false);
 			yield* this.ShowChoices(user);
-		} else if (item_2 === "reset") {
+		} else if (task === "reset") {
 			this.ResetJobs();
 			yield* this.SetChoices(user);
-		} else if (item_2 === "random") {
+		} else if (task === "random") {
 			if (this.joblessrole === 3) {
 				if (jobban_isbanned(user, "Assistant")) {
 					this.joblessrole = 2;
@@ -772,7 +747,7 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 				this.joblessrole = 3;
 			}
 			yield* this.SetChoices(user);
-		} else if (item_2 === "setJobLevel") {
+		} else if (task === "setJobLevel") {
 			yield* this.UpdateJobPreference(user, rt.at(href_list, "text"), text2num(rt.at(href_list, "level")));
 		} else {
 			yield* this.SetChoices(user);
@@ -781,49 +756,49 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 	}
 	const item = rt.at(href_list, "task");
 	if (item === "random") {
-		const item_2 = rt.at(href_list, "preference");
-		if (item_2 === "name") {
+		const task = rt.at(href_list, "preference");
+		if (task === "name") {
 			this.real_name = this.pref_species.random_name(this.gender, 1);
-		} else if (item_2 === "age") {
+		} else if (task === "age") {
 			this.age = rand(17, 85);
-		} else if (item_2 === "hair") {
+		} else if (task === "hair") {
 			this.hair_color = random_short_color();
-		} else if (item_2 === "hair_style") {
+		} else if (task === "hair_style") {
 			this.hair_style = random_hair_style(this.gender);
-		} else if (item_2 === "facial") {
+		} else if (task === "facial") {
 			this.facial_hair_color = random_short_color();
-		} else if (item_2 === "facial_hair_style") {
+		} else if (task === "facial_hair_style") {
 			this.facial_hair_style = random_facial_hair_style(this.gender);
-		} else if (item_2 === "underwear") {
+		} else if (task === "underwear") {
 			this.underwear = (yield* random_underwear(this.gender));
-		} else if (item_2 === "undershirt") {
+		} else if (task === "undershirt") {
 			this.undershirt = (yield* random_undershirt(this.gender));
-		} else if (item_2 === "socks") {
+		} else if (task === "socks") {
 			this.socks = (yield* random_socks());
-		} else if (item_2 === "eyes") {
+		} else if (task === "eyes") {
 			this.eye_color = random_eye_color();
-		} else if (item_2 === "s_tone") {
+		} else if (task === "s_tone") {
 			this.skin_tone = random_skin_tone();
-		} else if (item_2 === "bag") {
+		} else if (task === "bag") {
 			this.backbag = pick(GLOB.backbaglist);
-		} else if (item_2 === "all") {
+		} else if (task === "all") {
 			yield* this.random_character();
 		}
 	} else if (item === "input") {
-		const item_2 = rt.at(href_list, "preference");
-		if (item_2 === "ghostform") {
+		const task = rt.at(href_list, "preference");
+		if (task === "ghostform") {
 			if (this.unlock_content) {
 				if (new_form = (yield* g.op(f, "Prompt", [1], [null, "Ghost form", "Choose your ghostly form:", user, GLOB.ghost_forms]))) {
 					this.ghost_form = new_form;
 				}
 			}
-		} else if (item_2 === "ghostorbit") {
+		} else if (task === "ghostorbit") {
 			if (this.unlock_content) {
 				if (new_orbit = (yield* g.op(f, "Prompt", [1], [null, "Ghost orbit", "Choose your ghostly orbit:", user, GLOB.ghost_orbits]))) {
 					this.ghost_orbit = new_orbit;
 				}
 			}
-		} else if (item_2 === "ghostaccs") {
+		} else if (task === "ghostaccs") {
 			const subject = (new_ghost_accs = (yield* alert("Do you want your ghost to show full accessories where possible, hide accessories but still use the directional sprites where possible, or also ignore the directions and stick to the default sprites?", null, "full accessories", "only directional sprites", "default sprites")));
 			if (subject === "full accessories") {
 				this.ghost_accs = 100;
@@ -832,7 +807,7 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			} else if (subject === "default sprites") {
 				this.ghost_accs = 1;
 			}
-		} else if (item_2 === "ghostothers") {
+		} else if (task === "ghostothers") {
 			const subject = (new_ghost_others = (yield* alert("Do you want the ghosts of others to show up as their own setting, as their default sprites or always as the default white ghost?", null, "their setting", "default sprites", "white ghost")));
 			if (subject === "their setting") {
 				this.ghost_others = 100;
@@ -841,25 +816,25 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			} else if (subject === "white ghost") {
 				this.ghost_others = 1;
 			}
-		} else if (item_2 === "name") {
+		} else if (task === "name") {
 			if (new_name = reject_bad_name((yield* g.op(f, "Prompt", [3], [null, "Character Preference", "Choose your character's name:", user, null])))) {
 				this.real_name = new_name;
 			} else {
 				to_chat(user, `<font color='red'>Invalid name. Your name should be at least 2 and at most ${42} characters long. It may only contain the characters A-Z, a-z, -, ' and .</font>`);
 			}
-		} else if (item_2 === "age") {
+		} else if (task === "age") {
 			if (new_age = (yield* g.op(f, "Prompt", [33], [null, "Character Preference", `Choose your character's age:\n(${17}-${85})`, user, null]))) {
 				this.age = max(min(round(text2num(new_age)), 85), 17);
 			}
-		} else if (item_2 === "metadata") {
+		} else if (task === "metadata") {
 			if (new_metadata = (yield* g.op(f, "Prompt", [65], [this.metadata, "Game Preference", "Enter any information you'd like others to see, such as Roleplay-preferences:", user, null]))) {
 				this.metadata = sanitize(copytext(new_metadata, 1, 1024));
 			}
-		} else if (item_2 === "hair") {
+		} else if (task === "hair") {
 			if (new_hair = (yield* g.op(f, "Prompt", [257], [null, "Character Preference", "Choose your character's hair colour:", user, null]))) {
 				this.hair_color = sanitize_hexcolor(new_hair);
 			}
-		} else if (item_2 === "hair_style") {
+		} else if (task === "hair_style") {
 			if (this.gender == "male") {
 				new_hair_style = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's hair style:", user, GLOB.hair_styles_male_list]));
 			} else {
@@ -868,23 +843,23 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			if (new_hair_style) {
 				this.hair_style = new_hair_style;
 			}
-		} else if (item_2 === "next_hair_style") {
+		} else if (task === "next_hair_style") {
 			if (this.gender == "male") {
 				this.hair_style = next_list_item(this.hair_style, GLOB.hair_styles_male_list);
 			} else {
 				this.hair_style = next_list_item(this.hair_style, GLOB.hair_styles_female_list);
 			}
-		} else if (item_2 === "previous_hair_style") {
+		} else if (task === "previous_hair_style") {
 			if (this.gender == "male") {
 				this.hair_style = previous_list_item(this.hair_style, GLOB.hair_styles_male_list);
 			} else {
 				this.hair_style = previous_list_item(this.hair_style, GLOB.hair_styles_female_list);
 			}
-		} else if (item_2 === "facial") {
+		} else if (task === "facial") {
 			if (new_facial = (yield* g.op(f, "Prompt", [257], [null, "Character Preference", "Choose your character's facial-hair colour:", user, null]))) {
 				this.facial_hair_color = sanitize_hexcolor(new_facial);
 			}
-		} else if (item_2 === "facial_hair_style") {
+		} else if (task === "facial_hair_style") {
 			if (this.gender == "male") {
 				new_facial_hair_style = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's facial-hair style:", user, GLOB.facial_hair_styles_male_list]));
 			} else {
@@ -893,19 +868,19 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			if (new_facial_hair_style) {
 				this.facial_hair_style = new_facial_hair_style;
 			}
-		} else if (item_2 === "next_facehair_style") {
+		} else if (task === "next_facehair_style") {
 			if (this.gender == "male") {
 				this.facial_hair_style = next_list_item(this.facial_hair_style, GLOB.facial_hair_styles_male_list);
 			} else {
 				this.facial_hair_style = next_list_item(this.facial_hair_style, GLOB.facial_hair_styles_female_list);
 			}
-		} else if (item_2 === "previous_facehair_style") {
+		} else if (task === "previous_facehair_style") {
 			if (this.gender == "male") {
 				this.facial_hair_style = previous_list_item(this.facial_hair_style, GLOB.facial_hair_styles_male_list);
 			} else {
 				this.facial_hair_style = previous_list_item(this.facial_hair_style, GLOB.facial_hair_styles_female_list);
 			}
-		} else if (item_2 === "underwear") {
+		} else if (task === "underwear") {
 			if (this.gender == "male") {
 				new_underwear = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's underwear:", user, GLOB.underwear_m]));
 			} else {
@@ -914,7 +889,7 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			if (new_underwear) {
 				this.underwear = new_underwear;
 			}
-		} else if (item_2 === "undershirt") {
+		} else if (task === "undershirt") {
 			if (this.gender == "male") {
 				new_undershirt = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's undershirt:", user, GLOB.undershirt_m]));
 			} else {
@@ -923,15 +898,15 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			if (new_undershirt) {
 				this.undershirt = new_undershirt;
 			}
-		} else if (item_2 === "socks") {
+		} else if (task === "socks") {
 			if (new_socks = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's socks:", user, GLOB.socks_list]))) {
 				this.socks = new_socks;
 			}
-		} else if (item_2 === "eyes") {
+		} else if (task === "eyes") {
 			if (new_eyes = (yield* g.op(f, "Prompt", [257], [null, "Character Preference", "Choose your character's eye colour:", user, null]))) {
 				this.eye_color = sanitize_hexcolor(new_eyes);
 			}
-		} else if (item_2 === "species") {
+		} else if (task === "species") {
 			if (result = (yield* g.op(f, "Prompt", [1], [null, "Species Selection", "Select a species", user, GLOB.roundstart_species]))) {
 				newtype = rt.index(GLOB.roundstart_species, result);
 				this.pref_species = (yield* new_(newtype));
@@ -940,7 +915,7 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 					rt.setAt(this.features, "mcolor", this.pref_species.default_color);
 				}
 			}
-		} else if (item_2 === "mutant_color") {
+		} else if (task === "mutant_color") {
 			if (new_mutantcolor = (yield* g.op(f, "Prompt", [257], [null, "Character Preference", "Choose your character's alien/mutant color:", user, null]))) {
 				temp_hsv_1 = RGBtoHSV(new_mutantcolor);
 				if (new_mutantcolor == "#000000") {
@@ -951,104 +926,104 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 					to_chat(user, "<span class='danger'>Invalid color. Your color is not bright enough.</span>");
 				}
 			}
-		} else if (item_2 === "tail_lizard") {
+		} else if (task === "tail_lizard") {
 			if (new_tail = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's tail:", user, GLOB.tails_list_lizard]))) {
 				rt.setAt(this.features, "tail_lizard", new_tail);
 			}
-		} else if (item_2 === "tail_human") {
+		} else if (task === "tail_human") {
 			new_tail = null;
 			if (new_tail = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's tail:", user, GLOB.tails_list_human]))) {
 				rt.setAt(this.features, "tail_human", new_tail);
 			}
-		} else if (item_2 === "snout") {
+		} else if (task === "snout") {
 			if (new_snout = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's snout:", user, GLOB.snouts_list]))) {
 				rt.setAt(this.features, "snout", new_snout);
 			}
-		} else if (item_2 === "horns") {
+		} else if (task === "horns") {
 			if (new_horns = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's horns:", user, GLOB.horns_list]))) {
 				rt.setAt(this.features, "horns", new_horns);
 			}
-		} else if (item_2 === "ears") {
+		} else if (task === "ears") {
 			if (new_ears = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's ears:", user, GLOB.ears_list]))) {
 				rt.setAt(this.features, "ears", new_ears);
 			}
-		} else if (item_2 === "wings") {
+		} else if (task === "wings") {
 			if (new_wings = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's wings:", user, GLOB.r_wings_list]))) {
 				rt.setAt(this.features, "wings", new_wings);
 			}
-		} else if (item_2 === "frills") {
+		} else if (task === "frills") {
 			if (new_frills = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's frills:", user, GLOB.frills_list]))) {
 				rt.setAt(this.features, "frills", new_frills);
 			}
-		} else if (item_2 === "spines") {
+		} else if (task === "spines") {
 			if (new_spines = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's spines:", user, GLOB.spines_list]))) {
 				rt.setAt(this.features, "spines", new_spines);
 			}
-		} else if (item_2 === "body_markings") {
+		} else if (task === "body_markings") {
 			if (new_body_markings = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's body markings:", user, GLOB.body_markings_list]))) {
 				rt.setAt(this.features, "body_markings", new_body_markings);
 			}
-		} else if (item_2 === "legs") {
+		} else if (task === "legs") {
 			if (new_legs = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's legs:", user, GLOB.legs_list]))) {
 				rt.setAt(this.features, "legs", new_legs);
 			}
-		} else if (item_2 === "s_tone") {
+		} else if (task === "s_tone") {
 			if (new_s_tone = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's skin-tone:", user, GLOB.skin_tones]))) {
 				this.skin_tone = new_s_tone;
 			}
-		} else if (item_2 === "ooccolor") {
+		} else if (task === "ooccolor") {
 			if (new_ooccolor = (yield* g.op(f, "Prompt", [257], [null, "Game Preference", "Choose your OOC colour:", user, null]))) {
 				this.ooccolor = sanitize_ooccolor(new_ooccolor);
 			}
-		} else if (item_2 === "bag") {
+		} else if (task === "bag") {
 			if (new_backbag = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's style of bag:", user, GLOB.backbaglist]))) {
 				this.backbag = new_backbag;
 			}
-		} else if (item_2 === "uplink_loc") {
+		} else if (task === "uplink_loc") {
 			if (new_loc = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your character's traitor uplink spawn location:", user, GLOB.uplink_spawn_loc_list]))) {
 				this.uplink_spawn_loc = new_loc;
 			}
-		} else if (item_2 === "clown_name") {
+		} else if (task === "clown_name") {
 			if (new_clown_name = reject_bad_name((yield* g.op(f, "Prompt", [3], [null, "Character Preference", "Choose your character's clown name:", user, null])))) {
 				rt.setAt(this.custom_names, "clown", new_clown_name);
 			} else {
 				to_chat(user, `<font color='red'>Invalid name. Your name should be at least 2 and at most ${42} characters long. It may only contain the characters A-Z, a-z, -, ' and .</font>`);
 			}
-		} else if (item_2 === "mime_name") {
+		} else if (task === "mime_name") {
 			if (new_mime_name = reject_bad_name((yield* g.op(f, "Prompt", [3], [null, "Character Preference", "Choose your character's mime name:", user, null])))) {
 				rt.setAt(this.custom_names, "mime", new_mime_name);
 			} else {
 				to_chat(user, `<font color='red'>Invalid name. Your name should be at least 2 and at most ${42} characters long. It may only contain the characters A-Z, a-z, -, ' and .</font>`);
 			}
-		} else if (item_2 === "ai_name") {
+		} else if (task === "ai_name") {
 			if (new_ai_name = reject_bad_name((yield* g.op(f, "Prompt", [3], [null, "Character Preference", "Choose your character's AI name:", user, null])), 1)) {
 				rt.setAt(this.custom_names, "ai", new_ai_name);
 			} else {
 				to_chat(user, `<font color='red'>Invalid name. Your name should be at least 2 and at most ${42} characters long. It may only contain the characters A-Z, a-z, 0-9, -, ' and .</font>`);
 			}
-		} else if (item_2 === "cyborg_name") {
+		} else if (task === "cyborg_name") {
 			if (new_cyborg_name = reject_bad_name((yield* g.op(f, "Prompt", [3], [null, "Character Preference", "Choose your character's cyborg name:", user, null])), 1)) {
 				rt.setAt(this.custom_names, "cyborg", new_cyborg_name);
 			} else {
 				to_chat(user, `<font color='red'>Invalid name. Your name should be at least 2 and at most ${42} characters long. It may only contain the characters A-Z, a-z, 0-9, -, ' and .</font>`);
 			}
-		} else if (item_2 === "religion_name") {
+		} else if (task === "religion_name") {
 			if (new_religion_name = reject_bad_name((yield* g.op(f, "Prompt", [3], [null, "Character Preference", "Choose your character's religion:", user, null])))) {
 				rt.setAt(this.custom_names, "religion", new_religion_name);
 			} else {
 				to_chat(user, `<font color='red'>Invalid name. Your name should be at least 2 and at most ${42} characters long. It may only contain the characters A-Z, a-z, -, ' and .</font>`);
 			}
-		} else if (item_2 === "deity_name") {
+		} else if (task === "deity_name") {
 			if (new_deity_name = reject_bad_name((yield* g.op(f, "Prompt", [3], [null, "Character Preference", "Choose your character's deity:", user, null])))) {
 				rt.setAt(this.custom_names, "deity", new_deity_name);
 			} else {
 				to_chat(user, `<font color='red'>Invalid name. Your name should be at least 2 and at most ${42} characters long. It may only contain the characters A-Z, a-z, -, ' and .</font>`);
 			}
-		} else if (item_2 === "sec_dept") {
+		} else if (task === "sec_dept") {
 			if (department = (yield* g.op(f, "Prompt", [1], [null, "Security Departments", "Choose your prefered security department:", user, GLOB.security_depts_prefs]))) {
 				this.prefered_security_department = department;
 			}
-		} else if (item_2 === "preferred_map") {
+		} else if (task === "preferred_map") {
 			maplist = list();
 			_default = "Default";
 			if (GLOB.config.defaultmap) {
@@ -1066,7 +1041,7 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			if (pickedmap = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your preferred map. This will be used to help weight random map selection.", user, maplist]))) {
 				this.preferred_map = rt.index(maplist, pickedmap);
 			}
-		} else if (item_2 === "clientfps") {
+		} else if (task === "clientfps") {
 			if (user.client && user.client.byond_version < 511) {
 				version_message = `\nYou need to be using byond version 511 or later to take advantage of this feature, your version of ${user.client.byond_version} is too low`;
 			}
@@ -1079,18 +1054,18 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 					rt.setAt(user.client.vars, "fps", this.clientfps);
 				}
 			}
-		} else if (item_2 === "ui") {
+		} else if (task === "ui") {
 			if (pickedui = (yield* g.op(f, "Prompt", [1], [null, "Character Preference", "Choose your UI style.", user, list("Midnight", "Plasmafire", "Retro", "Slimecore", "Operative", "Clockwork")]))) {
 				this.UI_style = pickedui;
 			}
 		}
 	} else {
-		const item_2 = rt.at(href_list, "preference");
-		if (item_2 === "publicity") {
+		const task = rt.at(href_list, "preference");
+		if (task === "publicity") {
 			if (this.unlock_content) {
 				(rt.modSrcVar(f, "toggles", 16, rt.bitXor));
 			}
-		} else if (item_2 === "gender") {
+		} else if (task === "gender") {
 			if (this.gender == "male") {
 				this.gender = "female";
 			} else {
@@ -1101,17 +1076,17 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			this.socks = (yield* random_socks());
 			this.facial_hair_style = random_facial_hair_style(this.gender);
 			this.hair_style = random_hair_style(this.gender);
-		} else if (item_2 === "tgui_fancy") {
+		} else if (task === "tgui_fancy") {
 			this.tgui_fancy = (!this.tgui_fancy ? 1 : 0);
-		} else if (item_2 === "tgui_lock") {
+		} else if (task === "tgui_lock") {
 			this.tgui_lock = (!this.tgui_lock ? 1 : 0);
-		} else if (item_2 === "winflash") {
+		} else if (task === "winflash") {
 			this.windowflashing = (!this.windowflashing ? 1 : 0);
-		} else if (item_2 === "hear_adminhelps") {
+		} else if (task === "hear_adminhelps") {
 			(rt.modSrcVar(f, "toggles", 1, rt.bitXor));
-		} else if (item_2 === "announce_login") {
+		} else if (task === "announce_login") {
 			(rt.modSrcVar(f, "toggles", 1024, rt.bitXor));
-		} else if (item_2 === "be_special") {
+		} else if (task === "be_special") {
 			be_special_type = rt.at(href_list, "be_special_type");
 			// tg_js: only tg's roles (the menu's list): any text was added, so the saved list grew without end
 			if (!rt.isIn(f, be_special_type, GLOB.special_roles)) {
@@ -1120,52 +1095,52 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 			} else {
 				this.be_special += be_special_type;
 			}
-		} else if (item_2 === "name") {
+		} else if (task === "name") {
 			this.be_random_name = (!this.be_random_name ? 1 : 0);
-		} else if (item_2 === "all") {
+		} else if (task === "all") {
 			this.be_random_body = (!this.be_random_body ? 1 : 0);
-		} else if (item_2 === "hear_midis") {
+		} else if (task === "hear_midis") {
 			(rt.modSrcVar(f, "toggles", 2, rt.bitXor));
-		} else if (item_2 === "lobby_music") {
+		} else if (task === "lobby_music") {
 			(rt.modSrcVar(f, "toggles", 8, rt.bitXor));
 			if (rt.bitAnd(this.toggles, 8) && user.client) {
 				yield* user.client.playtitlemusic();
 			} else {
 				user.stop_sound_channel(1024);
 			}
-		} else if (item_2 === "ghost_ears") {
+		} else if (task === "ghost_ears") {
 			(rt.modSrcVar(f, "chat_toggles", 4, rt.bitXor));
-		} else if (item_2 === "ghost_sight") {
+		} else if (task === "ghost_sight") {
 			(rt.modSrcVar(f, "chat_toggles", 8, rt.bitXor));
-		} else if (item_2 === "ghost_whispers") {
+		} else if (task === "ghost_whispers") {
 			(rt.modSrcVar(f, "chat_toggles", 128, rt.bitXor));
-		} else if (item_2 === "ghost_radio") {
+		} else if (task === "ghost_radio") {
 			(rt.modSrcVar(f, "chat_toggles", 512, rt.bitXor));
-		} else if (item_2 === "ghost_pda") {
+		} else if (task === "ghost_pda") {
 			(rt.modSrcVar(f, "chat_toggles", 256, rt.bitXor));
-		} else if (item_2 === "parallaxup") {
+		} else if (task === "parallaxup") {
 			this.parallax = Wrap(this.parallax + 1, -1, 4);
 			if (this.parent && this.parent.mob && this.parent.mob.hud_used) {
 				yield* this.parent.mob.hud_used.update_parallax_pref(this.parent.mob);
 			}
-		} else if (item_2 === "parallaxdown") {
+		} else if (task === "parallaxdown") {
 			this.parallax = Wrap(this.parallax - 1, -1, 4);
 			if (this.parent && this.parent.mob && this.parent.mob.hud_used) {
 				yield* this.parent.mob.hud_used.update_parallax_pref(this.parent.mob);
 			}
-		} else if (item_2 === "save") {
+		} else if (task === "save") {
 			this.save_preferences();
 			this.save_character();
-		} else if (item_2 === "load") {
+		} else if (task === "load") {
 			this.load_preferences();
 			yield* this.load_character();
-		} else if (item_2 === "changeslot") {
+		} else if (task === "changeslot") {
 			if (!(yield* this.load_character(text2num(rt.at(href_list, "num"))))) {
 				yield* this.random_character();
 				this.real_name = random_unique_name(this.gender);
 				this.save_character();
 			}
-		} else if (item_2 === "tab") {
+		} else if (task === "tab") {
 			// tg_js: the two tabs there are (tab=2 or 0.5 showed an empty window)
 			const tab = text2num(rt.at(href_list, "tab"));
 			if (tab === 0 || tab === 1) {
@@ -1179,7 +1154,10 @@ rt.def("/datum/preferences/proc/process_link", function* process_link(f: Frame, 
 
 // preferences.dm:1248
 rt.def("/datum/preferences/proc/copy_to", function* copy_to(f: Frame, character: Value, icon_updates: Value) {
-	let firstspace: Value = null, name_length: Value = null, organ_eyes: Value = null, chosen_species: Value = null;
+	let firstspace: Value = null;
+	let name_length: Value = null;
+	let organ_eyes: Value = null;
+	let chosen_species: Value = null;
 	icon_updates ??= 1;
 	if (this.be_random_name) {
 		this.real_name = this.pref_species.random_name(this.gender);

@@ -58,7 +58,8 @@ rt.def("/mob/living/simple_animal/hostile/tree/proc/<init>", function _init_(f: 
 
 // tree.dm:43
 rt.def("/mob/living/simple_animal/hostile/tree/proc/Life", function Life(f: Frame) {
-	let _T: Value = null, co2: Value = null;
+	let _T: Value = null;
+	let co2: Value = null;
 	parent_proc();
 	if (!rt.istype(this.loc, T("/turf/open"))) return f.dot;
 	if (!((_T = this.loc).air && rt.index(_T.air.gases, "co2"))) return f.dot;

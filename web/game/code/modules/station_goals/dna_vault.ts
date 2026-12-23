@@ -23,7 +23,8 @@ rt.def("/datum/station_goal/dna_vault/proc/New", function New(f: Frame) {
 
 // dna_vault.dm:29
 rt.def("/datum/station_goal/dna_vault/proc/non_standard_plants_count", function non_standard_plants_count(f: Frame) {
-	let _T: Value = null, S: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
 	f.dot = 0;
 	for (_T of each(typesof(T("/obj/item/seeds")) - T("/obj/item/seeds"))) {
 		if (rt.initial(f, (S = _T), "rarity") > 0) {
@@ -85,7 +86,8 @@ rt.def("/obj/item/device/dna_probe/proc/<init>", function _init_(f: Frame) {
 
 // dna_vault.dm:79
 rt.def("/obj/item/device/dna_probe/proc/afterattack", function afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let H: Value = null, A: Value = null;
+	let H: Value = null;
+	let A: Value = null;
 	parent_proc();
 	if (!proximity || !target) {
 		return f.dot;
@@ -183,7 +185,10 @@ rt.def("/obj/machinery/dna_vault/proc/<init>", function _init_(f: Frame) {
 
 // dna_vault.dm:156
 rt.def("/obj/machinery/dna_vault/proc/Initialize", function* Initialize(f: Frame) {
-	let direct: Value = null, _T: Value = null, F: Value = null, G: Value = null;
+	let direct: Value = null;
+	let _T: Value = null;
+	let F: Value = null;
+	let G: Value = null;
 	let $e: any;
 	let occupied: Value = list();
 	for (direct of each(list(4, 8, 6, 10))) {
@@ -211,7 +216,8 @@ rt.def("/obj/machinery/dna_vault/proc/Initialize", function* Initialize(f: Frame
 
 // dna_vault.dm:176
 rt.def("/obj/machinery/dna_vault/proc/Destroy", function* Destroy(f: Frame) {
-	let V: Value = null, filler: Value = null;
+	let V: Value = null;
+	let filler: Value = null;
 	for (V of each(this.fillers)) {
 		(filler = V).parent = null;
 		yield* qdel(filler);
@@ -246,7 +252,8 @@ rt.def("/obj/machinery/dna_vault/proc/roll_powers", function roll_powers(f: Fram
 
 // dna_vault.dm:201
 rt.def("/obj/machinery/dna_vault/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, L: Value = null;
+	let data: Value = null;
+	let L: Value = null;
 	rt.setAt((data = list()), "plants", rt.len(f, this.plants));
 	rt.setAt(data, "plants_max", this.plants_max);
 	rt.setAt(data, "animals", rt.len(f, this.animals));
@@ -288,7 +295,11 @@ rt.def("/obj/machinery/dna_vault/proc/check_goal", function check_goal(f: Frame)
 
 // dna_vault.dm:234
 rt.def("/obj/machinery/dna_vault/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let _P: Value = null, uploaded: Value = null, plant: Value = null, animal: Value = null, ui: Value = null;
+	let _P: Value = null;
+	let uploaded: Value = null;
+	let plant: Value = null;
+	let animal: Value = null;
+	let ui: Value = null;
 	if (rt.istype(I, T("/obj/item/device/dna_probe"))) {
 		_P = I;
 		uploaded = 0;

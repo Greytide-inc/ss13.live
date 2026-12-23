@@ -162,18 +162,12 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/detach", func
 
 // medical_tools.dm:106
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/get_equip_info", function get_equip_info(f: Frame) {
-	let output: Value = null, temp: Value = null;
-	let $0: any, $1: any;
+	let output: Value = null;
+	let temp: Value = null;
 	if (output = parent_proc()) {
 		temp = "";
 		if (this.patient) {
-			$0 = this.patient;
-			if (this.patient.stat > 1) {
-				$1 = "*DECEASED*";
-			} else {
-				$1 = `Health: ${this.patient.health}%`;
-			}
-			temp = fmt("<br />[Occupant: ＀ (＀)]<br /><a href='?src=＃;view_stats=1'>View stats</a>|<a href='?src=＃;eject=1'>Eject</a>", [$0, $1, f.src, f.src]);
+			temp = fmt("<br />[Occupant: ＀ (＀)]<br /><a href='?src=＃;view_stats=1'>View stats</a>|<a href='?src=＃;eject=1'>Eject</a>", [this.patient, (this.patient.stat > 1) ? "*DECEASED*" : `Health: ${this.patient.health}%`, f.src, f.src]);
 		}
 		return `${output} ${temp}`;
 	}
@@ -209,21 +203,28 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/get_patient_s
 // medical_tools.dm:158
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/get_patient_dam", function get_patient_dam(f: Frame) {
 	let t1: Value = null;
-	let $1: any, $2: any, $5: any, $7: any, $9: any, $11: any, $13: any, $14: any;
-	let $0: any = this.patient.stat;
-	if ($0 === 0) {
+	let color: Value = null;
+	let color_value: Value = null;
+	let $1: any;
+	let $7: any;
+	let $9: any;
+	let $11: any;
+	let $13: any;
+	let $14: any;
+	let stat_value: any = this.patient.stat;
+	if (stat_value === 0) {
 		t1 = "Conscious";
-	} else if ($0 === 1) {
+	} else if (stat_value === 1) {
 		t1 = "Unconscious";
-	} else if ($0 === 2) {
+	} else if (stat_value === 2) {
 		t1 = "*dead*";
 	} else {
 		t1 = "Unknown";
 	}
 	if (this.patient.health > 50) {
-		$0 = "blue";
+		stat_value = "blue";
 	} else {
-		$0 = "red";
+		stat_value = "red";
 	}
 	if (this.patient.stat > 1) {
 		$1 = `${t1}`;
@@ -231,16 +232,16 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/get_patient_d
 		$1 = `${this.patient.health}% (${t1})`;
 	}
 	if (this.patient.bodytemperature > 50) {
-		$2 = "blue";
+		color = "blue";
 	} else {
-		$2 = "red";
+		color = "red";
 	}
 	let $3: any = this.patient.bodytemperature - T0C;
 	let $4: any = this.patient.bodytemperature * 1.8 - 459.67;
 	if (this.patient.getBruteLoss() < 60) {
-		$5 = "blue";
+		color_value = "blue";
 	} else {
-		$5 = "red";
+		color_value = "red";
 	}
 	let $6: any = this.patient.getBruteLoss();
 	if (this.patient.getOxyLoss() < 60) {
@@ -271,7 +272,7 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/get_patient_d
 	} else {
 		$14 = "";
 	}
-	return `<font color="${$0}"><b>Health:</b> ${$1}</font><br />\n\t\t\t\t<font color="${$2}"><b>Core Temperature:</b> ${$3}&deg;C (${$4}&deg;F)</font><br />\n\t\t\t\t<font color="${$5}"><b>Brute Damage:</b> ${$6}%</font><br />\n\t\t\t\t<font color="${$7}"><b>Respiratory Damage:</b> ${$8}%</font><br />\n\t\t\t\t<font color="${$9}"><b>Toxin Content:</b> ${$10}%</font><br />\n\t\t\t\t<font color="${$11}"><b>Burn Severity:</b> ${$12}%</font><br />\n\t\t\t\t<font color="red">${$13}</font><br />\n\t\t\t\t<font color="red">${$14}</font><br />\n\t\t\t\t`;
+	return `<font color="${stat_value}"><b>Health:</b> ${$1}</font><br />\n\t\t\t\t<font color="${color}"><b>Core Temperature:</b> ${$3}&deg;C (${$4}&deg;F)</font><br />\n\t\t\t\t<font color="${color_value}"><b>Brute Damage:</b> ${$6}%</font><br />\n\t\t\t\t<font color="${$7}"><b>Respiratory Damage:</b> ${$8}%</font><br />\n\t\t\t\t<font color="${$9}"><b>Toxin Content:</b> ${$10}%</font><br />\n\t\t\t\t<font color="${$11}"><b>Burn Severity:</b> ${$12}%</font><br />\n\t\t\t\t<font color="red">${$13}</font><br />\n\t\t\t\t<font color="red">${$14}</font><br />\n\t\t\t\t`;
 });
 
 // medical_tools.dm:178
@@ -289,7 +290,9 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/get_patient_r
 
 // medical_tools.dm:186
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/sleeper/proc/get_available_reagents", function get_available_reagents(f: Frame) {
-	let output: Value = null, SG: Value = null, R: Value = null;
+	let output: Value = null;
+	let SG: Value = null;
+	let R: Value = null;
 	if ((SG = rt.locateIn(f, T("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun"), this.chassis)) && SG.reagents && rt.istype(SG.reagents.reagent_list, T("/list"))) {
 		for (R of each(SG.reagents.reagent_list, T("/datum/reagent"))) {
 			if (R.volume > 0) {
@@ -430,24 +433,21 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/can_attac
 // medical_tools.dm:291
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/get_equip_info", function get_equip_info(f: Frame) {
 	let output: Value = null;
-	let $0: any, $1: any, $2: any;
 	if (output = parent_proc()) {
-		$0 = output;
-		$1 = f.src;
-		if (this.mode) {
-
-			$2 = "Analyze";
-		} else {
-			$2 = "Launch";
-		}
-		return fmt("＀ [<a href=\"?src=＃;toggle_mode=1\">＀</a>]<br />[Syringes: ＀/＀ | Reagents: ＀/＀]<br /><a href='?src=＃;show_reagents=1'>Reagents list</a>", [$0, $1, $2, rt.len(f, this.syringes), this.max_syringes, this.reagents.total_volume, this.reagents.maximum_volume, f.src]);
+		return fmt("＀ [<a href=\"?src=＃;toggle_mode=1\">＀</a>]<br />[Syringes: ＀/＀ | Reagents: ＀/＀]<br /><a href='?src=＃;show_reagents=1'>Reagents list</a>", [output, f.src, this.mode ? "Analyze" : "Launch", rt.len(f, this.syringes), this.max_syringes, this.reagents.total_volume, this.reagents.maximum_volume, f.src]);
 	}
 	return f.dot;
 });
 
 // medical_tools.dm:297
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/action", function* action(f: Frame, target: Value) {
-	let S: Value = null, mechsyringe: Value = null, i: Value = null, mobs: Value = null, M: Value = null, R: Value = null, A: Value = null;
+	let S: Value = null;
+	let mechsyringe: Value = null;
+	let i: Value = null;
+	let mobs: Value = null;
+	let M: Value = null;
+	let R: Value = null;
+	let A: Value = null;
 	if (!(yield* this.action_checks(target))) {
 		return f.dot;
 	}
@@ -538,7 +538,12 @@ rt.tail("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/action: 
 
 // medical_tools.dm:363
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let filter: Value = null, m: Value = null, message: Value = null, i: Value = null, reagent: Value = null, reagent_1: Value = null;
+	let filter: Value = null;
+	let m: Value = null;
+	let message: Value = null;
+	let i: Value = null;
+	let reagent: Value = null;
+	let reagent_1: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	if (yield* g.callName(f, (filter = (yield* new_(T("/datum/topic_input"), href, href_list))), "get", ["toggle_mode"])) {
@@ -598,8 +603,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/get_reage
 
 // medical_tools.dm:429
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/get_reagents_form", function get_reagents_form(f: Frame) {
-	let inputs: Value = null, output: Value = null;
-	let $2: any;
+	let inputs: Value = null;
+	let output: Value = null;
 	let r_list: Value = this.get_reagents_list();
 	if (r_list) {
 		inputs += fmt("<input type=\"hidden\" name=\"src\" value=\"＃\">", [f.src]);
@@ -607,30 +612,27 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/get_reage
 		inputs += "<input id=\"submit\" type=\"submit\" value=\"Apply settings\">";
 	}
 	let $0: any = (r_list || "No known reagents");
-	let $1: any = inputs;
-	if (r_list) {
-		$2 = fmt("<span style=\"font-size:80%;\">Only the first ＀ selected reagent５ will be added to production</span>", [this.synth_speed]);
-	} else {
-		$2 = null;
-	}
-	return (output = fmt("<form action=\"byond://\" method=\"get\">\n\t\t\t\t\t\t＀\n\t\t\t\t\t\t＀\n\t\t\t\t\t\t</form>\n\t\t\t\t\t\t＀\n\t\t\t\t\t\t", [$0, $1, $2]));
+	return (output = fmt("<form action=\"byond://\" method=\"get\">\n\t\t\t\t\t\t＀\n\t\t\t\t\t\t＀\n\t\t\t\t\t\t</form>\n\t\t\t\t\t\t＀\n\t\t\t\t\t\t", [$0, inputs, r_list ? fmt("<span style=\"font-size:80%;\">Only the first ＀ selected reagent５ will be added to production</span>", [this.synth_speed]) : null]));
 });
 
 // medical_tools.dm:445
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/get_reagents_list", function get_reagents_list(f: Frame) {
-	let output: Value = null, i: Value = null, reagent_id: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let output: Value = null;
+	let i: Value = null;
+	let reagent_id: Value = null;
+	let value: Value = null;
+	let $2: any;
+	let $e: any;
 	rt.forRange(f, 0, 1, rt.len(f, this.known_reagents), 1);
 	while (($e = rt.next(f, 0)) !== undefined) {
 		i = $e;
-		$0 = (reagent_id = rt.index(this.known_reagents, i));
-		$1 = i;
+		value = (reagent_id = rt.index(this.known_reagents, i));
 		if (rt.isIn(f, reagent_id, this.processed_reagents)) {
 			$2 = "checked=\"1\"";
 		} else {
 			$2 = null;
 		}
-		output += `<input type="checkbox" value="${$0}" name="reagent_${$1}" ${$2}> ${rt.index(this.known_reagents, reagent_id)}<br />`;
+		output += `<input type="checkbox" value="${value}" name="reagent_${i}" ${$2}> ${rt.index(this.known_reagents, reagent_id)}<br />`;
 	}
 	rt.endFor(f, 0);
 	return output;
@@ -638,7 +640,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/get_reage
 
 // medical_tools.dm:452
 rt.def("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/get_current_reagents", function get_current_reagents(f: Frame) {
-	let output: Value = null, R: Value = null;
+	let output: Value = null;
+	let R: Value = null;
 	for (R of each(this.reagents.reagent_list, T("/datum/reagent"))) {
 		if (R.volume > 0) {
 			output += fmt("＀: ＀ - <a href=\"?src=＃;purge_reagent=＀\">Purge Reagent</a><br />", [R, round(R.volume, 0.001), f.src, R.id]);

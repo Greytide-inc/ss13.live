@@ -144,16 +144,9 @@ rt.def("/mob/living/simple_animal/drone/cogscarab/proc/Initialize", function* In
 
 // extra_drone_types.dm:153
 rt.def("/mob/living/simple_animal/drone/cogscarab/proc/Login", function* Login(f: Frame) {
-	let $1: any;
 	yield* parent_proc();
 	yield* add_servant_of_ratvar(this, 1);
-	let $0: any = this;
-	if (GLOB.ratvar_awakens) {
-		$1 = "";
-	} else {
-		$1 = ", <i>excluding a clockwork slab</i>";
-	}
-	to_chat($0, `<b>You yourself are one of these servants, and will be able to utilize almost anything they can${$1}.</b>`);
+	to_chat(this, `<b>You yourself are one of these servants, and will be able to utilize almost anything they can${GLOB.ratvar_awakens ? "" : ", <i>excluding a clockwork slab</i>"}.</b>`);
 	return f.dot;
 }, true);
 

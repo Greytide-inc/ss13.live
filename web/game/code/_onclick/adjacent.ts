@@ -12,7 +12,9 @@ rt.def("/area/proc/Adjacent", function Adjacent(f: Frame, neighbor: Value) {
 
 // adjacent.dm:29
 rt.def("/turf/proc/Adjacent", function Adjacent(f: Frame, neighbor: Value, target: Value) {
-	let T0: Value = null, d: Value = null, T1: Value = null;
+	let T0: Value = null;
+	let d: Value = null;
+	let T1: Value = null;
 	if ((T0 = rt.getStep(f, neighbor, 0)) == this) {
 		return 1;
 	}

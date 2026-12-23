@@ -6,8 +6,18 @@ const { T, P, g, subtract } = rt;
 
 // stickyban.dm:2
 rt.def("/datum/admins/proc/stickyban", function* stickyban(f: Frame, action: Value, data: Value) {
-	let ban: Value = null, ckey: Value = null, reason: Value = null, ckey_0: Value = null, ban_1: Value = null, alt: Value = null, ban_2: Value = null, found: Value = null, key: Value = null, oldreason: Value = null, reason_3: Value = null, cached_ban: Value = null;
-	let $e: any;
+	let ban: Value = null;
+	let ckey: Value = null;
+	let reason: Value = null;
+	let ckey_0: Value = null;
+	let ban_1: Value = null;
+	let alt: Value = null;
+	let ban_2: Value = null;
+	let found: Value = null;
+	let key: Value = null;
+	let oldreason: Value = null;
+	let reason_3: Value = null;
+	let cached_ban: Value = null;
 	if (!check_rights(4)) {
 		return f.dot;
 	}
@@ -173,7 +183,9 @@ rt.def("/datum/admins/proc/stickyban_gethtml", function stickyban_gethtml(f: Fra
 
 // stickyban.dm:173
 rt.def("/datum/admins/proc/stickyban_show", function* stickyban_show(f: Frame) {
-	let key: Value = null, ckey: Value = null, ban: Value = null;
+	let key: Value = null;
+	let ckey: Value = null;
+	let ban: Value = null;
 	if (!check_rights(4)) {
 		return f.dot;
 	}
@@ -209,7 +221,10 @@ rt.def("/proc/get_stickyban_from_ckey", function get_stickyban_from_ckey(f: Fram
 
 // stickyban.dm:205
 rt.def("/proc/stickyban2list", function stickyban2list(f: Frame, ban: Value) {
-	let keys: Value = null, ckeys: Value = null, key: Value = null, ckey: Value = null;
+	let keys: Value = null;
+	let ckeys: Value = null;
+	let key: Value = null;
+	let ckey: Value = null;
 	if (!ban) {
 		return null;
 	}

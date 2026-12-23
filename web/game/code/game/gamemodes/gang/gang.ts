@@ -56,7 +56,11 @@ rt.type(1093, "/datum/game_mode/gang", "/datum/game_mode", {
 
 // gang.dm:42
 rt.def("/datum/game_mode/gang/proc/pre_setup", function* pre_setup(f: Frame) {
-	let i: Value = null, G: Value = null, n: Value = null, boss: Value = null, title: Value = null;
+	let i: Value = null;
+	let G: Value = null;
+	let n: Value = null;
+	let boss: Value = null;
+	let title: Value = null;
 	let $e: any;
 	if (GLOB.config.protect_roles_from_antagonist) {
 		this.restricted_jobs += this.protected_jobs;
@@ -103,7 +107,8 @@ rt.def("/datum/game_mode/gang/proc/pre_setup", function* pre_setup(f: Frame) {
 
 // gang.dm:84
 rt.def("/datum/game_mode/gang/proc/post_setup", function* post_setup(f: Frame) {
-	let G: Value = null, boss_mind: Value = null;
+	let G: Value = null;
+	let boss_mind: Value = null;
 	yield* parent_proc();
 	yield* sleep(rand(10, 100));
 	for (G of each(this.gangs, T("/datum/gang"))) {
@@ -141,7 +146,10 @@ rt.def("/datum/game_mode/proc/greet_gang", function greet_gang(f: Frame, boss_mi
 
 // gang.dm:111
 rt.def("/datum/game_mode/proc/equip_gang", function* equip_gang(f: Frame, mob: Value, gang: Value) {
-	let where: Value = null, where2: Value = null, where3: Value = null, where4: Value = null;
+	let where: Value = null;
+	let where2: Value = null;
+	let where3: Value = null;
+	let where4: Value = null;
 	if (!rt.istype(mob, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}
@@ -226,7 +234,12 @@ rt.def("/datum/game_mode/proc/add_gangster", function* add_gangster(f: Frame, ga
 
 // gang.dm:200
 rt.def("/datum/game_mode/proc/remove_gangster", function* remove_gangster(f: Frame, gangster_mind: Value, beingborged: Value, silent: Value, remove_bosses: Value) {
-	let O: Value = null, removed: Value = null, G: Value = null, tags_cache: Value = null, v: Value = null, c: Value = null;
+	let O: Value = null;
+	let removed: Value = null;
+	let G: Value = null;
+	let tags_cache: Value = null;
+	let v: Value = null;
+	let c: Value = null;
 	remove_bosses ??= 0;
 	let gang: Value = gangster_mind.gang_datum;
 	for (O of each(gangster_mind.current.contents, T("/obj"))) {
@@ -339,19 +352,17 @@ rt.def("/proc/determine_domination_time", function determine_domination_time(f: 
 
 // gang.dm:297
 rt.def("/datum/game_mode/proc/auto_declare_completion_gang", function auto_declare_completion_gang(f: Frame, winner: Value) {
-	let G: Value = null, text: Value = null, boss: Value = null, gangster: Value = null;
-	let $0: any, $1: any, $e: any;
+	let G: Value = null;
+	let text: Value = null;
+	let boss: Value = null;
+	let gangster: Value = null;
+	let target: Value = null;
 	if (!rt.len(f, this.gangs)) {
 		return f.dot;
 	}
 	if (!winner) {
-		$0 = rt.world();
-		if (this.station_was_nuked) {
-			$1 = "destroyed!";
-		} else {
-			$1 = "evacuated before a gang could claim it! The station wins!";
-		}
-		to_chat($0, `<span class='redtext'>The station was ${$1}</span><br>`);
+		target = rt.world();
+		to_chat(target, `<span class='redtext'>The station was ${this.station_was_nuked ? "destroyed!" : "evacuated before a gang could claim it! The station wins!"}</span><br>`);
 		GLOB.SSticker.mode_result = "loss - gangs failed takeover";
 		GLOB.SSticker.news_report = GANG_LOSS;
 	} else {
@@ -360,13 +371,8 @@ rt.def("/datum/game_mode/proc/auto_declare_completion_gang", function auto_decla
 		GLOB.SSticker.news_report = GANG_TAKEOVER;
 	}
 	for (G of each(this.gangs, T("/datum/gang"))) {
-		$0 = G.name;
-		if (winner == G) {
-			$1 = "<span class='greenannounce'>victorious</span>";
-		} else {
-			$1 = "<span class='boldannounce'>defeated</span>";
-		}
-		text = `<b>The ${$0} Gang was ${$1} with ${round(rt.len(f, G.territory) / GLOB.start_state.num_territories * 100, 1)}% control of the station!</b>`;
+		target = G.name;
+		text = `<b>The ${target} Gang was ${(winner == G) ? "<span class='greenannounce'>victorious</span>" : "<span class='boldannounce'>defeated</span>"} with ${round(rt.len(f, G.territory) / GLOB.start_state.num_territories * 100, 1)}% control of the station!</b>`;
 		text += `<br>The ${G.name} Gang Bosses were:`;
 		boss = null;
 		for (boss of each(G.bosses, T("/datum/mind"))) {

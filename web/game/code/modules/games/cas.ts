@@ -8,7 +8,6 @@ rt.type(9717, "/obj/item/toy/cards/deck/cas", "/obj/item/toy/cards/deck", {
 	card_face: "cas_white",
 	blanks: 25,
 	decksize: 150,
-	card_text_file: "strings/cas_white.txt",
 	allcards: null,
 	deckstyle: "caswhite",
 	name: "１CAS deck (white)",
@@ -26,7 +25,12 @@ rt.def("/obj/item/toy/cards/deck/cas/proc/<init>", function _init_(f: Frame) {
 
 // cas.dm:32
 rt.def("/obj/item/toy/cards/deck/cas/proc/New", function* New(f: Frame) {
-	let possiblecards: Value = null, i: Value = null, cardtext: Value = null, _P: Value = null, x: Value = null, _P_3: Value = null;
+	let possiblecards: Value = null;
+	let i: Value = null;
+	let cardtext: Value = null;
+	let _P: Value = null;
+	let x: Value = null;
+	let _P_3: Value = null;
 	let $e: any;
 	this.allcards = rt.index(GLOB.cards_against_space, this.card_face);
 	if (rt.len(f, (possiblecards = (yield* this.allcards.Copy()))) < this.decksize) {
@@ -92,7 +96,8 @@ rt.def("/obj/item/toy/cards/deck/cas/proc/attack_hand", function* attack_hand(f:
 
 // cas.dm:79
 rt.def("/obj/item/toy/cards/deck/cas/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let SC: Value = null, RC: Value = null;
+	let SC: Value = null;
+	let RC: Value = null;
 	if (rt.istype(I, T("/obj/item/toy/cards/singlecard/cas"))) {
 		SC = I;
 		if (!(yield* user.temporarilyRemoveItemFromInventory(SC))) {

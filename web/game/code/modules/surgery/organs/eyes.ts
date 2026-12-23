@@ -324,8 +324,10 @@ rt.def("/obj/item/organ/eyes/robotic/glow/proc/deactivate", function* deactivate
 
 // eyes.dm:252
 rt.def("/obj/item/organ/eyes/robotic/glow/proc/update_visuals", function* update_visuals(f: Frame) {
-	let i: Value = null, L: Value = null;
-	let $0: any, $e: any;
+	let i: Value = null;
+	let L: Value = null;
+	let $0: any;
+	let $e: any;
 	if (rt.length(this.eye_lighting) < this.light_beam_distance || !this.on_mob) {
 		yield* this.regenerate_light_effects();
 	}
@@ -369,7 +371,9 @@ rt.def("/obj/item/organ/eyes/robotic/glow/proc/update_visuals", function* update
 
 // eyes.dm:273
 rt.def("/obj/item/organ/eyes/robotic/glow/proc/clear_visuals", function* clear_visuals(f: Frame, delete_everything: Value) {
-	let I: Value = null, i: Value = null, L: Value = null;
+	let I: Value = null;
+	let i: Value = null;
+	let L: Value = null;
 	delete_everything ??= 0;
 	if (delete_everything) {
 		if (this.eye_lighting) {
@@ -431,7 +435,8 @@ rt.def("/obj/item/organ/eyes/robotic/glow/proc/regenerate_light_effects", functi
 
 // eyes.dm:302
 rt.def("/obj/item/organ/eyes/robotic/glow/proc/sync_light_effects", function sync_light_effects(f: Frame) {
-	let I: Value = null, L: Value = null;
+	let I: Value = null;
+	let L: Value = null;
 	for (I of each(this.eye_lighting)) {
 		(L = I).set_light(this.light_object_range, this.light_object_power, this.current_color_string);
 	}

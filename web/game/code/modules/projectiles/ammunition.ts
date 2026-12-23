@@ -56,7 +56,9 @@ rt.def("/obj/item/ammo_casing/proc/newshot", function* newshot(f: Frame) {
 
 // ammunition.dm:42
 rt.def("/obj/item/ammo_casing/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let box: Value = null, boolets: Value = null, bullet: Value = null;
+	let box: Value = null;
+	let boolets: Value = null;
+	let bullet: Value = null;
 	if (rt.istype(I, T("/obj/item/ammo_box"))) {
 		box = I;
 		if (isturf(this.loc)) {

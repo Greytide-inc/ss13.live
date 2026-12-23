@@ -73,7 +73,9 @@ rt.def("/datum/progressbar/proc/shiftDown", function shiftDown(f: Frame) {
 
 // progressbar.dm:53
 rt.def("/datum/progressbar/proc/Destroy", function* Destroy(f: Frame) {
-	let I: Value = null, _P: Value = null, bars: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
+	let bars: Value = null;
 	for (I of each(rt.index(this.user.progressbars, this.bar.loc))) {
 		if ((_P = I) != this && _P.listindex > this.listindex) {
 			_P.shiftDown();

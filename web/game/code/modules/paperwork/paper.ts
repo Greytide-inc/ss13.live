@@ -34,7 +34,8 @@ rt.type(6562, "/obj/item/weapon/paper", "/obj/item/weapon", {
 
 // paper.dm:38
 rt.def("/obj/item/weapon/paper/proc/pickup", function* pickup(f: Frame, user: Value) {
-	let H: Value = null, G: Value = null;
+	let H: Value = null;
+	let G: Value = null;
 	if (this.contact_poison && rt.istype(user, T("/mob/living/carbon/human"))) {
 		H = user;
 		if (!rt.istype((G = H.gloves), T("/obj/item/clothing/gloves")) || G.transfer_prints) {
@@ -160,7 +161,10 @@ rt.def("/obj/item/weapon/paper/proc/attack_ai", function attack_ai(f: Frame, use
 
 // paper.dm:140
 rt.def("/obj/item/weapon/paper/proc/addtofield", function addtofield(f: Frame, id: Value, text: Value, links: Value) {
-	let istart: Value = null, iend: Value = null, before: Value = null, after: Value = null;
+	let istart: Value = null;
+	let iend: Value = null;
+	let before: Value = null;
+	let after: Value = null;
 	links ??= 0;
 	let locid: Value = 0;
 	let laststart: Value = 1;
@@ -231,7 +235,8 @@ rt.def("/obj/item/weapon/paper/proc/clearpaper", function clearpaper(f: Frame) {
 
 // paper.dm:188
 rt.def("/obj/item/weapon/paper/proc/parsepencode", function parsepencode(f: Frame, t: Value, _P: Value, user: Value, iscrayon: Value) {
-	let C: Value = null, i: Value = null;
+	let C: Value = null;
+	let i: Value = null;
 	iscrayon ??= 0;
 	if (rt.length(t) < 1) {
 		return f.dot;

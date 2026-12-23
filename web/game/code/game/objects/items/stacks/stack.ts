@@ -154,7 +154,10 @@ rt.def("/obj/item/stack/proc/ui_interact", function* ui_interact(f: Frame, user:
 // amount, singular, recipes: one entry per recipe slot in order. A null slot (a divider in the old page) is {sep: 1};
 // a recipe is {index, title, cost, can_build, multipliers: [{n, label}]} with the same multiplier rules as the old page (5, 10, 25, max).
 rt.def("/obj/item/stack/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let E: Value = null, R: Value = null, mults: Value = null, M: Value = null;
+	let E: Value = null;
+	let R: Value = null;
+	let mults: Value = null;
+	let M: Value = null;
 	let data: Value = rt.list();
 	let list: Value = rt.list();
 	const amount = Number(this.get_amount());
@@ -212,7 +215,12 @@ rt.def("/obj/item/stack/proc/ui_act", function* ui_act(f: Frame, action: Value, 
 
 // stack.dm:133
 rt.def("/obj/item/stack/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let R: Value = null, multiplier: Value = null, O: Value = null, W: Value = null, new_item: Value = null, I: Value = null;
+	let R: Value = null;
+	let multiplier: Value = null;
+	let O: Value = null;
+	let W: Value = null;
+	let new_item: Value = null;
+	let I: Value = null;
 	yield* parent_proc();
 	if (f.usr.restrained() || f.usr.stat || f.usr.get_active_held_item() != this) {
 		return f.dot;
@@ -399,7 +407,9 @@ rt.def("/obj/item/stack/proc/attack_hand", function* attack_hand(f: Frame, user:
 
 // stack.dm:267
 rt.def("/obj/item/stack/proc/AltClick", function* AltClick(f: Frame, user: Value) {
-	let min: Value = null, max: Value = null, stackmaterial: Value = null;
+	let min: Value = null;
+	let max: Value = null;
+	let stackmaterial: Value = null;
 	if (!rt.istype(user, T("/mob/living")) || !user.canUseTopic(this)) {
 		to_chat(user, "<span class='warning'>You can't do that right now!</span>");
 		return f.dot;

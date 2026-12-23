@@ -41,7 +41,9 @@ rt.def("/obj/machinery/atmospherics/components/unary/oxygen_generator/proc/New",
 
 // oxygen_generator.dm:36
 rt.def("/obj/machinery/atmospherics/components/unary/oxygen_generator/proc/process_atmos", function process_atmos(f: Frame) {
-	let total_moles: Value = null, current_heat_capacity: Value = null, added_oxygen: Value = null;
+	let total_moles: Value = null;
+	let current_heat_capacity: Value = null;
+	let added_oxygen: Value = null;
 	parent_proc();
 	if (!this.on) {
 		return 0;

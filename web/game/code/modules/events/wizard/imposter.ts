@@ -8,7 +8,12 @@ rt.type(343, "/datum/round_event/wizard/imposter", "/datum/round_event/wizard", 
 
 // imposter.dm:10
 rt.def("/datum/round_event/wizard/imposter/proc/start", function* start(f: Frame) {
-	let M: Value = null, W: Value = null, candidates: Value = null, C: Value = null, I: Value = null, protect_objective: Value = null;
+	let M: Value = null;
+	let W: Value = null;
+	let candidates: Value = null;
+	let C: Value = null;
+	let I: Value = null;
+	let protect_objective: Value = null;
 	for (M of each(GLOB.SSticker.mode.wizards, T("/datum/mind"))) {
 		if (!rt.istype(M.current, T("/mob/living/carbon/human"))) {
 			continue;

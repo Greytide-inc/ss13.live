@@ -15,7 +15,6 @@ rt.type(10750, "/obj/machinery/porta_turret", "/obj/machinery", {
 	controllock: 0,
 	installation: rt.typePath("/obj/item/weapon/gun/energy/e_gun/turret"),
 	stored_gun: null,
-	gun_charge: 0,
 	mode: 0,
 	stun_projectile: null,
 	stun_projectile_sound: null,
@@ -175,52 +174,16 @@ rt.def("/obj/machinery/porta_turret/proc/attack_hand", function* attack_hand(f: 
 
 // portable_turret.dm:174
 rt.def("/obj/machinery/porta_turret/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, popup: Value = null;
-	let $1: any;
-	let $0: any = this;
-	if (this.on) {
-		$1 = "On";
-	} else {
-		$1 = "Off";
-	}
-	dat += fmt("Status: <a href='?src=＃;power=1'>＀</a><br>", [$0, $1]);
+	let dat: Value = null;
+	let popup: Value = null;
+	dat += fmt("Status: <a href='?src=＃;power=1'>＀</a><br>", [this, this.on ? "On" : "Off"]);
 	dat += `Behaviour controls are ${this.locked ? "locked" : "unlocked"}<br>`;
 	if (!this.locked) {
-		$0 = this;
-		if (this.auth_weapons) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Check for Weapon Authorization: <A href='?src=＃;operation=authweapon'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.check_records) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Check Security Records: <A href='?src=＃;operation=checkrecords'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.criminals) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Neutralize Identified Criminals: <A href='?src=＃;operation=shootcrooks'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.stun_all) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Neutralize All Non-Security and Non-Command Personnel: <A href='?src=＃;operation=shootall'>＀</A><BR>", [$0, $1]);
-		$0 = this;
-		if (this.check_anomalies) {
-			$1 = "Yes";
-		} else {
-			$1 = "No";
-		}
-		dat += fmt("Neutralize All Unidentified Life Signs: <A href='?src=＃;operation=checkxenos'>＀</A><BR>", [$0, $1]);
+		dat += fmt("Check for Weapon Authorization: <A href='?src=＃;operation=authweapon'>＀</A><BR>", [this, this.auth_weapons ? "Yes" : "No"]);
+		dat += fmt("Check Security Records: <A href='?src=＃;operation=checkrecords'>＀</A><BR>", [this, this.check_records ? "Yes" : "No"]);
+		dat += fmt("Neutralize Identified Criminals: <A href='?src=＃;operation=shootcrooks'>＀</A><BR>", [this, this.criminals ? "Yes" : "No"]);
+		dat += fmt("Neutralize All Non-Security and Non-Command Personnel: <A href='?src=＃;operation=shootall'>＀</A><BR>", [this, this.stun_all ? "Yes" : "No"]);
+		dat += fmt("Neutralize All Unidentified Life Signs: <A href='?src=＃;operation=checkxenos'>＀</A><BR>", [this, this.check_anomalies ? "Yes" : "No"]);
 	}
 	(popup = (yield* new_(T("/datum/browser"), user, "autosec", "Automatic Portable Turret Installation", 300, 300))).set_content(dat);
 	yield* popup.open();
@@ -494,7 +457,11 @@ function turretHasCandidate(f: Frame) {
 
 // portable_turret.dm:369
 rt.def("/obj/machinery/porta_turret/proc/calculate_targets", function calculate_targets(f: Frame) {
-	let A: Value = null, AA: Value = null, SA: Value = null, C: Value = null, M: Value = null;
+	let A: Value = null;
+	let AA: Value = null;
+	let SA: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	let targets: Value = list();
 	if (!turretHasCandidate(f)) return targets;
 	let turretview: Value = view(this.scan_range, this.base);
@@ -603,7 +570,8 @@ rt.def("/obj/machinery/porta_turret/proc/popDown", function* popDown(f: Frame) {
 
 // portable_turret.dm:460
 rt.def("/obj/machinery/porta_turret/proc/assess_perp", function assess_perp(f: Frame, perp: Value) {
-	let perpname: Value = null, R: Value = null;
+	let perpname: Value = null;
+	let R: Value = null;
 	let threatcount: Value = 0;
 	if (this.emagged) {
 		return 10;
@@ -783,7 +751,6 @@ rt.def("/obj/machinery/turretid/proc/<init>", function _init_(f: Frame) {
 
 // portable_turret.dm:661
 rt.def("/obj/machinery/turretid/proc/New", function* New(f: Frame) {
-	let $0: any;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -794,24 +761,8 @@ rt.def("/obj/machinery/turretid/proc/New", function* New(f: Frame) {
 	if (f.args[2]) {
 		yield* this.setDir(f.args[1]);
 		this.locked = 0;
-		if (rt.bitAnd(this.dir, 3)) {
-			$0 = 0;
-		} else if (this.dir == 4) {
-			$0 = -24;
-		} else {
-			$0 = 24;
-		}
-		this.pixel_x = $0;
-		if (rt.bitAnd(this.dir, 3)) {
-			if (this.dir == 1) {
-				$0 = -24;
-			} else {
-				$0 = 24;
-			}
-		} else {
-			$0 = 0;
-		}
-		this.pixel_y = $0;
+		this.pixel_x = rt.bitAnd(this.dir, 3) ? 0 : ((this.dir == 4) ? (-24) : 24);
+		this.pixel_y = rt.bitAnd(this.dir, 3) ? ((this.dir == 1) ? (-24) : 24) : 0;
 	}
 	yield* this.power_change();
 	return f.dot;
@@ -825,7 +776,9 @@ rt.def("/obj/machinery/turretid/proc/Destroy", function* Destroy(f: Frame) {
 
 // portable_turret.dm:674
 rt.def("/obj/machinery/turretid/proc/Initialize", function* Initialize(f: Frame, mapload: Value) {
-	let V: Value = null, A: Value = null, _T: Value = null;
+	let V: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
 	yield* parent_proc();
 	if (!mapload) {
 		return f.dot;
@@ -909,7 +862,6 @@ rt.def("/obj/machinery/turretid/proc/attack_ai", function* attack_ai(f: Frame, u
 // portable_turret.dm:737
 rt.def("/obj/machinery/turretid/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
 	let popup: Value = null;
-	let $0: any, $1: any, $2: any;
 	if (get_dist(this, user) > 0) {
 		if (!(rt.istype(user, T("/mob/living/silicon")) || IsAdminGhost(user))) {
 			to_chat(user, "<span class='notice'>You are too far away.</span>");
@@ -927,30 +879,8 @@ rt.def("/obj/machinery/turretid/proc/attack_hand", function* attack_hand(f: Fram
 		if (!rt.istype(user, T("/mob/living/silicon")) && !IsAdminGhost(user)) {
 			t += "<div class='notice icon'>Swipe ID card to lock interface</div>";
 		}
-		if (this.enabled) {
-			$0 = "activated";
-		} else {
-			$0 = "deactivated";
-		}
-		$1 = this;
-		if (this.enabled) {
-			$2 = "Disable";
-		} else {
-			$2 = "Enable";
-		}
-		t += fmt("Turrets ＀ - <A href='?src=＃;toggleOn=1'>＀?</a><br>", [$0, $1, $2]);
-		if (this.lethal) {
-			$0 = "lethal";
-		} else {
-			$0 = "stun repeatedly";
-		}
-		$1 = this;
-		if (this.lethal) {
-			$2 = "Stun repeatedly";
-		} else {
-			$2 = "Lethal";
-		}
-		t += fmt("Currently set for ＀ - <A href='?src=＃;toggleLethal=1'>Change to ＀?</a><br>", [$0, $1, $2]);
+		t += fmt("Turrets ＀ - <A href='?src=＃;toggleOn=1'>＀?</a><br>", [this.enabled ? "activated" : "deactivated", this, this.enabled ? "Disable" : "Enable"]);
+		t += fmt("Currently set for ＀ - <A href='?src=＃;toggleLethal=1'>Change to ＀?</a><br>", [this.lethal ? "lethal" : "stun repeatedly", this, this.lethal ? "Stun repeatedly" : "Lethal"]);
 	}
 	(popup = (yield* new_(T("/datum/browser"), user, "turretid", `Turret Control Panel (${area.name})`))).set_content(t);
 	popup.set_title_image(user.browse_rsc_icon(this.icon, this.icon_state));
@@ -1159,7 +1089,8 @@ rt.def("/obj/machinery/porta_turret/lasertag/proc/setup", function* setup(f: Fra
 
 // portable_turret.dm:900
 rt.def("/obj/machinery/porta_turret/lasertag/proc/interact", function* interact(f: Frame, user: Value) {
-	let H: Value = null, popup: Value = null;
+	let H: Value = null;
+	let popup: Value = null;
 	if (rt.istype(user, T("/mob/living/carbon/human"))) {
 		H = user;
 		if (this.team_color == "blue" && rt.istype(H.wear_suit, T("/obj/item/clothing/suit/redtag"))) {
@@ -1169,8 +1100,7 @@ rt.def("/obj/machinery/porta_turret/lasertag/proc/interact", function* interact(
 			return f.dot;
 		}
 	}
-	let $0: any = this;
-	let dat: Value = fmt("Status: <a href='?src=＃;power=1'>＀</a>", [$0, this.on ? "On" : "Off"]);
+	let dat: Value = fmt("Status: <a href='?src=＃;power=1'>＀</a>", [this, this.on ? "On" : "Off"]);
 	(popup = (yield* new_(T("/datum/browser"), user, "autosec", "Automatic Portable Turret Installation", 300, 300))).set_content(dat);
 	yield* popup.open();
 	return f.dot;

@@ -92,7 +92,9 @@ rt.def("/obj/machinery/dominator/proc/examine", function examine(f: Frame, user:
 
 // dominator.dm:66
 rt.def("/obj/machinery/dominator/proc/process", function* process(f: Frame) {
-	let time_remaining: Value = null, domloc: Value = null, G: Value = null;
+	let time_remaining: Value = null;
+	let domloc: Value = null;
+	let G: Value = null;
 	yield* parent_proc();
 	if (this.gang && this.gang.is_dominating) {
 		if ((time_remaining = this.gang.domination_time_remaining()) > 0) {
@@ -222,8 +224,9 @@ rt.def("/obj/machinery/dominator/proc/attacked_by", function* attacked_by(f: Fra
 
 // dominator.dm:146
 rt.def("/obj/machinery/dominator/proc/set_broken", function* set_broken(f: Frame) {
-	let takeover_in_progress: Value = null, G: Value = null, was_stranded: Value = null;
-	let $0: any, $1: any, $e: any;
+	let takeover_in_progress: Value = null;
+	let G: Value = null;
+	let was_stranded: Value = null;
 	if (this.gang) {
 		this.gang.is_dominating = 0;
 		takeover_in_progress = 0;
@@ -243,13 +246,7 @@ rt.def("/obj/machinery/dominator/proc/set_broken", function* set_broken(f: Frame
 				set_security_level("red");
 			}
 		}
-		$0 = this.gang;
-		if (this.gang.dom_attempts) {
-			$1 = ` You have ${this.gang.dom_attempts} attempt remaining.`;
-		} else {
-			$1 = " The station network will have likely blocked any more attempts by us.";
-		}
-		$0.message_gangtools(`Hostile takeover cancelled: Dominator is no longer operational.${$1}`, 1, 1);
+		this.gang.message_gangtools(`Hostile takeover cancelled: Dominator is no longer operational.${this.gang.dom_attempts ? ` You have ${this.gang.dom_attempts} attempt remaining.` : " The station network will have likely blocked any more attempts by us."}`, 1, 1);
 	}
 	this.set_light(0);
 	this.operating = 0;
@@ -285,8 +282,8 @@ rt.def("/obj/machinery/dominator/proc/emp_act", function* emp_act(f: Frame, seve
 
 // dominator.dm:185
 rt.def("/obj/machinery/dominator/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let tempgang: Value = null, G: Value = null;
-	let $2: any, $e: any;
+	let tempgang: Value = null;
+	let G: Value = null;
 	if (this.operating || rt.bitAnd(this.stat, 1)) {
 		yield* this.examine(user);
 		return f.dot;
@@ -327,14 +324,7 @@ rt.def("/obj/machinery/dominator/proc/attack_hand", function* attack_hand(f: Fra
 		this.isprocessing = 1;
 		GLOB.SSmachines.processing += this;
 	}
-	let $0: any = this.gang;
-	let $1: any = time;
-	if (this.gang.dom_attempts) {
-		$2 = "";
-	} else {
-		$2 = " This is your final attempt.";
-	}
-	$0.message_gangtools(`Hostile takeover in progress: Estimated ${$1} minutes until victory.${$2}`);
+	this.gang.message_gangtools(`Hostile takeover in progress: Estimated ${time} minutes until victory.${this.gang.dom_attempts ? "" : " This is your final attempt."}`);
 	for (G of each(GLOB.SSticker.mode.gangs, T("/datum/gang"))) {
 		if (G != this.gang) {
 			G.message_gangtools(`Enemy takeover attempt detected in ${locname}: Estimated ${time} minutes until our defeat.`, 1, 1);

@@ -8,7 +8,8 @@ rt.type(351, "/datum/round_event/wizard/shuffleloc", "/datum/round_event/wizard"
 
 // shuffle.dm:12
 rt.def("/datum/round_event/wizard/shuffleloc/proc/start", function* start(f: Frame) {
-	let H: Value = null, smoke: Value = null;
+	let H: Value = null;
+	let smoke: Value = null;
 	let moblocs: Value = list();
 	let mobs: Value = list();
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
@@ -43,7 +44,8 @@ rt.type(352, "/datum/round_event/wizard/shufflenames", "/datum/round_event/wizar
 
 // shuffle.dm:48
 rt.def("/datum/round_event/wizard/shufflenames/proc/start", function* start(f: Frame) {
-	let H: Value = null, smoke: Value = null;
+	let H: Value = null;
+	let smoke: Value = null;
 	let mobnames: Value = list();
 	let mobs: Value = list();
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
@@ -75,7 +77,9 @@ rt.type(353, "/datum/round_event/wizard/shuffleminds", "/datum/round_event/wizar
 
 // shuffle.dm:82
 rt.def("/datum/round_event/wizard/shuffleminds/proc/start", function* start(f: Frame) {
-	let H: Value = null, H_2: Value = null, smoke: Value = null;
+	let H: Value = null;
+	let H_2: Value = null;
+	let smoke: Value = null;
 	let mobs: Value = list();
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
 		if (H.stat || !H.mind || rt.isIn(f, H.mind, GLOB.SSticker.mode.wizards) || rt.isIn(f, H.mind, GLOB.SSticker.mode.apprentices)) {

@@ -4,9 +4,6 @@ import * as rt from "#runtime";
 rt.type(2776, "/datum/language/beachbum", "/datum/language", {
 	name: "Beachtongue",
 	desc: "An ancient language from the distant Beach Planet. People magically learn to speak it under the influence of space drugs.",
-	speech_verb: "mumbles",
-	ask_verb: "grills",
-	exclaim_verb: "hollers",
 	key: "u",
 	space_chance: 85,
 	default_priority: 90,
@@ -16,7 +13,6 @@ rt.type(2776, "/datum/language/beachbum", "/datum/language", {
 rt.type(2778, "/datum/language/common", "/datum/language", {
 	name: "Galactic Common",
 	desc: "The common galactic tongue.",
-	speech_verb: "says",
 	whisper_verb: "whispers",
 	key: "0",
 	flags: 6,
@@ -27,9 +23,6 @@ rt.type(2778, "/datum/language/common", "/datum/language", {
 rt.type(2779, "/datum/language/draconic", "/datum/language", {
 	name: "Draconic",
 	desc: "The common language of lizard-people, composed of sibilant hisses and rattles.",
-	speech_verb: "hisses",
-	ask_verb: "hisses",
-	exclaim_verb: "roars",
 	key: "o",
 	flags: 2,
 	space_chance: 40,
@@ -40,9 +33,6 @@ rt.type(2779, "/datum/language/draconic", "/datum/language", {
 rt.type(2782, "/datum/language/monkey", "/datum/language", {
 	name: "Chimpanzee",
 	desc: "Ook ook ook.",
-	speech_verb: "chimpers",
-	ask_verb: "chimpers",
-	exclaim_verb: "screeches",
 	key: "1",
 	space_chance: 100,
 	syllables: null,
@@ -52,9 +42,6 @@ rt.type(2782, "/datum/language/monkey", "/datum/language", {
 rt.type(2785, "/datum/language/slime", "/datum/language", {
 	name: "Slime",
 	desc: "A melodic and complex language spoken by slimes. Some of the notes are inaudible to humans.",
-	speech_verb: "warbles",
-	ask_verb: "warbles",
-	exclaim_verb: "warbles",
 	key: "k",
 	syllables: null,
 	default_priority: 70,
@@ -63,9 +50,6 @@ rt.type(2785, "/datum/language/slime", "/datum/language", {
 rt.type(2787, "/datum/language/xenocommon", "/datum/language", {
 	name: "Xenomorph",
 	desc: "The common tongue of the xenomorphs.",
-	speech_verb: "hisses",
-	ask_verb: "hisses",
-	exclaim_verb: "hisses",
 	key: "4",
 	syllables: null,
 	default_priority: 50,

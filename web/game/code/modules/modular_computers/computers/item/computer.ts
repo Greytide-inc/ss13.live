@@ -10,9 +10,6 @@ rt.type(9409, "/obj/item/device/modular_computer", "/obj/item/device", {
 	active_program: null,
 	hardware_flag: 0,
 	last_power_usage: 0,
-	last_battery_percent: 0,
-	last_world_time: "00:00",
-	last_header_icons: null,
 	emagged: 0,
 	base_active_power_usage: 50,
 	base_idle_power_usage: 5,
@@ -64,7 +61,8 @@ rt.def("/obj/item/device/modular_computer/proc/Initialize", function* Initialize
 
 // computer.dm:62
 rt.def("/obj/item/device/modular_computer/proc/Destroy", function* Destroy(f: Frame) {
-	let H: Value = null, CH: Value = null;
+	let H: Value = null;
+	let CH: Value = null;
 	yield* this.kill_program({ forced: 1 });
 	this.isprocessing = 0;
 	GLOB.SSobj.processing -= this;
@@ -233,19 +231,13 @@ rt.def("/obj/item/device/modular_computer/proc/examine", function examine(f: Fra
 
 // computer.dm:196
 rt.def("/obj/item/device/modular_computer/proc/update_icon", function update_icon(f: Frame) {
-	let $0: any;
 	this.cut_overlays();
 	if (!this.enabled) {
 		this.icon_state = this.icon_state_unpowered;
 	} else {
 		this.icon_state = this.icon_state_powered;
 		if (this.active_program) {
-			if (this.active_program.program_icon_state) {
-				$0 = this.active_program.program_icon_state;
-			} else {
-				$0 = this.icon_state_menu;
-			}
-			this.add_overlay($0);
+			this.add_overlay(this.active_program.program_icon_state ? this.active_program.program_icon_state : this.icon_state_menu);
 		} else {
 			this.add_overlay(this.icon_state_menu);
 		}
@@ -300,7 +292,8 @@ rt.def("/obj/item/device/modular_computer/proc/turn_on", function* turn_on(f: Fr
 
 // computer.dm:248
 rt.def("/obj/item/device/modular_computer/proc/process", function* process(f: Frame) {
-	let I: Value = null, _P: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
 	if (!this.enabled) {
 		this.last_power_usage = 0;
 		return 0;
@@ -340,8 +333,9 @@ rt.def("/obj/item/device/modular_computer/proc/process", function* process(f: Fr
 
 // computer.dm:284
 rt.def("/obj/item/device/modular_computer/proc/get_header_data", function get_header_data(f: Frame) {
-	let program_headers: Value = null, I: Value = null, _P: Value = null;
-	let $e: any;
+	let program_headers: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
 	let data: Value = list();
 	let battery_module: Value = rt.at(this.all_components, "CELL");
 	let recharger: Value = rt.at(this.all_components, "CHARGE");
@@ -449,7 +443,14 @@ rt.def("/obj/item/device/modular_computer/proc/shutdown_computer", function* shu
 
 // computer.dm:377
 rt.def("/obj/item/device/modular_computer/proc/attackby", function* attackby(f: Frame, W: Value, user: Value) {
-	let h: Value = null, H: Value = null, WT: Value = null, dmg: Value = null, component_names: Value = null, h_1: Value = null, H_2: Value = null, choice: Value = null;
+	let h: Value = null;
+	let H: Value = null;
+	let WT: Value = null;
+	let dmg: Value = null;
+	let component_names: Value = null;
+	let h_1: Value = null;
+	let H_2: Value = null;
+	let choice: Value = null;
 	for (h of each(this.all_components)) {
 		if (yield* (H = rt.index(this.all_components, h)).try_insert(W, user)) {
 			return f.dot;

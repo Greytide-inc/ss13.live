@@ -36,7 +36,8 @@ rt.def("/obj/machinery/computer/slot_machine/proc/<init>", function _init_(f: Fr
 
 // slotmachine.dm:37
 rt.def("/obj/machinery/computer/slot_machine/proc/Initialize", function* Initialize(f: Frame) {
-	let cointype: Value = null, C: Value = null;
+	let cointype: Value = null;
+	let C: Value = null;
 	yield* parent_proc();
 	this.jackpots = rand(1, 4);
 	this.plays = rand(75, 200);
@@ -146,7 +147,8 @@ rt.def("/obj/machinery/computer/slot_machine/proc/attack_hand", function* attack
 
 // slotmachine.dm:119
 rt.def("/obj/machinery/computer/slot_machine/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let popup: Value = null;
 	let reeltext: Value = fmt("<center><font face=\"courier new\">\n\t/*****^*****^*****^*****^*****\\<BR>\n\t| [＀] | [＀] | [＀] | [＀] | [＀] |<BR>\n\t| [＀] | [＀] | [＀] | [＀] | [＀] |<BR>\n\t| [＀] | [＀] | [＀] | [＀] | [＀] |<BR>\n\t\\*****v*****v*****v*****v*****/<BR>\n\t</center></font>", [rt.index(rt.index(this.reels, 1), 1), rt.index(rt.index(this.reels, 2), 1), rt.index(rt.index(this.reels, 3), 1), rt.index(rt.index(this.reels, 4), 1), rt.index(rt.index(this.reels, 5), 1), rt.index(rt.index(this.reels, 1), 2), rt.index(rt.index(this.reels, 2), 2), rt.index(rt.index(this.reels, 3), 2), rt.index(rt.index(this.reels, 4), 2), rt.index(rt.index(this.reels, 5), 2), rt.index(rt.index(this.reels, 1), 3), rt.index(rt.index(this.reels, 2), 3), rt.index(rt.index(this.reels, 3), 3), rt.index(rt.index(this.reels, 4), 3), rt.index(rt.index(this.reels, 5), 3)]);
 	if (this.working) {
 		dat = reeltext;
@@ -283,7 +285,9 @@ rt.def("/obj/machinery/computer/slot_machine/proc/randomize_reels", function ran
 
 // slotmachine.dm:233
 rt.def("/obj/machinery/computer/slot_machine/proc/give_prizes", function* give_prizes(f: Frame, usrname: Value, user: Value) {
-	let i: Value = null, cointype: Value = null, C: Value = null;
+	let i: Value = null;
+	let cointype: Value = null;
+	let C: Value = null;
 	let $0: any;
 	let linelength: Value = this.get_lines();
 	if (rt.index(rt.index(this.reels, 1), 2) + rt.index(rt.index(this.reels, 2), 2) + rt.index(rt.index(this.reels, 3), 2) + rt.index(rt.index(this.reels, 4), 2) + rt.index(rt.index(this.reels, 5), 2) == `${"<font color='red'>7</font>"}${"<font color='red'>7</font>"}${"<font color='red'>7</font>"}${"<font color='red'>7</font>"}${"<font color='red'>7</font>"}`) {
@@ -321,7 +325,11 @@ rt.def("/obj/machinery/computer/slot_machine/proc/give_prizes", function* give_p
 
 // slotmachine.dm:266
 rt.def("/obj/machinery/computer/slot_machine/proc/get_lines", function get_lines(f: Frame) {
-	let amountthesame: Value = null, inputtext: Value = null, symbol: Value = null, j: Value = null, symboltext: Value = null;
+	let amountthesame: Value = null;
+	let inputtext: Value = null;
+	let symbol: Value = null;
+	let j: Value = null;
+	let symboltext: Value = null;
 	let i: Value = 1;
 	while (i <= 3) {
 		inputtext = rt.index(rt.index(this.reels, 1), i) + rt.index(rt.index(this.reels, 2), i) + rt.index(rt.index(this.reels, 3), i) + rt.index(rt.index(this.reels, 4), i) + rt.index(rt.index(this.reels, 5), i);

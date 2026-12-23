@@ -75,13 +75,14 @@ rt.def("/datum/computer_file/program/power_monitor/proc/record", function record
 
 // powermonitor.dm:56
 rt.def("/datum/computer_file/program/power_monitor/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, term: Value = null, A: Value = null;
-	let $2: any, $3: any, $4: any, $5: any, $e: any;
+	let data: Value = null;
+	let term: Value = null;
+	let A: Value = null;
+	let name_value: Value = null;
+	let $5: any;
 	rt.setAt((data = this.get_header_data()), "stored", this.record_size);
 	rt.setAt(data, "interval", this.record_interval / 10);
-	let $0: any = data;
-	let $1: any = "attached";
-	rt.setAt($0, $1, this.attached ? 1 : 0);
+	rt.setAt(data, "attached", this.attached ? 1 : 0);
 	if (this.attached) {
 		rt.setAt(data, "supply", this.attached.powernet.viewavail);
 		rt.setAt(data, "demand", this.attached.powernet.viewload);
@@ -91,17 +92,13 @@ rt.def("/datum/computer_file/program/power_monitor/proc/ui_data", function ui_da
 	if (this.attached) {
 		for (term of each(this.attached.powernet.nodes, T("/obj/machinery/power/terminal"))) {
 			if (rt.istype((A = term.master), T("/obj/machinery/power/apc"))) {
-				$0 = data;
-				$1 = "areas";
-				$2 = "name";
-				$3 = A.area.name;
-				$4 = "charge";
+				name_value = A.area.name;
 				if (A.cell) {
 					$5 = A.cell.percent();
 				} else {
 					$5 = 0;
 				}
-				rt.modAt($0, $1, list(rt.alist(f, [$2, $3, $4, $5, "load", A.lastused_total, "charging", A.charging, "eqp", A.equipment, "lgt", A.lighting, "env", A.environ])), add);
+				rt.modAt(data, "areas", list(rt.alist(f, ["name", name_value, "charge", $5, "load", A.lastused_total, "charging", A.charging, "eqp", A.equipment, "lgt", A.lighting, "env", A.environ])), add);
 			}
 		}
 	}

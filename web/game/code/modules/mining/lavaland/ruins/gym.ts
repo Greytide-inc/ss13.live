@@ -32,7 +32,10 @@ rt.type(12963, "/obj/structure/stacklifter", "/obj/structure", {
 
 // gym.dm:25
 rt.def("/obj/structure/stacklifter/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let press_overlay: Value = null, bragmessage: Value = null, lifts: Value = null, finishmessage: Value = null;
+	let press_overlay: Value = null;
+	let bragmessage: Value = null;
+	let lifts: Value = null;
+	let finishmessage: Value = null;
 	let $t: any;
 	if (this.in_use) {
 		to_chat(user, "It's already in use - wait a bit.");
@@ -80,7 +83,11 @@ rt.type(12964, "/obj/structure/weightlifter", "/obj/structure", {
 
 // gym.dm:63
 rt.def("/obj/structure/weightlifter/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let swole_overlay: Value = null, bragmessage: Value = null, reps: Value = null, innerReps: Value = null, finishmessage: Value = null;
+	let swole_overlay: Value = null;
+	let bragmessage: Value = null;
+	let reps: Value = null;
+	let innerReps: Value = null;
+	let finishmessage: Value = null;
 	let $t: any;
 	if (this.in_use) {
 		to_chat(user, "It's already in use - wait a bit.");

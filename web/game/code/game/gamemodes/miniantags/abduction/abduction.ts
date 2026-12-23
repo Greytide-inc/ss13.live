@@ -64,7 +64,9 @@ rt.def("/datum/game_mode/abduction/proc/pre_setup", function pre_setup(f: Frame)
 
 // abduction.dm:46
 rt.def("/datum/game_mode/abduction/proc/make_abductor_team", function make_abductor_team(f: Frame, team_number: Value, preset_agent: Value, preset_scientist: Value) {
-	let team_objective: Value = null, scientist: Value = null, agent: Value = null;
+	let team_objective: Value = null;
+	let scientist: Value = null;
+	let agent: Value = null;
 	rt.setAt(this.team_names, team_number, `Mothership ${pick(GLOB.possible_changeling_IDs)}`);
 	(team_objective = new_(T("/datum/objective/experiment"))).team = team_number;
 	rt.setAt(this.team_objectives, team_number, team_objective);
@@ -108,7 +110,10 @@ rt.def("/datum/game_mode/abduction/proc/post_setup", function* post_setup(f: Fra
 
 // abduction.dm:94
 rt.def("/datum/game_mode/abduction/proc/post_setup_team", function* post_setup_team(f: Frame, team_number: Value) {
-	let A: Value = null, agent: Value = null, scientist: Value = null, S: Value = null;
+	let A: Value = null;
+	let agent: Value = null;
+	let scientist: Value = null;
+	let S: Value = null;
 	let agent_landmarks: Value = list();
 	let scientist_landmarks: Value = list();
 	agent_landmarks.len = this.max_teams;
@@ -176,7 +181,9 @@ rt.def("/datum/game_mode/abduction/proc/get_team_console", function get_team_con
 
 // abduction.dm:164
 rt.def("/datum/game_mode/abduction/proc/check_finished", function* check_finished(f: Frame) {
-	let team_number: Value = null, con: Value = null, objective: Value = null;
+	let team_number: Value = null;
+	let con: Value = null;
+	let objective: Value = null;
 	if (!this.finished) {
 		team_number = 1;
 		while (team_number <= this.abductor_teams) {
@@ -195,7 +202,9 @@ rt.def("/datum/game_mode/abduction/proc/check_finished", function* check_finishe
 
 // abduction.dm:175
 rt.def("/datum/game_mode/abduction/proc/declare_completion", function declare_completion(f: Frame) {
-	let console: Value = null, objective: Value = null, team_name: Value = null;
+	let console: Value = null;
+	let objective: Value = null;
+	let team_name: Value = null;
 	let team_number: Value = 1;
 	while (team_number <= this.abductor_teams) {
 		console = this.get_team_console(team_number);
@@ -214,7 +223,8 @@ rt.def("/datum/game_mode/abduction/proc/declare_completion", function declare_co
 
 // abduction.dm:187
 rt.def("/datum/game_mode/proc/auto_declare_completion_abduction", function auto_declare_completion_abduction(f: Frame) {
-	let abductor_mind: Value = null, abductee_mind: Value = null;
+	let abductor_mind: Value = null;
+	let abductee_mind: Value = null;
 	let text: Value = "";
 	if (rt.len(f, this.abductors)) {
 		text += "<br><span class='big'><b>The abductors were:</b></span>";
@@ -250,7 +260,9 @@ rt.def("/datum/objective/experiment/proc/New", function New(f: Frame) {
 
 // abduction.dm:221
 rt.def("/datum/objective/experiment/proc/check_completion", function check_completion(f: Frame) {
-	let H: Value = null, S: Value = null, E: Value = null;
+	let H: Value = null;
+	let S: Value = null;
+	let E: Value = null;
 	let ab_team: Value = this.team;
 	if (this.owner) {
 		if (!this.owner.current || !rt.istype(this.owner.current, T("/mob/living/carbon/human"))) {
@@ -277,7 +289,7 @@ rt.def("/datum/objective/experiment/proc/check_completion", function check_compl
 rt.def("/datum/game_mode/proc/update_abductor_icons_added", function update_abductor_icons_added(f: Frame, alien_mind: Value) {
 	let hud: Value = null;
 	(hud = rt.index(GLOB.huds, ANTAG_HUD_ABDUCTOR)).join_hud(alien_mind.current);
-	let $0: any = alien_mind.current;
-	this.set_antag_hud($0, rt.isIn(f, alien_mind, this.abductors) ? "abductor" : "abductee");
+	let current: any = alien_mind.current;
+	this.set_antag_hud(current, rt.isIn(f, alien_mind, this.abductors) ? "abductor" : "abductee");
 	return f.dot;
 });

@@ -15,7 +15,8 @@ rt.type(11238, "/obj/effect/proc_holder/changeling/mimicvoice", "/obj/effect/pro
 
 // mimic_voice.dm:12
 rt.def("/obj/effect/proc_holder/changeling/mimicvoice/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let changeling: Value = null, mimic_voice: Value = null;
+	let changeling: Value = null;
+	let mimic_voice: Value = null;
 	if ((changeling = user.mind.changeling).mimicing) {
 		changeling.mimicing = "";
 		changeling.chem_recharge_slowdown -= 0.5;

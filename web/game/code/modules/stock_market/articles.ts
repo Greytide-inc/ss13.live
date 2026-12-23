@@ -51,7 +51,9 @@ rt.type(4205, "/datum/article", "/datum", {
 
 // articles.dm:64
 rt.def("/datum/article/proc/New", function New(f: Frame) {
-	let ON: Value = null, authors: Value = null, AN: Value = null;
+	let ON: Value = null;
+	let authors: Value = null;
+	let AN: Value = null;
 	parent_proc();
 	if (rt.len(f, GLOB.outlets) && !prob(100 / (rt.len(f, GLOB.outlets) + 1)) || !rt.len(f, GLOB.outlets)) {
 		if (!rt.isIn(f, (ON = this.generateOutletName()), GLOB.outlets)) {
@@ -88,23 +90,23 @@ rt.def("/datum/article/proc/generateOutletName", function generateOutletName(f: 
 
 // articles.dm:95
 rt.def("/datum/article/proc/generateAuthorName", function generateAuthorName(f: Frame) {
-	let $0: any = rand(1, 3);
-	if ($0 === 1) {
+	let roll_value: any = rand(1, 3);
+	if (roll_value === 1) {
 		return `${consonant()}. ${pick(GLOB.last_names)}`;
-	} else if ($0 === 2) {
+	} else if (roll_value === 2) {
 		if (prob(50)) {
-			$0 = pick(GLOB.first_names_male);
+			roll_value = pick(GLOB.first_names_male);
 		} else {
-			$0 = pick(GLOB.first_names_female);
+			roll_value = pick(GLOB.first_names_female);
 		}
-		return `${$0} ${consonant()}.${prob(50) ? `${consonant()}. ` : null} ${pick(GLOB.last_names)}`;
-	} else if ($0 === 3) {
+		return `${roll_value} ${consonant()}.${prob(50) ? `${consonant()}. ` : null} ${pick(GLOB.last_names)}`;
+	} else if (roll_value === 3) {
 		if (prob(50)) {
-			$0 = pick(GLOB.first_names_male);
+			roll_value = pick(GLOB.first_names_male);
 		} else {
-			$0 = pick(GLOB.first_names_female);
+			roll_value = pick(GLOB.first_names_female);
 		}
-		return `${$0} "${prob(50) ? pick(GLOB.first_names_male) : pick(GLOB.first_names_female)}" ${pick(GLOB.last_names)}`;
+		return `${roll_value} "${prob(50) ? pick(GLOB.first_names_male) : pick(GLOB.first_names_female)}" ${pick(GLOB.last_names)}`;
 	}
 	return f.dot;
 });

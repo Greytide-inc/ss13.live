@@ -101,7 +101,8 @@ rt.def("/datum/status_effect/proc/be_replaced", function* be_replaced(f: Frame) 
 
 // status_effect.dm:80
 rt.def("/mob/living/proc/apply_status_effect", function* apply_status_effect(f: Frame) {
-	let S: Value = null, _arguments: Value = null;
+	let S: Value = null;
+	let _arguments: Value = null;
 	f.dot = 0;
 	let S1: Value = f.args[0];
 	if (!this.status_effects) {

@@ -83,8 +83,11 @@ rt.def("/datum/disease/proc/has_cure", function has_cure(f: Frame) {
 
 // _disease.dm:97
 rt.def("/datum/disease/proc/spread", function* spread(f: Frame, source: Value, force_spread: Value) {
-	let _T: Value = null, C: Value = null, V: Value = null, Temp: Value = null;
-	let $0: any, $e: any;
+	let _T: Value = null;
+	let C: Value = null;
+	let V: Value = null;
+	let Temp: Value = null;
+	let $0: any;
 	force_spread ??= 0;
 	if ((rt.bitAnd(this.spread_flags, SPECIAL) || rt.bitAnd(this.spread_flags, NON_CONTAGIOUS) || rt.bitAnd(this.spread_flags, BLOOD)) && !force_spread) {
 		return f.dot;
@@ -181,7 +184,8 @@ rt.def("/datum/disease/proc/cure", function* cure(f: Frame) {
 
 // _disease.dm:166
 rt.def("/datum/disease/proc/New", function* New(f: Frame) {
-	let H: Value = null, O: Value = null;
+	let H: Value = null;
+	let O: Value = null;
 	if (this.required_organs && rt.len(f, this.required_organs)) {
 		if (rt.istype(this.affected_mob, T("/mob/living/carbon/human"))) {
 			H = this.affected_mob;

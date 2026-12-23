@@ -28,18 +28,33 @@ export function makeSight(ctx: SightCtx) {
 	const shadowP = shadowPainter();
 	const shadowQ = new URLSearchParams(location.search).get("shadows");
 	const modeOf = (v: string | null): ShadowMode => (v === "smooth" || v === "full" ? v : "tg");
-	const pickedMode = (): ShadowMode => { try { return modeOf(localStorage.getItem("ss13-shadows")); } catch { return "tg"; } };
+	const pickedMode = (): ShadowMode => {
+		try {
+			return modeOf(localStorage.getItem("ss13-shadows"));
+		} catch {
+			return "tg";
+		}
+	};
 	let shadowMode: ShadowMode = shadowQ !== null ? modeOf(shadowQ) : pickedMode();
-	if (shadowQ === null) globalThis.addEventListener?.("ss13-shadows", () => { shadowMode = pickedMode(); ctx.redraw(); });
-	let opqNow: Opq | null = null, shadowVersion = 0;
+	if (shadowQ === null)
+		globalThis.addEventListener?.("ss13-shadows", () => {
+			shadowMode = pickedMode();
+			ctx.redraw();
+		});
+	let opqNow: Opq | null = null,
+		shadowVersion = 0;
 	// Sight pop-in: with prediction the server sends what could be seen a step or two ahead (u.lum then comes with the
 	// box's light); the page shows only what is seen from the tile it has stepped you to (sightNow, worked out again when that tile or the box
 	// changes). Tiles it doesn't see are left out of the scene: black and unclickable, as tiles the server doesn't send.
-	let lumNow: Lum | null = null, sightNow: PageSight | null = null, sightOpq: Opq | null = null, sightFrom: unknown[] = [];
+	let lumNow: Lum | null = null,
+		sightNow: PageSight | null = null,
+		sightOpq: Opq | null = null,
+		sightFrom: unknown[] = [];
 	const sightHides = (sg: PageSight | null, x: number, y: number): boolean => sg !== null && !pageSees(sg, x, y);
 	const updateSight = (u: ViewUpdate): void => {
 		const [ax, ay] = mv.pred ? mv.drawnAhead() : [0, 0];
-		const [hx, hy] = viewHalf(u.view), sid = Number((u.sight as { see_in_dark?: unknown } | null)?.see_in_dark ?? 0) || 0;
+		const [hx, hy] = viewHalf(u.view),
+			sid = Number((u.sight as { see_in_dark?: unknown } | null)?.see_in_dark ?? 0) || 0;
 		const from = [opqNow, lumNow, ax, ay, hx, hy, sid];
 		if (from.every((v, i) => v === sightFrom[i])) return;
 		sightFrom = from;
@@ -52,8 +67,16 @@ export function makeSight(ctx: SightCtx) {
 	/** the box of opacity (u.opq) and its light (u.lum), when they come: whether either changed */
 	const takeBoxes = (u: ViewUpdate): boolean => {
 		let changed = false;
-		if (u.opq !== undefined || u.full) { const o = u.opq && u.opq.length ? u.opq as Opq : null; changed ||= o !== opqNow; opqNow = o; }
-		if (u.lum !== undefined || u.full) { const l = u.lum && u.lum.length ? u.lum as Lum : null; changed ||= l !== lumNow; lumNow = l; }
+		if (u.opq !== undefined || u.full) {
+			const o = u.opq && u.opq.length ? (u.opq as Opq) : null;
+			changed ||= o !== opqNow;
+			opqNow = o;
+		}
+		if (u.lum !== undefined || u.full) {
+			const l = u.lum && u.lum.length ? (u.lum as Lum) : null;
+			changed ||= l !== lumNow;
+			lumNow = l;
+		}
 		return changed;
 	};
 	/** the sight shadow for this frame, cast from (cx, cy) in tiles: none in tg's look or for those who see past walls */
@@ -62,7 +85,11 @@ export function makeSight(ctx: SightCtx) {
 		let shadow: ShadowPaint | undefined;
 		if (shadowA > 0) {
 			shadow = shadowP.paint(shadowMode === "smooth" && sightOpq ? sightOpq : opqNow!, cx, cy, shadowMode); // smoothed tg: the page's own sight
-			if (shadow.version !== shadowVersion) { shadowVersion = shadow.version; viewStats.shadowPaints++; viewStats.shadowMs += shadow.ms; }
+			if (shadow.version !== shadowVersion) {
+				shadowVersion = shadow.version;
+				viewStats.shadowPaints++;
+				viewStats.shadowMs += shadow.ms;
+			}
 		}
 		return { shadow, shadowA };
 	};

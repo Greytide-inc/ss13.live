@@ -25,7 +25,12 @@ rt.type(11295, "/obj/effect/proc_holder/spell/targeted/projectile", "/obj/effect
 
 // projectile.dm:26
 rt.def("/obj/effect/proc_holder/spell/targeted/projectile/proc/cast", function cast(f: Frame, targets: Value, user: Value) {
-	let target: Value = null, projectile: Value = null, projectile_type: Value = null, current_loc: Value = null, i: Value = null, trail: Value = null;
+	let target: Value = null;
+	let projectile: Value = null;
+	let projectile_type: Value = null;
+	let current_loc: Value = null;
+	let i: Value = null;
+	let trail: Value = null;
 	user ??= f.usr;
 	this.playMagSound();
 	for (target of each(targets, T("/mob/living"))) {

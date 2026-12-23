@@ -47,7 +47,15 @@ export interface StartMsg {
 	log?: string;
 }
 
-export interface HotMsg { type: "hot"; id: string; fresh?: boolean; tgui?: string; tguiSet?: string; tguiWatch?: string; files: { file: string; js: string; firstId: number; paths: string[] }[] }
+export interface HotMsg {
+	type: "hot";
+	id: string;
+	fresh?: boolean;
+	tgui?: string;
+	tguiSet?: string;
+	tguiWatch?: string;
+	files: { file: string; js: string; firstId: number; paths: string[] }[];
+}
 
 export type ClickMsg = { type: "click"; player?: string; id: number | null; x: number | null; y: number | null; dbl: boolean; control: string; params: string };
 export type MenuMsg = { type: "menu"; player?: string; one?: number; x: number; y: number; sx: number; sy: number; click: ClickMsg };

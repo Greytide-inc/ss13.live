@@ -121,7 +121,8 @@ rt.type(7035, "/obj/item/weapon/cartridge/virus/frame", "/obj/item/weapon/cartri
 
 // virus_cart.dm:88
 rt.def("/obj/item/weapon/cartridge/virus/frame/proc/send_virus", function* send_virus(f: Frame, target: Value, U: Value) {
-	let lock_code: Value = null, uplink: Value = null;
+	let lock_code: Value = null;
+	let uplink: Value = null;
 	if (this.charges <= 0) {
 		to_chat(U, "<span class='notice'>Out of charges.</span>");
 		return f.dot;

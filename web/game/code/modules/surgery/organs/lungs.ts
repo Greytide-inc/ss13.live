@@ -17,8 +17,6 @@ rt.type(9519, "/obj/item/organ/lungs", "/obj/item/organ", {
 	BZ_trip_balls_min: 1,
 	oxy_breath_dam_min: 1,
 	oxy_breath_dam_max: 10,
-	co2_breath_dam_min: 1,
-	co2_breath_dam_max: 10,
 	tox_breath_dam_min: 1,
 	tox_breath_dam_max: 10,
 	name: "lungs",
@@ -38,7 +36,9 @@ rt.def("/obj/item/organ/lungs/proc/<init>", function _init_(f: Frame) {
 
 // lungs.dm:43
 rt.def("/obj/item/organ/lungs/proc/check_breath", function* check_breath(f: Frame, breath: Value, H: Value) {
-	let ratio: Value = null, SA_pp: Value = null, bz_pp: Value = null;
+	let ratio: Value = null;
+	let SA_pp: Value = null;
+	let bz_pp: Value = null;
 	if (rt.bitAnd(H.status_flags, 4096)) {
 		return f.dot;
 	}

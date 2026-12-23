@@ -20,7 +20,8 @@ rt.type(11319, "/obj/effect/proc_holder/spell/targeted/infinite_guns", "/obj/eff
 
 // infinite_guns.dm:16
 rt.def("/obj/effect/proc_holder/spell/targeted/infinite_guns/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let C: Value = null, GUN: Value = null;
+	let C: Value = null;
+	let GUN: Value = null;
 	user ??= f.usr;
 	for (C of each(targets, T("/mob/living/carbon"))) {
 		yield* C.drop_item();

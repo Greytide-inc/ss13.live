@@ -41,7 +41,10 @@ rt.def("/obj/item/device/lightreplacer/proc/examine", function examine(f: Frame,
 
 // lightreplacer.dm:80
 rt.def("/obj/item/device/lightreplacer/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let G: Value = null, L: Value = null, I: Value = null, L_4: Value = null;
+	let G: Value = null;
+	let L: Value = null;
+	let I: Value = null;
+	let L_4: Value = null;
 	if (rt.istype(W, T("/obj/item/stack/sheet/glass"))) {
 		G = W;
 		if (this.uses >= this.max_uses) {

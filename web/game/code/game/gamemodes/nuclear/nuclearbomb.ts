@@ -91,7 +91,9 @@ rt.def("/obj/machinery/nuclearbomb/syndicate/proc/Initialize", function* Initial
 
 // nuclearbomb.dm:94
 rt.def("/obj/machinery/nuclearbomb/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let welder: Value = null, core_box: Value = null, M: Value = null;
+	let welder: Value = null;
+	let core_box: Value = null;
+	let M: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/disk/nuclear"))) {
 		if (!(yield* user.drop_item())) {
 			return f.dot;
@@ -302,7 +304,8 @@ rt.def("/obj/machinery/nuclearbomb/proc/ui_interact", function* ui_interact(f: F
 
 // nuclearbomb.dm:252
 rt.def("/obj/machinery/nuclearbomb/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, first_status: Value = null;
+	let data: Value = null;
+	let first_status: Value = null;
 	rt.setAt((data = list()), "disk_present", this.auth);
 	rt.setAt(data, "code_approved", this.yes_code);
 	if (this.auth) {
@@ -340,7 +343,11 @@ rt.def("/obj/machinery/nuclearbomb/proc/ui_data", function ui_data(f: Frame, use
 
 // nuclearbomb.dm:289
 rt.def("/obj/machinery/nuclearbomb/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let I: Value = null, digit: Value = null, change: Value = null, user_input: Value = null, N: Value = null;
+	let I: Value = null;
+	let digit: Value = null;
+	let change: Value = null;
+	let user_input: Value = null;
+	let N: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -509,8 +516,10 @@ rt.def("/obj/machinery/nuclearbomb/proc/tesla_act", function* tesla_act(f: Frame
 
 // nuclearbomb.dm:423
 rt.def("/obj/machinery/nuclearbomb/proc/explode", function* explode(f: Frame) {
-	let M: Value = null, Shuttle: Value = null, NM: Value = null, NM_3: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let Shuttle: Value = null;
+	let NM: Value = null;
+	let NM_3: Value = null;
 	if (this.safety) {
 		this.timing = 0;
 		return f.dot;

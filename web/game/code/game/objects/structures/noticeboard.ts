@@ -62,30 +62,13 @@ rt.def("/obj/structure/noticeboard/proc/attackby", function* attackby(f: Frame, 
 // noticeboard.dm:43
 rt.def("/obj/structure/noticeboard/proc/attack_hand", function attack_hand(f: Frame, user: Value) {
 	let _P: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
 	let auth: Value = this.allowed(user);
 	let dat: Value = `<B>${this.name}</B><BR>`;
 	for (_P of each(this, T("/obj/item"))) {
 		if (rt.istype(_P, T("/obj/item/weapon/paper"))) {
-			$0 = this;
-			$1 = _P;
-			$2 = _P.name;
-			if (auth) {
-				$3 = fmt("<A href='?src=＃;write=＃'>Write</A> <A href='?src=＃;remove=＃'>Remove</A>", [this, _P, this, _P]);
-			} else {
-				$3 = "";
-			}
-			dat += fmt("<A href='?src=＃;read=＃'>＀</A> ＀<BR>", [$0, $1, $2, $3]);
+			dat += fmt("<A href='?src=＃;read=＃'>＀</A> ＀<BR>", [this, _P, _P.name, auth ? fmt("<A href='?src=＃;write=＃'>Write</A> <A href='?src=＃;remove=＃'>Remove</A>", [this, _P, this, _P]) : ""]);
 		} else {
-			$0 = this;
-			$1 = _P;
-			$2 = _P.name;
-			if (auth) {
-				$3 = fmt("<A href='?src=＃;remove=＃'>Remove</A>", [this, _P]);
-			} else {
-				$3 = "";
-			}
-			dat += fmt("<A href='?src=＃;read=＃'>＀</A> ＀<BR>", [$0, $1, $2, $3]);
+			dat += fmt("<A href='?src=＃;read=＃'>＀</A> ＀<BR>", [this, _P, _P.name, auth ? fmt("<A href='?src=＃;remove=＃'>Remove</A>", [this, _P]) : ""]);
 		}
 	}
 	rt.op(f, "Browse", [], [user, `<HEAD><TITLE>Notices</TITLE></HEAD>${dat}`, "window=noticeboard"], false);
@@ -95,7 +78,9 @@ rt.def("/obj/structure/noticeboard/proc/attack_hand", function attack_hand(f: Fr
 
 // noticeboard.dm:54
 rt.def("/obj/structure/noticeboard/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let I: Value = null, _P: Value = null, I_1: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
+	let I_1: Value = null;
 	yield* parent_proc();
 	yield* f.usr.set_machine(this);
 	if (rt.at(href_list, "remove")) {

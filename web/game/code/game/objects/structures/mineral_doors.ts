@@ -94,7 +94,8 @@ rt.def("/obj/structure/mineral_door/proc/CanPass", function CanPass(f: Frame, mo
 
 // mineral_doors.dm:67
 rt.def("/obj/structure/mineral_door/proc/TryToSwitchState", function* TryToSwitchState(f: Frame, user: Value) {
-	let M: Value = null, C: Value = null;
+	let M: Value = null;
+	let C: Value = null;
 	if (this.isSwitchingStates) {
 		return f.dot;
 	}
@@ -230,16 +231,11 @@ rt.type(12802, "/obj/structure/mineral_door/transparent/plasma", "/obj/structure
 // mineral_doors.dm:190
 rt.def("/obj/structure/mineral_door/transparent/plasma/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
 	let _T: Value = null;
-	let $0: any, $1: any;
+	let $0: any;
 	if (W.is_hot()) {
 		_T = rt.getStep(f, this, 0);
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (_T) {
-			$1 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-		} else {
-			$1 = "nonexistent location";
-		}
-		message_admins(`Plasma mineral door ignited by ${$0} in ${`${$1}`}`, 0, 1);
+		message_admins(`Plasma mineral door ignited by ${$0} in ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 		log_game(`Plasma mineral door ignited by ${key_name(user)} in ${`(${_T.x},${_T.y},${_T.z})`}`);
 		yield* this.TemperatureAct();
 	} else {

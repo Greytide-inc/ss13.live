@@ -122,7 +122,8 @@ rt.type(12810, "/obj/structure/mirror/magic/pride", "/obj/structure/mirror/magic
 
 // sin_ruins.dm:102
 rt.def("/obj/structure/mirror/magic/pride/proc/curse", function* curse(f: Frame, user: Value) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	user.visible_message(`<span class='danger'><B>The ground splits beneath ${user} as ${user.p_their()} hand leaves the mirror!</B></span>`, "<span class='notice'>Perfect. Much better! Now <i>nobody</i> will be able to resist yo-</span>");
 	yield* (_T = rt.getStep(f, user, 0)).ChangeTurf(T("/turf/open/chasm/straight_down"));
 	yield* g.callName(f, (C = _T), "drop", [user]);

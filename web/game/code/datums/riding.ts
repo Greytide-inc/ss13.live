@@ -54,7 +54,12 @@ rt.def("/datum/riding/proc/force_dismount", function* force_dismount(f: Frame, M
 
 // riding.dm:36
 rt.def("/datum/riding/proc/handle_vehicle_offsets", function* handle_vehicle_offsets(f: Frame) {
-	let m: Value = null, buckled_mob: Value = null, offsets: Value = null, rider_dir: Value = null, offsetdir: Value = null, diroffsets: Value = null;
+	let m: Value = null;
+	let buckled_mob: Value = null;
+	let offsets: Value = null;
+	let rider_dir: Value = null;
+	let offsetdir: Value = null;
+	let diroffsets: Value = null;
 	let $e: any;
 	let ridden_dir: Value = `${this.ridden.dir}`;
 	let passindex: Value = 0;
@@ -246,7 +251,8 @@ rt.def("/datum/riding/scooter/proc/get_offsets", function get_offsets(f: Frame, 
 
 // riding.dm:185
 rt.def("/datum/riding/scooter/proc/handle_vehicle_offsets", function* handle_vehicle_offsets(f: Frame) {
-	let m: Value = null, buckled_mob: Value = null;
+	let m: Value = null;
+	let buckled_mob: Value = null;
 	yield* parent_proc();
 	if (!this.ridden.has_buckled_mobs()) return f.dot;
 	for (m of each(this.ridden.buckled_mobs)) {
@@ -446,7 +452,9 @@ rt.type(754, "/datum/riding/cyborg", "/datum/riding", {
 
 // riding.dm:341
 rt.def("/datum/riding/cyborg/proc/ride_check", function* ride_check(f: Frame, user: Value) {
-	let kick: Value = null, R: Value = null, carbonuser: Value = null;
+	let kick: Value = null;
+	let R: Value = null;
+	let carbonuser: Value = null;
 	if (user.incapacitated()) {
 		kick = 1;
 		if (rt.istype(this.ridden, T("/mob/living/silicon/robot"))) {
@@ -488,7 +496,8 @@ rt.def("/datum/riding/cyborg/proc/get_offsets", function get_offsets(f: Frame, p
 
 // riding.dm:371
 rt.def("/datum/riding/cyborg/proc/handle_vehicle_offsets", function* handle_vehicle_offsets(f: Frame) {
-	let M: Value = null, R: Value = null;
+	let M: Value = null;
+	let R: Value = null;
 	if (!this.ridden.has_buckled_mobs()) return f.dot;
 	for (M of each(this.ridden.buckled_mobs, T("/mob/living"))) {
 		yield* M.setDir(this.ridden.dir);

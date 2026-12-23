@@ -4,7 +4,7 @@ A standalone fork of Space Station 13 as it was on /tg/station in 2017, with qua
 
 Play it at https://ss13.live. Singleplayer is always there and runs on your own computer; Multiplayer (https://play.ss13.live) opens when the game server is up, and the page shows whether it is.
 
-There is also a Creative mode: an endless flat floor where you can't be hurt and can build and spawn what you like, with no round, no announcements and no random events (`?map=creative` on the game page).
+There is also a Creative mode: an endless flat floor where you can't be hurt and can build and spawn what you like, with no round, no announcements and no random events (`?map=creative` on the game page). "How to play" on the front page opens a small quiet room with a card that lists the controls (`?map=tutorial`).
 
 ## How it works
 
@@ -25,7 +25,7 @@ The game is split into two parts, the same way BYOND splits it:
   }, true);
   ```
 
-  It is a small subset of TypeScript written to read like the DM it came from: `this.wires` for a var, `qdel(x)` for a proc, `parent_proc()` for `..()`. Type notes go on parameters and variables only (no classes, generics or interfaces), and the type checker doesn't run on it. The build compiles it into calls that keep DM's rules (vars and procs looked up by name at run time, DM's truth and maths), and stops on a mistake.
+  It is a small subset of TypeScript that keeps the shape of the DM it came from, most procs line for line: `this.wires` for a var, `qdel(x)` for a proc, `parent_proc()` for `..()`. Some lines still show the tool that translated it (`rt.fv(...)` calls, scratch values `$0`), explained in `web/game/HOW-TO-READ.md`. Type notes go on parameters and variables only (no classes, generics or interfaces), and the type checker doesn't run on it. The build compiles it into calls that keep DM's rules (vars and procs looked up by name at run time, DM's truth and maths), and stops on a mistake.
 - **Engine** (`web/src/`): a rewrite of what BYOND supplied. It handles the type tree, the scheduler and sleeping procs, garbage collection, the built-in procs, the map loader, `.dmi` icons, appearances, lighting, line of sight, input, verbs, browse popups, tgui and sound.
 
 In the browser, the game runs in a Web Worker that acts as the server. The page acts as the client: it draws with PixiJS and handles input. The two talk with `postMessage`. The game's own save files (character setup, preferences, anything it writes to its `data/` folder) are kept in the browser's IndexedDB. For multiplayer, the same game code runs in a Node server instead (`web/tools/server.mjs`), and each player's page talks to it over a WebSocket. Saved worlds are a separate thing, made by the build tools and not by players: the build includes a world saved just before round start, so the page loads into the lobby in seconds instead of initializing the station first.
@@ -71,11 +71,7 @@ More commands are in [web/README.md](web/README.md). The rules for editing game 
 
 ## Licence
 
-All code, including the engine in `web/src` and the tools in `web/tools`, is licensed under the [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html) (`LICENSE`). If you run a modified copy as a public server, its players must be offered your source. The /tg/station code it comes from was AGPL v3 from [commit 333c566b](https://github.com/tgstation/tgstation/commit/333c566b88108de218d882840e61928a9b759d8f) (2014-12-31) and GPL v3 before it (`LICENSE-GPLv3.txt`).
-
-tgui's client side is under the MIT licence (`tgui/LICENSE.md`); the Font Awesome fonts it uses are under the SIL Open Font License 1.1 (`tgui/assets/fonts/SIL-OFL-1.1-LICENSE.md`); tgui's assets are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-All other assets, including icons and sounds, are under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) unless a file next to them says otherwise (`sound/ambience/license.txt`, `config/title_screens/LICENSE.txt`).
+The code is under the [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html) (`LICENSE`); /tg/station's code from before 2014-12-31 is under the GNU GPL v3 (`LICENSE-GPLv3.txt`). If you run a modified copy as a public server, its players must be offered your source. /tg/station's icons and sounds are under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). tgui and the fonts have licences of their own. [CREDITS.md](CREDITS.md) lists every part with its licence.
 
 ## Credits
 

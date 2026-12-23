@@ -63,7 +63,8 @@ rt.def("/obj/item/device/mmi/proc/Initialize", function* Initialize(f: Frame) {
 
 // MMI.dm:41
 rt.def("/obj/item/device/mmi/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let newbrain: Value = null, B: Value = null;
+	let newbrain: Value = null;
+	let B: Value = null;
 	user.changeNext_move(8);
 	if (rt.istype(O, T("/obj/item/organ/brain"))) {
 		newbrain = O;
@@ -139,7 +140,9 @@ rt.def("/obj/item/device/mmi/proc/eject_brain", function* eject_brain(f: Frame, 
 
 // MMI.dm:109
 rt.def("/obj/item/device/mmi/proc/transfer_identity", function* transfer_identity(f: Frame, L: Value) {
-	let C: Value = null, H: Value = null, newbrain: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let newbrain: Value = null;
 	if (!this.brainmob) {
 		this.brainmob = (yield* new_(T("/mob/living/brain"), this));
 	}
@@ -173,7 +176,6 @@ rt.def("/obj/item/device/mmi/proc/replacement_ai_name", function replacement_ai_
 
 // MMI.dm:143
 rt.def("/obj/item/device/mmi/verb/Toggle_Listening", function Toggle_Listening(f: Frame) {
-	let $1: any;
 	if (this.brainmob.stat) {
 		to_chat(this.brainmob, "<span class='warning'>Can't do that while incapacitated or dead!</span>");
 	}
@@ -181,20 +183,8 @@ rt.def("/obj/item/device/mmi/verb/Toggle_Listening", function Toggle_Listening(f
 		to_chat(this.brainmob, "<span class='warning'>Your radio is disabled!</span>");
 		return f.dot;
 	}
-	let $0: any = this.radio;
-	if (this.radio.listening == 1) {
-		$1 = 0;
-	} else {
-		$1 = 1;
-	}
-	$0.listening = $1;
-	$0 = this.brainmob;
-	if (this.radio.listening == 1) {
-		$1 = "now";
-	} else {
-		$1 = "no longer";
-	}
-	to_chat($0, `<span class='notice'>Radio is ${$1} receiving broadcast.</span>`);
+	this.radio.listening = (this.radio.listening == 1) ? 0 : 1;
+	to_chat(this.brainmob, `<span class='notice'>Radio is ${(this.radio.listening == 1) ? "now" : "no longer"} receiving broadcast.</span>`);
 	return f.dot;
 }, false, { hidePopup: true, verb: { name: "Toggle Listening", category: "MMI", desc: "Toggle listening channel on or off.", src: 12 } });
 

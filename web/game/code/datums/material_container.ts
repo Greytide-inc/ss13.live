@@ -21,7 +21,10 @@ rt.def("/datum/material_container/proc/<init>", function _init_(f: Frame) {
 
 // material_container.dm:22
 rt.def("/datum/material_container/proc/New", function* New(f: Frame, O: Value, mat_list: Value, max_amt: Value) {
-	let mat_type: Value = null, MT: Value = null, id: Value = null, mat_path: Value = null;
+	let mat_type: Value = null;
+	let MT: Value = null;
+	let id: Value = null;
+	let mat_path: Value = null;
 	max_amt ??= 0;
 	this.owner = O;
 	this.max_amount = max(0, max_amt);
@@ -47,7 +50,10 @@ rt.def("/datum/material_container/proc/Destroy", function* Destroy(f: Frame) {
 
 // material_container.dm:40
 rt.def("/datum/material_container/proc/insert_amount", function insert_amount(f: Frame, amt: Value, id: Value) {
-	let total_amount_saved: Value = null, M: Value = null, i: Value = null, M_2: Value = null;
+	let total_amount_saved: Value = null;
+	let M: Value = null;
+	let i: Value = null;
+	let M_2: Value = null;
 	if (amt > 0 && this.has_space(amt)) {
 		total_amount_saved = this.total_amount;
 		if (id) {
@@ -89,7 +95,8 @@ rt.def("/datum/material_container/proc/insert_stack", function* insert_stack(f: 
 
 // material_container.dm:74
 rt.def("/datum/material_container/proc/insert_item", function* insert_item(f: Frame, I: Value, multiplier: Value) {
-	let S: Value = null, material_amount: Value = null;
+	let S: Value = null;
+	let material_amount: Value = null;
 	multiplier ??= 1;
 	if (!I) {
 		return 0;
@@ -107,7 +114,8 @@ rt.def("/datum/material_container/proc/insert_item", function* insert_item(f: Fr
 
 // material_container.dm:89
 rt.def("/datum/material_container/proc/insert_materials", function insert_materials(f: Frame, I: Value, multiplier: Value) {
-	let M: Value = null, MAT: Value = null;
+	let M: Value = null;
+	let MAT: Value = null;
 	multiplier ??= 1;
 	for (MAT of each(this.materials)) {
 		(M = rt.index(this.materials, MAT)).amount += rt.index(I.materials, MAT) * multiplier;
@@ -118,7 +126,9 @@ rt.def("/datum/material_container/proc/insert_materials", function insert_materi
 
 // material_container.dm:97
 rt.def("/datum/material_container/proc/use_amount", function use_amount(f: Frame, mats: Value, multiplier: Value) {
-	let M: Value = null, MAT: Value = null, MAT_2: Value = null;
+	let M: Value = null;
+	let MAT: Value = null;
+	let MAT_2: Value = null;
 	multiplier ??= 1;
 	if (!mats || !rt.len(f, mats)) {
 		return 0;
@@ -151,7 +161,8 @@ rt.def("/datum/material_container/proc/use_amount_type", function use_amount_typ
 
 // material_container.dm:140
 rt.def("/datum/material_container/proc/retrieve", function* retrieve(f: Frame, sheet_amt: Value, M: Value, target: Value) {
-	let count: Value = null, s: Value = null;
+	let count: Value = null;
+	let s: Value = null;
 	if (!M.sheet_type) {
 		return 0;
 	}
@@ -191,7 +202,8 @@ rt.def("/datum/material_container/proc/retrieve_sheets", function* retrieve_shee
 
 // material_container.dm:171
 rt.def("/datum/material_container/proc/retrieve_all", function* retrieve_all(f: Frame, target: Value) {
-	let M: Value = null, MAT: Value = null;
+	let M: Value = null;
+	let MAT: Value = null;
 	let result: Value = 0;
 	for (MAT of each(this.materials)) {
 		result += (yield* this.retrieve_sheets(this.amount2sheet((M = rt.index(this.materials, MAT)).amount), MAT, target));
@@ -207,7 +219,8 @@ rt.def("/datum/material_container/proc/has_space", function has_space(f: Frame, 
 
 // material_container.dm:180
 rt.def("/datum/material_container/proc/has_materials", function has_materials(f: Frame, mats: Value, multiplier: Value) {
-	let M: Value = null, MAT: Value = null;
+	let M: Value = null;
+	let MAT: Value = null;
 	multiplier ??= 1;
 	if (!mats || !rt.len(f, mats)) {
 		return 0;

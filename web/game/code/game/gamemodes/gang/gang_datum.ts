@@ -13,7 +13,6 @@ rt.type(1247, "/datum/gang", "/datum", {
 	gangtools: null,
 	tags_by_mind: null,
 	style: null,
-	fighting_style: "normal",
 	territory: null,
 	territory_new: null,
 	territory_lost: null,
@@ -94,7 +93,10 @@ rt.def("/datum/gang/proc/New", function* New(f: Frame, loc: Value, gangname: Val
 
 // gang_datum.dm:142
 rt.def("/datum/gang/proc/build_item_list", function* build_item_list(f: Frame) {
-	let B: Value = null, G: Value = null, Cat: Value = null, S: Value = null;
+	let B: Value = null;
+	let G: Value = null;
+	let Cat: Value = null;
+	let S: Value = null;
 	this.boss_item_list = list();
 	this.boss_category_list = list();
 	for (B of each(GLOB.boss_items)) {
@@ -123,9 +125,9 @@ rt.def("/datum/gang/proc/build_item_list", function* build_item_list(f: Frame) {
 // gang_datum.dm:165
 rt.def("/datum/gang/proc/add_gang_hud", function add_gang_hud(f: Frame, recruit_mind: Value) {
 	this.ganghud.join_hud(recruit_mind.current);
-	let $0: any = GLOB.SSticker.mode;
-	let $1: any = recruit_mind.current;
-	$0.set_antag_hud($1, rt.isIn(f, recruit_mind, this.bosses) ? "gang_boss" : "gangster");
+	let mode: any = GLOB.SSticker.mode;
+	let current: any = recruit_mind.current;
+	mode.set_antag_hud(current, rt.isIn(f, recruit_mind, this.bosses) ? "gang_boss" : "gangster");
 	return f.dot;
 });
 
@@ -159,8 +161,8 @@ rt.def("/datum/gang/proc/domination_time_remaining", function domination_time_re
 
 // gang_datum.dm:188
 rt.def("/datum/gang/proc/message_gangtools", function message_gangtools(f: Frame, message: Value, beep: Value, warning: Value) {
-	let tool: Value = null, mob: Value = null;
-	let $e: any;
+	let tool: Value = null;
+	let mob: Value = null;
 	beep ??= 1;
 	if (!rt.len(f, this.gangtools) || !message) {
 		return f.dot;
@@ -178,7 +180,10 @@ rt.def("/datum/gang/proc/message_gangtools", function message_gangtools(f: Frame
 
 // gang_datum.dm:202
 rt.def("/datum/gang/proc/income", function* income(f: Frame) {
-	let reclaimed_territories: Value = null, area: Value = null, seconds_remaining: Value = null, new_time: Value = null;
+	let reclaimed_territories: Value = null;
+	let area: Value = null;
+	let seconds_remaining: Value = null;
+	let new_time: Value = null;
 	if (!rt.len(f, this.bosses)) {
 		return f.dot;
 	}
@@ -284,7 +289,8 @@ rt.def("/datum/gang/proc/get_soldier_territories", function get_soldier_territor
 
 // gang_datum.dm:291
 rt.def("/datum/gang/proc/pay_territory_income_to_soldiers", function pay_territory_income_to_soldiers(f: Frame, sbonus: Value) {
-	let soldier: Value = null, returned: Value = null;
+	let soldier: Value = null;
+	let returned: Value = null;
 	sbonus ??= 0;
 	for (soldier of each(this.gangsters, T("/datum/mind"))) {
 		if (!(returned = this.pay_soldier_territory_income(soldier))) {
@@ -307,7 +313,8 @@ rt.def("/datum/gang/proc/announce_all_influence", function announce_all_influenc
 
 // gang_datum.dm:304
 rt.def("/datum/gang/proc/pay_territory_income_to_bosses", function pay_territory_income_to_bosses(f: Frame) {
-	let boss_mind: Value = null, inc: Value = null;
+	let boss_mind: Value = null;
+	let inc: Value = null;
 	f.dot = 0;
 	for (boss_mind of each(this.bosses, T("/datum/mind"))) {
 		f.dot += (inc = max(0, round(5 - rt.index(this.bosses, boss_mind) / 10)) + rt.length(this.territory));
@@ -361,7 +368,6 @@ rt.def("/datum/gang/proc/reclaim_points", function reclaim_points(f: Frame, amou
 
 rt.type(1248, "/datum/gang/multiverse", "/datum/gang", {
 	dom_attempts: 0,
-	fighting_style: "multiverse",
 	is_deconvertible: 0,
 });
 

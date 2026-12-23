@@ -52,7 +52,8 @@ rt.def("/obj/effect/proc_holder/changeling/fleshmend/proc/sting_action", functio
 
 // fleshmend.dm:43
 rt.def("/obj/effect/proc_holder/changeling/fleshmend/proc/fleshmend", function* fleshmend(f: Frame, user: Value) {
-	let i: Value = null, healpertick: Value = null;
+	let i: Value = null;
+	let healpertick: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, this.healing_ticks, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {

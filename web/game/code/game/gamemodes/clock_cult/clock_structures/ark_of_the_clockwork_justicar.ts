@@ -45,7 +45,10 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/Ini
 
 // ark_of_the_clockwork_justicar.dm:31
 rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/spawn_animation", function* spawn_animation(f: Frame) {
-	let _T: Value = null, OT: Value = null, L: Value = null, gate_area: Value = null;
+	let _T: Value = null;
+	let OT: Value = null;
+	let L: Value = null;
+	let gate_area: Value = null;
 	yield* new_(T("/obj/effect/clockwork/general_marker/inathneq"), (_T = rt.getStep(f, this, 0)));
 	hierophant_message(`<span class='inathneq'>"${text2ratvar("Engine, come forth and show your servants your mercy")}!"</span>`);
 	playsound(_T, rt.rsc("sound/magic/clockwork/invoke_general.ogg"), 30, 0);
@@ -151,8 +154,14 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/ex_
 
 // ark_of_the_clockwork_justicar.dm:109
 rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let C: Value = null, S: Value = null, used_components: Value = null, used_all: Value = null, i: Value = null, to_use: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let C: Value = null;
+	let S: Value = null;
+	let used_components: Value = null;
+	let used_all: Value = null;
+	let i: Value = null;
+	let to_use: Value = null;
+	let component_name: Value = null;
+	let $1: any;
 	if (!is_servant_of_ratvar(user) || !this.still_needs_components()) {
 		return (yield* parent_proc());
 	}
@@ -164,10 +173,9 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/att
 			yield* user.drop_item();
 			yield* qdel(C);
 		} else {
-			$0 = user;
 			$1 = this;
-			$2 = get_component_name(C.component_id);
-			to_chat($0, `<span class='notice'>${$1} has enough ${$2}${C.component_id != "replicant_alloy" ? "s" : ""}.</span>`);
+			component_name = get_component_name(C.component_id);
+			to_chat(user, `<span class='notice'>${$1} has enough ${component_name}${C.component_id != "replicant_alloy" ? "s" : ""}.</span>`);
 		}
 		return 1;
 	} else if (rt.istype(I, T("/obj/item/clockwork/slab"))) {
@@ -189,21 +197,9 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/att
 		}
 		if (used_components) {
 			yield* update_slab_info(S);
-			$0 = user;
 			$1 = user;
-			if (used_all) {
-
-				$2 = "";
-			} else {
-				$2 = " partially";
-			}
-			$1 = `<span class='notice'>${$1}${$2} empties ${S} into ${this}.</span>`;
-			if (used_all) {
-				$2 = "all";
-			} else {
-				$2 = "some";
-			}
-			$0.visible_message($1, `<span class='notice'>You offload ${$2} of your slab's components into ${this}.</span>`);
+			$1 = `<span class='notice'>${$1}${used_all ? "" : " partially"} empties ${S} into ${this}.</span>`;
+			user.visible_message($1, `<span class='notice'>You offload ${used_all ? "all" : "some"} of your slab's components into ${this}.</span>`);
 		}
 		return 1;
 	} else {
@@ -237,7 +233,8 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/get
 // ark_of_the_clockwork_justicar.dm:155
 rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/examine", function examine(f: Frame, user: Value) {
 	let i: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let component_span: Value = null;
+	let component_name: Value = null;
 	this.icon_state = "spatial_gateway";
 	parent_proc();
 	this.icon_state = rt.initial(f, this, "icon_state");
@@ -246,15 +243,9 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/exa
 			to_chat(user, "<span class='big'><b>Components required until activation:</b></span>");
 			for (i of each(this.required_components)) {
 				if (rt.index(this.required_components, i)) {
-					$0 = user;
-					$1 = get_component_span(i);
-					$2 = get_component_name(i);
-					if (i != "replicant_alloy") {
-						$3 = "s";
-					} else {
-						$3 = "";
-					}
-					to_chat($0, `<span class='${$1}'>${$2}${$3}:</span> <span class='${get_component_span(i)}_large'>${rt.index(this.required_components, i)}</span>`);
+					component_span = get_component_span(i);
+					component_name = get_component_name(i);
+					to_chat(user, `<span class='${component_span}'>${component_name}${(i != "replicant_alloy") ? "s" : ""}:</span> <span class='${get_component_span(i)}_large'>${rt.index(this.required_components, i)}</span>`);
 				}
 			}
 		} else {
@@ -279,8 +270,22 @@ rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/exa
 
 // ark_of_the_clockwork_justicar.dm:184
 rt.def("/obj/structure/destructible/clockwork/massive/celestial_gateway/proc/process", function* process(f: Frame) {
-	let M: Value = null, t: Value = null, _T: Value = null, W: Value = null, dist: Value = null, used_components: Value = null, i: Value = null, to_use: Value = null, O: Value = null, gate_area: Value = null, startpoint: Value = null, x0: Value = null, y0: Value = null, I: Value = null, _T_5: Value = null, dist_6: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let W: Value = null;
+	let dist: Value = null;
+	let used_components: Value = null;
+	let i: Value = null;
+	let to_use: Value = null;
+	let O: Value = null;
+	let gate_area: Value = null;
+	let startpoint: Value = null;
+	let x0: Value = null;
+	let y0: Value = null;
+	let I: Value = null;
+	let _T_5: Value = null;
+	let dist_6: Value = null;
 	if (!this.first_sound_played || prob(7)) {
 		for (M of each(GLOB.player_list)) {
 			if (M && !rt.istype(M, T("/mob/dead/new_player"))) {

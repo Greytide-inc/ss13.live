@@ -216,7 +216,17 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/calculate_ra
 
 // hierophant.dm:181
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/OpenFire", function* OpenFire(f: Frame) {
-	let L: Value = null, possibilities: Value = null, cross_counter: Value = null, blink_counter: Value = null, oldcolor: Value = null, targets: Value = null, cardinal_copy: Value = null, pickedtarget: Value = null, C: Value = null, C_1: Value = null, OC: Value = null;
+	let L: Value = null;
+	let possibilities: Value = null;
+	let cross_counter: Value = null;
+	let blink_counter: Value = null;
+	let oldcolor: Value = null;
+	let targets: Value = null;
+	let cardinal_copy: Value = null;
+	let pickedtarget: Value = null;
+	let C: Value = null;
+	let C_1: Value = null;
+	let OC: Value = null;
 	this.calculate_rage();
 	if (this.blinking) {
 		return f.dot;
@@ -351,7 +361,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/OpenFire", f
 
 // hierophant.dm:300
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/diagonal_blasts", function* diagonal_blasts(f: Frame, victim: Value) {
-	let _T: Value = null, d: Value = null;
+	let _T: Value = null;
+	let d: Value = null;
 	if (!(_T = rt.getStep(f, victim, 0))) {
 		return f.dot;
 	}
@@ -367,7 +378,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/diagonal_bla
 
 // hierophant.dm:311
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/cardinal_blasts", function* cardinal_blasts(f: Frame, victim: Value) {
-	let _T: Value = null, d: Value = null;
+	let _T: Value = null;
+	let d: Value = null;
 	if (!(_T = rt.getStep(f, victim, 0))) {
 		return f.dot;
 	}
@@ -383,7 +395,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/cardinal_bla
 
 // hierophant.dm:322
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/alldir_blasts", function* alldir_blasts(f: Frame, victim: Value) {
-	let _T: Value = null, d: Value = null;
+	let _T: Value = null;
+	let d: Value = null;
 	if (!(_T = rt.getStep(f, victim, 0))) {
 		return f.dot;
 	}
@@ -416,7 +429,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/blast_wall",
 
 // hierophant.dm:342
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/arena_trap", function* arena_trap(f: Frame, victim: Value) {
-	let d: Value = null, t: Value = null;
+	let d: Value = null;
+	let t: Value = null;
 	let _T: Value = rt.getStep(f, victim, 0);
 	if (!rt.istype(victim, T("/mob")) || victim.stat == 2 || !_T || this.arena_cooldown > rt.worldTime(f)) {
 		return f.dot;
@@ -441,7 +455,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/arena_trap",
 
 // hierophant.dm:358
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/arena_squares", function* arena_squares(f: Frame, _T: Value, set_dir: Value) {
-	let i: Value = null, HS: Value = null;
+	let i: Value = null;
+	let HS: Value = null;
 	let $e: any;
 	let previousturf: Value = _T;
 	let J: Value = rt.getStep(f, previousturf, set_dir);
@@ -458,7 +473,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/arena_square
 
 // hierophant.dm:368
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/blink", function* blink(f: Frame, victim: Value) {
-	let t: Value = null, B: Value = null;
+	let t: Value = null;
+	let B: Value = null;
 	if (this.blinking || !victim) {
 		return f.dot;
 	}
@@ -497,7 +513,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/blink", func
 
 // hierophant.dm:401
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/melee_blast", function* melee_blast(f: Frame, victim: Value) {
-	let _T: Value = null, t: Value = null;
+	let _T: Value = null;
+	let t: Value = null;
 	if (!victim) {
 		return f.dot;
 	}
@@ -515,7 +532,9 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/melee_blast"
 
 // hierophant.dm:413
 rt.def("/mob/living/simple_animal/hostile/megafauna/hierophant/proc/burst", function* burst(f: Frame, original: Value) {
-	let t: Value = null, _T: Value = null, dist: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let dist: Value = null;
 	playsound(original, rt.rsc("sound/machines/airlockopen.ogg"), 200, 1);
 	let last_dist: Value = 0;
 	for (t of each((yield* spiral_range_turfs(this.burst_range, original)))) {
@@ -655,7 +674,10 @@ rt.def("/obj/effect/temp_visual/hierophant/chaser/proc/get_target_dir", function
 
 // hierophant.dm:515
 rt.def("/obj/effect/temp_visual/hierophant/chaser/proc/seek_target", function* seek_target(f: Frame) {
-	let standard_target_dir: Value = null, _T: Value = null, i: Value = null, maybe_new_turf: Value = null;
+	let standard_target_dir: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
+	let maybe_new_turf: Value = null;
 	let $e: any;
 	if (this.currently_seeking) return f.dot;
 	this.currently_seeking = 1;
@@ -762,7 +784,10 @@ rt.def("/obj/effect/temp_visual/hierophant/blast/proc/Crossed", function* Crosse
 
 // hierophant.dm:606
 rt.def("/obj/effect/temp_visual/hierophant/blast/proc/do_damage", function* do_damage(f: Frame, _T: Value) {
-	let L: Value = null, limb_to_hit: Value = null, armor: Value = null, M: Value = null;
+	let L: Value = null;
+	let limb_to_hit: Value = null;
+	let armor: Value = null;
+	let M: Value = null;
 	if (!this.damage) {
 		return f.dot;
 	}

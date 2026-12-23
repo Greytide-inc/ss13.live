@@ -49,7 +49,8 @@ export class DMRuntimeError extends Error {
 export function asDMError(e: unknown): unknown {
 	if (!(e instanceof TypeError || e instanceof ReferenceError)) return e;
 	const m = e.message;
-	const read = /^Cannot read properties of (?:null|undefined) \(reading '(.*)'\)$/.exec(m) ?? /^can't access property "(.*)", .* is (?:null|undefined)$/.exec(m);
+	const read =
+		/^Cannot read properties of (?:null|undefined) \(reading '(.*)'\)$/.exec(m) ?? /^can't access property "(.*)", .* is (?:null|undefined)$/.exec(m);
 	const write = /^Cannot set properties of (?:null|undefined) \(setting '(.*)'\)$/.exec(m);
 	const d = new DMRuntimeError(read ? `Cannot read null.${read[1]}` : write ? `Cannot modify null.${write[1]}` : m);
 	d.stack = e.stack;

@@ -18,7 +18,9 @@ rt.type(4166, "/datum/computer_file/program/ntnetmonitor", "/datum/computer_file
 
 // ntmonitor.dm:13
 rt.def("/datum/computer_file/program/ntnetmonitor/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let user: Value = null, response: Value = null, logcount: Value = null;
+	let user: Value = null;
+	let response: Value = null;
+	let logcount: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -74,7 +76,8 @@ rt.def("/datum/computer_file/program/ntnetmonitor/proc/ui_act", function* ui_act
 
 // ntmonitor.dm:61
 rt.def("/datum/computer_file/program/ntnetmonitor/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, i: Value = null;
+	let data: Value = null;
+	let i: Value = null;
 	if (!GLOB.ntnet_global) {
 		return f.dot;
 	}

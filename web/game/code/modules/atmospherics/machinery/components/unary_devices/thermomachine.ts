@@ -70,7 +70,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/thermomachine/proc/Initialize", fu
 
 // thermomachine.dm:48
 rt.def("/obj/item/weapon/circuitboard/machine/thermomachine/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let newtype: Value = null, new_setting: Value = null;
+	let newtype: Value = null;
+	let new_setting: Value = null;
 	let freezer: Value = T("/obj/item/weapon/circuitboard/machine/thermomachine/freezer");
 	let heater: Value = T("/obj/item/weapon/circuitboard/machine/thermomachine/heater");
 	if (rt.istype(I, T("/obj/item/weapon/screwdriver"))) {
@@ -99,7 +100,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/proc/on_const
 
 // thermomachine.dm:71
 rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	for (M of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		B += M.rating;
 	}
@@ -129,7 +131,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/proc/update_i
 
 // thermomachine.dm:90
 rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/proc/process_atmos", function process_atmos(f: Frame) {
-	let combined_energy: Value = null, temperature_delta: Value = null;
+	let combined_energy: Value = null;
+	let temperature_delta: Value = null;
 	parent_proc();
 	if (!this.on || !rt.index(this.nodes, 1)) {
 		return f.dot;
@@ -232,27 +235,17 @@ rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/proc/ui_data"
 
 // thermomachine.dm:172
 rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let target: Value = null, adjust: Value = null;
+	let target: Value = null;
+	let adjust: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "power") {
+	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
-		if (this.on) {
-			$0 = 2;
-		} else {
-			$0 = 1;
-		}
-		this.use_power = $0;
-		if (this.on) {
-			$0 = "on";
-		} else {
-			$0 = "off";
-		}
-		this.investigate_log(`was turned ${$0} by ${key_name(f.usr)}`, "atmos");
+		this.use_power = this.on ? 2 : 1;
+		this.investigate_log(`was turned ${this.on ? "on" : "off"} by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "target") {
+	} else if (action === "target") {
 		target = rt.at(params, "target");
 		adjust = text2num(rt.at(params, "adjust"));
 		if (target == "input") {
@@ -295,7 +288,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/freezer/proc/
 
 // thermomachine.dm:217
 rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/freezer/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	parent_proc();
 	for (M of each(this.component_parts, T("/obj/item/weapon/stock_parts/micro_laser"))) {
 		L += M.rating;
@@ -324,7 +318,8 @@ rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/heater/proc/N
 
 // thermomachine.dm:242
 rt.def("/obj/machinery/atmospherics/components/unary/thermomachine/heater/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	parent_proc();
 	for (M of each(this.component_parts, T("/obj/item/weapon/stock_parts/micro_laser"))) {
 		L += M.rating;

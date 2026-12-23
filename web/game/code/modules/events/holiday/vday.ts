@@ -8,7 +8,13 @@ rt.type(328, "/datum/round_event/valentines", "/datum/round_event", {});
 
 // vday.dm:16
 rt.def("/datum/round_event/valentines/proc/start", function* start(f: Frame) {
-	let H: Value = null, b: Value = null, M: Value = null, L: Value = null, date: Value = null, notgoodenough: Value = null, normiesgetout: Value = null;
+	let H: Value = null;
+	let b: Value = null;
+	let M: Value = null;
+	let L: Value = null;
+	let date: Value = null;
+	let notgoodenough: Value = null;
+	let normiesgetout: Value = null;
 	yield* parent_proc();
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
 		yield* H.put_in_hands((yield* new_(T("/obj/item/weapon/valentine"))));

@@ -37,7 +37,8 @@ rt.def("/mob/living/carbon/alien/humanoid/proc/attack_hulk", function* attack_hu
 
 // humanoid_defense.dm:24
 rt.def("/mob/living/carbon/alien/humanoid/proc/attack_hand", function* attack_hand(f: Frame, M: Value) {
-	let damage: Value = null, affecting: Value = null;
+	let damage: Value = null;
+	let affecting: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	if (M.a_intent === "harm") {
 		damage = rand(1, 9);

@@ -6,7 +6,8 @@ const { T, P, g, fmt } = rt;
 
 // ai.dm:6
 rt.def("/proc/AutoUpdateAI", function* AutoUpdateAI(f: Frame, subject: Value) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	let is_in_use: Value = 0;
 	if (subject !== null) {
 		for (A of each(GLOB.ai_list)) {
@@ -260,8 +261,9 @@ rt.def("/mob/living/silicon/ai/verb/pick_icon", function* pick_icon(f: Frame) {
 
 // ai.dm:248
 rt.def("/mob/living/silicon/ai/proc/Stat", function* Stat(f: Frame) {
-	let borg_area: Value = null, R: Value = null, robot_status: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let borg_area: Value = null;
+	let R: Value = null;
+	let robot_status: Value = null;
 	yield* parent_proc();
 	if (!statpanel("Status")) return f.dot;
 	if (!this.stat) {
@@ -277,15 +279,7 @@ rt.def("/mob/living/silicon/ai/proc/Stat", function* Stat(f: Frame) {
 			} else if (!R.cell || R.cell.charge <= 0) {
 				robot_status = "DEPOWERED";
 			}
-			$0 = null;
-			$1 = R.name;
-			$2 = R.health;
-			if (R.cell) {
-				$3 = `${R.cell.charge}/${R.cell.maxcharge}`;
-			} else {
-				$3 = "Empty";
-			}
-			stat($0, `${$1} | S.Integrity: ${$2}% | Cell: ${$3} | Module: ${R.designation} | Loc: ${borg_area.name} | Status: ${robot_status}`);
+			stat(null, `${R.name} | S.Integrity: ${R.health}% | Cell: ${R.cell ? `${R.cell.charge}/${R.cell.maxcharge}` : "Empty"} | Module: ${R.designation} | Loc: ${borg_area.name} | Status: ${robot_status}`);
 		}
 		stat(null, `AI shell beacons detected: ${rt.length(GLOB.available_ai_shells)}`);
 	} else {
@@ -296,8 +290,16 @@ rt.def("/mob/living/silicon/ai/proc/Stat", function* Stat(f: Frame) {
 
 // ai.dm:271
 rt.def("/mob/living/silicon/ai/proc/ai_alerts", function ai_alerts(f: Frame) {
-	let cat: Value = null, L: Value = null, alarm: Value = null, alm: Value = null, A: Value = null, C: Value = null, sources: Value = null, dat2: Value = null, I: Value = null, Ctmp: Value = null;
-	let $e: any;
+	let cat: Value = null;
+	let L: Value = null;
+	let alarm: Value = null;
+	let alm: Value = null;
+	let A: Value = null;
+	let C: Value = null;
+	let sources: Value = null;
+	let dat2: Value = null;
+	let I: Value = null;
+	let Ctmp: Value = null;
 	let dat: Value = "<HEAD><TITLE>Current Station Alerts</TITLE><META HTTP-EQUIV='Refresh' CONTENT='10'></HEAD><BODY>\n";
 	dat += fmt("<A HREF='?src=＃;mach_close=aialerts'>Close</A><BR><BR>", [this]);
 	for (cat of each(this.alarms)) {
@@ -350,7 +352,9 @@ rt.def("/mob/living/silicon/ai/proc/ai_roster", function ai_roster(f: Frame) {
 
 // ai.dm:313
 rt.def("/mob/living/silicon/ai/proc/ai_call_shuttle", function* ai_call_shuttle(f: Frame) {
-	let AI: Value = null, reason: Value = null, C: Value = null;
+	let AI: Value = null;
+	let reason: Value = null;
+	let C: Value = null;
 	if (this.stat == 2) {
 		return f.dot;
 	}
@@ -384,8 +388,7 @@ rt.def("/mob/living/silicon/ai/verb/toggle_anchor", function toggle_anchor(f: Fr
 		return f.dot;
 	}
 	this.anchored = (!this.anchored ? 1 : 0);
-	let $0: any = this;
-	to_chat($0, `<b>You are now ${this.anchored ? "" : "un"}anchored.</b>`);
+	to_chat(this, `<b>You are now ${this.anchored ? "" : "un"}anchored.</b>`);
 	return f.dot;
 }, false, { verb: { name: "Toggle Floor Bolts", category: "AI Commands" } });
 
@@ -407,7 +410,13 @@ rt.def("/mob/living/silicon/ai/proc/ai_cancel_call", function* ai_cancel_call(f:
 
 // ai.dm:366
 rt.def("/mob/living/silicon/ai/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let t1: Value = null, H: Value = null, string: Value = null, trackeable: Value = null, target: Value = null, I: Value = null, M: Value = null;
+	let t1: Value = null;
+	let H: Value = null;
+	let string: Value = null;
+	let trackeable: Value = null;
+	let target: Value = null;
+	let I: Value = null;
+	let M: Value = null;
 	if (f.usr != this) {
 		return f.dot;
 	}
@@ -531,8 +540,11 @@ rt.def("/mob/living/silicon/ai/proc/switchCamera", function* switchCamera(f: Fra
 
 // ai.dm:470
 rt.def("/mob/living/silicon/ai/proc/botcall", function* botcall(f: Frame) {
-	let d: Value = null, bot_area: Value = null, bot_mode: Value = null, popup: Value = null;
-	let $0: any, $e: any;
+	let d: Value = null;
+	let bot_area: Value = null;
+	let bot_mode: Value = null;
+	let popup: Value = null;
+	let $e: any;
 	if (this.stat == 2) {
 		return f.dot;
 	}
@@ -550,12 +562,7 @@ rt.def("/mob/living/silicon/ai/proc/botcall", function* botcall(f: Frame) {
 		if (this.Bot.z == ai_Zlevel && !this.Bot.remote_disabled) {
 			bot_area = get_area(this.Bot);
 			bot_mode = this.Bot.get_mode();
-			if (this.Bot.hacked) {
-				$0 = "<span class='bad'>(!)</span>";
-			} else {
-				$0 = "";
-			}
-			d += `<tr><td width='30%'>${$0} ${this.Bot.name}</A> (${this.Bot.model})</td>`;
+			d += `<tr><td width='30%'>${this.Bot.hacked ? "<span class='bad'>(!)</span>" : ""} ${this.Bot.name}</A> (${this.Bot.model})</td>`;
 			d += `<td width='30%'>${bot_mode}</td>`;
 			d += `<td width='30%'>${bot_area.name}</td>`;
 			d += fmt("<td width='10%'><A HREF=?src=＃;interface=＃>Interface</A></td>", [this, this.Bot]);
@@ -600,8 +607,14 @@ rt.def("/mob/living/silicon/ai/proc/call_bot", function* call_bot(f: Frame, wayp
 
 // ai.dm:525
 rt.def("/mob/living/silicon/ai/proc/triggerAlarm", function triggerAlarm(f: Frame, _class: Value, A: Value, O: Value, alarmsource: Value) {
-	let I: Value = null, alarm: Value = null, sources: Value = null, C: Value = null, CL: Value = null, foo: Value = null, dat2: Value = null, I_5: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let alarm: Value = null;
+	let sources: Value = null;
+	let C: Value = null;
+	let CL: Value = null;
+	let foo: Value = null;
+	let dat2: Value = null;
+	let I_5: Value = null;
 	if (alarmsource.z != this.z) {
 		return f.dot;
 	}
@@ -626,10 +639,8 @@ rt.def("/mob/living/silicon/ai/proc/triggerAlarm", function triggerAlarm(f: Fram
 	} else if (O && rt.istype(O, T("/obj/machinery/camera"))) {
 		C = O;
 	}
-	let $0: any = L;
-	let $1: any = A.name;
-	let $2: any = A;
-	rt.setAt($0, $1, list($2, C ? C : O, list(alarmsource)));
+	let name_value: any = A.name;
+	rt.setAt(L, name_value, list(A, C ? C : O, list(alarmsource)));
 	if (O) {
 		if (C && C.can_use()) {
 			this.queueAlarm(fmt("--- ＀ alarm detected in ＀! (<A HREF=?src=＃;switchcamera=＃>＀</A>)", [_class, A.name, this, C, C.c_tag]), _class);
@@ -655,7 +666,9 @@ rt.def("/mob/living/silicon/ai/proc/triggerAlarm", function triggerAlarm(f: Fram
 
 // ai.dm:564
 rt.def("/mob/living/silicon/ai/proc/cancelAlarm", function cancelAlarm(f: Frame, _class: Value, A: Value, origin: Value) {
-	let I: Value = null, alarm: Value = null, srcs: Value = null;
+	let I: Value = null;
+	let alarm: Value = null;
+	let srcs: Value = null;
 	let L: Value = rt.index(this.alarms, _class);
 	let cleared: Value = 0;
 	for (I of each(L)) {
@@ -682,7 +695,10 @@ rt.def("/mob/living/silicon/ai/proc/cancelAlarm", function cancelAlarm(f: Frame,
 
 // ai.dm:586
 rt.def("/mob/living/silicon/ai/proc/ai_network_change", function* ai_network_change(f: Frame) {
-	let C: Value = null, tempnetwork: Value = null, i: Value = null, C_3: Value = null;
+	let C: Value = null;
+	let tempnetwork: Value = null;
+	let i: Value = null;
+	let C_3: Value = null;
 	yield* this.unset_machine();
 	this.cameraFollow = null;
 	let cameralist: Value = rt.op(f, "CreateMultidimensionalList", [1], [0]);
@@ -733,7 +749,9 @@ rt.def("/mob/living/silicon/ai/proc/choose_modules", function* choose_modules(f:
 
 // ai.dm:634
 rt.def("/mob/living/silicon/ai/proc/ai_statuschange", function* ai_statuschange(f: Frame) {
-	let M: Value = null, AISD: Value = null, SD: Value = null;
+	let M: Value = null;
+	let AISD: Value = null;
+	let SD: Value = null;
 	if (this.stat == 2) {
 		return f.dot;
 	}
@@ -756,8 +774,11 @@ rt.def("/mob/living/silicon/ai/proc/ai_statuschange", function* ai_statuschange(
 
 // ai.dm:657
 rt.def("/mob/living/silicon/ai/proc/ai_hologram_change", function* ai_hologram_change(f: Frame) {
-	let input: Value = null, icon_list: Value = null, personnel_list: Value = null, t: Value = null, character_icon: Value = null;
-	let $e: any;
+	let input: Value = null;
+	let icon_list: Value = null;
+	let personnel_list: Value = null;
+	let t: Value = null;
+	let character_icon: Value = null;
 	if (this.stat == 2) {
 		return f.dot;
 	}
@@ -837,7 +858,9 @@ rt.def("/mob/living/silicon/ai/proc/toggle_camera_light", function toggle_camera
 
 // ai.dm:755
 rt.def("/mob/living/silicon/ai/proc/light_cameras", function light_cameras(f: Frame) {
-	let CC: Value = null, C: Value = null, C_3: Value = null;
+	let CC: Value = null;
+	let C: Value = null;
+	let C_3: Value = null;
 	let _add: Value = list();
 	let remove: Value = list();
 	let visible: Value = list();
@@ -935,7 +958,9 @@ rt.def("/mob/living/silicon/ai/proc/canUseTopic", function canUseTopic(f: Frame,
 
 // ai.dm:836
 rt.def("/mob/living/silicon/ai/proc/relay_speech", function* relay_speech(f: Frame, message: Value, speaker: Value, message_language: Value, raw_message: Value, radio_freq: Value, spans: Value, message_mode: Value) {
-	let jobpart: Value = null, S: Value = null, rendered: Value = null;
+	let jobpart: Value = null;
+	let S: Value = null;
+	let rendered: Value = null;
 	raw_message = (yield* this.lang_treat(speaker, message_language, raw_message, spans, message_mode));
 	let start: Value = "Relayed Speech: ";
 	let namepart: Value = `${speaker.GetVoice()}${speaker.get_alt_name()}`;
@@ -1057,7 +1082,8 @@ rt.def("/mob/living/silicon/ai/proc/malfhacked", function* malfhacked(f: Frame, 
 
 // ai.dm:936
 rt.def("/mob/living/silicon/ai/verb/deploy_to_shell", function* deploy_to_shell(f: Frame, target: Value) {
-	let borgie: Value = null, R: Value = null;
+	let borgie: Value = null;
+	let R: Value = null;
 	if (this.stat || this.lacks_power() || this.control_disabled) {
 		to_chat(this, "<span class='danger'>Wireless networking module is offline.</span>");
 		return f.dot;

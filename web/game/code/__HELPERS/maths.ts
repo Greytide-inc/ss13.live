@@ -56,11 +56,6 @@ rt.def("/proc/Default", function Default(f: Frame, a: Value, b: Value) {
 	return a ? a : b;
 });
 
-// maths.dm:41
-rt.def("/proc/Gcd", function Gcd(f: Frame, a: Value, b: Value) {
-	return b ? rt.call(f, P("/proc/Gcd"), null, [b, a % b]) : a;
-});
-
 // maths.dm:44
 rt.def("/proc/Inverse", function Inverse(f: Frame, x: Value) {
 	return 1 / x;
@@ -168,7 +163,9 @@ rt.def("/proc/TransformUsingVariable", function TransformUsingVariable(f: Frame,
 
 // maths.dm:171
 rt.def("/proc/gaussian", function gaussian(f: Frame, mean: Value, stddev: Value) {
-	let R1: Value = null, R2: Value = null, working: Value = null;
+	let R1: Value = null;
+	let R2: Value = null;
+	let working: Value = null;
 	if (GLOB.gaussian_next !== null) {
 		R1 = GLOB.gaussian_next;
 		GLOB.gaussian_next = null;

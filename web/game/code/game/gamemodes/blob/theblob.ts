@@ -64,7 +64,9 @@ rt.def("/obj/structure/blob/proc/Destroy", function* Destroy(f: Frame) {
 
 // theblob.dm:53
 rt.def("/obj/structure/blob/proc/Adjacent", function Adjacent(f: Frame, neighbour: Value) {
-	let A: Value = null, B: Value = null, C: Value = null;
+	let A: Value = null;
+	let B: Value = null;
+	let C: Value = null;
 	f.dot = parent_proc();
 	if (!f.dot) return f.dot;
 	let result: Value = 0;
@@ -123,7 +125,13 @@ rt.def("/obj/structure/blob/proc/process", function* process(f: Frame) {
 
 // theblob.dm:95
 rt.def("/obj/structure/blob/proc/Pulse_Area", function* Pulse_Area(f: Frame, pulsing_overmind: Value, claim_range: Value, pulse_range: Value, expand_range: Value) {
-	let B: Value = null, L: Value = null, B_3: Value = null, distance: Value = null, expand_probablity: Value = null, can_expand: Value = null, newB: Value = null;
+	let B: Value = null;
+	let L: Value = null;
+	let B_3: Value = null;
+	let distance: Value = null;
+	let expand_probablity: Value = null;
+	let can_expand: Value = null;
+	let newB: Value = null;
 	pulsing_overmind ??= this.overmind;
 	claim_range ??= 10;
 	pulse_range ??= 3;
@@ -197,7 +205,8 @@ rt.def("/obj/structure/blob/proc/ConsumeTile", function* ConsumeTile(f: Frame) {
 
 // theblob.dm:143
 rt.def("/obj/structure/blob/proc/blob_attack_animation", function* blob_attack_animation(f: Frame, A: Value, controller: Value) {
-	let O: Value = null, BO: Value = null;
+	let O: Value = null;
+	let BO: Value = null;
 	yield* (O = (yield* new_(T("/obj/effect/temp_visual/blob"), this.loc))).setDir(this.dir);
 	if (controller) {
 		BO = controller;
@@ -214,7 +223,11 @@ rt.def("/obj/structure/blob/proc/blob_attack_animation", function* blob_attack_a
 
 // theblob.dm:156
 rt.def("/obj/structure/blob/proc/expand", function* expand(f: Frame, _T: Value, controller: Value, expand_reaction: Value) {
-	let dirs: Value = null, i: Value = null, dirn: Value = null, A: Value = null, B: Value = null;
+	let dirs: Value = null;
+	let i: Value = null;
+	let dirn: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	let $e: any;
 	expand_reaction ??= 1;
 	if (!_T) {

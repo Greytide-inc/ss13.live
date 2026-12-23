@@ -17,7 +17,8 @@ rt.def("/mob/living/simple_animal/hostile/retaliate/proc/<init>", function _init
 
 // retaliate.dm:5
 rt.def("/mob/living/simple_animal/hostile/retaliate/proc/Found", function Found(f: Frame, A: Value) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	if (rt.istype(A, T("/mob/living"))) {
 		if (!(L = A).stat) {
 			return L;
@@ -44,7 +45,9 @@ rt.def("/mob/living/simple_animal/hostile/retaliate/proc/ListTargets", function 
 
 // retaliate.dm:24
 rt.def("/mob/living/simple_animal/hostile/retaliate/proc/Retaliate", function Retaliate(f: Frame) {
-	let A: Value = null, M: Value = null, H: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	let around: Value = view(this, this.vision_range);
 	for (A of each(around, T("/atom/movable"))) {
 		if (A == this) {

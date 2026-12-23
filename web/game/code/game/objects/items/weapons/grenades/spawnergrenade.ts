@@ -17,7 +17,8 @@ rt.type(6925, "/obj/item/weapon/grenade/spawnergrenade", "/obj/item/weapon/grena
 
 // spawnergrenade.dm:12
 rt.def("/obj/item/weapon/grenade/spawnergrenade/proc/prime", function* prime(f: Frame) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	yield* this.update_mob();
 	if (this.spawner_type && this.deliveryamt) {
 		playsound((_T = rt.getStep(f, this, 0)), rt.rsc("sound/effects/phasein.ogg"), 100, 1);

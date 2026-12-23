@@ -104,17 +104,11 @@ rt.def("/obj/machinery/atmospherics/components/binary/passive_gate/proc/ui_act",
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
-	let $0: any = action;
-	if ($0 === "power") {
+	if (action === "power") {
 		this.on = (!this.on ? 1 : 0);
-		if (this.on) {
-			$0 = "on";
-		} else {
-			$0 = "off";
-		}
-		this.investigate_log(`was turned ${$0} by ${key_name(f.usr)}`, "atmos");
+		this.investigate_log(`was turned ${this.on ? "on" : "off"} by ${key_name(f.usr)}`, "atmos");
 		f.dot = 1;
-	} else if ($0 === "pressure") {
+	} else if (action === "pressure") {
 		if ((pressure = rt.at(params, "pressure")) == "max") {
 			pressure = MAX_OUTPUT_PRESSURE;
 			f.dot = 1;

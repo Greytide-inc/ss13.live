@@ -97,7 +97,8 @@ rt.def("/datum/stock/proc/affectPublicOpinion", function affectPublicOpinion(f: 
 
 // stocks.dm:73
 rt.def("/datum/stock/proc/generateIndustry", function* generateIndustry(f: Frame) {
-	let ts: Value = null, in_t: Value = null;
+	let ts: Value = null;
+	let in_t: Value = null;
 	if (findtext(this.name, "Farms")) {
 		this.industry = (yield* new_(T("/datum/industry/agriculture")));
 	} else if (findtext(this.name, "Software") || findtext(this.name, "Programming") || findtext(this.name, "IT Group") || findtext(this.name, "Electronics") || findtext(this.name, "Electric") || findtext(this.name, "Nanotechnology")) {
@@ -152,8 +153,11 @@ rt.def("/datum/stock/proc/supplyDrop", function supplyDrop(f: Frame, amt: Value)
 
 // stocks.dm:110
 rt.def("/datum/stock/proc/fluctuate", function fluctuate(f: Frame) {
-	let shareholder_change: Value = null, avg_change_dev: Value = null, avg_change: Value = null, aspec: Value = null, i_hate_this_code: Value = null;
-	let $0: any;
+	let shareholder_change: Value = null;
+	let avg_change_dev: Value = null;
+	let avg_change: Value = null;
+	let aspec: Value = null;
+	let i_hate_this_code: Value = null;
 	let change: Value = rand(-100, 100) / 10 + this.optimism * rand(200) / 10;
 	this.optimism -= (this.optimism - this.average_optimism) * (rand(10, 80) / 1000);
 	let shift_score: Value = change + this.current_trend;
@@ -197,14 +201,7 @@ rt.def("/datum/stock/proc/fluctuate", function fluctuate(f: Frame) {
 			this.performance = 0;
 		}
 	}
-	if (cv < this.current_value) {
-		$0 = 1;
-	} else if (cv > this.current_value) {
-		$0 = -1;
-	} else {
-		$0 = 0;
-	}
-	this.disp_value_change = $0;
+	this.disp_value_change = (cv < this.current_value) ? 1 : ((cv > this.current_value) ? (-1) : 0);
 	this.last_value = this.current_value;
 	if (rt.len(f, this.values) >= 50) {
 		this.values.Cut(1, 2);
@@ -220,7 +217,9 @@ rt.def("/datum/stock/proc/fluctuate", function fluctuate(f: Frame) {
 
 // stocks.dm:168
 rt.def("/datum/stock/proc/unifyShares", function unifyShares(f: Frame) {
-	let I: Value = null, shr: Value = null, B: Value = null;
+	let I: Value = null;
+	let shr: Value = null;
+	let B: Value = null;
 	for (I of each(this.shareholders)) {
 		if ((shr = rt.index(this.shareholders, I)) % 2) {
 			this.sellShares(I, 1);
@@ -249,7 +248,11 @@ rt.def("/datum/stock/proc/unifyShares", function unifyShares(f: Frame) {
 
 // stocks.dm:188
 rt.def("/datum/stock/proc/process", function* process(f: Frame) {
-	let B: Value = null, borrow: Value = null, amt: Value = null, E: Value = null, EV: Value = null;
+	let B: Value = null;
+	let borrow: Value = null;
+	let amt: Value = null;
+	let E: Value = null;
+	let EV: Value = null;
 	for (B of each(this.borrows)) {
 		borrow = B;
 		if (rt.worldTime(f) > borrow.grace_expires) {

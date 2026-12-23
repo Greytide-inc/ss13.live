@@ -15,7 +15,8 @@ rt.type(12982, "/obj/structure/particle_accelerator/particle_emitter", "/obj/str
 
 // particle_emitter.dm:28
 rt.def("/obj/structure/particle_accelerator/particle_emitter/proc/emit_particle", function* emit_particle(f: Frame, strength: Value) {
-	let _T: Value = null, _P: Value = null;
+	let _T: Value = null;
+	let _P: Value = null;
 	strength ??= 0;
 	if (this.last_shot + this.fire_delay <= rt.worldTime(f)) {
 		this.last_shot = rt.worldTime(f);

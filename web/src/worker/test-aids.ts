@@ -17,7 +17,8 @@ export function holdLobby(vm: VM): void {
 
 /** Lets a held lobby count down again: tg's usual two minutes, or what is left if less. */
 export function releaseLobby(vm: VM): void {
-	const t = ticker(vm), left = Number(t?.getVar("timeLeft"));
+	const t = ticker(vm),
+		left = Number(t?.getVar("timeLeft"));
 	if (t && left > 1200) t.setVar("timeLeft", 1200);
 }
 
@@ -29,7 +30,10 @@ export function readyAtRoundStart(vm: VM, c: DMObject, job: string): Record<stri
 	if (!(prefs instanceof DMObject)) return null;
 	// Only this job, at High (Assistant is a tick box: from all-off, the click ticks it).
 	const saved: Record<string, Value> = {};
-	for (const k of JOB_PREFS) { saved[k] = prefs.getVar(k); prefs.setVar(k, 0); }
+	for (const k of JOB_PREFS) {
+		saved[k] = prefs.getVar(k);
+		prefs.setVar(k, 0);
+	}
 	vm.clients.topic(c, `_src_=prefs;preference=job;task=setJobLevel;level=1;text=${encodeURIComponent(job)}`);
 	vm.clients.topic(c, `src=${refOf(c.getVar("mob"))};ready=1`);
 	ticker(vm)?.setVar("start_immediately", 1);

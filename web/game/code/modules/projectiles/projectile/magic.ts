@@ -60,7 +60,8 @@ rt.type(8906, "/obj/item/projectile/magic/teleport", "/obj/item/projectile/magic
 
 // magic.dm:52
 rt.def("/obj/item/projectile/magic/teleport/proc/on_hit", function* on_hit(f: Frame, target: Value) {
-	let stuff: Value = null, smoke: Value = null;
+	let stuff: Value = null;
+	let smoke: Value = null;
 	f.dot = (yield* parent_proc());
 	let teleammount: Value = 0;
 	let teleloc: Value = target;
@@ -145,8 +146,22 @@ rt.def("/obj/item/projectile/magic/change/proc/on_hit", function* on_hit(f: Fram
 
 // magic.dm:110
 rt.def("/proc/wabbajack", function* wabbajack(f: Frame, M: Value) {
-	let Robot: Value = null, W: Value = null, new_mob: Value = null, randomize: Value = null, robot: Value = null, path: Value = null, Robot_4: Value = null, path_3: Value = null, beast: Value = null, animal: Value = null, A: Value = null, H: Value = null, all_species: Value = null, speciestype: Value = null, S: Value = null, W_3: Value = null;
-	let $e: any;
+	let Robot: Value = null;
+	let W: Value = null;
+	let new_mob: Value = null;
+	let randomize: Value = null;
+	let robot: Value = null;
+	let path: Value = null;
+	let Robot_4: Value = null;
+	let path_3: Value = null;
+	let beast: Value = null;
+	let animal: Value = null;
+	let A: Value = null;
+	let H: Value = null;
+	let all_species: Value = null;
+	let speciestype: Value = null;
+	let S: Value = null;
+	let W_3: Value = null;
 	if (!rt.istype(M, T("/mob/living")) || M.stat == 2 || M.notransform || rt.bitAnd(4096, M.status_flags)) {
 		return f.dot;
 	}
@@ -172,17 +187,17 @@ rt.def("/proc/wabbajack", function* wabbajack(f: Frame, M: Value) {
 	if (subject === "monkey") {
 		new_mob = (yield* new_(T("/mob/living/carbon/monkey"), M.loc));
 	} else if (subject === "robot") {
-		const subject_2 = (robot = pick("cyborg", "syndiborg", "drone"));
-		if (subject_2 === "cyborg") {
+		const number = (robot = pick("cyborg", "syndiborg", "drone"));
+		if (number === "cyborg") {
 			new_mob = (yield* new_(T("/mob/living/silicon/robot"), M.loc));
-		} else if (subject_2 === "syndiborg") {
+		} else if (number === "syndiborg") {
 			if (prob(50)) {
 				path = T("/mob/living/silicon/robot/syndicate");
 			} else {
 				path = T("/mob/living/silicon/robot/syndicate/medical");
 			}
 			new_mob = (yield* new_(path, M.loc));
-		} else if (subject_2 === "drone") {
+		} else if (number === "drone") {
 			new_mob = (yield* new_(T("/mob/living/simple_animal/drone/polymorphed"), M.loc));
 		}
 		if (rt.istype(new_mob, T("/mob/living/silicon"))) {
@@ -204,73 +219,73 @@ rt.def("/proc/wabbajack", function* wabbajack(f: Frame, M: Value) {
 		}
 	} else if (subject === "animal") {
 		if (prob(50)) {
-			const subject_2 = (beast = pick("carp", "bear", "mushroom", "statue", "bat", "goat", "killertomato", "spiderbase", "spiderhunter", "blobbernaut", "magicarp", "chaosmagicarp", "watcher", "goliath", "headcrab", "morph", "stickman", "stickdog", "lesserdragon"));
-			if (subject_2 === "carp") {
+			const number = (beast = pick("carp", "bear", "mushroom", "statue", "bat", "goat", "killertomato", "spiderbase", "spiderhunter", "blobbernaut", "magicarp", "chaosmagicarp", "watcher", "goliath", "headcrab", "morph", "stickman", "stickdog", "lesserdragon"));
+			if (number === "carp") {
 				path_3 = T("/mob/living/simple_animal/hostile/carp");
-			} else if (subject_2 === "bear") {
+			} else if (number === "bear") {
 				path_3 = T("/mob/living/simple_animal/hostile/bear");
-			} else if (subject_2 === "mushroom") {
+			} else if (number === "mushroom") {
 				path_3 = T("/mob/living/simple_animal/hostile/mushroom");
-			} else if (subject_2 === "statue") {
+			} else if (number === "statue") {
 				path_3 = T("/mob/living/simple_animal/hostile/statue");
-			} else if (subject_2 === "bat") {
+			} else if (number === "bat") {
 				path_3 = T("/mob/living/simple_animal/hostile/retaliate/bat");
-			} else if (subject_2 === "goat") {
+			} else if (number === "goat") {
 				path_3 = T("/mob/living/simple_animal/hostile/retaliate/goat");
-			} else if (subject_2 === "killertomato") {
+			} else if (number === "killertomato") {
 				path_3 = T("/mob/living/simple_animal/hostile/killertomato");
-			} else if (subject_2 === "spiderbase") {
+			} else if (number === "spiderbase") {
 				path_3 = T("/mob/living/simple_animal/hostile/poison/giant_spider");
-			} else if (subject_2 === "spiderhunter") {
+			} else if (number === "spiderhunter") {
 				path_3 = T("/mob/living/simple_animal/hostile/poison/giant_spider/hunter");
-			} else if (subject_2 === "blobbernaut") {
+			} else if (number === "blobbernaut") {
 				path_3 = T("/mob/living/simple_animal/hostile/blob/blobbernaut/independent");
-			} else if (subject_2 === "magicarp") {
+			} else if (number === "magicarp") {
 				path_3 = T("/mob/living/simple_animal/hostile/carp/ranged");
-			} else if (subject_2 === "chaosmagicarp") {
+			} else if (number === "chaosmagicarp") {
 				path_3 = T("/mob/living/simple_animal/hostile/carp/ranged/chaos");
-			} else if (subject_2 === "watcher") {
+			} else if (number === "watcher") {
 				path_3 = T("/mob/living/simple_animal/hostile/asteroid/basilisk/watcher");
-			} else if (subject_2 === "goliath") {
+			} else if (number === "goliath") {
 				path_3 = T("/mob/living/simple_animal/hostile/asteroid/goliath/beast");
-			} else if (subject_2 === "headcrab") {
+			} else if (number === "headcrab") {
 				path_3 = T("/mob/living/simple_animal/hostile/headcrab");
-			} else if (subject_2 === "morph") {
+			} else if (number === "morph") {
 				path_3 = T("/mob/living/simple_animal/hostile/morph");
-			} else if (subject_2 === "stickman") {
+			} else if (number === "stickman") {
 				path_3 = T("/mob/living/simple_animal/hostile/stickman");
-			} else if (subject_2 === "stickdog") {
+			} else if (number === "stickdog") {
 				path_3 = T("/mob/living/simple_animal/hostile/stickman/dog");
-			} else if (subject_2 === "lesserdragon") {
+			} else if (number === "lesserdragon") {
 				path_3 = T("/mob/living/simple_animal/hostile/megafauna/dragon/lesser");
 			}
 		} else {
-			const subject_2 = (animal = pick("parrot", "corgi", "crab", "pug", "cat", "mouse", "chicken", "cow", "lizard", "chick", "fox", "butterfly", "cak"));
-			if (subject_2 === "parrot") {
+			const number = (animal = pick("parrot", "corgi", "crab", "pug", "cat", "mouse", "chicken", "cow", "lizard", "chick", "fox", "butterfly", "cak"));
+			if (number === "parrot") {
 				path_3 = T("/mob/living/simple_animal/parrot");
-			} else if (subject_2 === "corgi") {
+			} else if (number === "corgi") {
 				path_3 = T("/mob/living/simple_animal/pet/dog/corgi");
-			} else if (subject_2 === "crab") {
+			} else if (number === "crab") {
 				path_3 = T("/mob/living/simple_animal/crab");
-			} else if (subject_2 === "pug") {
+			} else if (number === "pug") {
 				path_3 = T("/mob/living/simple_animal/pet/dog/pug");
-			} else if (subject_2 === "cat") {
+			} else if (number === "cat") {
 				path_3 = T("/mob/living/simple_animal/pet/cat");
-			} else if (subject_2 === "mouse") {
+			} else if (number === "mouse") {
 				path_3 = T("/mob/living/simple_animal/mouse");
-			} else if (subject_2 === "chicken") {
+			} else if (number === "chicken") {
 				path_3 = T("/mob/living/simple_animal/chicken");
-			} else if (subject_2 === "cow") {
+			} else if (number === "cow") {
 				path_3 = T("/mob/living/simple_animal/cow");
-			} else if (subject_2 === "lizard") {
+			} else if (number === "lizard") {
 				path_3 = T("/mob/living/simple_animal/hostile/lizard");
-			} else if (subject_2 === "fox") {
+			} else if (number === "fox") {
 				path_3 = T("/mob/living/simple_animal/pet/fox");
-			} else if (subject_2 === "butterfly") {
+			} else if (number === "butterfly") {
 				path_3 = T("/mob/living/simple_animal/butterfly");
-			} else if (subject_2 === "cak") {
+			} else if (number === "cak") {
 				path_3 = T("/mob/living/simple_animal/pet/cat/cak");
-			} else if (subject_2 === "chick") {
+			} else if (number === "chick") {
 				path_3 = T("/mob/living/simple_animal/chick");
 			}
 		}
@@ -334,7 +349,11 @@ rt.def("/obj/item/projectile/magic/animate/proc/on_hit", function* on_hit(f: Fra
 
 // magic.dm:297
 rt.def("/atom/proc/animate_atom_living", function* animate_atom_living(f: Frame, owner: Value) {
-	let _P: Value = null, L: Value = null, S: Value = null, O: Value = null, C: Value = null;
+	let _P: Value = null;
+	let L: Value = null;
+	let S: Value = null;
+	let O: Value = null;
+	let C: Value = null;
 	if ((rt.istype(this, T("/obj/item")) || rt.istype(this, T("/obj/structure"))) && !is_type_in_list(this, GLOB.protected_objects)) {
 		if (rt.istype(this, T("/obj/structure/statue/petrified"))) {
 			if ((_P = this).petrified_mob) {

@@ -51,7 +51,6 @@ rt.def("/obj/structure/floodlight_frame/proc/attackby", function* attackby(f: Fr
 
 rt.type(10311, "/obj/machinery/power/floodlight", "/obj/machinery/power", {
 	light_setting_list: null,
-	light_power_coefficient: 300,
 	setting: 1,
 	anchored: 1,
 	light_power: 1.75,

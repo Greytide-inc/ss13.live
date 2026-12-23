@@ -8,7 +8,10 @@ rt.type(326, "/datum/round_event/spooky", "/datum/round_event", {});
 
 // halloween.dm:10
 rt.def("/datum/round_event/spooky/proc/start", function* start(f: Frame) {
-	let H: Value = null, b: Value = null, Ian: Value = null, Poly: Value = null;
+	let H: Value = null;
+	let b: Value = null;
+	let Ian: Value = null;
+	let Poly: Value = null;
 	yield* parent_proc();
 	for (H of each(GLOB.mob_list, T("/mob/living/carbon/human"))) {
 		yield* new_(T("/obj/item/weapon/storage/spooky"), (b = rt.locateIn(f, T("/obj/item/weapon/storage/backpack"), H.contents)));
@@ -66,7 +69,8 @@ rt.type(327, "/datum/round_event/creepy_clowns", "/datum/round_event", {
 
 // halloween.dm:69
 rt.def("/datum/round_event/creepy_clowns/proc/start", function* start(f: Frame) {
-	let H: Value = null, _T: Value = null;
+	let H: Value = null;
+	let _T: Value = null;
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
 		if (!H.client || !rt.istype(H, T("/mob/living/carbon/human"))) {
 			return f.dot;
@@ -82,7 +86,8 @@ rt.def("/datum/round_event/creepy_clowns/proc/start", function* start(f: Frame) 
 
 // halloween.dm:79
 rt.def("/datum/round_event/creepy_clowns/proc/tick", function* tick(f: Frame) {
-	let H: Value = null, _T: Value = null;
+	let H: Value = null;
+	let _T: Value = null;
 	if (!IsMultiple(this.activeFor, 4)) return f.dot;
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
 		if (prob(66)) {
@@ -122,7 +127,8 @@ rt.type(5603, "/obj/item/weapon/storage/spooky", "/obj/item/weapon/storage", {
 
 // halloween.dm:124
 rt.def("/obj/item/weapon/storage/spooky/proc/New", function* New(f: Frame) {
-	let distrobuteinbag: Value = null, type: Value = null;
+	let distrobuteinbag: Value = null;
+	let type: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	rt.forRange(f, 0, 0, 5, 1);

@@ -20,7 +20,6 @@ rt.def("/datum/preferences/proc/savefile_needs_update", function savefile_needs_
 // preferences_savefile.dm:35
 rt.def("/datum/preferences/proc/update_antagchoices", function update_antagchoices(f: Frame, current_version: Value, S: Value) {
 	let flag: Value = null;
-	let $e: any;
 	if (!((!rt.istype(this.be_special, T("/list")) || this.old_be_special) && current_version < 12)) return f.dot;
 	let B_traitor: Value = 1;
 	let B_operative: Value = 2;
@@ -102,7 +101,8 @@ rt.def("/datum/preferences/proc/load_path", function load_path(f: Frame, ckey: V
 
 // preferences_savefile.dm:118
 rt.def("/datum/preferences/proc/load_preferences", function load_preferences(f: Frame) {
-	let S: Value = null, needs_update: Value = null;
+	let S: Value = null;
+	let needs_update: Value = null;
 	if (!this.path) {
 		return 0;
 	}
@@ -215,7 +215,10 @@ rt.def("/datum/preferences/proc/save_preferences", function save_preferences(f: 
 
 // preferences_savefile.dm:237
 rt.def("/datum/preferences/proc/load_character", function* load_character(f: Frame, slot: Value) {
-	let S: Value = null, needs_update: Value = null, newtype: Value = null, rando_race: Value = null;
+	let S: Value = null;
+	let needs_update: Value = null;
+	let newtype: Value = null;
+	let rando_race: Value = null;
 	if (!this.path) {
 		return 0;
 	}

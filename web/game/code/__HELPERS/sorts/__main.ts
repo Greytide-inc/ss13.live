@@ -31,7 +31,10 @@ rt.def("/datum/sortInstance/proc/<init>", function _init_(f: Frame) {
 
 // __main.dm:36
 rt.def("/datum/sortInstance/proc/timSort", function* timSort(f: Frame, start: Value, end: Value) {
-	let remaining: Value = null, initRunLen: Value = null, runLen: Value = null, force: Value = null;
+	let remaining: Value = null;
+	let initRunLen: Value = null;
+	let runLen: Value = null;
+	let force: Value = null;
 	this.runBases.Cut();
 	this.runLens.Cut();
 	if ((remaining = end - start) < MIN_MERGE) {
@@ -60,7 +63,10 @@ rt.def("/datum/sortInstance/proc/timSort", function* timSort(f: Frame, start: Va
 
 // __main.dm:102
 rt.def("/datum/sortInstance/proc/binarySort", function* binarySort(f: Frame, lo: Value, hi: Value, start: Value) {
-	let pivot: Value = null, left: Value = null, right: Value = null, mid: Value = null;
+	let pivot: Value = null;
+	let left: Value = null;
+	let right: Value = null;
+	let mid: Value = null;
 	let $0: any;
 	if (start <= lo) {
 		start = lo + 1;
@@ -95,8 +101,10 @@ rt.def("/datum/sortInstance/proc/binarySort", function* binarySort(f: Frame, lo:
 
 // __main.dm:140
 rt.def("/datum/sortInstance/proc/countRunAndMakeAscending", function* countRunAndMakeAscending(f: Frame, lo: Value, hi: Value) {
-	let runHi: Value = null, current: Value = null;
-	let $0: any, $t: any;
+	let runHi: Value = null;
+	let current: Value = null;
+	let $0: any;
+	let $t: any;
 	if ((runHi = lo + 1) >= hi) {
 		return 1;
 	}
@@ -185,7 +193,7 @@ rt.def("/datum/sortInstance/proc/mergeForceCollapse", function* mergeForceCollap
 // __main.dm:211
 rt.def("/datum/sortInstance/proc/mergeAt", function* mergeAt(f: Frame, i: Value) {
 	let k: Value = null;
-	let $0: any;
+	let key: Value = null;
 	let base1: Value = rt.index(this.runBases, i);
 	let base2: Value = rt.index(this.runBases, i + 1);
 	let len1: Value = rt.index(this.runLens, i);
@@ -194,21 +202,21 @@ rt.def("/datum/sortInstance/proc/mergeAt", function* mergeAt(f: Frame, i: Value)
 	this.runLens.Cut(i + 1, i + 2);
 	this.runBases.Cut(i + 1, i + 2);
 	if (this.associative) {
-		$0 = rt.index(this.L, rt.index(this.L, base2));
+		key = rt.index(this.L, rt.index(this.L, base2));
 	} else {
-		$0 = rt.index(this.L, base2);
+		key = rt.index(this.L, base2);
 	}
-	base1 += (k = (yield* this.gallopRight($0, base1, len1, 0)));
+	base1 += (k = (yield* this.gallopRight(key, base1, len1, 0)));
 	len1 -= k;
 	if (len1 == 0) {
 		return f.dot;
 	}
 	if (this.associative) {
-		$0 = rt.index(this.L, rt.index(this.L, base1 + len1 - 1));
+		key = rt.index(this.L, rt.index(this.L, base1 + len1 - 1));
 	} else {
-		$0 = rt.index(this.L, base1 + len1 - 1);
+		key = rt.index(this.L, base1 + len1 - 1);
 	}
-	if ((len2 = (yield* this.gallopLeft($0, base2, len2, len2 - 1))) == 0) {
+	if ((len2 = (yield* this.gallopLeft(key, base2, len2, len2 - 1))) == 0) {
 		return f.dot;
 	}
 	if (len1 <= len2) {
@@ -221,7 +229,9 @@ rt.def("/datum/sortInstance/proc/mergeAt", function* mergeAt(f: Frame, i: Value)
 
 // __main.dm:265
 rt.def("/datum/sortInstance/proc/gallopLeft", function* gallopLeft(f: Frame, key: Value, base: Value, len: Value, hint: Value) {
-	let maxOffset: Value = null, temp: Value = null, m: Value = null;
+	let maxOffset: Value = null;
+	let temp: Value = null;
+	let m: Value = null;
 	let $1: any;
 	let lastOffset: Value = 0;
 	let offset: Value = 1;
@@ -297,7 +307,9 @@ rt.def("/datum/sortInstance/proc/gallopLeft", function* gallopLeft(f: Frame, key
 
 // __main.dm:324
 rt.def("/datum/sortInstance/proc/gallopRight", function* gallopRight(f: Frame, key: Value, base: Value, len: Value, hint: Value) {
-	let maxOffset: Value = null, temp: Value = null, m: Value = null;
+	let maxOffset: Value = null;
+	let temp: Value = null;
+	let m: Value = null;
 	let $1: any;
 	let offset: Value = 1;
 	let lastOffset: Value = 0;
@@ -373,8 +385,11 @@ rt.def("/datum/sortInstance/proc/gallopRight", function* gallopRight(f: Frame, k
 
 // __main.dm:374
 rt.def("/datum/sortInstance/proc/mergeLo", function* mergeLo(f: Frame, base1: Value, len1: Value, base2: Value, len2: Value) {
-	let count1: Value = null, count2: Value = null;
-	let $0: any, $1: any, $t: any;
+	let count1: Value = null;
+	let count2: Value = null;
+	let $0: any;
+	let $1: any;
+	let $t: any;
 	let cursor1: Value = base1;
 	let cursor2: Value = base2;
 	if (len2 == 1) {
@@ -471,8 +486,11 @@ rt.def("/datum/sortInstance/proc/mergeLo", function* mergeLo(f: Frame, base1: Va
 
 // __main.dm:476
 rt.def("/datum/sortInstance/proc/mergeHi", function* mergeHi(f: Frame, base1: Value, len1: Value, base2: Value, len2: Value) {
-	let count1: Value = null, count2: Value = null;
-	let $0: any, $1: any, $t: any;
+	let count1: Value = null;
+	let count2: Value = null;
+	let $0: any;
+	let $1: any;
+	let $t: any;
 	let cursor1: Value = base1 + len1 - 1;
 	let cursor2: Value = base2 + len2 - 1;
 	if (len2 == 1) {

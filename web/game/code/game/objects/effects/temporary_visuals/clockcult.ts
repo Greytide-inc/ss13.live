@@ -51,7 +51,9 @@ rt.def("/obj/effect/temp_visual/ratvar/volt_hit/proc/Initialize", function* Init
 
 // clockcult.dm:103
 rt.def("/obj/effect/temp_visual/ratvar/volt_hit/proc/volthit", function* volthit(f: Frame) {
-	let L: Value = null, I: Value = null, M: Value = null;
+	let L: Value = null;
+	let I: Value = null;
+	let M: Value = null;
 	if (this.user) {
 		yield* this.Beam(rt.getStep(f, this.user, 0), "volt_ray", { time: this.duration, maxdistance: 8, beam_type: T("/obj/effect/ebeam/volt_ray") });
 	}

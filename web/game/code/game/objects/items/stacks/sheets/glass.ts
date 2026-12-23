@@ -56,7 +56,12 @@ rt.def("/obj/item/stack/sheet/glass/proc/Initialize", function* Initialize(f: Fr
 
 // glass.dm:40
 rt.def("/obj/item/stack/sheet/glass/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let CC: Value = null, new_tile: Value = null, V: Value = null, RG: Value = null, G: Value = null, replace: Value = null;
+	let CC: Value = null;
+	let new_tile: Value = null;
+	let V: Value = null;
+	let RG: Value = null;
+	let G: Value = null;
+	let replace: Value = null;
 	yield* g.srcCall(f, "add_fingerprint", user);
 	if (rt.istype(W, T("/obj/item/stack/cable_coil"))) {
 		CC = W;
@@ -213,7 +218,8 @@ rt.def("/obj/item/weapon/shard/proc/Initialize", function* Initialize(f: Frame) 
 
 // glass.dm:153
 rt.def("/obj/item/weapon/shard/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, proximity: Value) {
-	let H: Value = null, M: Value = null;
+	let H: Value = null;
+	let M: Value = null;
 	if (!proximity || !rt.isIn(f, f.src, user)) {
 		return f.dot;
 	}
@@ -239,7 +245,9 @@ rt.def("/obj/item/weapon/shard/proc/afterattack", function* afterattack(f: Frame
 
 // glass.dm:172
 rt.def("/obj/item/weapon/shard/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WT: Value = null, NG: Value = null, G: Value = null;
+	let WT: Value = null;
+	let NG: Value = null;
+	let G: Value = null;
 	if (rt.istype(I, T("/obj/item/device/lightreplacer"))) {
 		yield* I.attackby(f.src, user);
 	} else if (rt.istype(I, T("/obj/item/weapon/weldingtool"))) {

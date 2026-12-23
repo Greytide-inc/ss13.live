@@ -150,7 +150,8 @@ rt.def("/obj/machinery/syndicatebomb/proc/seconds_remaining", function seconds_r
 
 // syndicatebomb.dm:116
 rt.def("/obj/machinery/syndicatebomb/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let WT: Value = null, old_integ: Value = null;
+	let WT: Value = null;
+	let old_integ: Value = null;
 	if (rt.istype(I, T("/obj/item/weapon/wrench")) && this.can_unanchor) {
 		if (!this.anchored) {
 			if (!isturf(this.loc) || rt.istype(this.loc, T("/turf/open/space"))) {
@@ -266,7 +267,8 @@ rt.def("/obj/machinery/syndicatebomb/proc/activate", function activate(f: Frame)
 
 // syndicatebomb.dm:210
 rt.def("/obj/machinery/syndicatebomb/proc/settings", function* settings(f: Frame, user: Value) {
-	let bombturf: Value = null, A: Value = null;
+	let bombturf: Value = null;
+	let A: Value = null;
 	let new_timer: Value = (yield* g.op(f, "Prompt", [32], [`${this.timer_set}`, "Timer", "Please set the timer.", user, null]));
 	if (get_dist(this, user) <= 1 && rt.istype(user, T("/mob/living"))) {
 		this.timer_set = max(this.minimum_timer, min(new_timer, this.maximum_timer));
@@ -467,7 +469,14 @@ rt.def("/obj/item/weapon/bombcore/chemical/proc/<init>", function _init_(f: Fram
 
 // syndicatebomb.dm:408
 rt.def("/obj/item/weapon/bombcore/chemical/proc/detonate", function* detonate(f: Frame) {
-	let total_volume: Value = null, RC: Value = null, fraction: Value = null, reactants: Value = null, RC_3: Value = null, G: Value = null, S: Value = null, G_2: Value = null;
+	let total_volume: Value = null;
+	let RC: Value = null;
+	let fraction: Value = null;
+	let reactants: Value = null;
+	let RC_3: Value = null;
+	let G: Value = null;
+	let S: Value = null;
+	let G_2: Value = null;
 	if (this.time_release > 0) {
 		total_volume = 0;
 		for (RC of each(this.beakers, T("/obj/item/weapon/reagent_containers"))) {
@@ -548,7 +557,11 @@ rt.def("/obj/item/weapon/bombcore/chemical/proc/attackby", function* attackby(f:
 
 // syndicatebomb.dm:478
 rt.def("/obj/item/weapon/bombcore/chemical/proc/CheckParts", function* CheckParts(f: Frame, parts_list: Value) {
-	let MB: Value = null, G: Value = null, LG: Value = null, S: Value = null, B: Value = null;
+	let MB: Value = null;
+	let G: Value = null;
+	let LG: Value = null;
+	let S: Value = null;
+	let B: Value = null;
 	yield* parent_proc();
 	if (MB = rt.locateIn(f, T("/obj/item/weapon/stock_parts/matter_bin"), this)) {
 		this.max_beakers += MB.rating;
@@ -609,8 +622,11 @@ rt.type(9225, "/obj/item/device/syndicatedetonator", "/obj/item/device", {
 
 // syndicatebomb.dm:535
 rt.def("/obj/item/device/syndicatedetonator/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let B: Value = null, _T: Value = null, A: Value = null, log_str: Value = null;
-	let $0: any, $1: any, $e: any;
+	let B: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let log_str: Value = null;
+	let $0: any;
 	if (!(this.timer < rt.worldTime(f))) return f.dot;
 	for (B of each(GLOB.machines, T("/obj/machinery/syndicatebomb"))) {
 		if (B.active) {
@@ -626,20 +642,10 @@ rt.def("/obj/item/device/syndicatedetonator/proc/attack_self", function attack_s
 		A = get_area(_T);
 		this.detonated--;
 		$0 = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-		if (this.detonated) {
-			$1 = "syndicate bombs";
-		} else {
-			$1 = "a syndicate bomb";
-		}
-		GLOB.bombers += (log_str = `${$0} has remotely detonated ${$1} using a ${this.name} at ${A.name} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}</a>.`);
+		GLOB.bombers += (log_str = `${$0} has remotely detonated ${this.detonated ? "syndicate bombs" : "a syndicate bomb"} using a ${this.name} at ${A.name} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}</a>.`);
 		message_admins(log_str);
 		$0 = key_name(user);
-		if (this.detonated) {
-			$1 = "syndicate bombs";
-		} else {
-			$1 = "a syndicate bomb";
-		}
-		log_game(`${$0} has remotely detonated ${$1} using a ${this.name} at ${A.name}${`(${_T.x},${_T.y},${_T.z})`}`);
+		log_game(`${$0} has remotely detonated ${this.detonated ? "syndicate bombs" : "a syndicate bomb"} using a ${this.name} at ${A.name}${`(${_T.x},${_T.y},${_T.z})`}`);
 	}
 	this.detonated = 0;
 	this.existant = 0;

@@ -24,73 +24,109 @@ const DEMOS: Demo[] = [
 		label: "plain text",
 		note: "no tags at all",
 		maptext: "Hello",
-		maptextWidth: 32, maptextHeight: 32, maptextX: 0, maptextY: 0,
+		maptextWidth: 32,
+		maptextHeight: 32,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "<br> line break",
 		note: "two explicit lines",
 		maptext: "Line one<br>Line two",
-		maptextWidth: 64, maptextHeight: 32, maptextX: 0, maptextY: 0,
+		maptextWidth: 64,
+		maptextHeight: 32,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "<font color> (real tg: blob health, blob_mobs.dm:255, div align+valign)",
 		note: "div align=center valign=middle apply (BYOND 511 screenshot, 2p); position:relative is ignored; inner <font color> works",
 		maptext: "<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='#e36600'>75%</font></div>",
-		maptextWidth: 32, maptextHeight: 32, maptextX: 0, maptextY: 0,
+		maptextWidth: 32,
+		maptextHeight: 32,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
-		label: "<span style=\"color;font-size\">",
+		label: '<span style="color;font-size">',
 		note: "bigger red text via span style",
-		maptext: "<span style=\"color:#ff4444;font-size:12px\">BIG</span>",
-		maptextWidth: 40, maptextHeight: 20, maptextX: 0, maptextY: 0,
+		maptext: '<span style="color:#ff4444;font-size:12px">BIG</span>',
+		maptextWidth: 40,
+		maptextHeight: 20,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "<b>bold</b> + plain",
 		note: "bold run followed by a normal run",
 		maptext: "<b>Bold</b> normal",
-		maptextWidth: 64, maptextHeight: 16, maptextX: 0, maptextY: 0,
+		maptextWidth: 64,
+		maptextHeight: 16,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "text-align: center",
 		note: "whole box centered: BYOND uses the alignment in effect at the first character (2p screenshot)",
-		maptext: "<span style=\"text-align:center\">mid</span>",
-		maptextWidth: 32, maptextHeight: 16, maptextX: 0, maptextY: 0,
+		maptext: '<span style="text-align:center">mid</span>',
+		maptextWidth: 32,
+		maptextHeight: 16,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "text-align: right",
 		note: "whole box right-aligned",
-		maptext: "<span style=\"text-align:right\">R</span>",
-		maptextWidth: 32, maptextHeight: 16, maptextX: 0, maptextY: 0,
+		maptext: '<span style="text-align:right">R</span>',
+		maptextWidth: 32,
+		maptextHeight: 16,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "maptext_x/maptext_y offset (real tg: GPS coords, gps.dm:198)",
 		note: "box shifted right 8px and up 10px from the tile's bottom-left (y-up, like pixel_x/y)",
 		maptext: "128,64,2",
-		maptextWidth: 48, maptextHeight: 16, maptextX: 8, maptextY: 10,
+		maptextWidth: 48,
+		maptextHeight: 16,
+		maptextX: 8,
+		maptextY: 10,
 	},
 	{
 		label: "unsupported tag only (real tg: explosion marker, explosion.dm:356)",
 		note: "no supported tags at all -- shown as its own plain text",
 		maptext: "Heavy",
-		maptextWidth: 32, maptextHeight: 16, maptextX: 0, maptextY: 0,
+		maptextWidth: 32,
+		maptextHeight: 16,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "word wrap (2o)",
 		note: "long text wraps at word boundaries inside maptext_width=32; box is tall enough for all lines -- should sit flush with the box's BOTTOM edge (see maptext.ts header)",
 		maptext: "The quick brown fox jumps",
-		maptextWidth: 32, maptextHeight: 32, maptextX: 0, maptextY: 0,
+		maptextWidth: 32,
+		maptextHeight: 32,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "word wrap + overflow, bottom-anchored (2o)",
 		note: "same text but the box is too short for every wrapped line -- the EARLIEST lines should clip off the top; the last line(s) stay flush with the bottom",
 		maptext: "The quick brown fox jumps over",
-		maptextWidth: 32, maptextHeight: 16, maptextX: 0, maptextY: 0,
+		maptextWidth: 32,
+		maptextHeight: 16,
+		maptextX: 0,
+		maptextY: 0,
 	},
 	{
 		label: "force-split a too-long word (2o)",
 		note: "one unbroken word wider than maptext_width=24 -- breaks mid-word where it overflows, per OpenDream's WordWrap",
 		maptext: "Supercalifragilisticexpialidocious",
-		maptextWidth: 24, maptextHeight: 32, maptextX: 0, maptextY: 0,
+		maptextWidth: 24,
+		maptextHeight: 32,
+		maptextX: 0,
+		maptextY: 0,
 	},
 ];
 
@@ -133,7 +169,7 @@ export async function main(): Promise<void> {
 		ctx.scale(SCALE, SCALE);
 		for (let by = 0; by < TILE_PX; by += 8) {
 			for (let bx = 0; bx < TILE_PX; bx += 8) {
-				const light = ((bx / 8 + by / 8) % 2) === 0;
+				const light = (bx / 8 + by / 8) % 2 === 0;
 				ctx.fillStyle = light ? "#333" : "#2a2a2a";
 				ctx.fillRect(bx, by, 8, 8);
 			}
@@ -149,5 +185,7 @@ export async function main(): Promise<void> {
 		drawMaptext(ctx, demo, 0, 0, TILE_PX);
 	}
 
-	setStatus(`drew ${DEMOS.length} hand-made maptext example(s). Grey checkerboard = the atom's 32x32 tile; green outline = the maptext box (maptext_width x maptext_height, anchored at the tile's bottom-left plus maptext_x/maptext_y).`);
+	setStatus(
+		`drew ${DEMOS.length} hand-made maptext example(s). Grey checkerboard = the atom's 32x32 tile; green outline = the maptext box (maptext_width x maptext_height, anchored at the tile's bottom-left plus maptext_x/maptext_y).`,
+	);
 }

@@ -44,7 +44,8 @@ rt.def("/datum/controller/subsystem/tgui/proc/get_open_ui", function get_open_ui
 
 // subsystem.dm:68
 rt.def("/datum/controller/subsystem/tgui/proc/update_uis", function update_uis(f: Frame, src_object: Value) {
-	let ui_key: Value = null, ui: Value = null;
+	let ui_key: Value = null;
+	let ui: Value = null;
 	let src_object_key: Value = fmt("＃", [src_object]);
 	if (rt.index(this.open_uis, src_object_key) === null || !rt.istype(rt.index(this.open_uis, src_object_key), T("/list"))) {
 		return 0;
@@ -64,7 +65,8 @@ rt.def("/datum/controller/subsystem/tgui/proc/update_uis", function update_uis(f
 
 // subsystem.dm:90
 rt.def("/datum/controller/subsystem/tgui/proc/close_uis", function* close_uis(f: Frame, src_object: Value) {
-	let ui_key: Value = null, ui: Value = null;
+	let ui_key: Value = null;
+	let ui: Value = null;
 	let src_object_key: Value = fmt("＃", [src_object]);
 	if (rt.index(this.open_uis, src_object_key) === null || !rt.istype(rt.index(this.open_uis, src_object_key), T("/list"))) {
 		return 0;
@@ -84,7 +86,9 @@ rt.def("/datum/controller/subsystem/tgui/proc/close_uis", function* close_uis(f:
 
 // subsystem.dm:111
 rt.def("/datum/controller/subsystem/tgui/proc/close_all_uis", function* close_all_uis(f: Frame) {
-	let src_object_key: Value = null, ui_key: Value = null, ui: Value = null;
+	let src_object_key: Value = null;
+	let ui_key: Value = null;
+	let ui: Value = null;
 	let close_count: Value = 0;
 	for (src_object_key of each(this.open_uis)) {
 		ui_key = null;
@@ -134,7 +138,8 @@ rt.def("/datum/controller/subsystem/tgui/proc/on_open", function on_open(f: Fram
 
 // subsystem.dm:193
 rt.def("/datum/controller/subsystem/tgui/proc/on_close", function on_close(f: Frame, ui: Value) {
-	let uis: Value = null, uiobj: Value = null;
+	let uis: Value = null;
+	let uiobj: Value = null;
 	let src_object_key: Value = fmt("＃", [ui.src_object]);
 	if (rt.index(this.open_uis, src_object_key) === null || !rt.istype(rt.index(this.open_uis, src_object_key), T("/list"))) {
 		return 0;

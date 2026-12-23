@@ -130,7 +130,9 @@ rt.def("/datum/outfit/job/proc/pre_equip", function pre_equip(f: Frame, H: Value
 
 // job.dm:169
 rt.def("/datum/outfit/job/proc/post_equip", function* post_equip(f: Frame, H: Value, visualsOnly: Value) {
-	let J: Value = null, C: Value = null, PDA: Value = null;
+	let J: Value = null;
+	let C: Value = null;
+	let PDA: Value = null;
 	visualsOnly ??= 0;
 	if (visualsOnly) {
 		return f.dot;

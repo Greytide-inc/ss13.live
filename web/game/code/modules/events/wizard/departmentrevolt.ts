@@ -8,8 +8,13 @@ rt.type(338, "/datum/round_event/wizard/deprevolt", "/datum/round_event/wizard",
 
 // departmentrevolt.dm:11
 rt.def("/datum/round_event/wizard/deprevolt/proc/start", function start(f: Frame) {
-	let tidecolor: Value = null, nation: Value = null, H: Value = null, M: Value = null, job: Value = null, message: Value = null, job_5: Value = null;
-	let $e: any;
+	let tidecolor: Value = null;
+	let nation: Value = null;
+	let H: Value = null;
+	let M: Value = null;
+	let job: Value = null;
+	let message: Value = null;
+	let job_5: Value = null;
 	let jobs_to_revolt: Value = list();
 	let citizens: Value = list();
 	const subject = (tidecolor = pick("grey", "white", "yellow", "purple", "brown", "whatevercolorrepresentstheservicepeople"));

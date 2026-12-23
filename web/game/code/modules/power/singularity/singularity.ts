@@ -159,17 +159,11 @@ rt.def("/obj/singularity/proc/process", function* process(f: Frame) {
 // singularity.dm:134
 rt.def("/obj/singularity/proc/admin_investigate_setup", function admin_investigate_setup(f: Frame) {
 	let count: Value = null;
-	let $0: any;
 	this.last_warning = rt.worldTime(f);
 	if (!(count = rt.locateIn(f, T("/obj/machinery/field/containment"), urange(30, this, 1)))) {
 		message_admins(`A singulo has been created without containment fields active (${this.x},${this.y},${this.z})`, 1);
 	}
-	if (count) {
-		$0 = "";
-	} else {
-		$0 = "<font color='red'>No containment fields were active</font>";
-	}
-	this.investigate_log(`was created. ${$0}`, "singulo");
+	this.investigate_log(`was created. ${count ? "" : "<font color='red'>No containment fields were active</font>"}`, "singulo");
 	return f.dot;
 });
 
@@ -307,8 +301,10 @@ rt.def("/obj/singularity/proc/check_energy", function* check_energy(f: Frame) {
 
 // singularity.dm:256
 rt.def("/obj/singularity/proc/eat", function* eat(f: Frame) {
-	let tile: Value = null, _T: Value = null, thing: Value = null, X: Value = null;
-	let $e: any;
+	let tile: Value = null;
+	let _T: Value = null;
+	let thing: Value = null;
+	let X: Value = null;
 	// stress2c: TG_STRESS_COUNTS=1 counts what each pass pulls and consumes and notes the energy and size (printed at exit)
 	const counting = truthy(rt.call(f, P("/proc/stress_counts_on"), null, []));
 	const who = rt.istype(this, T("/obj/singularity/narsie")) ? "narsie" : "sing";
@@ -362,7 +358,8 @@ rt.def("/obj/singularity/proc/eat", function* eat(f: Frame) {
 
 // tg_js (smooth-ticks): each fire of SSobj, pull the queued things whose moment in the beat has come (eat queues them).
 rt.def("/obj/singularity/proc/quick_process", function* quick_process(f: Frame) {
-	let X: Value = null, due: Value = null;
+	let X: Value = null;
+	let due: Value = null;
 	if (!this.pull_queue || !rt.len(f, this.pull_queue)) return 0;
 	due = GLOB.SSobj.beat_take_also(this.pull_queue, GLOB.SSobj.beat);
 	for (X of each(due)) {
@@ -405,7 +402,10 @@ rt.def("/obj/singularity/proc/move", function* move(f: Frame, force_move: Value)
 
 // singularity.dm:302
 rt.def("/obj/singularity/proc/check_turfs_in", function check_turfs_in(f: Frame, direction: Value, step: Value) {
-	let i: Value = null, j: Value = null, k: Value = null, T3: Value = null;
+	let i: Value = null;
+	let j: Value = null;
+	let k: Value = null;
+	let T3: Value = null;
 	let $e: any;
 	direction ??= 0;
 	step ??= 0;
@@ -481,7 +481,8 @@ rt.def("/obj/singularity/proc/check_turfs_in", function check_turfs_in(f: Frame,
 
 // singularity.dm:355
 rt.def("/obj/singularity/proc/can_move", function can_move(f: Frame, _T: Value) {
-	let G: Value = null, S: Value = null;
+	let G: Value = null;
+	let S: Value = null;
 	if (!_T) {
 		return 0;
 	}
@@ -548,7 +549,9 @@ rt.def("/obj/singularity/proc/combust_mobs", function* combust_mobs(f: Frame) {
 
 // singularity.dm:409
 rt.def("/obj/singularity/proc/mezzer", function* mezzer(f: Frame) {
-	let M: Value = null, H: Value = null, MS: Value = null;
+	let M: Value = null;
+	let H: Value = null;
+	let MS: Value = null;
 	for (M of each(oviewers(8, this), T("/mob/living/carbon"))) {
 		if (rt.istype(M, T("/mob/living/brain"))) {
 			continue;

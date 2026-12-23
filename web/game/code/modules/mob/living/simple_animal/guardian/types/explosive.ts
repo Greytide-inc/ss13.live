@@ -34,7 +34,8 @@ rt.def("/mob/living/simple_animal/hostile/guardian/bomb/proc/Stat", function* St
 
 // explosive.dm:20
 rt.def("/mob/living/simple_animal/hostile/guardian/bomb/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let M: Value = null, L: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!(f.dot && prob(40) && rt.istype(this.target, T("/mob/living")))) return f.dot;
 	if (!(!(M = this.target).anchored && M != this.summoner && !this.hasmatchingsummoner(M))) return f.dot;

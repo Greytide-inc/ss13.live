@@ -25,7 +25,8 @@ rt.type(1092, "/datum/game_mode/extended/announced", "/datum/game_mode/extended"
 
 // extended.dm:20
 rt.def("/datum/game_mode/extended/announced/proc/generate_station_goals", function* generate_station_goals(f: Frame) {
-	let _T: Value = null, G: Value = null;
+	let _T: Value = null;
+	let G: Value = null;
 	for (_T of each(typesof(T("/datum/station_goal")) - T("/datum/station_goal"))) {
 		this.station_goals += (G = (yield* new_(_T)));
 		G.on_report();

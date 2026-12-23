@@ -33,7 +33,10 @@ rt.def("/datum/controller/subsystem/stickyban/proc/<init>", function _init_(f: F
 
 // stickyban.dm:9
 rt.def("/datum/controller/subsystem/stickyban/proc/Initialize", function Initialize(f: Frame, timeofday: Value) {
-	let bannedkey: Value = null, ckey: Value = null, ban: Value = null, bannedckey: Value = null;
+	let bannedkey: Value = null;
+	let ckey: Value = null;
+	let ban: Value = null;
+	let bannedckey: Value = null;
 	let bannedkeys: Value = rt.world().GetConfig("ban");
 	for (bannedkey of each(bannedkeys)) {
 		ckey = rt.call(f, P("/proc/ckey"), null, [bannedkey]);

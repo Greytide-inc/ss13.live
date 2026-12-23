@@ -16,7 +16,11 @@ rt.type(10870, "/obj/machinery/porta_turret_construct", "/obj/machinery", {
 
 // portable_turret_construct.dm:22
 rt.def("/obj/machinery/porta_turret_construct/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let M: Value = null, WT: Value = null, E: Value = null, turret: Value = null, t: Value = null;
+	let M: Value = null;
+	let WT: Value = null;
+	let E: Value = null;
+	let turret: Value = null;
+	let t: Value = null;
 	if (this.build_step === PTURRET_UNSECURED) {
 		if (rt.istype(I, T("/obj/item/weapon/wrench")) && !this.anchored) {
 			playsound(this.loc, I.usesound, 100, 1);

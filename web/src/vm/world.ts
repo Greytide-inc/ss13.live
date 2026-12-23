@@ -25,13 +25,23 @@ import { stress, stressNoteLos } from "./stress-log.js";
 import { computeLos, newLosBox, scratchLosBox, type LosBox } from "./view-los.js";
 
 /** mob.sight bits BYOND's view() looks at (los1, measured). */
-export const SIGHT_BLIND = 1, SEE_MOBS = 4, SEE_OBJS = 8, SEE_TURFS = 16, SEE_THRU = 512;
+export const SIGHT_BLIND = 1,
+	SEE_MOBS = 4,
+	SEE_OBJS = 8,
+	SEE_TURFS = 16,
+	SEE_THRU = 512;
 const SIGHT_XRAY = SEE_MOBS | SEE_OBJS | SEE_TURFS;
 const num0 = (v: Value): number => (typeof v === "number" ? v : 0);
 // view() reads these for every atom in range: one Map lookup for the instance's own value, the type's from a cache.
 const losInit = (ty: DMType): [number, number] => (ty.losInit ??= [num0(ty.vars.get("opacity") ?? null), num0(ty.vars.get("luminosity") ?? null)]);
-function opacityOf(a: DMObject): number { const v = a.ownVar("opacity"); return v !== undefined ? num0(v) : losInit(a.type)[0]; }
-function luminosityOf(a: DMObject): number { const v = a.ownVar("luminosity"); return v !== undefined ? num0(v) : losInit(a.type)[1]; }
+function opacityOf(a: DMObject): number {
+	const v = a.ownVar("opacity");
+	return v !== undefined ? num0(v) : losInit(a.type)[0];
+}
+function luminosityOf(a: DMObject): number {
+	const v = a.ownVar("luminosity");
+	return v !== undefined ? num0(v) : losInit(a.type)[1];
+}
 
 export const enum Kind {
 	Area = 1,
@@ -44,12 +54,38 @@ export const enum Kind {
 	Atom = 6,
 }
 
-export const NORTH = 1, SOUTH = 2, EAST = 4, WEST = 8, UP = 16, DOWN = 32;
+export const NORTH = 1,
+	SOUTH = 2,
+	EAST = 4,
+	WEST = 8,
+	UP = 16,
+	DOWN = 32;
 
 /** The look vars the view update compares (the differ's signature, worker/client-view.ts) plus the two lists:
  *  a write to one of these on an atom changes its picture, so it marks the atom's turf (view-dirty). */
-export const LOOK_VARS_SIG = ["icon", "icon_state", "dir", "layer", "plane", "color", "alpha", "transform", "pixel_x", "pixel_y", "pixel_z", "pixel_w", "invisibility",
-	"blend_mode", "appearance_flags", "mouse_opacity", "maptext", "maptext_width", "maptext_height", "maptext_x", "maptext_y"];
+export const LOOK_VARS_SIG = [
+	"icon",
+	"icon_state",
+	"dir",
+	"layer",
+	"plane",
+	"color",
+	"alpha",
+	"transform",
+	"pixel_x",
+	"pixel_y",
+	"pixel_z",
+	"pixel_w",
+	"invisibility",
+	"blend_mode",
+	"appearance_flags",
+	"mouse_opacity",
+	"maptext",
+	"maptext_width",
+	"maptext_height",
+	"maptext_x",
+	"maptext_y",
+];
 const MARK_NAMES = new Set([...LOOK_VARS_SIG, "overlays", "underlays"]);
 
 /** view-dirty: the turfs whose picture may have changed since the owner (the client view) last emptied this.
@@ -58,7 +94,11 @@ const markSets: Set<DMAtom>[] = [];
 /** What the choke points add to: null when no ViewDiffer is watching (the hot paths test only this), else an object
  *  that adds the turf to every registered set. */
 let marks: { add(t: DMAtom): void } | null = null;
-const markAll = { add(t: DMAtom): void { for (let i = 0; i < markSets.length; i++) markSets[i].add(t); } };
+const markAll = {
+	add(t: DMAtom): void {
+		for (let i = 0; i < markSets.length; i++) markSets[i].add(t);
+	},
+};
 /** A ViewDiffer starts collecting marked turfs in its own set (it clears its set itself after each update). */
 export function registerViewMarks(s: Set<DMAtom>): void {
 	if (!markSets.includes(s)) markSets.push(s);
@@ -121,7 +161,10 @@ export class DMAtom extends DMObject {
 	}
 	contentsView: ContentsList | null = null;
 
-	constructor(type: DMType, readonly kind: Kind) {
+	constructor(
+		type: DMType,
+		readonly kind: Kind,
+	) {
 		super(type);
 		if (kind === Kind.Area) this.areaTurfSet = new Set();
 	}
@@ -142,11 +185,13 @@ export function isTurf(v: Value): v is DMAtom {
 	return v instanceof DMAtom && v.kind === Kind.Turf && !v.deleted;
 }
 
-
 /** a view size (client.view, world.view, a view()/range() Dist) as half-sizes [x, y]: a number n is n both
  *  ways, "WxH" text is (W-1)/2 by (H-1)/2 (19x15 -> 9, 7). null if it is neither. */
 export function viewHalfSize(v: unknown): [number, number] | null {
-	if (typeof v === "number") { const n = Math.trunc(v); return [n, n]; }
+	if (typeof v === "number") {
+		const n = Math.trunc(v);
+		return [n, n];
+	}
 	const m = typeof v === "string" ? /^(\d+)x(\d+)$/.exec(v) : null;
 	return m ? [Math.floor((+m[1] - 1) / 2), Math.floor((+m[2] - 1) / 2)] : null;
 }
@@ -171,7 +216,10 @@ function done(out: DMList, items: Value[], pick: ((a: DMAtom) => boolean) | null
  * like a direct `loc` write (no Enter/Entered calls). Other writes are unverified.
  */
 export class ContentsList extends DMList {
-	constructor(readonly owner: DMAtom, readonly map: GameMap) {
+	constructor(
+		readonly owner: DMAtom,
+		readonly map: GameMap,
+	) {
 		super(owner.contents, true);
 		this.viewTarget = owner;
 	}
@@ -221,7 +269,10 @@ export class ContentsList extends DMList {
 export class AreaContentsList extends DMList {
 	/** Built on first use: `area.contents += T` alone never needs the (possibly huge) list. */
 	built: Value[] | null = null;
-	constructor(readonly owner: DMAtom, readonly map: GameMap) {
+	constructor(
+		readonly owner: DMAtom,
+		readonly map: GameMap,
+	) {
 		super([], true);
 		this.viewTarget = owner;
 		delete (this as { items?: Value[] }).items; // use the lazy accessor below
@@ -342,7 +393,9 @@ export class GameMap {
 		nz = Math.max(0, Math.trunc(nz));
 		if (nx === this.maxx && ny === this.maxy && nz === this.maxz) return [];
 		const old = this.grid;
-		const ox = this.maxx, oy = this.maxy, oz = this.maxz;
+		const ox = this.maxx,
+			oy = this.maxy,
+			oz = this.maxz;
 		const grid: (DMAtom | null)[] = new Array(nx * ny * nz).fill(null);
 		for (let z = 1; z <= oz; z++) {
 			for (let y = 1; y <= oy; y++) {
@@ -552,7 +605,9 @@ export class GameMap {
 		if (!t) return null;
 		if (dir !== null && typeof dir !== "number") return null;
 		const d = dir === null ? 0 : Math.trunc(dir);
-		let x = t.x, y = t.y, z = t.z;
+		let x = t.x,
+			y = t.y,
+			z = t.z;
 		if (d & NORTH) y++;
 		if (d & SOUTH) y--;
 		if (d & EAST) x++;
@@ -599,15 +654,18 @@ export class GameMap {
 	/** block(Start, End). Measured: every turf in the box, x fastest, then y (then z); corners in either order. */
 	block(a: Value, b: Value): DMList {
 		const out = new DMList();
-		const ta = this.turfOf(a), tb = this.turfOf(b);
+		const ta = this.turfOf(a),
+			tb = this.turfOf(b);
 		if (!ta || !tb) return out;
 		const [x1, x2] = [Math.min(ta.x, tb.x), Math.max(ta.x, tb.x)];
 		const [y1, y2] = [Math.min(ta.y, tb.y), Math.max(ta.y, tb.y)];
 		const [z1, z2] = [Math.min(ta.z, tb.z), Math.max(ta.z, tb.z)];
-		for (let z = z1; z <= z2; z++) for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) {
-			const t = this.turfAt(x, y, z);
-			if (t) out.push(t);
-		}
+		for (let z = z1; z <= z2; z++)
+			for (let y = y1; y <= y2; y++)
+				for (let x = x1; x <= x2; x++) {
+					const t = this.turfAt(x, y, z);
+					if (t) out.push(t);
+				}
 		return out;
 	}
 
@@ -623,13 +681,22 @@ export class GameMap {
 	 * distY (from a "WxH" Dist) makes the box rectangular, dist wide and distY tall each way; the same ring order,
 	 * rings cut to the box (unverified in BYOND: the order for a non-square box).
 	 */
-	rangeList(dist: number, center: DMAtom, exclusive: boolean, useView: boolean, ignoreLight = false, distY = dist, pick: ((a: DMAtom) => boolean) | null = null): DMList {
+	rangeList(
+		dist: number,
+		center: DMAtom,
+		exclusive: boolean,
+		useView: boolean,
+		ignoreLight = false,
+		distY = dist,
+		pick: ((a: DMAtom) => boolean) | null = null,
+	): DMList {
 		const out = new DMList();
 		// built in a reused array, then copied once at its final size (pushing onto the list's own array
 		// regrew it several times: ~600 MB of garbage per snapshot run). Nothing here runs DM code.
 		const items = rangeScratch;
 		items.length = 0;
-		let seeInDark = 0, seeThru = false;
+		let seeInDark = 0,
+			seeThru = false;
 		if (useView && !ignoreLight && center.kind === Kind.Mob) {
 			const sight = center.getVar("sight");
 			const f = typeof sight === "number" ? sight : 0;
@@ -661,28 +728,32 @@ export class GameMap {
 		const skipCentreTurf = exclusive && center.kind === Kind.Turf;
 		// pick collects only the atoms it accepts, in the same order (hostile ListTargets wants mobs and a
 		// few machine types, not the whole view list).
-		const emit = pick ? (t: DMAtom) => {
-			if (skipCentreTurf && t === ct) return;
-			if (pick(t)) items.push(t);
-			const area = t.loc;
-			if (area && !seenAreas.includes(area)) {
-				seenAreas.push(area);
-				if (pick(area)) items.push(area);
-			}
-			for (const m of t.contents) if (!(exclusive && m === center) && pick(m)) items.push(m);
-		} : (t: DMAtom) => {
-			if (skipCentreTurf && t === ct) return;
-			items.push(t);
-			const area = t.loc;
-			if (area && !seenAreas.includes(area)) {
-				seenAreas.push(area);
-				items.push(area);
-			}
-			for (const m of t.contents) if (!(exclusive && m === center)) items.push(m);
-		};
-		const rx = Math.max(0, Math.trunc(dist)), ry = Math.max(0, Math.trunc(distY)), r = Math.max(rx, ry);
+		const emit = pick
+			? (t: DMAtom) => {
+					if (skipCentreTurf && t === ct) return;
+					if (pick(t)) items.push(t);
+					const area = t.loc;
+					if (area && !seenAreas.includes(area)) {
+						seenAreas.push(area);
+						if (pick(area)) items.push(area);
+					}
+					for (const m of t.contents) if (!(exclusive && m === center) && pick(m)) items.push(m);
+				}
+			: (t: DMAtom) => {
+					if (skipCentreTurf && t === ct) return;
+					items.push(t);
+					const area = t.loc;
+					if (area && !seenAreas.includes(area)) {
+						seenAreas.push(area);
+						items.push(area);
+					}
+					for (const m of t.contents) if (!(exclusive && m === center)) items.push(m);
+				};
+		const rx = Math.max(0, Math.trunc(dist)),
+			ry = Math.max(0, Math.trunc(distY)),
+			r = Math.max(rx, ry);
 		const box = useView ? this.viewBox(ct, rx, ry, seeInDark, seeThru, ignoreLight) : null;
-		const visible = box ? (t: DMAtom) => box.vis[(t.x - box.x0) + (t.y - box.y0) * box.w] !== 0 : null;
+		const visible = box ? (t: DMAtom) => box.vis[t.x - box.x0 + (t.y - box.y0) * box.w] !== 0 : null;
 		if (!visible || visible(ct)) emit(ct);
 		for (let d = 1; d <= r; d++) {
 			for (let x = ct.x - Math.min(d, rx); x <= ct.x + Math.min(d, rx); x++) {
@@ -702,31 +773,55 @@ export class GameMap {
 	 * BYOND's visibility for the (2rx+1) x (2ry+1) box centred on turf c (see vm/view-los.ts). vis is indexed
 	 * (x - x0) + (y - y0) * w in world coordinates; nonzero = visible. Cells past the map edge must not be reported (they count as clear and lit).
 	 */
-	viewBox(c: DMAtom, rx: number, ry: number, seeInDark: number, seeThru: boolean, ignoreLight: boolean): { x0: number; y0: number; w: number; h: number; vis: Int32Array } {
+	viewBox(
+		c: DMAtom,
+		rx: number,
+		ry: number,
+		seeInDark: number,
+		seeThru: boolean,
+		ignoreLight: boolean,
+	): { x0: number; y0: number; w: number; h: number; vis: Int32Array } {
 		const { box, x0, y0 } = this.losBox(c, rx, ry, seeThru, ignoreLight, true);
-		if (stress.on) { const t0 = performance.now(); const vis = computeLos(box, seeInDark, ignoreLight, true); stressNoteLos(performance.now() - t0, "stack"); return { x0, y0, w: box.w, h: box.h, vis }; }
+		if (stress.on) {
+			const t0 = performance.now();
+			const vis = computeLos(box, seeInDark, ignoreLight, true);
+			stressNoteLos(performance.now() - t0, "stack");
+			return { x0, y0, w: box.w, h: box.h, vis };
+		}
 		return { x0, y0, w: box.w, h: box.h, vis: computeLos(box, seeInDark, ignoreLight, true) }; // used at once (rangeList)
 	}
 
 	/** The input to computeLos for the box of half-size rx, ry around turf c (opacity, luminosity, lit areas). */
 	losBox(c: DMAtom, rx: number, ry: number, seeThru: boolean, ignoreLight: boolean, reuse = false): { box: LosBox; x0: number; y0: number } {
-		const w = 2 * rx + 1, h = 2 * ry + 1;
+		const w = 2 * rx + 1,
+			h = 2 * ry + 1;
 		const b = reuse ? scratchLosBox(w, h) : newLosBox(w, h);
-		const x0 = c.x - rx, y0 = c.y - ry;
-		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-			const t = this.turfAt(x0 + i, y0 + j, c.z);
-			const k = i + j * w;
-			if (!t) { b.areaLit[k] = 1; continue; } // past the map edge: clear and lit (measured), never reported
-			let o = opacityOf(t) !== 0;
-			let lum = ignoreLight ? 0 : luminosityOf(t);
-			for (const m of t.contents) {
-				if (!o && opacityOf(m) !== 0) o = true;
-				if (!ignoreLight) { const l = luminosityOf(m); if (l > lum) lum = l; }
+		const x0 = c.x - rx,
+			y0 = c.y - ry;
+		for (let j = 0; j < h; j++)
+			for (let i = 0; i < w; i++) {
+				const t = this.turfAt(x0 + i, y0 + j, c.z);
+				const k = i + j * w;
+				if (!t) {
+					b.areaLit[k] = 1;
+					continue;
+				} // past the map edge: clear and lit (measured), never reported
+				let o = opacityOf(t) !== 0;
+				let lum = ignoreLight ? 0 : luminosityOf(t);
+				for (const m of t.contents) {
+					if (!o && opacityOf(m) !== 0) o = true;
+					if (!ignoreLight) {
+						const l = luminosityOf(m);
+						if (l > lum) lum = l;
+					}
+				}
+				if (o && !seeThru) b.opaque[k] = 1;
+				b.lamp[k] = lum;
+				if (!ignoreLight) {
+					const a = t.loc;
+					if (a && luminosityOf(a) !== 0) b.areaLit[k] = 1;
+				}
 			}
-			if (o && !seeThru) b.opaque[k] = 1;
-			b.lamp[k] = lum;
-			if (!ignoreLight) { const a = t.loc; if (a && luminosityOf(a) !== 0) b.areaLit[k] = 1; }
-		}
 		return { box: b, x0, y0 };
 	}
 
@@ -752,9 +847,12 @@ export class GameMap {
 			return false;
 		};
 		const margin = 16;
-		const x0 = Math.max(1, Math.min(from.x, to.x) - margin), x1 = Math.min(this.maxx, Math.max(from.x, to.x) + margin);
-		const y0 = Math.max(1, Math.min(from.y, to.y) - margin), y1 = Math.min(this.maxy, Math.max(from.y, to.y) + margin);
-		const w = x1 - x0 + 1, h = y1 - y0 + 1;
+		const x0 = Math.max(1, Math.min(from.x, to.x) - margin),
+			x1 = Math.min(this.maxx, Math.max(from.x, to.x) + margin);
+		const y0 = Math.max(1, Math.min(from.y, to.y) - margin),
+			y1 = Math.min(this.maxy, Math.max(from.y, to.y) + margin);
+		const w = x1 - x0 + 1,
+			h = y1 - y0 + 1;
 		const dist = new Int32Array(w * h).fill(-1);
 		const idx = (x: number, y: number) => x - x0 + (y - y0) * w;
 		// Breadth-first from the target, so dist[] is the number of steps left to reach it.
@@ -763,19 +861,22 @@ export class GameMap {
 		const fromIdx = idx(from.x, from.y);
 		for (let qi = 0; qi < queue.length && dist[fromIdx] < 0; qi++) {
 			const cur = queue[qi];
-			const cx = (cur % w) + x0, cy = Math.floor(cur / w) + y0;
-			for (let ddx = -1; ddx <= 1; ddx++) for (let ddy = -1; ddy <= 1; ddy++) {
-				if (!ddx && !ddy) continue;
-				const nx = cx + ddx, ny = cy + ddy;
-				if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
-				const ni = idx(nx, ny);
-				if (dist[ni] >= 0) continue;
-				const t = this.turfAt(nx, ny, to.z);
-				if (!t) continue;
-				if (ni !== fromIdx && blocked(t)) continue;
-				dist[ni] = dist[cur] + 1;
-				queue.push(ni);
-			}
+			const cx = (cur % w) + x0,
+				cy = Math.floor(cur / w) + y0;
+			for (let ddx = -1; ddx <= 1; ddx++)
+				for (let ddy = -1; ddy <= 1; ddy++) {
+					if (!ddx && !ddy) continue;
+					const nx = cx + ddx,
+						ny = cy + ddy;
+					if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
+					const ni = idx(nx, ny);
+					if (dist[ni] >= 0) continue;
+					const t = this.turfAt(nx, ny, to.z);
+					if (!t) continue;
+					if (ni !== fromIdx && blocked(t)) continue;
+					dist[ni] = dist[cur] + 1;
+					queue.push(ni);
+				}
 		}
 		const left = dist[fromIdx];
 		if (left <= 0) return null;
@@ -800,15 +901,24 @@ export class GameMap {
 /** Compass angle of a direction (north 0, east 90). */
 function dirAngle(d: number): number {
 	switch (d & 15) {
-		case NORTH: return 0;
-		case NORTH | EAST: return 45;
-		case EAST: return 90;
-		case SOUTH | EAST: return 135;
-		case SOUTH: return 180;
-		case SOUTH | WEST: return 225;
-		case WEST: return 270;
-		case NORTH | WEST: return 315;
-		default: return 0;
+		case NORTH:
+			return 0;
+		case NORTH | EAST:
+			return 45;
+		case EAST:
+			return 90;
+		case SOUTH | EAST:
+			return 135;
+		case SOUTH:
+			return 180;
+		case SOUTH | WEST:
+			return 225;
+		case WEST:
+			return 270;
+		case NORTH | WEST:
+			return 315;
+		default:
+			return 0;
 	}
 }
 

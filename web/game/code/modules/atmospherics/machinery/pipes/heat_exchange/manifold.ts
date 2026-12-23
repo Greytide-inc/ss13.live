@@ -29,7 +29,8 @@ rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/manifold/proc/SetInitDi
 
 // manifold.dm:25
 rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/manifold/proc/update_icon", function update_icon(f: Frame) {
-	let invis: Value = null, I: Value = null;
+	let invis: Value = null;
+	let I: Value = null;
 	let $e: any;
 	this.icon_state = `manifold_center${(invis = this.invisibility ? "-f" : "")}`;
 	this.cut_overlays();
@@ -60,7 +61,8 @@ rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w/proc/SetInit
 
 // manifold.dm:51
 rt.def("/obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w/proc/update_icon", function update_icon(f: Frame) {
-	let invis: Value = null, I: Value = null;
+	let invis: Value = null;
+	let I: Value = null;
 	let $e: any;
 	this.icon_state = `manifold4w_center${(invis = this.invisibility ? "-f" : "")}`;
 	this.cut_overlays();

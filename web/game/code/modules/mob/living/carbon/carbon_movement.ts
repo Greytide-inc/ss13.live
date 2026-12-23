@@ -6,7 +6,9 @@ const { T } = rt;
 
 // carbon_movement.dm:3
 rt.def("/mob/living/carbon/proc/movement_delay", function movement_delay(f: Frame) {
-	let FP: Value = null, C: Value = null, F: Value = null;
+	let FP: Value = null;
+	let C: Value = null;
+	let F: Value = null;
 	if (rt.istype(this, T("/mob/living/carbon"))) {
 		C = this;
 		if (rt.istype((F = C.get_flightpack()), T("/obj/item/device/flightpack")) && F.flight) {
@@ -43,7 +45,9 @@ rt.def("/mob/living/carbon/proc/slip", function* slip(f: Frame, knockdown_amount
 
 // carbon_movement.dm:31
 rt.def("/mob/living/carbon/proc/Process_Spacemove", function* Process_Spacemove(f: Frame) {
-	let F: Value = null, _T: Value = null, J: Value = null;
+	let F: Value = null;
+	let _T: Value = null;
+	let J: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 0;
 	}

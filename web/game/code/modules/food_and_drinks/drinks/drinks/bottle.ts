@@ -54,7 +54,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/proc/smash", func
 
 // bottle.dm:51
 rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let H: Value = null, headarmor: Value = null;
+	let H: Value = null;
+	let headarmor: Value = null;
 	if (!target) {
 		return f.dot;
 	}
@@ -362,8 +363,9 @@ rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/absinthe/proc/New
 
 // bottle.dm:242
 rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/absinthe/proc/redact", function redact(f: Frame) {
-	let fullname: Value = null, chance: Value = null, word: Value = null;
-	let $e: any;
+	let fullname: Value = null;
+	let chance: Value = null;
+	let word: Value = null;
 	let shortname: Value = pickweight(rt.alist(f, ["T&T", 1, "A&A", 1, "Generic", 1]));
 	if (shortname === "T&T") {
 		fullname = "Teal and Tealer";
@@ -531,7 +533,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/molotov/proc/Chec
 
 // bottle.dm:358
 rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/molotov/proc/throw_impact", function* throw_impact(f: Frame, target: Value, thrower: Value) {
-	let R: Value = null, A: Value = null;
+	let R: Value = null;
+	let A: Value = null;
 	let firestarter: Value = 0;
 	for (R of each(this.reagents.reagent_list, T("/datum/reagent"))) {
 		A = null;
@@ -552,20 +555,17 @@ rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/molotov/proc/thro
 
 // bottle.dm:369
 rt.def("/obj/item/weapon/reagent_containers/food/drinks/bottle/molotov/proc/attackby", function attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let message: Value = null, counter: Value = null, target: Value = null, S: Value = null, A: Value = null;
-	let $2: any;
+	let message: Value = null;
+	let counter: Value = null;
+	let target: Value = null;
+	let S: Value = null;
+	let A: Value = null;
 	if (!(I.is_hot() && !this.active)) return f.dot;
 	this.active = 1;
 	let bombturf: Value = rt.getStep(f, this, 0);
 	let bombarea: Value = get_area(bombturf);
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])}`;
-	let $1: any = this.name;
-	if (bombturf) {
-		$2 = `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	GLOB.bombers += (message = `${$0} has primed a ${$1} for detonation at ${`${$2}`}.`);
+	GLOB.bombers += (message = `${$0} has primed a ${this.name} for detonation at ${`${bombturf ? `${`(${bombturf.x},${bombturf.y},${bombturf.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${bombturf.x};Y=${bombturf.y};Z=${bombturf.z}'>JMP</a>)`}` : "nonexistent location"}`}.`);
 	message_admins(message);
 	log_game(`${key_name(user)} has primed a ${this.name} for detonation at ${bombarea} ${`(${bombturf.x},${bombturf.y},${bombturf.z})`}.`);
 	to_chat(user, `<span class='info'>You light ${this} on fire.</span>`);

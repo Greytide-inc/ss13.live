@@ -35,8 +35,29 @@ rt.def("/datum/proc/vv_get_dropdown", function vv_get_dropdown(f: Frame) {
 
 // datumvars.dm:43
 rt.def("/client/proc/debug_variables", function* debug_variables(f: Frame, D: Value) {
-	let islist: Value = null, sprite: Value = null, hash: Value = null, AT: Value = null, sprite_text: Value = null, A: Value = null, M: Value = null, formatted_type: Value = null, middle_point: Value = null, splitpoint: Value = null, marked: Value = null, name: Value = null, link: Value = null, V: Value = null, L: Value = null, i: Value = null, key: Value = null, value: Value = null, V_15: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let islist: Value = null;
+	let sprite: Value = null;
+	let hash: Value = null;
+	let AT: Value = null;
+	let sprite_text: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let formatted_type: Value = null;
+	let middle_point: Value = null;
+	let splitpoint: Value = null;
+	let marked: Value = null;
+	let name: Value = null;
+	let link: Value = null;
+	let V: Value = null;
+	let L: Value = null;
+	let i: Value = null;
+	let key: Value = null;
+	let value: Value = null;
+	let V_15: Value = null;
+	let $0: any;
+	let $1: any;
+	let $3: any;
+	let $e: any;
 	if (!f.usr.client || !f.usr.client.holder) {
 		to_chat(f.usr, "<span class='danger'>You need to be an administrator to access this.</span>");
 		return f.dot;
@@ -72,19 +93,17 @@ rt.def("/client/proc/debug_variables", function* debug_variables(f: Frame, D: Va
 				atomsnowflake += `<br><font size='1'><a href='?_src_=vars;rotatedatum=${refid};rotatedir=left'><<</a> <a href='?_src_=vars;datumedit=${refid};varnameedit=dir'>${dir2text(A.dir)}</a> <a href='?_src_=vars;rotatedatum=${refid};rotatedir=right'>>></a></font>`;
 			}
 			M = A;
-			$0 = refid;
 			if (M.ckey) {
 				$1 = M.ckey;
 			} else {
 				$1 = "No ckey";
 			}
-			$2 = refid;
 			if (M.real_name) {
 				$3 = M.real_name;
 			} else {
 				$3 = "No real name";
 			}
-			atomsnowflake += `\n\t\t\t\t<br><font size='1'><a href='?_src_=vars;datumedit=${$0};varnameedit=ckey'>${$1}</a> / <a href='?_src_=vars;datumedit=${$2};varnameedit=real_name'>${$3}</a></font>\n\t\t\t\t<br><font size='1'>\n\t\t\t\t\tBRUTE:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=brute'>${M.getBruteLoss()}</a>\n\t\t\t\t\tFIRE:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=fire'>${M.getFireLoss()}</a>\n\t\t\t\t\tTOXIN:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=toxin'>${M.getToxLoss()}</a>\n\t\t\t\t\tOXY:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=oxygen'>${M.getOxyLoss()}</a>\n\t\t\t\t\tCLONE:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=clone'>${M.getCloneLoss()}</a>\n\t\t\t\t\tBRAIN:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=brain'>${M.getBrainLoss()}</a>\n\t\t\t\t\tSTAMINA:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=stamina'>${M.getStaminaLoss()}</a>\n\t\t\t\t</font>\n\t\t\t`;
+			atomsnowflake += `\n\t\t\t\t<br><font size='1'><a href='?_src_=vars;datumedit=${refid};varnameedit=ckey'>${$1}</a> / <a href='?_src_=vars;datumedit=${refid};varnameedit=real_name'>${$3}</a></font>\n\t\t\t\t<br><font size='1'>\n\t\t\t\t\tBRUTE:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=brute'>${M.getBruteLoss()}</a>\n\t\t\t\t\tFIRE:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=fire'>${M.getFireLoss()}</a>\n\t\t\t\t\tTOXIN:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=toxin'>${M.getToxLoss()}</a>\n\t\t\t\t\tOXY:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=oxygen'>${M.getOxyLoss()}</a>\n\t\t\t\t\tCLONE:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=clone'>${M.getCloneLoss()}</a>\n\t\t\t\t\tBRAIN:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=brain'>${M.getBrainLoss()}</a>\n\t\t\t\t\tSTAMINA:<font size='1'><a href='?_src_=vars;mobToDamage=${refid};adjustDamage=stamina'>${M.getStaminaLoss()}</a>\n\t\t\t\t</font>\n\t\t\t`;
 		} else {
 			atomsnowflake += `<a href='?_src_=vars;datumedit=${refid};varnameedit=name'><b>${D}</b></a>`;
 			if (A.dir) {
@@ -164,8 +183,18 @@ rt.def("/client/proc/debug_variables", function* debug_variables(f: Frame, D: Va
 
 // datumvars.dm:390
 rt.def("/proc/debug_variable", function debug_variable(f: Frame, name: Value, value: Value, level: Value, DA: Value, sanitize: Value) {
-	let header: Value = null, index: Value = null, item: Value = null, D: Value = null, L: Value = null, items: Value = null, i: Value = null, key: Value = null, val: Value = null;
-	let $0: any, $1: any, $e: any;
+	let header: Value = null;
+	let index: Value = null;
+	let item: Value = null;
+	let D: Value = null;
+	let L: Value = null;
+	let items: Value = null;
+	let i: Value = null;
+	let key: Value = null;
+	let val: Value = null;
+	let encoded: Value;
+	let $0: any;
+	let $e: any;
 	sanitize ??= 1;
 	if (DA) {
 		if (rt.istype(DA, T("/list"))) {
@@ -196,11 +225,11 @@ rt.def("/proc/debug_variable", function debug_variable(f: Frame, name: Value, va
 			$0 = name;
 		}
 		if (sanitize) {
-			$1 = html_encode(value);
+			encoded = html_encode(value);
 		} else {
-			$1 = value;
+			encoded = value;
 		}
-		item = `${$0} = <span class='value'>"${$1}"</span>`;
+		item = `${$0} = <span class='value'>"${encoded}"</span>`;
 	} else if (isicon(value)) {
 		item = `${sanitize ? html_encode(name) : name} = /icon (<span class='value'>${value}</span>)`;
 	} else if (isfile(value)) {
@@ -209,19 +238,19 @@ rt.def("/proc/debug_variable", function debug_variable(f: Frame, name: Value, va
 		if (`${(D = value)}` != `${D.type}`) {
 			$0 = value;
 			if (sanitize) {
-				$1 = html_encode(name);
+				encoded = html_encode(name);
 			} else {
-				$1 = name;
+				encoded = name;
 			}
-			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ ＃</a> = ＀ ＀", [$0, $1, value, D, D.type]);
+			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ ＃</a> = ＀ ＀", [$0, encoded, value, D, D.type]);
 		} else {
 			$0 = value;
 			if (sanitize) {
-				$1 = html_encode(name);
+				encoded = html_encode(name);
 			} else {
-				$1 = name;
+				encoded = name;
 			}
-			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ ＃</a> = ＀", [$0, $1, value, D.type]);
+			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ ＃</a> = ＀", [$0, encoded, value, D.type]);
 		}
 	} else if (rt.istype(value, T("/list"))) {
 		L = value;
@@ -232,16 +261,16 @@ rt.def("/proc/debug_variable", function debug_variable(f: Frame, name: Value, va
 			if (!$0) {
 				$0 = rt.len(f, L);
 				if (lentext(fmt("＃", [L])) <= 10) {
-					$1 = "TYPEID_NULL";
+					encoded = "TYPEID_NULL";
 				} else {
-					$1 = copytext(fmt("＃", [L]), 4, lentext(fmt("＃", [L])) - 6);
+					encoded = copytext(fmt("＃", [L]), 4, lentext(fmt("＃", [L])) - 6);
 				}
-				if ($1 == "f") {
-					$1 = 50;
+				if (encoded == "f") {
+					encoded = 50;
 				} else {
-					$1 = 150;
+					encoded = 150;
 				}
-				$0 = ($0 > $1 ? 1 : 0);
+				$0 = ($0 > encoded ? 1 : 0);
 			}
 			$0 = (!$0 ? 1 : 0);
 		}
@@ -268,19 +297,19 @@ rt.def("/proc/debug_variable", function debug_variable(f: Frame, name: Value, va
 			rt.endFor(f, 0);
 			$0 = value;
 			if (sanitize) {
-				$1 = html_encode(name);
+				encoded = html_encode(name);
 			} else {
-				$1 = name;
+				encoded = name;
 			}
-			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ = /list (＀)</a><ul>＀</ul>", [$0, $1, rt.len(f, L), items.Join()]);
+			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ = /list (＀)</a><ul>＀</ul>", [$0, encoded, rt.len(f, L), items.Join()]);
 		} else {
 			$0 = value;
 			if (sanitize) {
-				$1 = html_encode(name);
+				encoded = html_encode(name);
 			} else {
-				$1 = name;
+				encoded = name;
 			}
-			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ = /list (＀)</a>", [$0, $1, rt.len(f, L)]);
+			item = fmt("<a href='?_src_=vars;Vars=＃'>＀ = /list (＀)</a>", [$0, encoded, rt.len(f, L)]);
 		}
 	} else {
 		item = `${sanitize ? html_encode(name) : name} = <span class='value'>${sanitize ? html_encode(value) : value}</span>`;
@@ -290,8 +319,43 @@ rt.def("/proc/debug_variable", function debug_variable(f: Frame, name: Value, va
 
 // datumvars.dm:473
 rt.def("/client/proc/view_var_Topic", function* view_var_Topic(f: Frame, href: Value, href_list: Value, hsrc: Value) {
-	let DAT: Value = null, M: Value = null, D: Value = null, _T: Value = null, new_name: Value = null, index: Value = null, L: Value = null, variable: Value = null, prompt: Value = null, L_0: Value = null, value: Value = null, O: Value = null, action_type: Value = null, O_type: Value = null, i: Value = null, Obj: Value = null, A: Value = null, amount: Value = null, chosen_id: Value = null, reagent_options: Value = null, valid_id: Value = null, ID: Value = null, amount_3: Value = null, C: Value = null, Mo: Value = null, H: Value = null, result: Value = null, newtype: Value = null, edit_action: Value = null, limb_list: Value = null, result_3: Value = null, BP: Value = null, success: Value = null, msg: Value = null, Text: Value = null, amount_2: Value = null, msg_3: Value = null;
-	let $e: any;
+	let DAT: Value = null;
+	let M: Value = null;
+	let D: Value = null;
+	let _T: Value = null;
+	let new_name: Value = null;
+	let index: Value = null;
+	let L: Value = null;
+	let variable: Value = null;
+	let prompt: Value = null;
+	let L_0: Value = null;
+	let value: Value = null;
+	let O: Value = null;
+	let action_type: Value = null;
+	let O_type: Value = null;
+	let i: Value = null;
+	let Obj: Value = null;
+	let A: Value = null;
+	let amount: Value = null;
+	let chosen_id: Value = null;
+	let reagent_options: Value = null;
+	let valid_id: Value = null;
+	let ID: Value = null;
+	let amount_3: Value = null;
+	let C: Value = null;
+	let Mo: Value = null;
+	let H: Value = null;
+	let result: Value = null;
+	let newtype: Value = null;
+	let edit_action: Value = null;
+	let limb_list: Value = null;
+	let result_3: Value = null;
+	let BP: Value = null;
+	let success: Value = null;
+	let msg: Value = null;
+	let Text: Value = null;
+	let amount_2: Value = null;
+	let msg_3: Value = null;
 	if (f.usr.client != this || !this.holder) {
 		return f.dot;
 	}

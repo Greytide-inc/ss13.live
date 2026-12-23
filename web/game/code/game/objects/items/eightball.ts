@@ -121,7 +121,8 @@ rt.def("/obj/item/toy/eightball/haunted/proc/Topic", function* Topic(f: Frame, h
 
 // eightball.dm:129
 rt.def("/obj/item/toy/eightball/haunted/proc/get_vote_tallies", function get_vote_tallies(f: Frame) {
-	let ckey: Value = null, selected: Value = null;
+	let ckey: Value = null;
+	let selected: Value = null;
 	let answers: Value = list();
 	for (ckey of each(this.votes)) {
 		if (rt.isIn(f, (selected = rt.index(this.votes, ckey)), answers)) {
@@ -135,7 +136,9 @@ rt.def("/obj/item/toy/eightball/haunted/proc/get_vote_tallies", function get_vot
 
 // eightball.dm:141
 rt.def("/obj/item/toy/eightball/haunted/proc/get_answer", function get_answer(f: Frame) {
-	let most_popular_answer: Value = null, A: Value = null, amount: Value = null;
+	let most_popular_answer: Value = null;
+	let A: Value = null;
+	let amount: Value = null;
 	if (!rt.len(f, this.votes)) {
 		return pick(GLOB.possible_answers);
 	}
@@ -161,7 +164,11 @@ rt.def("/obj/item/toy/eightball/haunted/proc/ui_interact", function* ui_interact
 
 // eightball.dm:167
 rt.def("/obj/item/toy/eightball/haunted/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, pa: Value = null, L: Value = null, amount: Value = null, selected: Value = null;
+	let data: Value = null;
+	let pa: Value = null;
+	let L: Value = null;
+	let amount: Value = null;
+	let selected: Value = null;
 	rt.setAt((data = list()), "shaking", this.shaking);
 	rt.setAt(data, "question", this.selected_message);
 	let tallied_votes: Value = this.get_vote_tallies();

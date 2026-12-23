@@ -11,12 +11,8 @@ rt.type(10408, "/obj/machinery/computer/secure_data", "/obj/machinery/computer",
 	screen: null,
 	active1: null,
 	active2: null,
-	a_id: null,
 	temp: null,
 	printing: null,
-	can_change_id: 0,
-	Perp: null,
-	tempname: null,
 	sortBy: "name",
 	order: 1,
 	icon_screen: "security",
@@ -49,8 +45,16 @@ rt.def("/obj/machinery/computer/secure_data/proc/attackby", function* attackby(f
 
 // security.dm:49
 rt.def("/obj/machinery/computer/secure_data/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let dat: Value = null, R: Value = null, crimstat: Value = null, E: Value = null, background: Value = null, P1: Value = null, P2: Value = null, c: Value = null, counter: Value = null, popup: Value = null;
-	let $0: any, $1: any, $e: any;
+	let dat: Value = null;
+	let R: Value = null;
+	let crimstat: Value = null;
+	let E: Value = null;
+	let background: Value = null;
+	let P1: Value = null;
+	let P2: Value = null;
+	let c: Value = null;
+	let counter: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -61,13 +65,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/attack_hand", function* attack_
 	if (this.temp) {
 		dat = fmt("<TT>＀</TT><BR><BR><A href='?src=＃;choice=Clear Screen'>Clear Screen</A>", [this.temp, this]);
 	} else {
-		$0 = this;
-		if (this.scan) {
-			$1 = `${this.scan.name}`;
-		} else {
-			$1 = "----------";
-		}
-		dat = fmt("Confirm Identity: <A href='?src=＃;choice=Confirm Identity'>＀</A><HR>", [$0, $1]);
+		dat = fmt("Confirm Identity: <A href='?src=＃;choice=Confirm Identity'>＀</A><HR>", [this, this.scan ? `${this.scan.name}` : "----------"]);
 		if (this.authenticated) {
 			if (this.screen === 1) {
 				dat += "<body onload='selectTextField(); updateSearch();' onkeyup='updateSearch();'>";
@@ -189,8 +187,38 @@ rt.def("/obj/machinery/computer/secure_data/proc/attack_hand", function* attack_
 
 // security.dm:270
 rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let old_field: Value = null, H: Value = null, R: Value = null, I: Value = null, borg: Value = null, S: Value = null, E: Value = null, _P: Value = null, c: Value = null, counter: Value = null, wanted_name: Value = null, default_description: Value = null, major_crimes: Value = null, minor_crimes: Value = null, c_4: Value = null, info: Value = null, photo: Value = null, a2: Value = null, t1: Value = null, counter_2: Value = null, G: Value = null, R_1: Value = null, M: Value = null, a1: Value = null, a2_1: Value = null, t1_2: Value = null, _P_2: Value = null, photo_2: Value = null, t2: Value = null, crime: Value = null, L: Value = null, rank: Value = null;
-	let $e: any;
+	let old_field: Value = null;
+	let H: Value = null;
+	let R: Value = null;
+	let I: Value = null;
+	let borg: Value = null;
+	let S: Value = null;
+	let E: Value = null;
+	let _P: Value = null;
+	let c: Value = null;
+	let counter: Value = null;
+	let wanted_name: Value = null;
+	let default_description: Value = null;
+	let major_crimes: Value = null;
+	let minor_crimes: Value = null;
+	let c_4: Value = null;
+	let info: Value = null;
+	let photo: Value = null;
+	let a2: Value = null;
+	let t1: Value = null;
+	let counter_2: Value = null;
+	let G: Value = null;
+	let R_1: Value = null;
+	let M: Value = null;
+	let a1: Value = null;
+	let a2_1: Value = null;
+	let t1_2: Value = null;
+	let _P_2: Value = null;
+	let photo_2: Value = null;
+	let t2: Value = null;
+	let crime: Value = null;
+	let L: Value = null;
+	let rank: Value = null;
 	f.dot = (yield* parent_proc());
 	if (f.dot) {
 		return f.dot;
@@ -470,8 +498,8 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 		} else if (item === "Edit Field") {
 			a1 = this.active1;
 			a2_1 = this.active2;
-			const item_2 = rt.at(href_list, "field");
-			if (item_2 === "name") {
+			const field = rt.at(href_list, "field");
+			if (field === "name") {
 				if (rt.istype(this.active1, T("/datum/data/record")) || rt.istype(this.active2, T("/datum/data/record"))) {
 					t1_2 = copytext(sanitize((yield* g.op(f, "Prompt", [2], [null, rt.index(this.active1.fields, "name"), "Secure. records", "Please input name:", null]))), 1, 1024);
 					if (!this.canUseSecurityRecordsConsole(f.usr, t1_2, a1)) {
@@ -484,7 +512,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 						rt.setAt(this.active2.fields, "name", t1_2);
 					}
 				}
-			} else if (item_2 === "id") {
+			} else if (field === "id") {
 				if (rt.istype(this.active2, T("/datum/data/record")) || rt.istype(this.active1, T("/datum/data/record"))) {
 					t1_2 = (yield* stripped_input(f.usr, "Please input id:", "Secure. records", rt.index(this.active1.fields, "id"), null));
 					if (!this.canUseSecurityRecordsConsole(f.usr, t1_2, a1)) {
@@ -497,7 +525,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 						rt.setAt(this.active2.fields, "id", t1_2);
 					}
 				}
-			} else if (item_2 === "fingerprint") {
+			} else if (field === "fingerprint") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					t1_2 = (yield* stripped_input(f.usr, "Please input fingerprint hash:", "Secure. records", rt.index(this.active1.fields, "fingerprint"), null));
 					if (!this.canUseSecurityRecordsConsole(f.usr, t1_2, a1)) {
@@ -505,7 +533,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 					}
 					rt.setAt(this.active1.fields, "fingerprint", t1_2);
 				}
-			} else if (item_2 === "sex") {
+			} else if (field === "sex") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					if (rt.index(this.active1.fields, "sex") == "Male") {
 						rt.setAt(this.active1.fields, "sex", "Female");
@@ -513,7 +541,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 						rt.setAt(this.active1.fields, "sex", "Male");
 					}
 				}
-			} else if (item_2 === "age") {
+			} else if (field === "age") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					t1_2 = (yield* g.op(f, "Prompt", [32], [null, rt.index(this.active1.fields, "age"), "Secure. records", "Please input age:", null]));
 					if (!this.canUseSecurityRecordsConsole(f.usr, "age", a1)) {
@@ -521,7 +549,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 					}
 					rt.setAt(this.active1.fields, "age", t1_2);
 				}
-			} else if (item_2 === "species") {
+			} else if (field === "species") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					t1_2 = (yield* g.op(f, "Prompt", [1], [null, null, "Species Selection", "Select a species", GLOB.roundstart_species]));
 					if (!this.canUseSecurityRecordsConsole(f.usr, t1_2, a1)) {
@@ -529,29 +557,29 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 					}
 					rt.setAt(this.active1.fields, "species", t1_2);
 				}
-			} else if (item_2 === "show_photo_front") {
+			} else if (field === "show_photo_front") {
 				if (rt.index(this.active1.fields, "photo_front")) {
 					if (rt.istype(rt.index(this.active1.fields, "photo_front"), T("/obj/item/weapon/photo"))) {
 						yield* (_P_2 = rt.index(this.active1.fields, "photo_front")).show(f.usr);
 					}
 				}
-			} else if (item_2 === "upd_photo_front") {
+			} else if (field === "upd_photo_front") {
 				if (photo_2 = (yield* this.get_photo(f.usr))) {
 					yield* qdel(rt.index(this.active1.fields, "photo_front"));
 					rt.setAt(this.active1.fields, "photo_front", photo_2);
 				}
-			} else if (item_2 === "show_photo_side") {
+			} else if (field === "show_photo_side") {
 				if (rt.index(this.active1.fields, "photo_side")) {
 					if (rt.istype(rt.index(this.active1.fields, "photo_side"), T("/obj/item/weapon/photo"))) {
 						yield* (_P_2 = rt.index(this.active1.fields, "photo_side")).show(f.usr);
 					}
 				}
-			} else if (item_2 === "upd_photo_side") {
+			} else if (field === "upd_photo_side") {
 				if (photo_2 = (yield* this.get_photo(f.usr))) {
 					yield* qdel(rt.index(this.active1.fields, "photo_side"));
 					rt.setAt(this.active1.fields, "photo_side", photo_2);
 				}
-			} else if (item_2 === "mi_crim_add") {
+			} else if (field === "mi_crim_add") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					t1_2 = (yield* stripped_input(f.usr, "Please input minor crime names:", "Secure. records", "", null));
 					t2 = (yield* stripped_input(f.usr, "Please input minor crime details:", "Secure. records", "", null));
@@ -561,7 +589,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 					crime = GLOB.data_core.createCrimeEntry(t1_2, t2, this.authenticated, worldtime2text());
 					GLOB.data_core.addMinorCrime(rt.index(this.active1.fields, "id"), crime);
 				}
-			} else if (item_2 === "mi_crim_delete") {
+			} else if (field === "mi_crim_delete") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					if (rt.at(href_list, "cdataid")) {
 						if (!this.canUseSecurityRecordsConsole(f.usr, "delete", null, a2_1)) {
@@ -570,7 +598,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 						GLOB.data_core.removeMinorCrime(rt.index(this.active1.fields, "id"), rt.at(href_list, "cdataid"));
 					}
 				}
-			} else if (item_2 === "ma_crim_add") {
+			} else if (field === "ma_crim_add") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					t1_2 = (yield* stripped_input(f.usr, "Please input major crime names:", "Secure. records", "", null));
 					t2 = (yield* stripped_input(f.usr, "Please input major crime details:", "Secure. records", "", null));
@@ -580,7 +608,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 					crime = GLOB.data_core.createCrimeEntry(t1_2, t2, this.authenticated, worldtime2text());
 					GLOB.data_core.addMajorCrime(rt.index(this.active1.fields, "id"), crime);
 				}
-			} else if (item_2 === "ma_crim_delete") {
+			} else if (field === "ma_crim_delete") {
 				if (rt.istype(this.active1, T("/datum/data/record"))) {
 					if (rt.at(href_list, "cdataid")) {
 						if (!this.canUseSecurityRecordsConsole(f.usr, "delete", null, a2_1)) {
@@ -589,7 +617,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 						GLOB.data_core.removeMajorCrime(rt.index(this.active1.fields, "id"), rt.at(href_list, "cdataid"));
 					}
 				}
-			} else if (item_2 === "notes") {
+			} else if (field === "notes") {
 				if (rt.istype(this.active2, T("/datum/data/record"))) {
 					t1_2 = (yield* stripped_input(f.usr, "Please summarize notes:", "Secure. records", rt.index(this.active2.fields, "notes"), null));
 					if (!this.canUseSecurityRecordsConsole(f.usr, t1_2, null, a2_1)) {
@@ -597,7 +625,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 					}
 					rt.setAt(this.active2.fields, "notes", t1_2);
 				}
-			} else if (item_2 === "criminal") {
+			} else if (field === "criminal") {
 				if (rt.istype(this.active2, T("/datum/data/record"))) {
 					this.temp = "<h5>Criminal Status:</h5>";
 					this.temp += "<ul>";
@@ -608,7 +636,7 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 					this.temp += fmt("<li><a href='?src=＃;choice=Change Criminal Status;criminal2=released'>Discharged</a></li>", [this]);
 					this.temp += "</ul>";
 				}
-			} else if (item_2 === "rank") {
+			} else if (field === "rank") {
 				L = list("Head of Personnel", "Captain", "AI", "Central Command");
 				if (rt.istype(this.active1, T("/datum/data/record")) && L.Find(this.rank)) {
 					this.temp = "<h5>Rank:</h5>";
@@ -623,27 +651,27 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 			}
 		} else {
 			this.temp = null;
-			const item_2 = rt.at(href_list, "choice");
-			if (item_2 === "Change Rank") {
+			const field = rt.at(href_list, "choice");
+			if (field === "Change Rank") {
 				if (this.active1) {
 					rt.setAt(this.active1.fields, "rank", strip_html(rt.at(href_list, "rank"))); // tg 2cd1bb7cb8: the rank is shown raw in the record
 					if (rt.isIn(f, rt.at(href_list, "rank"), get_all_jobs())) {
 						rt.setAt(this.active1.fields, "real_rank", rt.at(href_list, "real_rank"));
 					}
 				}
-			} else if (item_2 === "Change Criminal Status") {
+			} else if (field === "Change Criminal Status") {
 				if (this.active2) {
 					old_field = rt.index(this.active2.fields, "criminal");
-					const item_3 = rt.at(href_list, "criminal2");
-					if (item_3 === "none") {
+					const criminal2 = rt.at(href_list, "criminal2");
+					if (criminal2 === "none") {
 						rt.setAt(this.active2.fields, "criminal", "None");
-					} else if (item_3 === "arrest") {
+					} else if (criminal2 === "arrest") {
 						rt.setAt(this.active2.fields, "criminal", "*Arrest*");
-					} else if (item_3 === "incarcerated") {
+					} else if (criminal2 === "incarcerated") {
 						rt.setAt(this.active2.fields, "criminal", "Incarcerated");
-					} else if (item_3 === "parolled") {
+					} else if (criminal2 === "parolled") {
 						rt.setAt(this.active2.fields, "criminal", "Parolled");
-					} else if (item_3 === "released") {
+					} else if (criminal2 === "released") {
 						rt.setAt(this.active2.fields, "criminal", "Discharged");
 					}
 					this.investigate_log(`${rt.index(this.active1.fields, "name")} has been set from ${old_field} to ${rt.index(this.active2.fields, "criminal")} by ${f.usr.name} (${f.usr.key}).`, "records");
@@ -651,13 +679,13 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 						H.sec_hud_set_security_status();
 					}
 				}
-			} else if (item_2 === "Delete Record (Security) Execute") {
+			} else if (field === "Delete Record (Security) Execute") {
 				this.investigate_log(`${f.usr.name} (${f.usr.key}) has deleted the security records for ${rt.index(this.active1.fields, "name")}.`, "records");
 				if (this.active2) {
 					yield* qdel(this.active2);
 					this.active2 = null;
 				}
-			} else if (item_2 === "Delete Record (ALL) Execute") {
+			} else if (field === "Delete Record (ALL) Execute") {
 				if (this.active1) {
 					this.investigate_log(`${f.usr.name} (${f.usr.key}) has deleted all records for ${rt.index(this.active1.fields, "name")}.`, "records");
 					R = null;
@@ -686,7 +714,9 @@ rt.def("/obj/machinery/computer/secure_data/proc/Topic", function* Topic(f: Fram
 
 // security.dm:738
 rt.def("/obj/machinery/computer/secure_data/proc/get_photo", function* get_photo(f: Frame, user: Value) {
-	let _P: Value = null, tempAI: Value = null, selection: Value = null;
+	let _P: Value = null;
+	let tempAI: Value = null;
+	let selection: Value = null;
 	if (rt.istype(user, T("/mob/living/silicon"))) {
 		tempAI = user;
 		if (selection = (yield* tempAI.GetPhoto())) {
@@ -700,8 +730,8 @@ rt.def("/obj/machinery/computer/secure_data/proc/get_photo", function* get_photo
 
 // security.dm:749
 rt.def("/obj/machinery/computer/secure_data/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
-	let R: Value = null, G: Value = null;
-	let $e: any;
+	let R: Value = null;
+	let G: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		yield* parent_proc(severity);
 		return f.dot;

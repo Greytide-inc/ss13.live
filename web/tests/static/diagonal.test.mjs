@@ -1,7 +1,11 @@
 // held direction keys -> one diagonal step; opposite keys cancel; other commands untouched.
 import assert from "node:assert";
 const { mergeMoves } = await import("../../build/dist/src/vm/clients.js");
-const D = "\u0002", U = ".moveup", Dn = ".movedown", R = ".moveright", L = ".moveleft";
+const D = "\u0002",
+	U = ".moveup",
+	Dn = ".movedown",
+	R = ".moveright",
+	L = ".moveleft";
 const t = (a, b, msg) => assert.deepStrictEqual(mergeMoves(a), b, msg);
 t([U], [U], "single stays");
 t([U, R], [D + 5], "W+D = NORTHEAST");

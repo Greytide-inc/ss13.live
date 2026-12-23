@@ -126,7 +126,8 @@ rt.type(11794, "/obj/effect/countdown/clonepod", "/obj/effect/countdown", {
 
 // countdown.dm:93
 rt.def("/obj/effect/countdown/clonepod/proc/get_value", function get_value(f: Frame) {
-	let C: Value = null, completion: Value = null;
+	let C: Value = null;
+	let completion: Value = null;
 	if (!rt.istype((C = this.attached_to), T("/obj/machinery/clonepod"))) {
 		return f.dot;
 	} else {
@@ -143,7 +144,8 @@ rt.type(11795, "/obj/effect/countdown/dominator", "/obj/effect/countdown", {
 
 // countdown.dm:106
 rt.def("/obj/effect/countdown/dominator/proc/get_value", function get_value(f: Frame) {
-	let D: Value = null, timer: Value = null;
+	let D: Value = null;
+	let timer: Value = null;
 	if (!rt.istype((D = this.attached_to), T("/obj/machinery/dominator"))) {
 		return f.dot;
 	} else if (D.gang && D.gang.is_dominating) {
@@ -193,7 +195,8 @@ rt.type(11798, "/obj/effect/countdown/transformer", "/obj/effect/countdown", {
 
 // countdown.dm:144
 rt.def("/obj/effect/countdown/transformer/proc/get_value", function get_value(f: Frame) {
-	let _T: Value = null, seconds_left: Value = null;
+	let _T: Value = null;
+	let seconds_left: Value = null;
 	if (!rt.istype((_T = this.attached_to), T("/obj/machinery/transformer"))) {
 		return f.dot;
 	} else {
@@ -224,7 +227,8 @@ rt.type(11800, "/obj/effect/countdown/anomaly", "/obj/effect/countdown", {
 
 // countdown.dm:166
 rt.def("/obj/effect/countdown/anomaly/proc/get_value", function get_value(f: Frame) {
-	let A: Value = null, time_left: Value = null;
+	let A: Value = null;
+	let time_left: Value = null;
 	if (!rt.istype((A = this.attached_to), T("/obj/effect/anomaly"))) {
 		return f.dot;
 	} else {

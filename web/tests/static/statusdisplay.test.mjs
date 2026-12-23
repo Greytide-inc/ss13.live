@@ -21,8 +21,14 @@ const T = "/obj/machinery/status_display";
 const sd = vm.newObject(tree.getType(T));
 const call = (name, args) => vm.call(rt.P(`${T}/proc/${name}`), args, sd);
 let bad = 0;
-const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) bad++; };
-const inTile = (a, px, py) => { const r = maptextBoxRect(a, 0, 0, 32); return r.x >= 0 && r.y >= 0 && r.x + r.w <= 32 && r.y + r.h <= 32; };
+const check = (ok, msg) => {
+	console.log((ok ? "ok   " : "FAIL ") + msg);
+	if (!ok) bad++;
+};
+const inTile = (a, px, py) => {
+	const r = maptextBoxRect(a, 0, 0, 32);
+	return r.x >= 0 && r.y >= 0 && r.x + r.w <= 32 && r.y + r.h <= 32;
+};
 
 rt.setFv({}, "mode", sd, 2);
 call("set_message", ["we r", "fukd"]);
@@ -38,11 +44,17 @@ a = buildAppearance(sd);
 check(!a.maptext, "after Red Alert (set_picture): maptext is gone");
 // drawing: a wall display with pixel_x 32 / pixel_y -32 (the map does this) draws its text clipped to the box on ITS tile
 const rects = [];
-const ctx = new Proxy({}, { get: (_, k) => k === "rect" ? (...r) => rects.push(r) : k === "measureText" ? () => ({ width: 5 }) : () => {}, set: () => true });
-call("set_message", ["we r", "fukd"]); rt.setFv({}, "mode", sd, 2); call("update", []);
-rt.setFv({}, "pixel_x", sd, 32); rt.setFv({}, "pixel_y", sd, -32);
+const ctx = new Proxy({}, { get: (_, k) => (k === "rect" ? (...r) => rects.push(r) : k === "measureText" ? () => ({ width: 5 }) : () => {}), set: () => true });
+call("set_message", ["we r", "fukd"]);
+rt.setFv({}, "mode", sd, 2);
+call("update", []);
+rt.setFv({}, "pixel_x", sd, 32);
+rt.setFv({}, "pixel_y", sd, -32);
 a = buildAppearance(sd);
 drawAppearance(ctx, a, new Map(), 100, 200);
 // tile origin (100,200) top-left; pixel_x 32 -> +32 right; pixel_y -32 -> +32 down; box 32x26 bottom-aligned in the tile (y +6)
-check(JSON.stringify(rects[0]) === JSON.stringify([132, 238, 32, 26]), "drawn clip rect with pixel_x/pixel_y: " + JSON.stringify(rects[0]) + " want [132,238,32,26]");
+check(
+	JSON.stringify(rects[0]) === JSON.stringify([132, 238, 32, 26]),
+	"drawn clip rect with pixel_x/pixel_y: " + JSON.stringify(rects[0]) + " want [132,238,32,26]",
+);
 process.exit(bad ? 1 : 0);

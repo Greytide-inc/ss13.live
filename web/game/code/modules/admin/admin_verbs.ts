@@ -245,7 +245,8 @@ rt.def("/client/proc/show_verbs", function show_verbs(f: Frame) {
 
 // admin_verbs.dm:343
 rt.def("/client/proc/admin_ghost", function* admin_ghost(f: Frame) {
-	let ghost: Value = null, body: Value = null;
+	let ghost: Value = null;
+	let body: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}
@@ -389,7 +390,10 @@ rt.def("/client/proc/stealth", function* stealth(f: Frame) {
 
 // admin_verbs.dm:469
 rt.def("/client/proc/drop_bomb", function* drop_bomb(f: Frame) {
-	let devastation_range: Value = null, heavy_impact_range: Value = null, light_impact_range: Value = null, flash_range: Value = null;
+	let devastation_range: Value = null;
+	let heavy_impact_range: Value = null;
+	let light_impact_range: Value = null;
+	let flash_range: Value = null;
 	let choices: Value = list("Small Bomb (1, 2, 3, 3)", "Medium Bomb (2, 3, 4, 4)", "Big Bomb (3, 5, 7, 5)", "Maxcap", "Custom Bomb");
 	let choice: Value = (yield* g.op(f, "Prompt", [1], [null, null, null, "What size explosion would you like to produce? WARNING: These ignore the maxcap", choices]));
 	let epicenter: Value = this.mob.loc;
@@ -469,7 +473,8 @@ rt.def("/client/proc/set_dynex_scale", function* set_dynex_scale(f: Frame) {
 
 // admin_verbs.dm:553
 rt.def("/client/proc/give_spell", function* give_spell(f: Frame, _T: Value) {
-	let A: Value = null, S: Value = null;
+	let A: Value = null;
+	let S: Value = null;
 	let spell_list: Value = list();
 	let type_length: Value = rt.length("/obj/effect/proc_holder/spell") + 2;
 	for (A of each(GLOB.spells)) {
@@ -581,7 +586,12 @@ rt.def("/client/proc/readmin", function* readmin(f: Frame) {
 
 // admin_verbs.dm:666
 rt.def("/client/proc/populate_world", function* populate_world(f: Frame, amount: Value) {
-	let area: Value = null, candidates: Value = null, tile: Value = null, j: Value = null, k: Value = null, i: Value = null;
+	let area: Value = null;
+	let candidates: Value = null;
+	let tile: Value = null;
+	let j: Value = null;
+	let k: Value = null;
+	let i: Value = null;
 	let $e: any;
 	amount ??= 50;
 	if (!(amount > 0)) return f.dot;
@@ -613,8 +623,8 @@ rt.def("/client/proc/toggle_AI_interact", function toggle_AI_interact(f: Frame) 
 	if (this.mob && IsAdminGhost(this.mob)) {
 		this.mob.has_unlimited_silicon_privilege = this.AI_Interact;
 	}
-	let $0: any = key_name(f.usr);
-	log_admin(`${$0} has ${this.AI_Interact ? "activated" : "deactivated"} Admin AI Interact`);
+	let key_text: any = key_name(f.usr);
+	log_admin(`${key_text} has ${this.AI_Interact ? "activated" : "deactivated"} Admin AI Interact`);
 	message_admins(`${key_name_admin(f.usr)} has ${this.AI_Interact ? "activated" : "deactivated"} their AI interaction`);
 	return f.dot;
 }, false, { verb: { name: "Toggle Admin AI Interact", category: "Admin", desc: "Allows you to interact with most machines as an AI would as a ghost" } });

@@ -8,7 +8,6 @@ rt.type(1027, "/datum/construction", "/datum", {
 	steps: null,
 	holder: null,
 	result: null,
-	steps_desc: null,
 });
 
 // construction_datum.dm:11

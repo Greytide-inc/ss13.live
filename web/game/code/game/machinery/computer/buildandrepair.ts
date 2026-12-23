@@ -12,7 +12,12 @@ rt.type(12543, "/obj/structure/frame/computer", "/obj/structure/frame", {
 
 // buildandrepair.dm:7
 rt.def("/obj/structure/frame/computer/proc/attackby", function* attackby(f: Frame) {
-	let WT: Value = null, M: Value = null, C: Value = null, A: Value = null, G: Value = null, B: Value = null;
+	let WT: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let A: Value = null;
+	let G: Value = null;
+	let B: Value = null;
 	yield* this.add_fingerprint(f.args[1]);
 	if (this.state === 0) {
 		if (rt.istype(f.args[0], T("/obj/item/weapon/wrench"))) {

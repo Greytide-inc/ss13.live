@@ -78,7 +78,8 @@ rt.def("/obj/machinery/juicer/proc/attack_hand", function* attack_hand(f: Frame,
 
 // juicer.dm:79
 rt.def("/obj/machinery/juicer/proc/interact", function interact(f: Frame, user: Value) {
-	let i: Value = null, O: Value = null;
+	let i: Value = null;
+	let O: Value = null;
 	let is_chamber_empty: Value = 0;
 	let is_beaker_ready: Value = 0;
 	let processing_chamber: Value = "";
@@ -175,7 +176,8 @@ rt.def("/obj/machinery/juicer/proc/get_juice_amount", function get_juice_amount(
 
 // juicer.dm:156
 rt.def("/obj/machinery/juicer/proc/juice", function* juice(f: Frame) {
-	let O: Value = null, r_id: Value = null;
+	let O: Value = null;
+	let r_id: Value = null;
 	yield* this.power_change();
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;

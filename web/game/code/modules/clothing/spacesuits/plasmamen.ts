@@ -74,8 +74,8 @@ rt.def("/obj/item/clothing/head/helmet/space/plasmaman/proc/<init>", function _i
 
 // plasmamen.dm:51
 rt.def("/obj/item/clothing/head/helmet/space/plasmaman/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
-	let $e: any;
+	let X: Value = null;
+	let A: Value = null;
 	this.on = (!this.on ? 1 : 0);
 	let $0: any = rt.initial(f, this, "icon_state");
 	this.icon_state = `${$0}${this.on ? "-light" : ""}`;

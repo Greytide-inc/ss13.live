@@ -122,7 +122,11 @@ rt.def("/datum/radio_frequency/proc/<init>", function _init_(f: Frame) {
 
 // communications.dm:198
 rt.def("/datum/radio_frequency/proc/post_signal", function* post_signal(f: Frame, source: Value, signal: Value, filter: Value, range: Value) {
-	let filter_list: Value = null, start_point: Value = null, current_filter: Value = null, device: Value = null, end_point: Value = null;
+	let filter_list: Value = null;
+	let start_point: Value = null;
+	let current_filter: Value = null;
+	let device: Value = null;
+	let end_point: Value = null;
 	if (filter) {
 		filter_list = list(filter, "_default");
 	} else {
@@ -169,7 +173,8 @@ rt.def("/datum/radio_frequency/proc/add_listener", function add_listener(f: Fram
 
 // communications.dm:234
 rt.def("/datum/radio_frequency/proc/remove_listener", function remove_listener(f: Frame, device: Value) {
-	let devices_filter: Value = null, devices_line: Value = null;
+	let devices_filter: Value = null;
+	let devices_line: Value = null;
 	for (devices_filter of each(this.devices)) {
 		if (!(devices_line = rt.index(this.devices, devices_filter))) {
 			this.devices -= devices_filter;
@@ -184,7 +189,8 @@ rt.def("/datum/radio_frequency/proc/remove_listener", function remove_listener(f
 
 // communications.dm:250
 rt.def("/client/proc/print_pointers", function print_pointers(f: Frame) {
-	let S: Value = null, p: Value = null;
+	let S: Value = null;
+	let p: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}
@@ -228,7 +234,9 @@ rt.def("/datum/signal/proc/Destroy", function* Destroy(f: Frame) {
 
 // communications.dm:295
 rt.def("/datum/signal/proc/debug_print", function debug_print(f: Frame) {
-	let i: Value = null, L: Value = null, t: Value = null;
+	let i: Value = null;
+	let L: Value = null;
+	let t: Value = null;
 	if (this.source) {
 		f.dot = `signal = {source = '${this.source}' (${this.source.x},${this.source.y},${this.source.z})\n`;
 	} else {

@@ -41,7 +41,11 @@ rt.def("/obj/machinery/computer/emergency_shuttle/proc/ui_interact", function* u
 
 // emergency.dm:28
 rt.def("/obj/machinery/computer/emergency_shuttle/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, i: Value = null, ID: Value = null, name: Value = null, job: Value = null;
+	let data: Value = null;
+	let i: Value = null;
+	let ID: Value = null;
+	let name: Value = null;
+	let job: Value = null;
 	rt.setAt((data = list()), "timer_str", GLOB.SSshuttle.emergency.getTimerStr());
 	rt.setAt(data, "engines_started", (GLOB.SSshuttle.emergency.mode == "igniting" ? 1 : 0));
 	rt.setAt(data, "authorizations_remaining", max(this.auth_need - rt.len(f, this.authorized), 0));
@@ -109,7 +113,9 @@ rt.def("/obj/machinery/computer/emergency_shuttle/proc/ui_act", function* ui_act
 
 // emergency.dm:96
 rt.def("/obj/machinery/computer/emergency_shuttle/proc/authorize", function authorize(f: Frame, user: Value, source: Value) {
-	let ID: Value = null, i: Value = null, other: Value = null;
+	let ID: Value = null;
+	let i: Value = null;
+	let other: Value = null;
 	if (rt.isIn(f, (ID = user.get_idcard()), this.authorized)) {
 		return 0;
 	}
@@ -149,7 +155,9 @@ rt.def("/obj/machinery/computer/emergency_shuttle/proc/process", function proces
 
 // emergency.dm:138
 rt.def("/obj/machinery/computer/emergency_shuttle/proc/emag_act", function* emag_act(f: Frame, user: Value) {
-	let i: Value = null, ID: Value = null, J: Value = null;
+	let i: Value = null;
+	let ID: Value = null;
+	let J: Value = null;
 	let $e: any;
 	if (!(GLOB.SSshuttle.emergency.mode == "docked" || GLOB.SSshuttle.emergency.mode == "igniting")) {
 		return f.dot;
@@ -229,7 +237,6 @@ rt.def("/obj/docking_port/mobile/emergency/proc/Destroy", function* Destroy(f: F
 // emergency.dm:207
 rt.def("/obj/docking_port/mobile/emergency/proc/request", function* request(f: Frame, S: Value, signalOrigin: Value, reason: Value, redAlert: Value, set_coefficient: Value) {
 	let security_num: Value = null;
-	let $3: any;
 	if (!isnum(set_coefficient)) {
 		const subject = (security_num = seclevel2num(get_security_level()));
 		if (subject === SEC_LEVEL_GREEN) {
@@ -241,8 +248,8 @@ rt.def("/obj/docking_port/mobile/emergency/proc/request", function* request(f: F
 		}
 	}
 	let call_time: Value = GLOB.SSshuttle.emergencyCallTime * set_coefficient * this.engine_coeff;
-	let $0: any = this.mode;
-	if ($0 === "recall" || $0 === "idle" || $0 === "call") {
+	let mode: any = this.mode;
+	if (mode === "recall" || mode === "idle" || mode === "call") {
 		this.mode = "call";
 		this.setTimer(call_time);
 	} else {
@@ -255,24 +262,17 @@ rt.def("/obj/docking_port/mobile/emergency/proc/request", function* request(f: F
 		GLOB.SSshuttle.emergencyLastCallLoc = null;
 	}
 	if (redAlert) {
-		$0 = "Red Alert state confirmed: Dispatching priority shuttle. ";
+		mode = "Red Alert state confirmed: Dispatching priority shuttle. ";
 	} else {
-		$0 = "";
+		mode = "";
 	}
 	let $1: any = this.timeLeft(600);
-	let $2: any = reason;
-	if (GLOB.SSshuttle.emergencyLastCallLoc) {
-		$3 = "\n\nCall signal traced. Results can be viewed on any communications console.";
-	} else {
-		$3 = "";
-	}
-	yield* priority_announce(`The emergency shuttle has been called. ${$0}It will arrive in ${$1} minutes.${$2}${$3}`, null, rt.rsc("sound/ai/shuttlecalled.ogg"), "Priority");
+	yield* priority_announce(`The emergency shuttle has been called. ${mode}It will arrive in ${$1} minutes.${reason}${GLOB.SSshuttle.emergencyLastCallLoc ? "\n\nCall signal traced. Results can be viewed on any communications console." : ""}`, null, rt.rsc("sound/ai/shuttlecalled.ogg"), "Priority");
 	return f.dot;
 }, true, { argTypes: [{ type: 4, path: "/obj/docking_port/stationary" }, { type: 128, path: "/area" }, {  }, {  }, {  }] });
 
 // emergency.dm:236
 rt.def("/obj/docking_port/mobile/emergency/proc/cancel", function* cancel(f: Frame, signalOrigin: Value) {
-	let $0: any;
 	if (this.mode != "call") {
 		return f.dot;
 	}
@@ -286,18 +286,14 @@ rt.def("/obj/docking_port/mobile/emergency/proc/cancel", function* cancel(f: Fra
 	} else {
 		GLOB.SSshuttle.emergencyLastCallLoc = null;
 	}
-	if (GLOB.SSshuttle.emergencyLastCallLoc) {
-		$0 = " Recall signal traced. Results can be viewed on any communications console.";
-	} else {
-		$0 = "";
-	}
-	yield* priority_announce(`The emergency shuttle has been recalled.${$0}`, null, rt.rsc("sound/ai/shuttlerecalled.ogg"), "Priority");
+	yield* priority_announce(`The emergency shuttle has been recalled.${GLOB.SSshuttle.emergencyLastCallLoc ? " Recall signal traced. Results can be viewed on any communications console." : ""}`, null, rt.rsc("sound/ai/shuttlerecalled.ogg"), "Priority");
 	return f.dot;
 }, true);
 
 // emergency.dm:253
 rt.def("/obj/docking_port/mobile/emergency/proc/is_hijacked", function is_hijacked(f: Frame) {
-	let player: Value = null, location: Value = null;
+	let player: Value = null;
+	let location: Value = null;
 	let has_people: Value = 0;
 	for (player of each(GLOB.player_list, T("/mob/living"))) {
 		if (player.mind) {
@@ -326,8 +322,18 @@ rt.def("/obj/docking_port/mobile/emergency/proc/is_hijacked", function is_hijack
 
 // emergency.dm:271
 rt.def("/obj/docking_port/mobile/emergency/proc/check", function* check(f: Frame) {
-	let destination: Value = null, G: Value = null, A: Value = null, M: Value = null, success: Value = null, A_2: Value = null, M_3: Value = null, areas: Value = null, E: Value = null, areas_1: Value = null, E_2: Value = null, destination_dock: Value = null;
-	let $e: any;
+	let destination: Value = null;
+	let G: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let success: Value = null;
+	let A_2: Value = null;
+	let M_3: Value = null;
+	let areas: Value = null;
+	let E: Value = null;
+	let areas_1: Value = null;
+	let E_2: Value = null;
+	let destination_dock: Value = null;
 	if (!this.timer) {
 		return f.dot;
 	}

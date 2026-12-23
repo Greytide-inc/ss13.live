@@ -20,7 +20,9 @@ rt.type(11330, "/obj/effect/proc_holder/spell/targeted/rod_form", "/obj/effect/p
 
 // rod_form.dm:15
 rt.def("/obj/effect/proc_holder/spell/targeted/rod_form/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let M: Value = null, start: Value = null, W: Value = null;
+	let M: Value = null;
+	let start: Value = null;
+	let W: Value = null;
 	user ??= f.usr;
 	for (M of each(targets, T("/mob/living"))) {
 		start = rt.getStep(f, M, 0);

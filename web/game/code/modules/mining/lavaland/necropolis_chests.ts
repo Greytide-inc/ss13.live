@@ -174,7 +174,8 @@ rt.type(9403, "/obj/item/device/wisp_lantern", "/obj/item/device", {
 
 // necropolis_chests.dm:145
 rt.def("/obj/item/device/wisp_lantern/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	if (!this.wisp) {
 		to_chat(user, "<span class='warning'>The wisp has gone missing!</span>");
 		return f.dot;
@@ -627,29 +628,20 @@ rt.type(5693, "/obj/item/weapon/melee/transforming/cleaving_saw", "/obj/item/wea
 
 // necropolis_chests.dm:559
 rt.def("/obj/item/weapon/melee/transforming/cleaving_saw/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any;
 	parent_proc();
-	let $0: any = user;
-	if (this.active) {
-		$1 = "open, and will cleave enemies in a wide arc";
-	} else {
-		$1 = "closed, and can be used for rapid consecutive attacks that cause beastly enemies to bleed";
-	}
-	to_chat($0, `<span class='notice'>It is ${$1}.<br>Both modes will build up existing bleed effects, doing a burst of high damage if the bleed is built up high enough.<br>Transforming it immediately after an attack causes the next attack to come out faster.</span>`);
+	to_chat(user, `<span class='notice'>It is ${this.active ? "open, and will cleave enemies in a wide arc" : "closed, and can be used for rapid consecutive attacks that cause beastly enemies to bleed"}.<br>Both modes will build up existing bleed effects, doing a burst of high damage if the bleed is built up high enough.<br>Transforming it immediately after an attack causes the next attack to come out faster.</span>`);
 	return f.dot;
 }, false);
 
 // necropolis_chests.dm:565
 rt.def("/obj/item/weapon/melee/transforming/cleaving_saw/proc/suicide_act", function* suicide_act(f: Frame, user: Value) {
 	let $2: any;
-	let $0: any = user;
-	let $1: any = user;
 	if (this.active) {
 		$2 = `closing ${this} on ${user.p_their()} neck`;
 	} else {
 		$2 = `opening ${this} into ${user.p_their()} chest`;
 	}
-	$0.visible_message(`<span class='suicide'>${$1} is ${$2}! It looks like ${user.p_theyre()} trying to commit suicide!</span>`);
+	user.visible_message(`<span class='suicide'>${user} is ${$2}! It looks like ${user.p_theyre()} trying to commit suicide!</span>`);
 	this.transform_cooldown = 0;
 	yield* this.transform_weapon(user, 1);
 	return 1;
@@ -698,7 +690,11 @@ rt.def("/obj/item/weapon/melee/transforming/cleaving_saw/proc/melee_attack_chain
 
 // necropolis_chests.dm:597
 rt.def("/obj/item/weapon/melee/transforming/cleaving_saw/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let beast_bonus_active: Value = null, B: Value = null, i: Value = null, _T: Value = null, L: Value = null;
+	let beast_bonus_active: Value = null;
+	let B: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
 	let $e: any;
 	if (!this.active || this.swiping || !target.density || rt.getStep(f, target, 0) == rt.getStep(f, user, 0)) {
 		beast_bonus_active = 0;
@@ -846,7 +842,11 @@ rt.def("/obj/item/weapon/melee/ghost_sword/proc/process", function process(f: Fr
 
 // necropolis_chests.dm:702
 rt.def("/obj/item/weapon/melee/ghost_sword/proc/ghost_check", function ghost_check(f: Frame) {
-	let thing: Value = null, A: Value = null, O: Value = null, G: Value = null, G_5: Value = null;
+	let thing: Value = null;
+	let A: Value = null;
+	let O: Value = null;
+	let G: Value = null;
+	let G_5: Value = null;
 	let ghost_counter: Value = 0;
 	let _T: Value = rt.getStep(f, this, 0);
 	let contents: Value = _T.GetAllContents();
@@ -912,7 +912,8 @@ rt.type(7547, "/obj/item/weapon/dragons_blood", "/obj/item/weapon", {
 
 // necropolis_chests.dm:749
 rt.def("/obj/item/weapon/dragons_blood/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let random: Value = null, D: Value = null;
+	let random: Value = null;
+	let D: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}
@@ -1006,8 +1007,11 @@ rt.def("/obj/item/weapon/lava_staff/proc/Initialize", function* Initialize(f: Fr
 
 // necropolis_chests.dm:822
 rt.def("/obj/item/weapon/lava_staff/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity_flag: Value, click_parameters: Value) {
-	let _T: Value = null, L: Value = null, old_name: Value = null, old_name_1: Value = null;
-	let $0: any, $1: any, $2: any;
+	let _T: Value = null;
+	let L: Value = null;
+	let old_name: Value = null;
+	let old_name_1: Value = null;
+	let area: Value = null;
 	yield* parent_proc();
 	if (this.timer > rt.worldTime(f)) {
 		return f.dot;
@@ -1028,14 +1032,9 @@ rt.def("/obj/item/weapon/lava_staff/proc/afterattack", function* afterattack(f: 
 			old_name = _T.name;
 			if (yield* _T.TerraformTurf(this.turf_type)) {
 				user.visible_message(fmt("<span class='danger'>＀ turns ％！ into ＀!</span>", [user, old_name, this.transform_string]));
-				$0 = key_name_admin(user);
-				$1 = get_area(target);
-				if (_T) {
-					$2 = `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}`;
-				} else {
-					$2 = "nonexistent location";
-				}
-				message_admins(`${$0} fired the lava staff at ${$1}. ${`${$2}`}`);
+				const admin_key_text = key_name_admin(user);
+				area = get_area(target);
+				message_admins(`${admin_key_text} fired the lava staff at ${area}. ${`${_T ? `${`(${_T.x},${_T.y},${_T.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${_T.x};Y=${_T.y};Z=${_T.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 				log_game(`${key_name(user)} fired the lava staff at ${get_area(target)} ${`(${_T.x},${_T.y},${_T.z})`}.`);
 				this.timer = rt.worldTime(f) + this.create_cooldown;
 				playsound(_T, rt.rsc("sound/magic/fireball.ogg"), 200, 1);
@@ -1092,7 +1091,8 @@ rt.type(10118, "/obj/item/mayhem", "/obj/item", {
 
 // necropolis_chests.dm:890
 rt.def("/obj/item/mayhem/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let H: Value = null, B: Value = null;
+	let H: Value = null;
+	let B: Value = null;
 	for (H of each(range(7, user), T("/mob/living/carbon/human"))) {
 		yield* ImmediateInvokeAsync((B = (yield* new_(T("/obj/effect/mine/pickup/bloodbath"), H))), P("/obj/effect/mine/pickup/bloodbath/proc/mineEffect"), H);
 	}
@@ -1113,7 +1113,11 @@ rt.type(10119, "/obj/item/blood_contract", "/obj/item", {
 
 // necropolis_chests.dm:909
 rt.def("/obj/item/blood_contract/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let choice: Value = null, L: Value = null, survive: Value = null, B: Value = null, H: Value = null;
+	let choice: Value = null;
+	let L: Value = null;
+	let survive: Value = null;
+	let B: Value = null;
+	let H: Value = null;
 	if (this.used) {
 		return f.dot;
 	}
@@ -1205,21 +1209,15 @@ rt.def("/obj/item/weapon/hierophant_club/proc/<init>", function _init_(f: Frame)
 
 // necropolis_chests.dm:985
 rt.def("/obj/item/weapon/hierophant_club/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any;
 	parent_proc();
-	let $0: any = user;
-	if (this.beacon) {
-		$1 = " beacon is not currently";
-	} else {
-		$1 = "re is a beacon";
-	}
-	to_chat($0, `<span class='hierophant_warning'>The${$1} attached.</span>`);
+	to_chat(user, `<span class='hierophant_warning'>The${this.beacon ? " beacon is not currently" : "re is a beacon"} attached.</span>`);
 	return f.dot;
 }, false);
 
 // necropolis_chests.dm:989
 rt.def("/obj/item/weapon/hierophant_club/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity_flag: Value, click_parameters: Value) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	yield* parent_proc();
 	if (!(_T = rt.getStep(f, target, 0)) || this.timer > rt.worldTime(f)) {
 		return f.dot;
@@ -1270,13 +1268,7 @@ rt.def("/obj/item/weapon/hierophant_club/proc/calculate_anger_mod", function cal
 // necropolis_chests.dm:1032
 rt.def("/obj/item/weapon/hierophant_club/proc/update_icon", function* update_icon(f: Frame) {
 	let M: Value = null;
-	let $0: any;
-	if (this.timer <= rt.worldTime(f)) {
-		$0 = "_ready";
-	} else {
-		$0 = "";
-	}
-	this.icon_state = `hierophant_club${$0}${this.beacon && !(!this.beacon || this.beacon.gc_destroyed) ? "" : "_beacon"}`;
+	this.icon_state = `hierophant_club${(this.timer <= rt.worldTime(f)) ? "_ready" : ""}${this.beacon && !(!this.beacon || this.beacon.gc_destroyed) ? "" : "_beacon"}`;
 	this.item_state = this.icon_state;
 	if (!ismob(this.loc)) return f.dot;
 	yield* (M = this.loc).update_inv_hands();
@@ -1294,30 +1286,22 @@ rt.def("/obj/item/weapon/hierophant_club/proc/prepare_icon_update", function* pr
 
 // necropolis_chests.dm:1045
 rt.def("/obj/item/weapon/hierophant_club/proc/ui_action_click", function* ui_action_click(f: Frame, user: Value, action: Value) {
-	let _T: Value = null, _T_2: Value = null, source: Value = null, t: Value = null, B: Value = null, L: Value = null;
-	let $0: any, $1: any, $e: any;
+	let _T: Value = null;
+	let _T_2: Value = null;
+	let source: Value = null;
+	let t: Value = null;
+	let B: Value = null;
+	let L: Value = null;
 	if (rt.istype(action, T("/datum/action/item_action/toggle_unfriendly_fire"))) {
 		this.friendly_fire_check = (!this.friendly_fire_check ? 1 : 0);
-		$0 = user;
-		if (this.friendly_fire_check) {
-			$1 = "off";
-		} else {
-			$1 = "on";
-		}
-		to_chat($0, `<span class='warning'>You toggle friendly fire ${$1}!</span>`);
+		to_chat(user, `<span class='warning'>You toggle friendly fire ${this.friendly_fire_check ? "off" : "on"}!</span>`);
 		return f.dot;
 	}
 	if (this.timer > rt.worldTime(f)) {
 		return f.dot;
 	}
 	if (!user.is_holding(this)) {
-		$0 = user;
-		if (this.beacon) {
-			$1 = "teleport with it";
-		} else {
-			$1 = "detach the beacon";
-		}
-		to_chat($0, `<span class='warning'>You need to hold the club in your hands to ${$1}!</span>`);
+		to_chat(user, `<span class='warning'>You need to hold the club in your hands to ${this.beacon ? "teleport with it" : "detach the beacon"}!</span>`);
 		return f.dot;
 	}
 	if (!this.beacon || !this.beacon || this.beacon.gc_destroyed) {
@@ -1479,7 +1463,8 @@ rt.def("/obj/item/weapon/hierophant_club/proc/cardinal_blasts", function* cardin
 
 // necropolis_chests.dm:1184
 rt.def("/obj/item/weapon/hierophant_club/proc/blast_wall", function* blast_wall(f: Frame, _T: Value, dir: Value, user: Value) {
-	let i: Value = null, B: Value = null;
+	let i: Value = null;
+	let B: Value = null;
 	let $e: any;
 	if (!_T) {
 		return f.dot;
@@ -1503,7 +1488,8 @@ rt.def("/obj/item/weapon/hierophant_club/proc/blast_wall", function* blast_wall(
 
 // necropolis_chests.dm:1199
 rt.def("/obj/item/weapon/hierophant_club/proc/aoe_burst", function* aoe_burst(f: Frame, _T: Value, user: Value) {
-	let t: Value = null, B: Value = null;
+	let t: Value = null;
+	let B: Value = null;
 	if (!_T) {
 		return f.dot;
 	}

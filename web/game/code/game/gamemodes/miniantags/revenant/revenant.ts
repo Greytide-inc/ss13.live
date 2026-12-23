@@ -72,7 +72,8 @@ rt.def("/mob/living/simple_animal/revenant/proc/<init>", function _init_(f: Fram
 
 // revenant.dm:65
 rt.def("/mob/living/simple_animal/revenant/proc/Login", function* Login(f: Frame) {
-	let objective: Value = null, objective2: Value = null;
+	let objective: Value = null;
+	let objective2: Value = null;
 	yield* parent_proc();
 	to_chat(this, "<span class='deadsay'><font size=3><b>You are a revenant.</b></font></span>");
 	to_chat(this, "<b>Your formerly mundane spirit has been infused with alien energies and empowered into a revenant.</b>");
@@ -159,7 +160,8 @@ rt.def("/mob/living/simple_animal/revenant/proc/update_health_hud", function upd
 
 // revenant.dm:142
 rt.def("/mob/living/simple_animal/revenant/proc/say", function say(f: Frame, message: Value) {
-	let M: Value = null, link: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	if (!message) {
 		return f.dot;
 	}
@@ -317,7 +319,8 @@ rt.def("/mob/living/simple_animal/revenant/proc/update_spooky_icon", function up
 
 // revenant.dm:275
 rt.def("/mob/living/simple_animal/revenant/proc/castcheck", function* castcheck(f: Frame, essence_cost: Value) {
-	let _T: Value = null, O: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	if (!this) {
 		return f.dot;
 	}
@@ -344,7 +347,6 @@ rt.def("/mob/living/simple_animal/revenant/proc/castcheck", function* castcheck(
 
 // revenant.dm:294
 rt.def("/mob/living/simple_animal/revenant/proc/change_essence_amount", function* change_essence_amount(f: Frame, essence_amt: Value, silent: Value, source: Value) {
-	let $0: any, $1: any, $2: any;
 	silent ??= 0;
 	if (!this) {
 		return f.dot;
@@ -360,25 +362,9 @@ rt.def("/mob/living/simple_animal/revenant/proc/change_essence_amount", function
 	}
 	if (!silent) {
 		if (essence_amt > 0) {
-			$0 = this;
-			$1 = essence_amt;
-			if (source) {
-
-				$2 = ` from ${source}`;
-			} else {
-				$2 = "";
-			}
-			to_chat($0, `<span class='revennotice'>Gained ${$1}E${$2}.</span>`);
+			to_chat(this, `<span class='revennotice'>Gained ${essence_amt}E${source ? ` from ${source}` : ""}.</span>`);
 		} else {
-			$0 = this;
-			$1 = essence_amt;
-			if (source) {
-
-				$2 = ` from ${source}`;
-			} else {
-				$2 = "";
-			}
-			to_chat($0, `<span class='revenminor'>Lost ${$1}E${$2}.</span>`);
+			to_chat(this, `<span class='revenminor'>Lost ${essence_amt}E${source ? ` from ${source}` : ""}.</span>`);
 		}
 	}
 	return 1;
@@ -458,8 +444,10 @@ rt.def("/obj/item/weapon/ectoplasm/revenant/proc/examine", function examine(f: F
 
 // revenant.dm:374
 rt.def("/obj/item/weapon/ectoplasm/revenant/proc/reform", function* reform(f: Frame) {
-	let key_of_revenant: Value = null, M: Value = null, candidates: Value = null, C: Value = null;
-	let $e: any;
+	let key_of_revenant: Value = null;
+	let M: Value = null;
+	let candidates: Value = null;
+	let C: Value = null;
 	if (!this || this.gc_destroyed || !this.revenant || this.revenant.gc_destroyed || this.inert) {
 		return f.dot;
 	}
@@ -493,8 +481,7 @@ rt.def("/obj/item/weapon/ectoplasm/revenant/proc/reform", function* reform(f: Fr
 			return f.dot;
 		}
 	}
-	let $0: any = key_of_revenant;
-	message_admins(`${$0} has been ${this.client_to_revive ? "re" : ""}made into a revenant by reforming ectoplasm.`);
+	message_admins(`${key_of_revenant} has been ${this.client_to_revive ? "re" : ""}made into a revenant by reforming ectoplasm.`);
 	log_game(`${key_of_revenant} was ${this.client_to_revive ? "re" : ""}made as a revenant by reforming ectoplasm.`);
 	this.visible_message(`<span class='revenboldnotice'>${this} suddenly rises into the air before fading away.</span>`);
 	this.revenant.essence = this.essence;
@@ -530,7 +517,8 @@ rt.def("/datum/objective/revenant/proc/New", function New(f: Frame) {
 
 // revenant.dm:431
 rt.def("/datum/objective/revenant/proc/check_completion", function check_completion(f: Frame) {
-	let R: Value = null, essence_stolen: Value = null;
+	let R: Value = null;
+	let essence_stolen: Value = null;
 	if (!rt.istype(this.owner.current, T("/mob/living/simple_animal/revenant"))) {
 		return 0;
 	}

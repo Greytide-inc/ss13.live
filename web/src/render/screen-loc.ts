@@ -55,8 +55,7 @@ export interface ScreenLocError {
 	input: string;
 }
 
-const KEYWORDS = ["NORTH", "SOUTH", "EAST", "WEST", "CENTER"] as const;
-type Keyword = (typeof KEYWORDS)[number];
+type Keyword = "NORTH" | "SOUTH" | "EAST" | "WEST" | "CENTER";
 
 // A single axis token: KEYWORD, KEYWORD+N, KEYWORD-N, N, or -N (spaces already stripped).
 const TOKEN_RE = /^(NORTH|SOUTH|EAST|WEST|CENTER)([+-]-?\d+)?$|^([+-]?\d+)$/i;

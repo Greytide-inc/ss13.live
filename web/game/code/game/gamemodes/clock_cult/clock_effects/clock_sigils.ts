@@ -51,7 +51,8 @@ rt.def("/obj/effect/clockwork/sigil/proc/ex_act", function* ex_act(f: Frame, sev
 
 // clock_sigils.dm:34
 rt.def("/obj/effect/clockwork/sigil/proc/Crossed", function* Crossed(f: Frame, AM: Value) {
-	let L: Value = null, I: Value = null;
+	let L: Value = null;
+	let I: Value = null;
 	yield* parent_proc();
 	if (!rt.istype(AM, T("/mob/living"))) return f.dot;
 	if (!((L = AM).stat <= this.stat_affected)) return f.dot;
@@ -82,7 +83,6 @@ rt.type(11412, "/obj/effect/clockwork/sigil/transgression", "/obj/effect/clockwo
 // clock_sigils.dm:65
 rt.def("/obj/effect/clockwork/sigil/transgression/proc/sigil_effects", function* sigil_effects(f: Frame, L: Value) {
 	let M: Value = null;
-	let $2: any, $e: any;
 	let target_flashed: Value = (yield* L.flash_act());
 	for (M of each(viewers(5, this), T("/mob/living"))) {
 		if (!is_servant_of_ratvar(M) && M != L) {
@@ -94,14 +94,7 @@ rt.def("/obj/effect/clockwork/sigil/transgression/proc/sigil_effects", function*
 		yield* L.adjustBruteLoss(10);
 		yield* L.Knockdown(140, 0);
 	}
-	let $0: any = L;
-	let $1: any = `<span class='warning'>${this} appears around ${L} in a burst of light!</span>`;
-	if (target_flashed) {
-		$2 = "An unseen force";
-	} else {
-		$2 = "The glowing sigil around you";
-	}
-	$0.visible_message($1, `<span class='userdanger'>${$2} holds you in place!</span>`);
+	L.visible_message(`<span class='warning'>${this} appears around ${L} in a burst of light!</span>`, `<span class='userdanger'>${target_flashed ? "An unseen force" : "The glowing sigil around you"} holds you in place!</span>`);
 	yield* L.Stun(100);
 	yield* new_(T("/obj/effect/temp_visual/ratvar/sigil/transgression"), rt.getStep(f, this, 0));
 	yield* qdel(this);
@@ -132,8 +125,11 @@ rt.def("/obj/effect/clockwork/sigil/submission/proc/post_channel", undefined, fa
 
 // clock_sigils.dm:102
 rt.def("/obj/effect/clockwork/sigil/submission/proc/sigil_effects", function* sigil_effects(f: Frame, L: Value) {
-	let glow: Value = null, C: Value = null, M: Value = null, link: Value = null;
-	let $2: any, $e: any;
+	let glow: Value = null;
+	let C: Value = null;
+	let M: Value = null;
+	let link: Value = null;
+	let $2: any;
 	L.visible_message(`<span class='warning'>${this} begins to glow a piercing magenta!</span>`, "<span class='sevtug'>You feel something start to invade your mind...</span>");
 	let oldcolor: Value = this.color;
 	rt.op(f, "Animate", [2, 6], [null, this, "color", "#AF0AAF", "time", this.convert_time]);
@@ -164,14 +160,14 @@ rt.def("/obj/effect/clockwork/sigil/submission/proc/sigil_effects", function* si
 	if (rt.istype(L, T("/mob/living/carbon"))) {
 		(C = L).silent += 5;
 	}
-	let $0: any = this.sigil_name;
-	let $1: any = get_area(this);
+	let sigil_name: any = this.sigil_name;
+	let area: any = get_area(this);
 	if (is_servant_of_ratvar(L)) {
 		$2 = "successfully converted";
 	} else {
 		$2 = "failed to convert";
 	}
-	let message: Value = `${$0} in ${$1} <span class='sevtug'>${$2}</span>`;
+	let message: Value = `${sigil_name} in ${area} <span class='sevtug'>${$2}</span>`;
 	for (M of each(GLOB.mob_list)) {
 		if (rt.istype(M, T("/mob/dead/observer"))) {
 			link = fmt("<a href=?src=＃;follow=＃>(F)</a>", [M, L]);
@@ -250,36 +246,13 @@ rt.def("/obj/effect/clockwork/sigil/transmission/proc/ex_act", function ex_act(f
 // clock_sigils.dm:194
 rt.def("/obj/effect/clockwork/sigil/transmission/proc/examine", function examine(f: Frame, user: Value) {
 	let _P: Value = null;
-	let $1: any, $2: any, $4: any, $5: any, $e: any;
 	parent_proc();
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
 	let structure_number: Value = 0;
 	for (_P of each(range(SIGIL_ACCESS_RANGE, this), T("/obj/structure/destructible/clockwork/powered"))) {
 		structure_number++;
 	}
-	let $0: any = user;
-	if (this.power_charge) {
-		$1 = "brass";
-	} else {
-		$1 = "alloy";
-	}
-	if (GLOB.ratvar_awakens) {
-		$2 = "INFINITY";
-	} else {
-		$2 = `${this.power_charge}`;
-	}
-	let $3: any = structure_number;
-	if (structure_number == 1) {
-		$4 = "";
-	} else {
-		$4 = "s";
-	}
-	if (structure_number == 1) {
-		$5 = "is";
-	} else {
-		$5 = "are";
-	}
-	to_chat($0, `<span class='${$1}'>It is storing <b>${$2}W</b> of power, and <b>${$3}</b> Clockwork Structure${$4} ${$5} in range.</span>`);
+	to_chat(user, `<span class='${this.power_charge ? "brass" : "alloy"}'>It is storing <b>${GLOB.ratvar_awakens ? "INFINITY" : `${this.power_charge}`}W</b> of power, and <b>${structure_number}</b> Clockwork Structure${(structure_number == 1) ? "" : "s"} ${(structure_number == 1) ? "is" : "are"} in range.</span>`);
 	if (rt.istype(user, T("/mob/living/silicon/robot"))) {
 		to_chat(user, `<span class='brass'>You can recharge from the ${this.sigil_name} by crossing it.</span>`);
 	} else if (!GLOB.ratvar_awakens) {
@@ -421,21 +394,9 @@ rt.type(11416, "/obj/effect/clockwork/sigil/vitality", "/obj/effect/clockwork/si
 
 // clock_sigils.dm:304
 rt.def("/obj/effect/clockwork/sigil/vitality/proc/examine", function examine(f: Frame, user: Value) {
-	let $1: any, $2: any;
 	parent_proc();
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
-	let $0: any = user;
-	if (GLOB.vitality) {
-		$1 = "inathneq_small";
-	} else {
-		$1 = "alloy";
-	}
-	if (GLOB.ratvar_awakens) {
-		$2 = "INFINITE";
-	} else {
-		$2 = `${GLOB.vitality}`;
-	}
-	to_chat($0, `<span class='${$1}'>It has access to <b>${$2}</b> units of vitality.</span>`);
+	to_chat(user, `<span class='${GLOB.vitality ? "inathneq_small" : "alloy"}'>It has access to <b>${GLOB.ratvar_awakens ? "INFINITE" : `${GLOB.vitality}`}</b> units of vitality.</span>`);
 	if (GLOB.ratvar_awakens) {
 		to_chat(user, "<span class='inathneq_small'>It can revive Servants at no cost!</span>");
 	} else {
@@ -446,8 +407,15 @@ rt.def("/obj/effect/clockwork/sigil/vitality/proc/examine", function examine(f: 
 
 // clock_sigils.dm:313
 rt.def("/obj/effect/clockwork/sigil/vitality/proc/sigil_effects", function* sigil_effects(f: Frame, L: Value) {
-	let vitality_drained: Value = null, V: Value = null, W: Value = null, revival_cost: Value = null, ghost: Value = null, V_2: Value = null, vitality_for_cycle: Value = null, vitality_used: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let vitality_drained: Value = null;
+	let V: Value = null;
+	let W: Value = null;
+	let revival_cost: Value = null;
+	let ghost: Value = null;
+	let V_2: Value = null;
+	let vitality_for_cycle: Value = null;
+	let vitality_used: Value = null;
+	let $2: any;
 	if (is_servant_of_ratvar(L) && L.suiciding || this.sigil_active) {
 		return f.dot;
 	}
@@ -502,15 +470,13 @@ rt.def("/obj/effect/clockwork/sigil/vitality/proc/sigil_effects", function* sigi
 					V_2 = (yield* new_(T("/obj/effect/temp_visual/ratvar/sigil/vitality"), rt.getStep(f, this, 0)));
 					rt.op(f, "Animate", [2, 8], [null, V_2, "alpha", 0, "transform", matrix() * 2, "time", 8]);
 					playsound(L, rt.rsc("sound/magic/staff_healing.ogg"), 50, 1);
-					$0 = L;
-					$1 = L;
 					if (GLOB.ratvar_awakens) {
 
 						$2 = `${L.p_their()} body dripping blue ichor`;
 					} else {
 						$2 = `even as ${this} scatters into blue sparks around ${L.p_them()}`;
 					}
-					$0.visible_message(`<span class='warning'>${$1} suddenly gets back up, ${$2}!</span>`, `<span class='inathneq'>"${text2ratvar("You will be okay, child.")}"</span>`);
+					L.visible_message(`<span class='warning'>${L} suddenly gets back up, ${$2}!</span>`, `<span class='inathneq'>"${text2ratvar("You will be okay, child.")}"</span>`);
 					GLOB.vitality -= revival_cost;
 					if (!GLOB.ratvar_awakens) {
 						yield* qdel(this);

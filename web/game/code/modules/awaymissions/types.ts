@@ -52,14 +52,12 @@ rt.type(9891, "/obj/item/ammo_box/magazine/recharge/ctf/blue", "/obj/item/ammo_b
 rt.type(10888, "/obj/machinery/capture_the_flag/red", "/obj/machinery/capture_the_flag", {
 	team: "red",
 	ctf_gear: rt.typePath("/datum/outfit/ctf/red"),
-	instagib_gear: rt.typePath("/datum/outfit/ctf/red/instagib"),
 	name: "Red CTF Controller",
 	icon_state: "syndbeacon",
 });
 rt.type(10889, "/obj/machinery/capture_the_flag/blue", "/obj/machinery/capture_the_flag", {
 	team: "blue",
 	ctf_gear: rt.typePath("/datum/outfit/ctf/blue"),
-	instagib_gear: rt.typePath("/datum/outfit/ctf/blue/instagib"),
 	name: "Blue CTF Controller",
 	icon_state: "bluebeacon",
 });

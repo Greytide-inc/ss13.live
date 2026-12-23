@@ -288,7 +288,10 @@ function flattenList(list: Value, owner: Appearance, isUnderlay: boolean, depth:
 		if (item.hasVar("underlays")) nestedList(getVar(item, "underlays"), resolved, true, depth + 1, nested);
 		nested.push(resolved);
 		if (item.hasVar("overlays")) nestedList(getVar(item, "overlays"), resolved, false, depth + 1, nested);
-		for (const n of nested) out.push(n === resolved ? n : { ...n, layer: n.explicitLayer ? n.layer : resolved.layer, ...(n.plane === resolved.plane ? {} : { plane: n.plane }) });
+		for (const n of nested)
+			out.push(
+				n === resolved ? n : { ...n, layer: n.explicitLayer ? n.layer : resolved.layer, ...(n.plane === resolved.plane ? {} : { plane: n.plane }) },
+			);
 	}
 }
 

@@ -99,7 +99,9 @@ rt.def("/obj/machinery/computer/camera_advanced/xenobio/proc/GrantActions", func
 
 // xenobio_camera.dm:70
 rt.def("/obj/machinery/computer/camera_advanced/xenobio/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let _P: Value = null, loaded: Value = null, G: Value = null;
+	let _P: Value = null;
+	let loaded: Value = null;
+	let G: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/reagent_containers/food/snacks/monkeycube"))) {
 		this.monkeys++;
 		to_chat(user, `<span class='notice'>You feed ${O} to ${this}. It now has ${this.monkeys} monkey cubes stored.</span>`);

@@ -23,7 +23,10 @@ rt.type(10901, "/obj/machinery/smartfridge", "/obj/machinery", {
 
 // smartfridge.dm:21
 rt.def("/obj/machinery/smartfridge/proc/Initialize", function* Initialize(f: Frame) {
-	let typekey: Value = null, amount: Value = null, i: Value = null, B: Value = null;
+	let typekey: Value = null;
+	let amount: Value = null;
+	let i: Value = null;
+	let B: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	yield* this.create_reagents();
@@ -123,7 +126,9 @@ rt.def("/obj/machinery/smartfridge/proc/update_icon", function update_icon(f: Fr
 
 // smartfridge.dm:88
 rt.def("/obj/machinery/smartfridge/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let _P: Value = null, loaded: Value = null, G: Value = null;
+	let _P: Value = null;
+	let loaded: Value = null;
+	let G: Value = null;
 	if (this.default_deconstruction_screwdriver(user, "smartfridge_open", "smartfridge", O)) {
 		return f.dot;
 	}
@@ -200,7 +205,8 @@ rt.def("/obj/machinery/smartfridge/proc/accept_check", function accept_check(f: 
 
 // smartfridge.dm:157
 rt.def("/obj/machinery/smartfridge/proc/load", function* load(f: Frame, O: Value) {
-	let M: Value = null, S: Value = null;
+	let M: Value = null;
+	let S: Value = null;
 	if (ismob(O.loc)) {
 		if (!(yield* (M = O.loc).transferItemToLoc(O, this))) {
 			to_chat(f.usr, fmt("<span class='warning'>％！ is stuck to your hand, you cannot put it in ％！!</span>", [O, this]));
@@ -250,8 +256,8 @@ rt.def("/obj/machinery/smartfridge/proc/ui_interact", function* ui_interact(f: F
 // /obj/machinery/smartfridge/proc/ui_data  (tg_js)  may sleep
 // contents: [{name (the key vend sends back), label (capitalized), amount}] grouped by name and sorted like the old page; drying_rack/drying for the rack's toggle.
 rt.def("/obj/machinery/smartfridge/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let E: Value = null, O: Value = null;
-	let $e: any;
+	let E: Value = null;
+	let O: Value = null;
 	let data: Value = rt.list();
 	let list: Value = rt.list();
 	const counts: any = new Map();
@@ -455,7 +461,10 @@ rt.def("/obj/machinery/smartfridge/drying_rack/proc/toggle_drying", function tog
 
 // smartfridge.dm:336
 rt.def("/obj/machinery/smartfridge/drying_rack/proc/rack_dry", function* rack_dry(f: Frame) {
-	let S: Value = null, dried: Value = null, WL: Value = null, L: Value = null;
+	let S: Value = null;
+	let dried: Value = null;
+	let WL: Value = null;
+	let L: Value = null;
 	for (S of each(this.contents, T("/obj/item/weapon/reagent_containers/food/snacks"))) {
 		if (S.dried_type == S.type) {
 			S.add_atom_colour("#ad7257", FIXED_COLOUR_PRIORITY);

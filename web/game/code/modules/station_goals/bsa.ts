@@ -123,8 +123,9 @@ rt.def("/obj/machinery/bsa/middle/proc/check_completion", function check_complet
 
 // bsa.dm:101
 rt.def("/obj/machinery/bsa/middle/proc/has_space", function has_space(f: Frame) {
-	let x_min: Value = null, x_max: Value = null, _T: Value = null;
-	let $e: any;
+	let x_min: Value = null;
+	let x_max: Value = null;
+	let _T: Value = null;
 	let cannon_dir: Value = this.get_cannon_direction();
 	if (cannon_dir === 4) {
 		x_min = this.x - 4;
@@ -155,7 +156,6 @@ rt.type(10994, "/obj/machinery/bsa/full", "/obj/machinery/bsa", {
 	ex_power: 3,
 	power_used_per_shot: 2000000,
 	ready: null,
-	unsecuring_tool: null,
 	name: "Bluespace Artillery",
 	desc: "Long range bluespace artillery.",
 	icon: rt.rsc("icons/obj/lavaland/cannon.dmi"),
@@ -300,8 +300,7 @@ rt.def("/obj/machinery/computer/bsa_control/proc/ui_interact", function* ui_inte
 rt.def("/obj/machinery/computer/bsa_control/proc/ui_data", function ui_data(f: Frame) {
 	let data: Value = null;
 	let $0: any = (data = list());
-	let $1: any = "ready";
-	rt.setAt($0, $1, this.cannon ? this.cannon.ready : 0);
+	rt.setAt($0, "ready", this.cannon ? this.cannon.ready : 0);
 	rt.setAt(data, "connected", this.cannon);
 	rt.setAt(data, "notice", this.notice);
 	rt.setAt(data, "unlocked", GLOB.bsa_unlock);
@@ -348,7 +347,8 @@ rt.def("/obj/machinery/computer/bsa_control/proc/calibrate", function* calibrate
 
 // bsa.dm:294
 rt.def("/obj/machinery/computer/bsa_control/proc/get_target_name", function get_target_name(f: Frame) {
-	let A: Value = null, G: Value = null;
+	let A: Value = null;
+	let G: Value = null;
 	if (rt.istype(this.target, T("/area"))) {
 		return (A = this.target).name;
 	} else {
@@ -379,7 +379,9 @@ rt.def("/obj/machinery/computer/bsa_control/proc/fire", function* fire(f: Frame,
 
 // bsa.dm:315
 rt.def("/obj/machinery/computer/bsa_control/proc/deploy", function* deploy(f: Frame, force: Value) {
-	let prebuilt: Value = null, centerpiece: Value = null, s: Value = null;
+	let prebuilt: Value = null;
+	let centerpiece: Value = null;
+	let s: Value = null;
 	force ??= 0;
 	if (prebuilt = rt.locateIn(f, T("/obj/machinery/bsa/full"), range(7))) {
 		return prebuilt;

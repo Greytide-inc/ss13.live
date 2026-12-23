@@ -21,7 +21,10 @@ rt.type(9110, "/obj/item/stack/light_w", "/obj/item/stack", {
 
 // light.dm:17
 rt.def("/obj/item/stack/light_w/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let CC: Value = null, G: Value = null, M: Value = null, L: Value = null;
+	let CC: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/wirecutters"))) {
 		(CC = (yield* new_(T("/obj/item/stack/cable_coil"), user.loc))).amount = 5;
 		yield* CC.add_fingerprint(user);

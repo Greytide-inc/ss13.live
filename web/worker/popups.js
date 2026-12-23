@@ -30,7 +30,7 @@ const sd=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Objec
 {const sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(k==="src"&&this instanceof HTMLImageElement)v=fx(v,this);return sa.call(this,k,v)}}
 const late=(im)=>{for(const k in im){IM[k]=im[k];for(const el of WT.get(k)||[])if(el.__want===k){el.__want=null;sd.set.call(el,im[k])}WT.delete(k)}};
 let G=${JSON.stringify(g)};
-const def=(o,k,f)=>{try{Object.defineProperty(o,k,{get:f,configurable:true})}catch(e){}};
+const def=(o,k,f)=>{try{Object.defineProperty(o,k,{get:f,configurable:true})}catch(e){/* not configurable in this browser: keep the real value */}};
 for(const k of ["screenLeft","screenX"])def(window,k,()=>G.x);for(const k of ["screenTop","screenY"])def(window,k,()=>G.y);
 for(const k of ["width","availWidth"])def(screen,k,()=>G.w);for(const k of ["height","availHeight"])def(screen,k,()=>G.h);
 // tgui's corner resize sends innerWidth + the mouse delta on every move. The size winset reaches the popup only after the page has applied it
@@ -50,7 +50,7 @@ addEventListener("error",(e)=>P({err:(e.message||"load failed "+(e.target.src||e
 const info=()=>P({info:{tg:(()=>{try{return window.tgui?JSON.stringify({config:window.tgui.get("config"),data:window.tgui.get("data")}):null}catch(e){return null}})(),imgs:[...document.images].map((i)=>i.src.slice(0,22)+" "+i.naturalWidth),vw:document.documentElement.clientWidth,boxes:[...document.querySelectorAll(".display,section .content")].map((e)=>Math.round(e.getBoundingClientRect().width)),text:document.body?document.body.innerText:"",links:[...document.querySelectorAll("a,button,[data-tgui-command],.button")].map((a)=>{const r=a.getBoundingClientRect();return{t:a.textContent.trim(),c:String(a.className),x:r.x+r.width/2,y:r.y+r.height/2}})}});
 let lt=null;const tt=()=>{if(document.title!==lt)P({title:lt=document.title})};setInterval(tt,300);
 addEventListener("message",(e)=>{const d=e.data;if(!d||e.source!==parent)return;if(d.geo){G=d.geo}else if(d.im)late(d.im);else if(d.fn){const f=window[d.fn];if(typeof f==="function")f(...(d.args||[d.arg]))}else if(d.q)info()});
-})()<\/script>`;
+})()</script>`;
 // A runtime icon a browse waits for is waiting, then arrived, failed (rsc_png with png null: the worker couldn't render it) or
 // given up after this long (its rsc_png was lost): the browse opens without it. Before, one icon that never came held every later popup until a reload.
 export const PNG_GIVE_UP_MS = 3000;

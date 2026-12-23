@@ -17,7 +17,9 @@ rt.type(12789, "/obj/structure/kitchenspike_frame", "/obj/structure", {
 
 // kitchen_spike.dm:15
 rt.def("/obj/structure/kitchenspike_frame/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let R: Value = null, F: Value = null, WT: Value = null;
+	let R: Value = null;
+	let F: Value = null;
+	let WT: Value = null;
 	yield* this.add_fingerprint(user);
 	if (yield* this.default_unfasten_wrench(user, I)) {
 		return f.dot;
@@ -88,7 +90,8 @@ rt.def("/obj/structure/kitchenspike/proc/attackby", function* attackby(f: Frame,
 
 // kitchen_spike.dm:75
 rt.def("/obj/structure/kitchenspike/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let L: Value = null, m180: Value = null;
+	let L: Value = null;
+	let m180: Value = null;
 	if (rt.istype(user.pulling, T("/mob/living")) && !rt.istype(user.pulling, T("/mob/living/silicon")) && !rt.istype(user.pulling, T("/mob/living/simple_animal/bot")) && user.a_intent == "grab" && !this.has_buckled_mobs()) {
 		L = user.pulling;
 		if (yield* do_mob(user, this, 120)) {
@@ -126,7 +129,8 @@ rt.def("/obj/structure/kitchenspike/proc/attack_hand", function* attack_hand(f: 
 
 // kitchen_spike.dm:109
 rt.def("/obj/structure/kitchenspike/proc/user_unbuckle_mob", function* user_unbuckle_mob(f: Frame, buckled_mob: Value, user: Value) {
-	let M: Value = null, m180: Value = null;
+	let M: Value = null;
+	let m180: Value = null;
 	if (!buckled_mob) return f.dot;
 	if ((M = buckled_mob) != user) {
 		M.visible_message(`${user.name} tries to pull ${M.name} free of the ${this}!`, `<span class='notice'>${user.name} is trying to pull you off the ${this}, opening up fresh wounds!</span>`, "<span class='italics'>You hear a squishy wet noise.</span>");

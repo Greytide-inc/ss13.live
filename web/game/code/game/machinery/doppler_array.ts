@@ -83,7 +83,9 @@ rt.def("/obj/machinery/doppler_array/proc/AltClick", function AltClick(f: Frame,
 
 // doppler_array.dm:62
 rt.def("/obj/machinery/doppler_array/proc/sense_explosion", function* sense_explosion(f: Frame, epicenter: Value, devastation_range: Value, heavy_impact_range: Value, light_impact_range: Value, took: Value, orig_dev_range: Value, orig_heavy_range: Value, orig_light_range: Value) {
-	let zone: Value = null, helm: Value = null, message: Value = null;
+	let zone: Value = null;
+	let helm: Value = null;
+	let message: Value = null;
 	if (rt.bitAnd(this.stat, 2)) {
 		return f.dot;
 	}

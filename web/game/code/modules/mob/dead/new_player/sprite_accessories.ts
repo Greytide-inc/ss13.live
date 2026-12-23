@@ -6,8 +6,9 @@ const { T } = rt;
 
 // sprite_accessories.dm:20
 rt.def("/proc/init_sprite_accessory_subtypes", function* init_sprite_accessory_subtypes(f: Frame, prototype: Value, L: Value, male: Value, female: Value, roundstart: Value) {
-	let path: Value = null, _P: Value = null, D: Value = null;
-	let $e: any;
+	let path: Value = null;
+	let _P: Value = null;
+	let D: Value = null;
 	roundstart ??= 0;
 	if (!rt.istype(L, T("/list"))) {
 		L = list();

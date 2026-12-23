@@ -138,7 +138,8 @@ rt.def("/obj/structure/closet/proc/can_open", function can_open(f: Frame, user: 
 
 // closets.dm:102
 rt.def("/obj/structure/closet/proc/can_close", function can_close(f: Frame, user: Value) {
-	let closet: Value = null, L: Value = null;
+	let closet: Value = null;
+	let L: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	for (closet of each(_T, T("/obj/structure/closet"))) {
 		if (closet != this && !closet.wall_mounted) {
@@ -201,7 +202,9 @@ rt.def("/obj/structure/closet/proc/open", function* open(f: Frame, user: Value) 
 
 // closets.dm:141
 rt.def("/obj/structure/closet/proc/insert", function* insert(f: Frame, AM: Value) {
-	let L: Value = null, mobs_stored: Value = null, M: Value = null;
+	let L: Value = null;
+	let mobs_stored: Value = null;
+	let M: Value = null;
 	if (rt.len(f, this.contents) >= this.storage_capacity) {
 		return -1;
 	}
@@ -291,7 +294,7 @@ rt.def("/obj/structure/closet/proc/obj_break", function* obj_break(f: Frame, dam
 // closets.dm:206
 rt.def("/obj/structure/closet/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
 	let WT: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any;
+	let $1: any;
 	if (rt.isIn(f, user, this)) {
 		return f.dot;
 	}
@@ -333,21 +336,9 @@ rt.def("/obj/structure/closet/proc/attackby", function* attackby(f: Frame, W: Va
 			}
 			playsound(this.loc, WT.usesound, 50, 1);
 			this.welded = (!this.welded ? 1 : 0);
-			$0 = user;
 			$1 = user;
-			if (this.welded) {
-
-				$2 = "welds shut";
-			} else {
-				$2 = "unweldeds";
-			}
-			$1 = fmt("<span class='notice'>＀ ＀ ％！.</span>", [$1, $2, this]);
-			if (this.welded) {
-				$2 = "weld";
-			} else {
-				$2 = "unwelded";
-			}
-			$0.visible_message($1, fmt("<span class='notice'>You ＀ ％！ with ％！.</span>", [$2, this, WT]), "<span class='italics'>You hear welding.</span>");
+			$1 = fmt("<span class='notice'>＀ ＀ ％！.</span>", [$1, this.welded ? "welds shut" : "unweldeds", this]);
+			user.visible_message($1, fmt("<span class='notice'>You ＀ ％！ with ％！.</span>", [this.welded ? "weld" : "unwelded", this, WT]), "<span class='italics'>You hear welding.</span>");
 			yield* this.update_icon();
 		}
 	} else if (rt.istype(W, T("/obj/item/weapon/wrench")) && this.anchorable) {
@@ -356,33 +347,9 @@ rt.def("/obj/structure/closet/proc/attackby", function* attackby(f: Frame, W: Va
 		}
 		this.anchored = (!this.anchored ? 1 : 0);
 		playsound(this.loc, W.usesound, 75, 1);
-		$0 = user;
 		$1 = user;
-		if (this.anchored) {
-
-			$2 = "anchored";
-		} else {
-			$2 = "unanchored";
-		}
-		$3 = this;
-		if (this.anchored) {
-			$4 = "to";
-		} else {
-			$4 = "from";
-		}
-		$1 = fmt("<span class='notice'>＀ ＀ ％！ ＀ the ground.</span>", [$1, $2, $3, $4]);
-		if (this.anchored) {
-			$2 = "anchored";
-		} else {
-			$2 = "unanchored";
-		}
-		$3 = this;
-		if (this.anchored) {
-			$4 = "to";
-		} else {
-			$4 = "from";
-		}
-		$0.visible_message($1, fmt("<span class='notice'>You ＀ ％！ ＀ the ground.</span>", [$2, $3, $4]), "<span class='italics'>You hear a ratchet.</span>");
+		$1 = fmt("<span class='notice'>＀ ＀ ％！ ＀ the ground.</span>", [$1, this.anchored ? "anchored" : "unanchored", this, this.anchored ? "to" : "from"]);
+		user.visible_message($1, fmt("<span class='notice'>You ＀ ％！ ＀ the ground.</span>", [this.anchored ? "anchored" : "unanchored", this, this.anchored ? "to" : "from"]), "<span class='italics'>You hear a ratchet.</span>");
 	} else if (user.a_intent != "harm" && !rt.bitAnd(W.flags, NOBLUDGEON)) {
 		if (W.GetID() || !(yield* this.toggle(user))) {
 			yield* this.togglelock(user);
@@ -397,7 +364,6 @@ rt.def("/obj/structure/closet/proc/attackby", function* attackby(f: Frame, W: Va
 // closets.dm:263
 rt.def("/obj/structure/closet/proc/MouseDrop_T", function* MouseDrop_T(f: Frame, O: Value, user: Value) {
 	let L: Value = null;
-	let $2: any;
 	if (!rt.istype(O, T("/atom/movable")) || O.anchored || rt.istype(O, T("/obj/screen"))) {
 		return f.dot;
 	}
@@ -425,21 +391,9 @@ rt.def("/obj/structure/closet/proc/MouseDrop_T", function* MouseDrop_T(f: Frame,
 	let _T: Value = rt.getStep(f, this, 0);
 	let targets: Value = list(O, this);
 	yield* this.add_fingerprint(user);
-	let $0: any = user;
 	let $1: any = user;
-	if (actuallyismob) {
-
-		$2 = "tries to ";
-	} else {
-		$2 = "";
-	}
-	$1 = `<span class='warning'>${$1} ${$2}stuff ${O} into ${this}.</span>`;
-	if (actuallyismob) {
-		$2 = "try to ";
-	} else {
-		$2 = "";
-	}
-	$0.visible_message($1, `<span class='warning'>You ${$2}stuff ${O} into ${this}.</span>`, "<span class='italics'>You hear clanging.</span>");
+	$1 = `<span class='warning'>${$1} ${actuallyismob ? "tries to " : ""}stuff ${O} into ${this}.</span>`;
+	user.visible_message($1, `<span class='warning'>You ${actuallyismob ? "try to " : ""}stuff ${O} into ${this}.</span>`, "<span class='italics'>You hear clanging.</span>");
 	if (actuallyismob) {
 		if (yield* do_after_mob(user, targets, 40)) {
 			user.visible_message(`<span class='notice'>${user} stuffs ${O} into ${this}.</span>`, `<span class='notice'>You stuff ${O} into ${this}.</span>`, "<span class='italics'>You hear a loud metal bang.</span>");
@@ -582,23 +536,16 @@ rt.def("/obj/structure/closet/proc/AltClick", function* AltClick(f: Frame, user:
 
 // closets.dm:401
 rt.def("/obj/structure/closet/proc/togglelock", function* togglelock(f: Frame, user: Value) {
-	let $0: any, $1: any, $2: any;
+	let $1: any;
 	if (this.secure && !this.broken) {
 		if (yield* this.allowed(user)) {
 			if (rt.istype(user, T("/mob/living/carbon"))) {
 				yield* this.add_fingerprint(user);
 			}
 			this.locked = (!this.locked ? 1 : 0);
-			$0 = user;
 			$1 = user;
-			if (this.locked) {
-
-				$2 = null;
-			} else {
-				$2 = "un";
-			}
-			$1 = `<span class='notice'>${$1} ${$2}locks ${this}.</span>`;
-			$0.visible_message($1, `<span class='notice'>You ${this.locked ? null : "un"}lock ${this}.</span>`);
+			$1 = `<span class='notice'>${$1} ${this.locked ? null : "un"}locks ${this}.</span>`;
+			user.visible_message($1, `<span class='notice'>You ${this.locked ? null : "un"}lock ${this}.</span>`);
 			yield* this.update_icon();
 		} else {
 			to_chat(user, "<span class='notice'>Access Denied</span>");

@@ -46,7 +46,6 @@ rt.def("/mob/living/silicon/ai/proc/Life", function* Life(f: Frame) {
 // life.dm:50
 rt.def("/mob/living/silicon/ai/proc/lacks_power", function lacks_power(f: Frame) {
 	let ST: Value = null;
-	let $e: any;
 	let _T: Value = rt.getStep(f, this, 0);
 	let A: Value = get_area(this);
 	if (this.requires_power === 0) {
@@ -112,8 +111,10 @@ rt.def("/mob/living/silicon/ai/proc/update_sight", function update_sight(f: Fram
 
 // life.dm:98
 rt.def("/mob/living/silicon/ai/proc/start_RestorePowerRoutine", function* start_RestorePowerRoutine(f: Frame) {
-	let AIarea: Value = null, theAPC: Value = null, A: Value = null, APC: Value = null;
-	let $e: any;
+	let AIarea: Value = null;
+	let theAPC: Value = null;
+	let A: Value = null;
+	let APC: Value = null;
 	to_chat(this, "Backup battery online. Scanners, camera, and radio interface offline. Beginning fault-detection.");
 	yield* sleep(50);
 	let _T: Value = rt.getStep(f, this, 0);

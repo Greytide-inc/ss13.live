@@ -68,7 +68,9 @@ rt.def("/datum/disease/transformation/proc/stage_act", function* stage_act(f: Fr
 
 // transformation.dm:39
 rt.def("/datum/disease/transformation/proc/do_disease_transformation", function* do_disease_transformation(f: Frame, affected_mob: Value) {
-	let W: Value = null, I: Value = null, new_mob: Value = null;
+	let W: Value = null;
+	let I: Value = null;
+	let new_mob: Value = null;
 	if (!(rt.istype(affected_mob, T("/mob/living/carbon")) && affected_mob.stat != 2)) return f.dot;
 	if (this.stage5) {
 		to_chat(affected_mob, pick(this.stage5));

@@ -61,8 +61,10 @@ const text = files.map((f) => readFileSync(f, "utf8")).join("\n");
 let failures = 0;
 for (const [name, re, floor] of FLOOR) {
 	const n = (text.match(re) ?? []).length;
-	if (n > floor) { failures++; console.log(`FAIL ${name}: ${n}, was ${floor} (a step lowers it, nothing raises it)`); }
-	else if (n < floor) console.log(`lower ${name} to ${n} (was ${floor})`);
+	if (n > floor) {
+		failures++;
+		console.log(`FAIL ${name}: ${n}, was ${floor} (a step lowers it, nothing raises it)`);
+	} else if (n < floor) console.log(`lower ${name} to ${n} (was ${floor})`);
 }
 console.log(`${FLOOR.length - failures}/${FLOOR.length} spellings at or under their floor (${files.length} files)`);
 process.exit(failures ? 1 : 0);

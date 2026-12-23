@@ -51,7 +51,8 @@ rt.def("/mob/proc/has_active_hand", function has_active_hand(f: Frame) {
 
 // inventory.dm:58
 rt.def("/mob/proc/get_empty_held_index_for_side", function get_empty_held_index_for_side(f: Frame, side: Value, all: Value) {
-	let empty_indexes: Value = null, i: Value = null;
+	let empty_indexes: Value = null;
+	let i: Value = null;
 	let $e: any;
 	side ??= "left";
 	all ??= 0;
@@ -83,7 +84,9 @@ rt.def("/mob/proc/get_empty_held_index_for_side", function get_empty_held_index_
 
 // inventory.dm:80
 rt.def("/mob/proc/get_held_items_for_side", function get_held_items_for_side(f: Frame, side: Value, all: Value) {
-	let holding_items: Value = null, i: Value = null, I: Value = null;
+	let holding_items: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	let $e: any;
 	side ??= "left";
 	all ??= 0;
@@ -115,7 +118,8 @@ rt.def("/mob/proc/get_held_items_for_side", function get_held_items_for_side(f: 
 
 // inventory.dm:100
 rt.def("/mob/proc/get_empty_held_indexes", function get_empty_held_indexes(f: Frame) {
-	let L: Value = null, i: Value = null;
+	let L: Value = null;
+	let i: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, rt.len(f, this.held_items), 1);
 	while (($e = rt.next(f, 0)) !== undefined) {

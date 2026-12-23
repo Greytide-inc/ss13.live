@@ -31,8 +31,7 @@ rt.def("/mob/living/carbon/alien/humanoid/hunter/proc/movement_delay", function 
 rt.def("/mob/living/carbon/alien/humanoid/hunter/proc/toggle_leap", function* toggle_leap(f: Frame, message: Value) {
 	message ??= 1;
 	this.leap_on_click = (!this.leap_on_click ? 1 : 0);
-	let $0: any = this.leap_icon;
-	$0.icon_state = `leap_${this.leap_on_click ? "on" : "off"}`;
+	this.leap_icon.icon_state = `leap_${this.leap_on_click ? "on" : "off"}`;
 	yield* this.update_icons();
 	if (message) {
 		to_chat(this, `<span class='noticealien'>You will now ${this.leap_on_click ? "leap at" : "slash at"} enemies!</span>`);
@@ -84,7 +83,9 @@ rt.def("/mob/living/carbon/alien/humanoid/hunter/proc/leap_end", function* leap_
 
 // hunter.dm:66
 rt.def("/mob/living/carbon/alien/humanoid/hunter/proc/throw_impact", function* throw_impact(f: Frame, A: Value) {
-	let L: Value = null, blocked: Value = null, H: Value = null;
+	let L: Value = null;
+	let blocked: Value = null;
+	let H: Value = null;
 	if (!this.leaping) {
 		return (yield* parent_proc());
 	}

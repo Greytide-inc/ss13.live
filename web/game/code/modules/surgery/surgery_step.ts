@@ -63,7 +63,8 @@ rt.def("/datum/surgery_step/proc/try_op", function* try_op(f: Frame, user: Value
 
 // surgery_step.dm:40
 rt.def("/datum/surgery_step/proc/initiate", function* initiate(f: Frame, user: Value, target: Value, target_zone: Value, tool: Value, surgery: Value) {
-	let advance: Value = null, prob_chance: Value = null;
+	let advance: Value = null;
+	let prob_chance: Value = null;
 	surgery.step_in_progress = 1;
 	let speed_mod: Value = 1;
 	if ((yield* this.preop(user, target, target_zone, tool, surgery)) == -1) {

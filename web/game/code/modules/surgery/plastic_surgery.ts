@@ -40,7 +40,9 @@ rt.def("/datum/surgery_step/reshape_face/proc/preop", function preop(f: Frame, u
 
 // plastic_surgery.dm:16
 rt.def("/datum/surgery_step/reshape_face/proc/success", function* success(f: Frame, user: Value, target: Value, target_zone: Value, tool: Value, surgery: Value) {
-	let oldname: Value = null, newname: Value = null, H: Value = null;
+	let oldname: Value = null;
+	let newname: Value = null;
+	let H: Value = null;
 	if (rt.bitAnd(target.status_flags, 16384)) {
 		(rt.modField(f, target, "status_flags", 16760831, rt.bitAnd));
 		user.visible_message(`${user} successfully restores ${target}'s appearance!`, `<span class='notice'>You successfully restore ${target}'s appearance.</span>`);

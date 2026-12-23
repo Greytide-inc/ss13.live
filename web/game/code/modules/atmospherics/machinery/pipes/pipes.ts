@@ -55,22 +55,14 @@ rt.def("/proc/flush_pipe_rebuilds", function flush_pipe_rebuilds(f: Frame) {
 
 // pipes.dm:28
 rt.def("/obj/machinery/atmospherics/pipe/proc/update_icon", function update_icon(f: Frame) {
-	let have_node1: Value = null, have_node2: Value = null;
-	let $0: any, $1: any, $2: any;
+	let have_node1: Value = null;
+	let have_node2: Value = null;
 	if (rt.index(this.nodes, 1) && rt.index(this.nodes, 2)) {
 		this.icon_state = `intact${this.invisibility ? "-f" : ""}`;
 	} else {
 		have_node1 = rt.index(this.nodes, 1) ? 1 : 0;
 		have_node2 = rt.index(this.nodes, 2) ? 1 : 0;
-		$0 = have_node1;
-		$1 = have_node2;
-		if (this.invisibility) {
-
-			$2 = "-f";
-		} else {
-			$2 = "";
-		}
-		this.icon_state = `exposed${$0}${$1}${$2}`;
+		this.icon_state = `exposed${have_node1}${have_node2}${this.invisibility ? "-f" : ""}`;
 	}
 	return f.dot;
 });
@@ -134,7 +126,8 @@ rt.def("/obj/machinery/atmospherics/pipe/proc/setPipenet", function setPipenet(f
 
 // pipes.dm:77
 rt.def("/obj/machinery/atmospherics/pipe/proc/Destroy", function* Destroy(f: Frame) {
-	let meter: Value = null, PM: Value = null;
+	let meter: Value = null;
+	let PM: Value = null;
 	// stress2c: a pipe waiting for its rebuild (no pipeline, holding its share of the old one's gas) loses that share as it
 	// did before, when the rebuild had already taken it and the pipeline's own teardown then dropped it. It isn't vented.
 	if (!(GLOB.pipe_rebuild_defer !== null && !this.parent)) {
@@ -160,7 +153,8 @@ rt.def("/obj/machinery/atmospherics/pipe/proc/Destroy", function* Destroy(f: Fra
 
 // pipes.dm:94
 rt.def("/obj/machinery/atmospherics/pipe/proc/update_node_icon", function* update_node_icon(f: Frame) {
-	let I: Value = null, N: Value = null;
+	let I: Value = null;
+	let N: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, this.device_type, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {

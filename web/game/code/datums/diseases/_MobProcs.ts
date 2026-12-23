@@ -43,7 +43,11 @@ rt.def("/mob/proc/ContractDisease", function* ContractDisease(f: Frame, D: Value
 
 // _MobProcs.dm:32
 rt.def("/mob/proc/AddDisease", function* AddDisease(f: Frame, D: Value) {
-	let _P: Value = null, DD: Value = null, DD_0: Value = null, V: Value = null, L: Value = null;
+	let _P: Value = null;
+	let DD: Value = null;
+	let DD_0: Value = null;
+	let V: Value = null;
+	let L: Value = null;
 	for (_P of each(this.viruses, T("/datum/disease/advance"))) {
 		if (rt.istype(D, T("/datum/disease/advance"))) {
 			DD = D;
@@ -74,7 +78,9 @@ rt.def("/mob/proc/AddDisease", function* AddDisease(f: Frame, D: Value) {
 
 // _MobProcs.dm:59
 rt.def("/mob/living/carbon/proc/ContractDisease", function* ContractDisease(f: Frame, D: Value) {
-	let Cl: Value = null, H: Value = null, M: Value = null;
+	let Cl: Value = null;
+	let H: Value = null;
+	let M: Value = null;
 	if (!(yield* this.CanContractDisease(D))) {
 		return 0;
 	}

@@ -57,8 +57,18 @@ rt.def("/datum/controller/subsystem/timer/proc/stat_entry", function* stat_entry
 
 // timer.dm:33
 rt.def("/datum/controller/subsystem/timer/proc/fire", function* fire(f: Frame, resumed: Value) {
-	let msg: Value = null, I: Value = null, TE: Value = null, CB: Value = null, first: Value = null, J: Value = null, ctime_timer: Value = null, callBack: Value = null, spent_timer: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let msg: Value = null;
+	let I: Value = null;
+	let TE: Value = null;
+	let CB: Value = null;
+	let first: Value = null;
+	let J: Value = null;
+	let ctime_timer: Value = null;
+	let callBack: Value = null;
+	let spent_timer: Value = null;
+	let timeToRun: Value = null;
+	let timeofday: Value = null;
+	let $3: any;
 	resumed ??= 0;
 	let lit: Value = this.last_invoke_tick;
 	let last_check: Value = rt.worldTime(f) - TIMER_NO_INVOKE_WARNING;
@@ -67,13 +77,7 @@ rt.def("/datum/controller/subsystem/timer/proc/fire", function* fire(f: Frame, r
 	}
 	if (lit && lit < last_check && GLOB.last_invoke_warning < last_check) {
 		GLOB.last_invoke_warning = rt.worldTime(f);
-		$0 = TIMER_NO_INVOKE_WARNING;
-		if (GLOB.bucket_auto_reset) {
-			$1 = ", resetting buckets";
-		} else {
-			$1 = "";
-		}
-		message_admins((msg = `No regular timers processed in the last ${$0} ticks${$1}!`));
+		message_admins((msg = `No regular timers processed in the last ${TIMER_NO_INVOKE_WARNING} ticks${GLOB.bucket_auto_reset ? ", resetting buckets" : ""}!`));
 		warning(`${msg} in ${"code/controllers/subsystem/timer.dm"} at line ${43} src: ${this} usr: ${f.usr}.`);
 		if (GLOB.bucket_auto_reset) {
 			this.bucket_resolution = 0;
@@ -89,21 +93,11 @@ rt.def("/datum/controller/subsystem/timer/proc/fire", function* fire(f: Frame, r
 				if (CB.object == "some_magic_bullshit") {
 					msg += `GP: ${CB.delegate}`;
 				} else {
-					if (!(!CB.object || CB.object.gc_destroyed)) {
-						$0 = CB.object;
-					} else {
-						$0 = "SRC DELETED";
-					}
-					msg += `${$0}: ${CB.delegate}(`;
+					msg += `${(!(!CB.object || CB.object.gc_destroyed)) ? CB.object : "SRC DELETED"}: ${CB.delegate}(`;
 					first = 1;
 					J = null;
 					for (J of each(rt.fv(f, "arguments", CB))) {
-						if (first) {
-							$0 = "";
-						} else {
-							$0 = ", ";
-						}
-						msg += `${$0}${J}`;
+						msg += `${first ? "" : ", "}${J}`;
 						first = 0;
 					}
 					msg += ")";
@@ -113,15 +107,14 @@ rt.def("/datum/controller/subsystem/timer/proc/fire", function* fire(f: Frame, r
 		}
 	}
 	while (rt.length(this.clienttime_timers)) {
-		$0 = (ctime_timer = rt.index(this.clienttime_timers, rt.len(f, this.clienttime_timers))).timeToRun;
-		$1 = rt.world().timeofday;
-		$2 = 864000;
+		timeToRun = (ctime_timer = rt.index(this.clienttime_timers, rt.len(f, this.clienttime_timers))).timeToRun;
+		timeofday = rt.world().timeofday;
 		if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 			$3 = update_midnight_rollover();
 		} else {
 			$3 = GLOB.midnight_rollovers;
 		}
-		if ($0 <= $1 + $2 * $3) {
+		if (timeToRun <= timeofday + 864000 * $3) {
 			--this.clienttime_timers.len;
 			callBack = ctime_timer.callBack;
 			ctime_timer.spent = 1;
@@ -142,7 +135,10 @@ rt.def("/datum/controller/subsystem/timer/proc/fire", function* fire(f: Frame, r
 	// keeps between pauses. tg walked the ring from globals (timer, head) that a timer deleted meanwhile left dangling:
 	// "Invalid timer" runtimes, or a walk round a ring that no longer held its head, for ever (timers stalled, then
 	// shift_buckets walked it and the world stopped; tests/timer-ring.test.mjs).
-	let bucket_list: Value = this.bucket_list, timer: Value = null, next: Value = null, prev: Value = null;
+	let bucket_list: Value = this.bucket_list;
+	let timer: Value = null;
+	let next: Value = null;
+	let prev: Value = null;
 	while (this.practical_offset <= rt.world().fps * 1 * 60 && this.head_offset + this.practical_offset * rt.world().tick_lag <= rt.worldTime(f)) {
 		if (rt.tickUsage(f) > GLOB.current_ticklimit || this.state != 2 ? this.pause() : 0) {
 			return f.dot;
@@ -187,7 +183,13 @@ rt.def("/datum/controller/subsystem/timer/proc/fire", function* fire(f: Frame, r
 
 // timer.dm:137
 rt.def("/datum/controller/subsystem/timer/proc/shift_buckets", function* shift_buckets(f: Frame) {
-	let bucket_head: Value = null, bucket_node: Value = null, head: Value = null, thing: Value = null, timer: Value = null, bucket_pos: Value = null, bucket_head_7: Value = null;
+	let bucket_head: Value = null;
+	let bucket_node: Value = null;
+	let head: Value = null;
+	let thing: Value = null;
+	let timer: Value = null;
+	let bucket_pos: Value = null;
+	let bucket_head_7: Value = null;
 	let bucket_list: Value = this.bucket_list;
 	let alltimers: Value = list();
 	for (bucket_head of each(bucket_list)) {
@@ -267,7 +269,12 @@ rt.type(361, "/datum/timedevent", "/datum", {
 
 // timer.dm:222
 rt.def("/datum/timedevent/proc/New", function New(f: Frame, callBack: Value, timeToRun: Value, flags: Value, hash: Value) {
-	let ctts: Value = null, cttl: Value = null, Last: Value = null, I: Value = null, E: Value = null, bucket_pos: Value = null;
+	let ctts: Value = null;
+	let cttl: Value = null;
+	let Last: Value = null;
+	let I: Value = null;
+	let E: Value = null;
+	let bucket_pos: Value = null;
 	let $e: any;
 	this.id = rt.incGl("nextid", 1, true);
 	this.callBack = callBack;
@@ -333,7 +340,9 @@ rt.def("/datum/timedevent/proc/New", function New(f: Frame, callBack: Value, tim
 
 // timer.dm:280
 rt.def("/datum/timedevent/proc/Destroy", function* Destroy(f: Frame) {
-	let bucketpos: Value = null, buckethead: Value = null, bucket_list: Value = null;
+	let bucketpos: Value = null;
+	let buckethead: Value = null;
+	let bucket_list: Value = null;
 	yield* parent_proc();
 	if (rt.bitAnd(this.flags, 1)) {
 		GLOB.SStimer.hashes -= this.hash;
@@ -390,8 +399,11 @@ rt.def("/datum/timedevent/proc/Destroy", function* Destroy(f: Frame) {
 
 // timer.dm:330
 rt.def("/proc/addtimer", function* addtimer(f: Frame, callback: Value, wait: Value, flags: Value) {
-	let hash: Value = null, hashlist: Value = null, hash_timer: Value = null;
-	let $0: any, $1: any, $2: any;
+	let hash: Value = null;
+	let hashlist: Value = null;
+	let hash_timer: Value = null;
+	let timeofday: Value = null;
+	let $2: any;
 	if (!callback) {
 		return f.dot;
 	}
@@ -419,14 +431,13 @@ rt.def("/proc/addtimer", function* addtimer(f: Frame, callback: Value, wait: Val
 	}
 	let timeToRun: Value = rt.worldTime(f) + wait;
 	if (rt.bitAnd(flags, 4)) {
-		$0 = rt.world().timeofday;
-		$1 = 864000;
+		timeofday = rt.world().timeofday;
 		if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 			$2 = update_midnight_rollover();
 		} else {
 			$2 = GLOB.midnight_rollovers;
 		}
-		timeToRun = $0 + $1 * $2 + wait;
+		timeToRun = timeofday + 864000 * $2 + wait;
 	}
 	let timer: Value = (yield* new_(T("/datum/timedevent"), callback, timeToRun, flags, hash));
 	if (rt.bitAnd(flags, 8)) {

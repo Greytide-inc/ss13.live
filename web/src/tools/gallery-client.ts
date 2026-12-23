@@ -76,7 +76,8 @@ function renderStates(dmi: Dmi, sheet: HTMLImageElement, path: string): AnimCanv
 		const timeline = buildTimeline(state);
 		const totalDs = timeline.reduce((s, t) => s + t.duration, 0);
 		for (let d = 0; d < state.dirs; d++) {
-			const cellW = dmi.width, cellH = dmi.height;
+			const cellW = dmi.width,
+				cellH = dmi.height;
 			const wrap = document.createElement("div");
 			wrap.className = "dir-cell";
 			const canvas = document.createElement("canvas");

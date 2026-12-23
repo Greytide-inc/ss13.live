@@ -48,7 +48,9 @@ rt.type(11727, "/obj/effect/decal/cleanable/xenoblood/xgibs", "/obj/effect/decal
 
 // aliens.dm:34
 rt.def("/obj/effect/decal/cleanable/xenoblood/xgibs/proc/streak", function* streak(f: Frame, directions: Value) {
-	let b: Value = null, D: Value = null, ND: Value = null;
+	let b: Value = null;
+	let D: Value = null;
+	let ND: Value = null;
 	let direction: Value = pick(directions);
 	let i: Value = 0;
 	while (i < rt.op(f, "PickWeighted", [4], [100, 1, 200, 2, 150, 3, 100, 50])) {

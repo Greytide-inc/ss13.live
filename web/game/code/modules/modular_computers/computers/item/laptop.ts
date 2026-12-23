@@ -63,7 +63,8 @@ rt.def("/obj/item/device/modular_computer/laptop/verb/open_computer", function o
 
 // laptop.dm:51
 rt.def("/obj/item/device/modular_computer/laptop/proc/MouseDrop", function* MouseDrop(f: Frame, over_object: Value, src_location: Value, over_location: Value) {
-	let H: Value = null, M: Value = null;
+	let H: Value = null;
+	let M: Value = null;
 	if (over_object == f.usr || over_object == this) {
 		this.try_toggle_open(f.usr);
 	} else {

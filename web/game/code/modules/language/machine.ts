@@ -7,9 +7,6 @@ import type { Frame, Value } from "#runtime";
 rt.type(2781, "/datum/language/machine", "/datum/language", {
 	name: "Encoded Audio Language",
 	desc: "An efficient language of encoded tones developed by synthetics and cyborgs.",
-	speech_verb: "whistles",
-	ask_verb: "chirps",
-	exclaim_verb: "whistles loudly",
 	spans: null,
 	key: "6",
 	flags: 1,

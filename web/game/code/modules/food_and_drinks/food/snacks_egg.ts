@@ -55,7 +55,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/egg/proc/throw_impact", 
 
 // snacks_egg.dm:30
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/egg/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let C: Value = null, clr: Value = null;
+	let C: Value = null;
+	let clr: Value = null;
 	if (rt.istype(W, T("/obj/item/toy/crayon"))) {
 		C = W;
 		if (!rt.isIn(f, (clr = C.item_color), list("blue", "green", "mime", "orange", "purple", "rainbow", "red", "yellow"))) {
@@ -237,7 +238,8 @@ rt.def("/obj/item/weapon/reagent_containers/food/snacks/omelette/proc/<init>", f
 
 // snacks_egg.dm:115
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/omelette/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let F: Value = null, R: Value = null;
+	let F: Value = null;
+	let R: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/kitchen/fork"))) {
 		if ((F = W).forkload) {
 			to_chat(user, "<span class='warning'>You already have omelette on your fork!</span>");

@@ -5,7 +5,10 @@
 import type { Value } from "./value.js";
 
 /** A dialog that just closed, and its answer. */
-export interface Closed<W> { waiting: W; value: Value }
+export interface Closed<W> {
+	waiting: W;
+	value: Value;
+}
 
 export interface Dialog<W> {
 	ckey: string;
@@ -44,7 +47,7 @@ export class Dialogs<W> {
 		if (value !== null && p.items && !(typeof value === "number" && Number.isInteger(value) && value >= 0 && value < p.items.length)) return [];
 		if (value !== null && p.buttons && !(typeof value === "string" && p.buttons.includes(value))) return [];
 		let v: Value = null;
-		if (p.items) v = typeof value === "number" ? p.items[value] ?? null : null;
+		if (p.items) v = typeof value === "number" ? (p.items[value] ?? null) : null;
 		else if (value !== null) v = p.num ? Number(value) || 0 : value;
 		return this.close(id, v);
 	}

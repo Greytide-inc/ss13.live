@@ -395,7 +395,8 @@ rt.type(2662, "/datum/holiday/easter", "/datum/holiday", {
 
 // holidays.dm:431
 rt.def("/datum/holiday/easter/proc/shouldCelebrate", function shouldCelebrate(f: Frame, dd: Value, mm: Value, yy: Value, ww: Value, ddd: Value) {
-	let yy_string: Value = null, easters: Value = null;
+	let yy_string: Value = null;
+	let easters: Value = null;
 	if (!this.begin_month) {
 		yy_string = `${yy}`;
 		this.begin_day = rt.index((easters = rt.alist(f, ["15", 14, "16", 6, "17", 25, "18", 10, "19", 30, "20", 22, "21", 13, "22", 26, "23", 18, "24", 9, "25", 29, "26", 14, "27", 6, "28", 25, "29", 10, "30", 30, "31", 23, "32", 6, "33", 26, "34", 18, "35", 3, "36", 22, "37", 14, "38", 34, "39", 19, "40", 9])), yy_string);

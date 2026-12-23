@@ -56,7 +56,11 @@ rt.def("/turf/open/floor/plating/lava/proc/is_safe", function is_safe(f: Frame) 
 
 // lava.dm:65
 rt.def("/turf/open/floor/plating/lava/proc/burn_stuff", function* burn_stuff(f: Frame, AM: Value) {
-	let thing: Value = null, O: Value = null, L: Value = null, O_3: Value = null, _live: Value = null;
+	let thing: Value = null;
+	let O: Value = null;
+	let L: Value = null;
+	let O_3: Value = null;
+	let _live: Value = null;
 	f.dot = 0;
 	if (this.is_safe()) {
 		return 0;

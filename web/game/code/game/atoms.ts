@@ -96,7 +96,8 @@ rt.type(4802, "/atom", "/datum", {
 
 // atoms.dm:35
 rt.def("/atom/proc/New", function* New(f: Frame) {
-	let do_initialize: Value = null, created: Value = null;
+	let do_initialize: Value = null;
+	let created: Value = null;
 	if (GLOB.use_preloader && this.type == GLOB._preloader.target_path) {
 		yield* GLOB._preloader.load(this);
 	}
@@ -132,7 +133,8 @@ rt.def("/atom/proc/Initialize", function Initialize(f: Frame, mapload: Value) {
 
 // atoms.dm:87
 rt.def("/atom/proc/Destroy", function* Destroy(f: Frame) {
-	let K: Value = null, AA: Value = null;
+	let K: Value = null;
+	let AA: Value = null;
 	if (this.alternate_appearances) {
 		for (K of each(this.alternate_appearances)) {
 			yield* (AA = rt.index(this.alternate_appearances, K)).remove_from_hud(this);
@@ -160,7 +162,9 @@ rt.def("/atom/proc/CanPass", function CanPass(f: Frame, mover: Value, target: Va
 
 // atoms.dm:109
 rt.def("/atom/proc/onCentcom", function onCentcom(f: Frame) {
-	let _T: Value = null, A: Value = null, M: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	if (!(_T = rt.getStep(f, this, 0))) {
 		return 0;
 	}
@@ -210,7 +214,9 @@ rt.def("/atom/proc/attack_hulk", function* attack_hulk(f: Frame, user: Value, do
 
 // atoms.dm:152
 rt.def("/atom/proc/CheckParts", function* CheckParts(f: Frame, parts_list: Value) {
-	let A: Value = null, M: Value = null, L: Value = null;
+	let A: Value = null;
+	let M: Value = null;
+	let L: Value = null;
 	for (A of each(parts_list)) {
 		if (rt.istype(A, T("/datum/reagent"))) {
 			if (!this.reagents) {
@@ -317,7 +323,9 @@ rt.def("/atom/proc/in_contents_of", function in_contents_of(f: Frame, container:
 
 // atoms.dm:242
 rt.def("/atom/proc/search_contents_for", function search_contents_for(f: Frame, path: Value, filter_path: Value) {
-	let A: Value = null, pass: Value = null, type: Value = null;
+	let A: Value = null;
+	let pass: Value = null;
+	let type: Value = null;
 	let found: Value = list();
 	for (A of each(this, T("/atom"))) {
 		if (rt.op(f, "IsType", [], [A, path])) {
@@ -342,7 +350,9 @@ rt.def("/atom/proc/search_contents_for", function search_contents_for(f: Frame, 
 
 // atoms.dm:259
 rt.def("/atom/proc/examine", function examine(f: Frame, user: Value) {
-	let R: Value = null, total_volume: Value = null, R_2: Value = null;
+	let R: Value = null;
+	let total_volume: Value = null;
+	let R_2: Value = null;
 	let f_name: Value = fmt("＇！.", [this]);
 	if (this.blood_DNA && !rt.istype(this, T("/obj/effect/decal"))) {
 		if (this.gender == "plural") {
@@ -559,7 +569,8 @@ rt.def("/atom/proc/isinspace", function isinspace(f: Frame) {
 
 // atoms.dm:490
 rt.def("/atom/proc/HandleTurfChange", function* HandleTurfChange(f: Frame, _T: Value) {
-	let a: Value = null, A: Value = null;
+	let a: Value = null;
+	let A: Value = null;
 	for (a of each(this)) {
 		yield* (A = a).HandleTurfChange(_T);
 	}
@@ -581,7 +592,8 @@ rt.def("/atom/proc/add_vomit_floor", function* add_vomit_floor(f: Frame, M: Valu
 
 // atoms.dm:512
 rt.def("/atom/proc/clear_reagents_to_vomit_pool", function* clear_reagents_to_vomit_pool(f: Frame, M: Value, V: Value) {
-	let R: Value = null, nutri_check: Value = null;
+	let R: Value = null;
+	let nutri_check: Value = null;
 	yield* M.reagents.trans_to(V, M.reagents.total_volume / 10);
 	for (R of each(M.reagents.reagent_list, T("/datum/reagent"))) {
 		if (rt.istype(R, T("/datum/reagent/consumable"))) {
@@ -642,7 +654,8 @@ rt.def("/atom/proc/remove_atom_colour", function remove_atom_colour(f: Frame, co
 
 // atoms.dm:576
 rt.def("/atom/proc/update_atom_colour", function update_atom_colour(f: Frame) {
-	let C: Value = null, L: Value = null;
+	let C: Value = null;
+	let L: Value = null;
 	if (!this.atom_colours) {
 		this.atom_colours = list();
 		this.atom_colours.len = COLOUR_PRIORITY_AMOUNT;

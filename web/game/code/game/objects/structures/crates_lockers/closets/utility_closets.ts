@@ -16,24 +16,24 @@ rt.def("/obj/structure/closet/emcloset/proc/PopulateContents", function* Populat
 	if (prob(40)) {
 		yield* new_(T("/obj/item/weapon/storage/toolbox/emergency"), this);
 	}
-	const pickweight_2 = pickweight(rt.alist(f, ["small", 40, "aid", 25, "tank", 20, "both", 10, "nothing", 4, "delete", 1]));
-	if (pickweight_2 === "small") {
+	const picked = pickweight(rt.alist(f, ["small", 40, "aid", 25, "tank", 20, "both", 10, "nothing", 4, "delete", 1]));
+	if (picked === "small") {
 		yield* new_(T("/obj/item/weapon/tank/internals/emergency_oxygen"), this);
 		yield* new_(T("/obj/item/weapon/tank/internals/emergency_oxygen"), this);
 		yield* new_(T("/obj/item/clothing/mask/breath"), this);
 		yield* new_(T("/obj/item/clothing/mask/breath"), this);
-	} else if (pickweight_2 === "aid") {
+	} else if (picked === "aid") {
 		yield* new_(T("/obj/item/weapon/tank/internals/emergency_oxygen"), this);
 		yield* new_(T("/obj/item/weapon/storage/firstaid/o2"), this);
 		yield* new_(T("/obj/item/clothing/mask/breath"), this);
-	} else if (pickweight_2 === "tank") {
+	} else if (picked === "tank") {
 		yield* new_(T("/obj/item/weapon/tank/internals/air"), this);
 		yield* new_(T("/obj/item/clothing/mask/breath"), this);
-	} else if (pickweight_2 === "both") {
+	} else if (picked === "both") {
 		yield* new_(T("/obj/item/weapon/tank/internals/emergency_oxygen"), this);
 		yield* new_(T("/obj/item/clothing/mask/breath"), this);
-	} else if (pickweight_2 === "nothing") {
-	} else if (pickweight_2 === "delete") {
+	} else if (picked === "nothing") {
+	} else if (picked === "delete") {
 		yield* qdel(this);
 	}
 	return f.dot;

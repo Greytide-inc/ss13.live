@@ -60,7 +60,8 @@ rt.def("/atom/movable/proc/Destroy", function* Destroy(f: Frame) {
 
 // lighting_atom.dm:63
 rt.def("/atom/proc/set_opacity", function set_opacity(f: Frame, new_opacity: Value) {
-	let _T: Value = null, old_has_opaque_atom: Value = null;
+	let _T: Value = null;
+	let old_has_opaque_atom: Value = null;
 	if (new_opacity == this.opacity) {
 		return f.dot;
 	}
@@ -82,7 +83,8 @@ rt.def("/atom/proc/set_opacity", function set_opacity(f: Frame, new_opacity: Val
 
 // lighting_atom.dm:82
 rt.def("/atom/movable/proc/Moved", function* Moved(f: Frame, OldLoc: Value, Dir: Value) {
-	let L: Value = null, thing: Value = null;
+	let L: Value = null;
+	let thing: Value = null;
 	f.dot = (yield* parent_proc());
 	for (thing of each(this.light_sources)) {
 		yield* (L = thing).source_atom.update_light();

@@ -188,7 +188,10 @@ rt.def("/datum/martial_art/wrestling/proc/harm_act", function* harm_act(f: Frame
 
 // wrestling.dm:129
 rt.def("/datum/martial_art/wrestling/proc/throw_wrassle", function* throw_wrassle(f: Frame, A: Value, D: Value) {
-	let delay: Value = null, _T: Value = null, S: Value = null, _T_0: Value = null;
+	let delay: Value = null;
+	let _T: Value = null;
+	let S: Value = null;
+	let _T_0: Value = null;
 	if (!D) {
 		return f.dot;
 	}
@@ -391,7 +394,8 @@ rt.def("/datum/martial_art/wrestling/proc/CheckStrikeTurf", function* CheckStrik
 
 // wrestling.dm:320
 rt.def("/datum/martial_art/wrestling/proc/strike", function* strike(f: Frame, A: Value, D: Value) {
-	let _T: Value = null, i: Value = null;
+	let _T: Value = null;
+	let i: Value = null;
 	if (!D) {
 		return f.dot;
 	}
@@ -434,7 +438,9 @@ rt.def("/datum/martial_art/wrestling/proc/kick", function* kick(f: Frame, A: Val
 
 // wrestling.dm:354
 rt.def("/datum/martial_art/wrestling/proc/drop", function* drop(f: Frame, A: Value, D: Value) {
-	let surface: Value = null, ST: Value = null, O: Value = null;
+	let surface: Value = null;
+	let ST: Value = null;
+	let O: Value = null;
 	if (!D) {
 		return f.dot;
 	}

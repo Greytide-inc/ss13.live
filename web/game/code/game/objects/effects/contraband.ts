@@ -65,7 +65,9 @@ rt.def("/obj/structure/sign/poster/proc/Initialize", function Initialize(f: Fram
 
 // contraband.dm:71
 rt.def("/obj/structure/sign/poster/proc/randomise", function randomise(f: Frame, base_type: Value) {
-	let t: Value = null, _T: Value = null, selected: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
+	let selected: Value = null;
 	let poster_types: Value = typesof(base_type) - base_type;
 	let approved_types: Value = list();
 	for (t of each(poster_types)) {

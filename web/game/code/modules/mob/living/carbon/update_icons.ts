@@ -64,7 +64,11 @@ rt.def("/mob/living/carbon/proc/regenerate_icons", function* regenerate_icons(f:
 
 // update_icons.dm:52
 rt.def("/mob/living/carbon/proc/update_inv_hands", function* update_inv_hands(f: Frame) {
-	let I: Value = null, M: Value = null, observe: Value = null, t_state: Value = null, icon_file: Value = null;
+	let I: Value = null;
+	let M: Value = null;
+	let observe: Value = null;
+	let t_state: Value = null;
+	let icon_file: Value = null;
 	this.remove_overlay(HANDS_LAYER);
 	if (this.handcuffed) {
 		yield* this.drop_all_held_items();
@@ -119,7 +123,8 @@ rt.def("/mob/living/carbon/proc/update_fire", function update_fire(f: Frame, fir
 
 // update_icons.dm:99
 rt.def("/mob/living/carbon/proc/update_damage_overlays", function update_damage_overlays(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	this.remove_overlay(DAMAGE_LAYER);
 	let damage_overlay: Value = mutable_appearance(rt.rsc("icons/mob/dam_mob.dmi"), "blank", -20);
 	rt.setAt(this.overlays_standing, DAMAGE_LAYER, damage_overlay);
@@ -218,7 +223,8 @@ rt.def("/mob/living/carbon/proc/update_inv_handcuffed", function update_inv_hand
 
 // update_icons.dm:187
 rt.def("/mob/living/carbon/proc/update_hud_handcuffed", function update_hud_handcuffed(f: Frame) {
-	let hand: Value = null, H: Value = null;
+	let hand: Value = null;
+	let H: Value = null;
 	if (!this.hud_used) return f.dot;
 	for (hand of each(this.hud_used.hand_slots)) {
 		if (H = rt.index(this.hud_used.hand_slots, hand)) {
@@ -243,7 +249,10 @@ rt.def("/mob/living/carbon/proc/update_body", function* update_body(f: Frame) {
 
 // update_icons.dm:221
 rt.def("/mob/living/carbon/proc/update_body_parts", function* update_body_parts(f: Frame) {
-	let X: Value = null, BP: Value = null, X_2: Value = null, BP_3: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let X_2: Value = null;
+	let BP_3: Value = null;
 	let oldkey: Value = this.icon_render_key;
 	this.icon_render_key = this.generate_icon_render_key();
 	if (oldkey == this.icon_render_key) {
@@ -272,7 +281,8 @@ rt.def("/mob/living/carbon/proc/update_body_parts", function* update_body_parts(
 
 // update_icons.dm:268
 rt.def("/mob/living/carbon/proc/generate_icon_render_key", function generate_icon_render_key(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	for (X of each(this.bodyparts)) {
 		f.dot += `-${(BP = X).body_zone}`;
 		if (BP.use_digitigrade) {

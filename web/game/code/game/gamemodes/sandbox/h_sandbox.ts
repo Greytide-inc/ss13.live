@@ -35,13 +35,13 @@ rt.type(1434, "/datum/hSB", "/datum", {
 	clothinfo: null,
 	reaginfo: null,
 	objinfo: null,
-	canisterinfo: null,
 	hsbinfo: null,
 }, { global: { spawn_forbidden: 960 } });
 
 // h_sandbox.dm:76
 rt.def("/datum/hSB/proc/update", function update(f: Frame) {
-	let _T: Value = null, href: Value = null;
+	let _T: Value = null;
+	let href: Value = null;
 	if (!this.hsbinfo) {
 		this.hsbinfo = "<center><b>Sandbox Panel</b></center><hr>";
 		if (this.admin) {
@@ -75,8 +75,13 @@ rt.def("/datum/hSB/proc/update", function update(f: Frame) {
 
 // h_sandbox.dm:104
 rt.def("/datum/hSB/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let _P: Value = null, hsb: Value = null, ID: Value = null, all_items: Value = null, typekey: Value = null, O: Value = null, typepath: Value = null;
-	let $e: any;
+	let _P: Value = null;
+	let hsb: Value = null;
+	let ID: Value = null;
+	let all_items: Value = null;
+	let typekey: Value = null;
+	let O: Value = null;
+	let typepath: Value = null;
 	if (!f.usr || !this || this.owner != f.usr.ckey) {
 		if (f.usr) {
 			rt.op(f, "Browse", [], [f.usr, null, "window=sandbox"], false);

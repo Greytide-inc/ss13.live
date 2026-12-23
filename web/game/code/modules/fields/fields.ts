@@ -251,8 +251,9 @@ rt.def("/datum/proximity_monitor/advanced/proc/setup_edge_turf", function* setup
 
 // fields.dm:181
 rt.def("/datum/proximity_monitor/advanced/proc/update_new_turfs", function update_new_turfs(f: Frame) {
-	let _T: Value = null, center_turfs: Value = null, _T_2: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let center_turfs: Value = null;
+	let _T_2: Value = null;
 	if (!rt.istype(this.host, T("/atom"))) {
 		return 0;
 	}
@@ -441,17 +442,8 @@ rt.def("/obj/item/device/multitool/field_debug/proc/setup_debug_field", function
 
 // fields.dm:301
 rt.def("/obj/item/device/multitool/field_debug/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let $2: any;
 	this.operating = (!this.operating ? 1 : 0);
-	let $0: any = user;
-	let $1: any = this;
-	if (this.operating) {
-
-		$2 = "on";
-	} else {
-		$2 = "off";
-	}
-	to_chat($0, `You turn the ${$1} ${$2}.`);
+	to_chat(user, `You turn the ${this} ${this.operating ? "on" : "off"}.`);
 	if (!rt.istype(this.current, T("/datum/proximity_monitor/advanced")) && this.operating) {
 		yield* this.setup_debug_field();
 	} else {

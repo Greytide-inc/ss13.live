@@ -18,8 +18,9 @@ rt.type(10891, "/obj/machinery/wish_granter_dark", "/obj/machinery", {
 
 // wildwest.dm:25
 rt.def("/obj/machinery/wish_granter_dark/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let wish: Value = null, hijack: Value = null, F: Value = null;
-	let $e: any;
+	let wish: Value = null;
+	let hijack: Value = null;
+	let F: Value = null;
 	yield* f.usr.set_machine(this);
 	if (this.chargesa <= 0) {
 		to_chat(user, "The Wish Granter lies silent.");
@@ -92,7 +93,8 @@ rt.def("/obj/effect/meatgrinder/proc/Crossed", function* Crossed(f: Frame, AM: V
 
 // wildwest.dm:102
 rt.def("/obj/effect/meatgrinder/proc/Bumped", function* Bumped(f: Frame, M: Value) {
-	let O: Value = null, s: Value = null;
+	let O: Value = null;
+	let s: Value = null;
 	if (this.triggered) {
 		return f.dot;
 	}

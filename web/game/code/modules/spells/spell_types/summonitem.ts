@@ -22,7 +22,18 @@ rt.type(11334, "/obj/effect/proc_holder/spell/targeted/summonitem", "/obj/effect
 
 // summonitem.dm:19
 rt.def("/obj/effect/proc_holder/spell/targeted/summonitem/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let L: Value = null, hand_items: Value = null, message: Value = null, item: Value = null, item_to_retrieve: Value = null, infinite_recursion: Value = null, organ: Value = null, M: Value = null, C: Value = null, X: Value = null, part: Value = null, _P: Value = null;
+	let L: Value = null;
+	let hand_items: Value = null;
+	let message: Value = null;
+	let item: Value = null;
+	let item_to_retrieve: Value = null;
+	let infinite_recursion: Value = null;
+	let organ: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let X: Value = null;
+	let part: Value = null;
+	let _P: Value = null;
 	user ??= f.usr;
 	for (L of each(targets, T("/mob/living"))) {
 		hand_items = list(L.get_active_held_item(), L.get_inactive_held_item());

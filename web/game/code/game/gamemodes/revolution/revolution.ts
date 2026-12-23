@@ -38,7 +38,8 @@ rt.def("/datum/game_mode/revolution/proc/announce", function announce(f: Frame) 
 
 // revolution.dm:46
 rt.def("/datum/game_mode/revolution/proc/pre_setup", function pre_setup(f: Frame) {
-	let i: Value = null, lenin: Value = null;
+	let i: Value = null;
+	let lenin: Value = null;
 	let $e: any;
 	if (GLOB.config.protect_roles_from_antagonist) {
 		this.restricted_jobs += this.protected_jobs;
@@ -65,7 +66,13 @@ rt.def("/datum/game_mode/revolution/proc/pre_setup", function pre_setup(f: Frame
 
 // revolution.dm:67
 rt.def("/datum/game_mode/revolution/proc/post_setup", function* post_setup(f: Frame) {
-	let rev_mind: Value = null, newcandidates: Value = null, M: Value = null, lenin: Value = null, Nm: Value = null, trotsky: Value = null, head_mind: Value = null;
+	let rev_mind: Value = null;
+	let newcandidates: Value = null;
+	let M: Value = null;
+	let lenin: Value = null;
+	let Nm: Value = null;
+	let trotsky: Value = null;
+	let head_mind: Value = null;
 	let heads: Value = this.get_living_heads();
 	let sec: Value = this.get_living_sec();
 	let weighted_score: Value = min(max(round(rt.len(f, heads) - (8 - rt.len(f, sec)) / 3), 1), this.max_headrevs);
@@ -136,7 +143,8 @@ rt.def("/datum/game_mode/revolution/proc/process", function* process(f: Frame) {
 
 // revolution.dm:127
 rt.def("/datum/game_mode/proc/forge_revolutionary_objectives", function forge_revolutionary_objectives(f: Frame, rev_mind: Value) {
-	let head_mind: Value = null, rev_obj: Value = null;
+	let head_mind: Value = null;
+	let rev_obj: Value = null;
 	let heads: Value = this.get_living_heads();
 	for (head_mind of each(heads, T("/datum/mind"))) {
 		(rev_obj = new_(T("/datum/objective/mutiny"))).owner = rev_mind;
@@ -204,7 +212,9 @@ rt.def("/datum/game_mode/revolution/proc/mark_for_death", function mark_for_deat
 
 // revolution.dm:194
 rt.def("/datum/game_mode/revolution/proc/check_heads", function* check_heads(f: Frame) {
-	let new_heads: Value = null, head_mind: Value = null, rev_mind: Value = null;
+	let new_heads: Value = null;
+	let head_mind: Value = null;
+	let rev_mind: Value = null;
 	let heads: Value = this.get_all_heads();
 	let sec: Value = this.get_all_sec();
 	if (rt.len(f, this.heads_to_kill) < rt.len(f, heads)) {
@@ -223,7 +233,8 @@ rt.def("/datum/game_mode/revolution/proc/check_heads", function* check_heads(f: 
 
 // revolution.dm:210
 rt.def("/datum/game_mode/revolution/proc/latejoin_headrev", function* latejoin_headrev(f: Frame) {
-	let khrushchev: Value = null, stalin: Value = null;
+	let khrushchev: Value = null;
+	let stalin: Value = null;
 	if (!this.revolutionaries) return f.dot;
 	let promotable_revs: Value = list();
 	for (khrushchev of each(this.revolutionaries, T("/datum/mind"))) {
@@ -285,7 +296,8 @@ rt.def("/proc/is_revolutionary_in_general", function is_revolutionary_in_general
 
 // revolution.dm:260
 rt.def("/datum/game_mode/proc/add_revolutionary", function* add_revolutionary(f: Frame, rev_mind: Value) {
-	let H: Value = null, carbon_mob: Value = null;
+	let H: Value = null;
+	let carbon_mob: Value = null;
 	if (rt.isIn(f, rev_mind.assigned_role, GLOB.command_positions)) {
 		return 0;
 	}
@@ -313,7 +325,6 @@ rt.def("/datum/game_mode/proc/add_revolutionary", function* add_revolutionary(f:
 
 // revolution.dm:285
 rt.def("/datum/game_mode/proc/remove_revolutionary", function* remove_revolutionary(f: Frame, rev_mind: Value, beingborged: Value) {
-	let $0: any, $1: any, $2: any;
 	let remove_head: Value = 0;
 	if (beingborged && rt.isIn(f, rev_mind, this.head_revolutionaries)) {
 		this.head_revolutionaries -= rev_mind;
@@ -324,14 +335,7 @@ rt.def("/datum/game_mode/proc/remove_revolutionary", function* remove_revolution
 	rev_mind.special_role = null;
 	rev_mind.current.log_message("<font color='red'>Has renounced the revolution!</font>", "Attack log");
 	if (beingborged) {
-		$0 = rev_mind.current;
-		$1 = "The frame beeps contentedly, purging the hostile memory engram from the MMI before initalizing it.";
-		if (remove_head) {
-			$2 = ".";
-		} else {
-			$2 = " but the name of the one who flashed you.";
-		}
-		$0.visible_message($1, `<span class='danger'><FONT size = 3>The frame's firmware detects and deletes your neural reprogramming! You remember nothing${$2}</FONT></span>`);
+		rev_mind.current.visible_message("The frame beeps contentedly, purging the hostile memory engram from the MMI before initalizing it.", `<span class='danger'><FONT size = 3>The frame's firmware detects and deletes your neural reprogramming! You remember nothing${remove_head ? "." : " but the name of the one who flashed you."}</FONT></span>`);
 		message_admins(`${`${key_name_admin(rev_mind.current)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [rev_mind.current])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [rev_mind.current])}`} has been borged while being a ${remove_head ? "leader" : " member"} of the revolution.`);
 	} else {
 		yield* rev_mind.current.Unconscious(100);
@@ -345,8 +349,8 @@ rt.def("/datum/game_mode/proc/remove_revolutionary", function* remove_revolution
 rt.def("/datum/game_mode/proc/update_rev_icons_added", function update_rev_icons_added(f: Frame, rev_mind: Value) {
 	let revhud: Value = null;
 	(revhud = rt.index(GLOB.huds, ANTAG_HUD_REV)).join_hud(rev_mind.current);
-	let $0: any = rev_mind.current;
-	this.set_antag_hud($0, rt.isIn(f, rev_mind, this.head_revolutionaries) ? "rev_head" : "rev");
+	let current: any = rev_mind.current;
+	this.set_antag_hud(current, rt.isIn(f, rev_mind, this.head_revolutionaries) ? "rev_head" : "rev");
 	return f.dot;
 });
 
@@ -360,7 +364,8 @@ rt.def("/datum/game_mode/proc/update_rev_icons_removed", function update_rev_ico
 
 // revolution.dm:325
 rt.def("/datum/game_mode/revolution/proc/check_rev_victory", function check_rev_victory(f: Frame) {
-	let rev_mind: Value = null, objective: Value = null;
+	let rev_mind: Value = null;
+	let objective: Value = null;
 	for (rev_mind of each(this.head_revolutionaries, T("/datum/mind"))) {
 		objective = null;
 		for (objective of each(rev_mind.objectives, T("/datum/objective/mutiny"))) {
@@ -375,7 +380,8 @@ rt.def("/datum/game_mode/revolution/proc/check_rev_victory", function check_rev_
 
 // revolution.dm:336
 rt.def("/datum/game_mode/revolution/proc/check_heads_victory", function check_heads_victory(f: Frame) {
-	let rev_mind: Value = null, _T: Value = null;
+	let rev_mind: Value = null;
+	let _T: Value = null;
 	for (rev_mind of each(this.head_revolutionaries, T("/datum/mind"))) {
 		_T = rt.getStep(f, rev_mind.current, 0);
 		if (rev_mind && rev_mind.current && rev_mind.current.stat != 2 && _T && _T.z == ZLEVEL_STATION) {
@@ -404,7 +410,15 @@ rt.def("/datum/game_mode/revolution/proc/declare_completion", function declare_c
 
 // revolution.dm:362
 rt.def("/datum/game_mode/proc/auto_declare_completion_revolution", function auto_declare_completion_revolution(f: Frame) {
-	let num_revs: Value = null, num_survivors: Value = null, survivor: Value = null, text: Value = null, headrev: Value = null, text_1: Value = null, rev: Value = null, head: Value = null, target: Value = null;
+	let num_revs: Value = null;
+	let num_survivors: Value = null;
+	let survivor: Value = null;
+	let text: Value = null;
+	let headrev: Value = null;
+	let text_1: Value = null;
+	let rev: Value = null;
+	let head: Value = null;
+	let target: Value = null;
 	let targets: Value = list();
 	if (rt.len(f, this.head_revolutionaries) || rt.istype(GLOB.SSticker.mode, T("/datum/game_mode/revolution"))) {
 		num_revs = 0;

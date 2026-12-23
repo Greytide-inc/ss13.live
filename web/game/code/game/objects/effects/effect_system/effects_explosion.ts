@@ -24,7 +24,11 @@ rt.type(1511, "/datum/effect_system/expl_particles", "/datum/effect_system", {
 
 // effects_explosion.dm:15
 rt.def("/datum/effect_system/expl_particles/proc/start", function start(f: Frame) {
-	let i: Value = null, expl: Value = null, direct: Value = null, steps_amt: Value = null, j: Value = null;
+	let i: Value = null;
+	let expl: Value = null;
+	let direct: Value = null;
+	let steps_amt: Value = null;
+	let j: Value = null;
 	let $e: any;
 	rt.forRange(f, 0, 1, this.number, 1);
 	while (($e = rt.next(f, 0)) !== undefined) {

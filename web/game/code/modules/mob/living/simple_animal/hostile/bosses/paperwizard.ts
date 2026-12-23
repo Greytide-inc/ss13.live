@@ -52,7 +52,8 @@ rt.type(268, "/datum/action/boss/wizard_summon_minions", "/datum/action/boss", {
 
 // paperwizard.dm:39
 rt.def("/datum/action/boss/wizard_summon_minions/proc/Trigger", function* Trigger(f: Frame) {
-	let i: Value = null, minions_chosen: Value = null;
+	let i: Value = null;
+	let minions_chosen: Value = null;
 	let $e: any;
 	if (!(GLOB.summoned_minions <= 6 && (yield* parent_proc()))) return f.dot;
 	let minions: Value = list(T("/mob/living/simple_animal/hostile/stickman"), T("/mob/living/simple_animal/hostile/stickman/ranged"), T("/mob/living/simple_animal/hostile/stickman/dog"));
@@ -79,7 +80,12 @@ rt.type(269, "/datum/action/boss/wizard_mimic", "/datum/action/boss", {
 
 // paperwizard.dm:64
 rt.def("/datum/action/boss/wizard_mimic/proc/Trigger", function* Trigger(f: Frame) {
-	let target: Value = null, threats: Value = null, wiz: Value = null, directions: Value = null, i: Value = null, C: Value = null;
+	let target: Value = null;
+	let threats: Value = null;
+	let wiz: Value = null;
+	let directions: Value = null;
+	let i: Value = null;
+	let C: Value = null;
 	let $e: any;
 	if (!(yield* parent_proc())) return f.dot;
 	if (!this.boss.client) {
@@ -135,7 +141,8 @@ rt.def("/mob/living/simple_animal/hostile/boss/paper_wizard/copy/proc/<init>", f
 
 // paperwizard.dm:103
 rt.def("/mob/living/simple_animal/hostile/boss/paper_wizard/copy/proc/adjustHealth", function* adjustHealth(f: Frame) {
-	let c: Value = null, L: Value = null;
+	let c: Value = null;
+	let L: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 1;
 	}
@@ -212,7 +219,8 @@ rt.def("/obj/effect/temp_visual/paperwiz_dying/proc/Initialize", function* Initi
 
 // paperwizard.dm:159
 rt.def("/obj/effect/temp_visual/paperwiz_dying/proc/Destroy", function* Destroy(f: Frame) {
-	let M: Value = null, _T: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	for (M of each(range(7, this), T("/mob"))) {
 		shake_camera(M, 7, 1);
 	}

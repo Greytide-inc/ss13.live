@@ -104,7 +104,12 @@ rt.type(9526, "/obj/item/organ/tongue/abductor", "/obj/item/organ/tongue", {
 
 // tongue.dm:82
 rt.def("/obj/item/organ/tongue/abductor/proc/TongueSpeech", function TongueSpeech(f: Frame, message: Value) {
-	let H: Value = null, _T: Value = null, Ayy: Value = null, Byy: Value = null, M: Value = null, link: Value = null;
+	let H: Value = null;
+	let _T: Value = null;
+	let Ayy: Value = null;
+	let Byy: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	let user: Value = f.usr;
 	let rendered: Value = `<span class='abductor'><b>${user.name}:</b> ${message}</span>`;
 	for (H of each(GLOB.living_mob_list, T("/mob/living/carbon/human"))) {
@@ -137,7 +142,8 @@ rt.type(9527, "/obj/item/organ/tongue/zombie", "/obj/item/organ/tongue", {
 
 // tongue.dm:107
 rt.def("/obj/item/organ/tongue/zombie/proc/TongueSpeech", function TongueSpeech(f: Frame, message: Value) {
-	let insertpos: Value = null, inserttext: Value = null;
+	let insertpos: Value = null;
+	let inserttext: Value = null;
 	let message_list: Value = splittext(message, " ");
 	let maxchanges: Value = max(round(rt.len(f, message_list) / 1.5), 2);
 	let i: Value = rand(maxchanges / 2, maxchanges);

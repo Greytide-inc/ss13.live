@@ -229,7 +229,9 @@ rt.def("/datum/supply_pack/emergency/syndicate/proc/<init>", function _init_(f: 
 
 // packs.dm:193
 rt.def("/datum/supply_pack/emergency/syndicate/proc/fill", function* fill(f: Frame, C: Value) {
-	let category: Value = null, item: Value = null, I: Value = null;
+	let category: Value = null;
+	let item: Value = null;
+	let I: Value = null;
 	let crate_value: Value = 30;
 	let uplink_items: Value = (yield* get_uplink_items(GLOB.SSticker.mode));
 	while (crate_value) {
@@ -2193,7 +2195,8 @@ rt.def("/datum/supply_pack/misc/randomised/proc/<init>", function _init_(f: Fram
 
 // packs.dm:1598
 rt.def("/datum/supply_pack/misc/randomised/proc/fill", function* fill(f: Frame, C: Value) {
-	let i: Value = null, item: Value = null;
+	let i: Value = null;
+	let item: Value = null;
 	let $e: any;
 	let L: Value = (yield* this.contains.Copy());
 	rt.forRange(f, 0, 1, this.num_contained, 1);

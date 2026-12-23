@@ -29,7 +29,9 @@ rt.def("/obj/machinery/mineral/stacking_unit_console/proc/Initialize", function*
 
 // machine_stacking.dm:26
 rt.def("/obj/machinery/mineral/stacking_unit_console/proc/attack_hand", function attack_hand(f: Frame, user: Value) {
-	let s: Value = null, dat: Value = null, O: Value = null;
+	let s: Value = null;
+	let dat: Value = null;
+	let O: Value = null;
 	dat += "<b>Stacking unit console</b><br><br>";
 	for (O of each(this.machine.stack_list)) {
 		if ((s = rt.index(this.machine.stack_list, O)).amount > 0) {
@@ -43,7 +45,8 @@ rt.def("/obj/machinery/mineral/stacking_unit_console/proc/attack_hand", function
 
 // machine_stacking.dm:40
 rt.def("/obj/machinery/mineral/stacking_unit_console/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let inp: Value = null, out: Value = null;
+	let inp: Value = null;
+	let out: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -104,7 +107,9 @@ rt.def("/obj/machinery/mineral/stacking_machine/proc/HasProximity", function* Ha
 
 // machine_stacking.dm:82
 rt.def("/obj/machinery/mineral/stacking_machine/proc/process_sheet", function* process_sheet(f: Frame, inp: Value) {
-	let s: Value = null, storage: Value = null, out: Value = null;
+	let s: Value = null;
+	let storage: Value = null;
+	let out: Value = null;
 	if (!rt.isIn(f, inp.type, this.stack_list)) {
 		(s = (yield* new_(inp.type, this, 0))).amount = 0;
 		rt.setAt(this.stack_list, inp.type, s);

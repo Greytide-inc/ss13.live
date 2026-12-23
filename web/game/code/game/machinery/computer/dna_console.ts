@@ -86,8 +86,22 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/attack_hand", function* att
 
 // dna_console.dm:74
 rt.def("/obj/machinery/computer/scan_consolenew/proc/ShowInterface", function* ShowInterface(f: Frame, user: Value, last_change: Value) {
-	let viable_occupant: Value = null, scanner_status: Value = null, temp_html: Value = null, rejuvenators: Value = null, chance_to_hit: Value = null, max_line_len: Value = null, len: Value = null, i: Value = null, i_9: Value = null, buffer_slot: Value = null, ui: Value = null, se: Value = null, ue: Value = null, name: Value = null, label: Value = null, blood_type: Value = null;
-	let $0: any, $1: any, $2: any;
+	let viable_occupant: Value = null;
+	let scanner_status: Value = null;
+	let temp_html: Value = null;
+	let rejuvenators: Value = null;
+	let chance_to_hit: Value = null;
+	let max_line_len: Value = null;
+	let len: Value = null;
+	let i: Value = null;
+	let i_9: Value = null;
+	let buffer_slot: Value = null;
+	let ui: Value = null;
+	let se: Value = null;
+	let ue: Value = null;
+	let name: Value = null;
+	let label: Value = null;
+	let blood_type: Value = null;
 	if (!user) {
 		return f.dot;
 	}
@@ -102,10 +116,10 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/ShowInterface", function* S
 		if (this.connected.occupant) {
 			if ((viable_occupant = this.connected.occupant).has_dna() && !rt.isIn(f, RADIMMUNE, viable_occupant.dna.species.species_traits) && (!rt.bitAnd(viable_occupant.disabilities, 128) || this.connected.scan_level == 3)) {
 				occupant_status += `${viable_occupant.name} => `;
-				$0 = viable_occupant.stat;
-				if ($0 === 0) {
+				const stat_value = viable_occupant.stat;
+				if (stat_value === 0) {
 					occupant_status += "<span class='good'>Conscious</span>";
-				} else if ($0 === RADIATION_STRENGTH_MULTIPLIER) {
+				} else if (stat_value === RADIATION_STRENGTH_MULTIPLIER) {
 					occupant_status += "<span class='average'>Unconscious</span>";
 				} else {
 					occupant_status += "<span class='bad'>DEAD</span>";
@@ -115,12 +129,7 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/ShowInterface", function* S
 				occupant_status += `<div class='line'><div class='statusLabel'>Radiation Level:</div><div class='progressBar'><div style='width: ${viable_occupant.radiation}%;' class='progressFill bad'></div></div><div class='statusValue'>${viable_occupant.radiation} %</div></div>`;
 				occupant_status += `<div class='line'><div class='statusLabel'>Rejuvenators:</div><div class='progressBar'><div style='width: ${round((rejuvenators = viable_occupant.reagents.get_reagent_amount("potass_iodide")) / REJUVENATORS_MAX * 100)}%;' class='progressFill highlight'></div></div><div class='statusValue'>${rejuvenators} units</div></div>`;
 				occupant_status += `<div class='line'><div class='statusLabel'>Unique Enzymes :</div><div class='statusValue'><span class='highlight'>${viable_occupant.dna.unique_enzymes}</span></div></div>`;
-				if (last_change) {
-					$0 = last_change;
-				} else {
-					$0 = "----";
-				}
-				occupant_status += `<div class='line'><div class='statusLabel'>Last Operation:</div><div class='statusValue'>${$0}</div></div>`;
+				occupant_status += `<div class='line'><div class='statusLabel'>Last Operation:</div><div class='statusValue'>${last_change ? last_change : "----"}</div></div>`;
 			} else {
 				viable_occupant = null;
 				occupant_status += "<span class='bad'>Invalid DNA structure</span></div></div>";
@@ -168,13 +177,7 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/ShowInterface", function* S
 	status += "<br></div>";
 	let buttons: Value = fmt("<a href='?src=＃;'>Scan</a> ", [this]);
 	if (this.connected) {
-		$0 = this;
-		if (this.connected.state_open) {
-			$1 = "Close";
-		} else {
-			$1 = "Open";
-		}
-		buttons += fmt(" <a href='?src=＃;task=toggleopen;'>＀ Scanner</a> ", [$0, $1]);
+		buttons += fmt(" <a href='?src=＃;task=toggleopen;'>＀ Scanner</a> ", [this, this.connected.state_open ? "Close" : "Open"]);
 		if (this.connected.state_open) {
 			buttons += `<span class='linkOff'>${this.connected.locked ? "Unlock" : "Lock"} Scanner</span> `;
 		} else {
@@ -231,15 +234,7 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/ShowInterface", function* S
 					name = rt.at(buffer_slot, "name");
 					label = rt.at(buffer_slot, "label");
 					blood_type = rt.at(buffer_slot, "blood_type");
-					$0 = this;
-					$1 = i_9;
-					if (label) {
-
-						$2 = label;
-					} else {
-						$2 = name;
-					}
-					temp_html += fmt("<br>\t<a href='?src=＃;task=setbufferlabel;num=＀;'>Label</a>: ＀", [$0, $1, $2]);
+					temp_html += fmt("<br>\t<a href='?src=＃;task=setbufferlabel;num=＀;'>Label</a>: ＀", [this, i_9, label ? label : name]);
 					temp_html += `<br>\tSubject: ${name}`;
 					if (ue && name && blood_type) {
 						temp_html += `<br>\tBlood Type: ${blood_type}`;
@@ -379,8 +374,22 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/ShowInterface", function* S
 
 // dna_console.dm:316
 rt.def("/obj/machinery/computer/scan_consolenew/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let last_change: Value = null, potassiodide_amount: Value = null, can_add: Value = null, text: Value = null, buffer_slot: Value = null, buffer_slot_3: Value = null, I: Value = null, powers: Value = null, HM: Value = null, time_coeff: Value = null, HM_7: Value = null, locked_state: Value = null, len: Value = null, block: Value = null, subblock: Value = null, hex: Value = null;
-	let $e: any;
+	let last_change: Value = null;
+	let potassiodide_amount: Value = null;
+	let can_add: Value = null;
+	let text: Value = null;
+	let buffer_slot: Value = null;
+	let buffer_slot_3: Value = null;
+	let I: Value = null;
+	let powers: Value = null;
+	let HM: Value = null;
+	let time_coeff: Value = null;
+	let HM_7: Value = null;
+	let locked_state: Value = null;
+	let len: Value = null;
+	let block: Value = null;
+	let subblock: Value = null;
+	let hex: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -450,14 +459,14 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/Topic", function* Topic(f: 
 		}
 	} else if (item === "transferbuffer") {
 		if (num && viable_occupant) {
-			const item_2 = rt.at(href_list, "text");
-			if (item_2 === "se") {
+			const text_value = rt.at(href_list, "text");
+			if (text_value === "se") {
 				yield* this.apply_buffer(SCANNER_ACTION_SE, num);
-			} else if (item_2 === "ui") {
+			} else if (text_value === "ui") {
 				yield* this.apply_buffer(SCANNER_ACTION_UI, num);
-			} else if (item_2 === "ue") {
+			} else if (text_value === "ue") {
 				yield* this.apply_buffer(SCANNER_ACTION_UE, num);
-			} else if (item_2 === "mixed") {
+			} else if (text_value === "mixed") {
 				yield* this.apply_buffer(SCANNER_ACTION_MIXED, num);
 			}
 		}
@@ -465,8 +474,8 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/Topic", function* Topic(f: 
 		if (num && this.injectorready < rt.worldTime(f)) {
 			num = max(1, min(num, NUMBER_OF_BUFFERS));
 			if (rt.istype((buffer_slot_3 = rt.index(this.buffer, num)), T("/list"))) {
-				const item_2 = rt.at(href_list, "text");
-				if (item_2 === "se") {
+				const text_value = rt.at(href_list, "text");
+				if (text_value === "se") {
 					if (rt.at(buffer_slot_3, "SE")) {
 						I = (yield* new_(T("/obj/item/weapon/dnainjector/timed"), this.loc));
 						powers = 0;
@@ -496,21 +505,21 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/Topic", function* Topic(f: 
 							I.damage_coeff = this.connected.damage_coeff;
 						}
 					}
-				} else if (item_2 === "ui") {
+				} else if (text_value === "ui") {
 					if (rt.at(buffer_slot_3, "UI")) {
 						(I = (yield* new_(T("/obj/item/weapon/dnainjector/timed"), this.loc))).fields = rt.alist(f, ["UI", rt.at(buffer_slot_3, "UI")]);
 						if (this.connected) {
 							I.damage_coeff = this.connected.damage_coeff;
 						}
 					}
-				} else if (item_2 === "ue") {
+				} else if (text_value === "ue") {
 					if (rt.at(buffer_slot_3, "name") && rt.at(buffer_slot_3, "UE") && rt.at(buffer_slot_3, "blood_type")) {
 						(I = (yield* new_(T("/obj/item/weapon/dnainjector/timed"), this.loc))).fields = rt.alist(f, ["name", rt.at(buffer_slot_3, "name"), "UE", rt.at(buffer_slot_3, "UE"), "blood_type", rt.at(buffer_slot_3, "blood_type")]);
 						if (this.connected) {
 							I.damage_coeff = this.connected.damage_coeff;
 						}
 					}
-				} else if (item_2 === "mixed") {
+				} else if (text_value === "mixed") {
 					if (rt.at(buffer_slot_3, "UI") && rt.at(buffer_slot_3, "name") && rt.at(buffer_slot_3, "UE") && rt.at(buffer_slot_3, "blood_type")) {
 						(I = (yield* new_(T("/obj/item/weapon/dnainjector/timed"), this.loc))).fields = rt.alist(f, ["UI", rt.at(buffer_slot_3, "UI"), "name", rt.at(buffer_slot_3, "name"), "UE", rt.at(buffer_slot_3, "UE"), "blood_type", rt.at(buffer_slot_3, "blood_type")]);
 						if (this.connected) {
@@ -557,8 +566,8 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/Topic", function* Topic(f: 
 			this.current_screen = "mainmenu";
 			if (viable_occupant && this.connected && this.connected.occupant == viable_occupant) {
 				viable_occupant.radiation += RADIATION_IRRADIATION_MULTIPLIER * this.radduration * this.radstrength / this.connected.damage_coeff ** 2;
-				const item_2 = rt.at(href_list, "task");
-				if (item_2 === "pulseui") {
+				const text_value = rt.at(href_list, "task");
+				if (text_value === "pulseui") {
 					len = rt.length(viable_occupant.dna.uni_identity);
 					num = this.randomize_radiation_accuracy((num = Wrap(num, 1, len + 1)), this.radduration + this.connected.precision_coeff ** 2, len);
 					block = round((num - 1) / DNA_BLOCK_SIZE) + 1;
@@ -568,7 +577,7 @@ rt.def("/obj/machinery/computer/scan_consolenew/proc/Topic", function* Topic(f: 
 					last_change += `->${(hex = this.scramble(hex, this.radstrength, this.radduration))}`;
 					viable_occupant.dna.uni_identity = copytext(viable_occupant.dna.uni_identity, 1, num) + hex + copytext(viable_occupant.dna.uni_identity, num + 1, 0);
 					yield* viable_occupant.updateappearance({ mutations_overlay_update: 1 });
-				} else if (item_2 === "pulsese") {
+				} else if (text_value === "pulsese") {
 					len = rt.length(viable_occupant.dna.struc_enzymes);
 					num = this.randomize_radiation_accuracy((num = Wrap(num, 1, len + 1)), this.radduration + this.connected.precision_coeff ** 2, len);
 					block = round((num - 1) / DNA_BLOCK_SIZE) + 1;

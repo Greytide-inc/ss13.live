@@ -151,7 +151,8 @@ rt.def("/mob/proc/blind_eyes", function* blind_eyes(f: Frame, amount: Value) {
 
 // status_procs.dm:154
 rt.def("/mob/proc/adjust_blindness", function* adjust_blindness(f: Frame, amount: Value) {
-	let old_eye_blind: Value = null, blind_minimum: Value = null;
+	let old_eye_blind: Value = null;
+	let blind_minimum: Value = null;
 	if (amount > 0) {
 		old_eye_blind = this.eye_blind;
 		this.eye_blind += amount;
@@ -177,7 +178,8 @@ rt.def("/mob/proc/adjust_blindness", function* adjust_blindness(f: Frame, amount
 
 // status_procs.dm:171
 rt.def("/mob/proc/set_blindness", function* set_blindness(f: Frame, amount: Value) {
-	let old_eye_blind: Value = null, blind_minimum: Value = null;
+	let old_eye_blind: Value = null;
+	let blind_minimum: Value = null;
 	if (amount > 0) {
 		old_eye_blind = this.eye_blind;
 		this.eye_blind = amount;

@@ -79,7 +79,8 @@ rt.def("/obj/effect/immovablerod/proc/Move", function* Move(f: Frame) {
 
 // immovable_rod.dm:73
 rt.def("/obj/effect/immovablerod/proc/Bump", function* Bump(f: Frame, clong: Value) {
-	let other: Value = null, smoke: Value = null;
+	let other: Value = null;
+	let smoke: Value = null;
 	if (prob(10)) {
 		playsound(this, rt.rsc("sound/effects/bang.ogg"), 50, 1);
 		this.audible_message("<span class='danger'>You hear a CLANG!</span>");

@@ -212,7 +212,8 @@ rt.def("/obj/item/organ/cyberimp/chest/thrusters/proc/toggle", function* toggle(
 
 // augments_chest.dm:165
 rt.def("/obj/item/organ/cyberimp/chest/thrusters/proc/update_icon", function* update_icon(f: Frame) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (this.on) {
 		this.icon_state = "imp_jetpack-on";
 	} else {
@@ -226,7 +227,10 @@ rt.def("/obj/item/organ/cyberimp/chest/thrusters/proc/update_icon", function* up
 
 // augments_chest.dm:173
 rt.def("/obj/item/organ/cyberimp/chest/thrusters/proc/allow_thrust", function* allow_thrust(f: Frame, num: Value) {
-	let _T: Value = null, environment: Value = null, I: Value = null, removed: Value = null;
+	let _T: Value = null;
+	let environment: Value = null;
+	let I: Value = null;
+	let removed: Value = null;
 	if (!this.on || !this.owner) {
 		return 0;
 	}

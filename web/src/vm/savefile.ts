@@ -321,7 +321,12 @@ function decodeValue(vm: VM, e: Enc): Stored {
 	if ("t" in e) return vm.tree.getType(e.t) ?? null;
 	if ("l" in e) return new SavedList(e.l.map(([k, a]) => [decodeValue(vm, k), a === undefined ? undefined : decodeValue(vm, a)]));
 	const type = vm.tree.getType(e.o);
-	return type ? new SavedObject(type, e.v.map(([k, x]) => [k, decodeValue(vm, x)])) : null; // its type is gone from this build
+	return type
+		? new SavedObject(
+				type,
+				e.v.map(([k, x]) => [k, decodeValue(vm, x)]),
+			)
+		: null; // its type is gone from this build
 }
 
 function decodeNode(vm: VM, e: EncNode, n: SaveNode): void {
@@ -370,10 +375,13 @@ export function installSavefile(vm: VM): void {
 	const store = (v: Value): Stored => {
 		v = live(v);
 		if (v instanceof DMList)
-			return new SavedList(v.items.map((x) => {
-				const k = store(x), a = v.assocOf(x);
-				return [k, a !== undefined ? store(a) : undefined];
-			}));
+			return new SavedList(
+				v.items.map((x) => {
+					const k = store(x),
+						a = v.assocOf(x);
+					return [k, a !== undefined ? store(a) : undefined];
+				}),
+			);
 		if (v instanceof DMObject) {
 			const vars: [string, Stored][] = [];
 			for (const [k, x] of v.ownVars()) if (!v.type.tmpVars.has(k) && !v.type.constVars.has(k)) vars.push([k, store(x)]);
@@ -411,9 +419,12 @@ export function installSavefile(vm: VM): void {
 	type.special = {
 		get(o, name) {
 			switch (name) {
-				case "cd": return "/" + stateOf(o).cd.join("/");
-				case "dir": return new SaveDirList(stateOf(o), nodeAt(stateOf(o), stateOf(o).cd));
-				case "eof": return 1; // unverified beyond: 1 on an empty file and after a read
+				case "cd":
+					return "/" + stateOf(o).cd.join("/");
+				case "dir":
+					return new SaveDirList(stateOf(o), nodeAt(stateOf(o), stateOf(o).cd));
+				case "eof":
+					return 1; // unverified beyond: 1 on an empty file and after a read
 			}
 			return undefined;
 		},
@@ -505,12 +516,18 @@ export function installSavefile(vm: VM): void {
 }
 
 function tempName(vm: VM): string {
-	return Math.floor(vm.rng.next() * 0xffffffff).toString(16).toUpperCase().padStart(8, "0");
+	return Math.floor(vm.rng.next() * 0xffffffff)
+		.toString(16)
+		.toUpperCase()
+		.padStart(8, "0");
 }
 
 /** `savefile.dir`: the children of the cd directory; changes write through to the tree. */
 export class SaveDirList extends DMList {
-	constructor(readonly st: SaveState, readonly node: SaveNode) {
+	constructor(
+		readonly st: SaveState,
+		readonly node: SaveNode,
+	) {
 		super([...node.children.keys()]);
 	}
 	override add(v: Value): void {

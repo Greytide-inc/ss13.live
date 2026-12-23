@@ -49,22 +49,13 @@ rt.def("/obj/item/organ/cyberimp/arm/proc/update_icon", function update_icon(f: 
 
 // augments_arms.dm:33
 rt.def("/obj/item/organ/cyberimp/arm/proc/examine", function examine(f: Frame, user: Value) {
-	let $2: any;
 	parent_proc();
-	let $0: any = user;
-	let $1: any = this;
-	if (this.zone == "r_arm") {
-		$2 = "right";
-	} else {
-		$2 = "left";
-	}
-	to_chat($0, `<span class='info'>${$1} is assembled in the ${$2} arm configuration. You can use a screwdriver to reassemble it.</span>`);
+	to_chat(user, `<span class='info'>${this} is assembled in the ${(this.zone == "r_arm") ? "right" : "left"} arm configuration. You can use a screwdriver to reassemble it.</span>`);
 	return f.dot;
 }, false);
 
 // augments_arms.dm:37
 rt.def("/obj/item/organ/cyberimp/arm/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let $0: any, $1: any, $2: any;
 	yield* parent_proc();
 	if (rt.istype(W, T("/obj/item/weapon/screwdriver"))) {
 		if (this.zone == "r_arm") {
@@ -73,14 +64,7 @@ rt.def("/obj/item/organ/cyberimp/arm/proc/attackby", function* attackby(f: Frame
 			this.zone = "r_arm";
 		}
 		this.slot = this.zone + "_device";
-		$0 = user;
-		$1 = this;
-		if (this.zone == "r_arm") {
-			$2 = "right";
-		} else {
-			$2 = "left";
-		}
-		to_chat($0, `<span class='notice'>You modify ${$1} to be installed on the ${$2} arm.</span>`);
+		to_chat(user, `<span class='notice'>You modify ${this} to be installed on the ${(this.zone == "r_arm") ? "right" : "left"} arm.</span>`);
 		yield* this.update_icon();
 	} else {
 		if (!rt.istype(W, T("/obj/item/weapon/card/emag"))) return f.dot;
@@ -114,27 +98,15 @@ rt.def("/obj/item/organ/cyberimp/arm/gun/proc/emp_act", function* emp_act(f: Fra
 // augments_arms.dm:64
 rt.def("/obj/item/organ/cyberimp/arm/proc/Retract", function* Retract(f: Frame) {
 	let F: Value = null;
-	let $4: any;
 	if (!this.holder || rt.isIn(f, this.holder, this)) {
 		return f.dot;
 	}
-	let $0: any = this.owner;
-	let $1: any = this.owner;
-	let $2: any = this.holder;
+	let owner: any = this.owner;
+	let owner_value: any = this.owner;
+	let holder: any = this.holder;
 	let $3: any = this.owner.p_their();
-	if (this.zone == "r_arm") {
-		$4 = "right";
-	} else {
-		$4 = "left";
-	}
-	$1 = `<span class='notice'>${$1} retracts ${$2} back into ${$3} ${$4} arm.</span>`;
-	$2 = this.holder;
-	if (this.zone == "r_arm") {
-		$3 = "right";
-	} else {
-		$3 = "left";
-	}
-	$0.visible_message($1, `<span class='notice'>${$2} snaps back into your ${$3} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
+	owner_value = `<span class='notice'>${owner_value} retracts ${holder} back into ${$3} ${(this.zone == "r_arm") ? "right" : "left"} arm.</span>`;
+	owner.visible_message(owner_value, `<span class='notice'>${this.holder} snaps back into your ${(this.zone == "r_arm") ? "right" : "left"} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
 	if (rt.istype(this.holder, T("/obj/item/device/assembly/flash/armimplant"))) {
 		(F = this.holder).set_light(0);
 	}
@@ -146,8 +118,10 @@ rt.def("/obj/item/organ/cyberimp/arm/proc/Retract", function* Retract(f: Frame) 
 
 // augments_arms.dm:80
 rt.def("/obj/item/organ/cyberimp/arm/proc/Extend", function* Extend(f: Frame, item: Value) {
-	let F: Value = null, arm_item: Value = null, result: Value = null;
-	let $0: any;
+	let F: Value = null;
+	let arm_item: Value = null;
+	let result: Value = null;
+	let owner_value: Value = null;
 	if (!rt.isIn(f, item, this)) {
 		return f.dot;
 	}
@@ -169,27 +143,21 @@ rt.def("/obj/item/organ/cyberimp/arm/proc/Extend", function* Extend(f: Frame, it
 		}
 	}
 	if (this.zone == "r_arm") {
-		$0 = (yield* this.owner.put_in_r_hand(this.holder));
+		owner_value = (yield* this.owner.put_in_r_hand(this.holder));
 	} else {
-		$0 = (yield* this.owner.put_in_l_hand(this.holder));
+		owner_value = (yield* this.owner.put_in_l_hand(this.holder));
 	}
-	if (!(result = $0)) {
+	if (!(result = owner_value)) {
 		to_chat(this.owner, `<span class='warning'>Your ${this} fails to activate!</span>`);
 		return f.dot;
 	}
 	this.owner.swap_hand(result);
-	$0 = this.owner;
-	let $1: any = this.owner;
-	let $2: any = this.holder;
+	owner_value = this.owner;
+	let owner: any = this.owner;
+	let holder: any = this.holder;
 	let $3: any = this.owner.p_their();
-	$1 = `<span class='notice'>${$1} extends ${$2} from ${$3} ${this.zone == "r_arm" ? "right" : "left"} arm.</span>`;
-	$2 = this.holder;
-	if (this.zone == "r_arm") {
-		$3 = "right";
-	} else {
-		$3 = "left";
-	}
-	$0.visible_message($1, `<span class='notice'>You extend ${$2} from your ${$3} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
+	owner = `<span class='notice'>${owner} extends ${holder} from ${$3} ${this.zone == "r_arm" ? "right" : "left"} arm.</span>`;
+	owner_value.visible_message(owner, `<span class='notice'>You extend ${this.holder} from your ${(this.zone == "r_arm") ? "right" : "left"} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
 	playsound(rt.getStep(f, this.owner, 0), rt.rsc("sound/mecha/mechmove03.ogg"), 50, 1);
 	return f.dot;
 }, true);
@@ -222,25 +190,11 @@ rt.def("/obj/item/organ/cyberimp/arm/proc/ui_action_click", function* ui_action_
 
 // augments_arms.dm:140
 rt.def("/obj/item/organ/cyberimp/arm/gun/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
-	let $0: any, $1: any, $2: any;
 	if (prob(30 / severity) && this.owner && !this.crit_fail) {
 		yield* this.Retract();
-		$0 = this.owner;
-		$1 = this.owner;
-		if (this.zone == "r_arm") {
-			$2 = "right";
-		} else {
-			$2 = "left";
-		}
-		$0.visible_message(`<span class='danger'>A loud bang comes from ${$1}'s ${$2} arm!</span>`);
+		this.owner.visible_message(`<span class='danger'>A loud bang comes from ${this.owner}'s ${(this.zone == "r_arm") ? "right" : "left"} arm!</span>`);
 		playsound(rt.getStep(f, this.owner, 0), rt.rsc("sound/weapons/flashbang.ogg"), 100, 1);
-		$0 = this.owner;
-		if (this.zone == "r_arm") {
-			$1 = "right";
-		} else {
-			$1 = "left";
-		}
-		to_chat($0, `<span class='userdanger'>You feel an explosion erupt inside your ${$1} arm as your implant breaks!</span>`);
+		to_chat(this.owner, `<span class='userdanger'>You feel an explosion erupt inside your ${(this.zone == "r_arm") ? "right" : "left"} arm as your implant breaks!</span>`);
 		yield* this.owner.adjust_fire_stacks(20);
 		yield* this.owner.IgniteMob();
 		yield* this.owner.adjustFireLoss(25);

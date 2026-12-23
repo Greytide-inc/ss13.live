@@ -6,7 +6,8 @@ const { T } = rt;
 
 // radiation.dm:2
 rt.def("/proc/radiation_pulse", function* radiation_pulse(f: Frame, epicenter: Value, heavy_range: Value, light_range: Value, severity: Value, log: Value) {
-	let _T: Value = null, distance: Value = null;
+	let _T: Value = null;
+	let distance: Value = null;
 	log ??= 0;
 	if (!epicenter || !severity) {
 		return f.dot;

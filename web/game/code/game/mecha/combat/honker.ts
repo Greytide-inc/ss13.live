@@ -35,7 +35,14 @@ rt.def("/obj/mecha/combat/honker/proc/<init>", function* _init_(f: Frame) {
 // honker.dm:31
 rt.def("/obj/mecha/combat/honker/proc/get_stats_part", function get_stats_part(f: Frame) {
 	let output: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $6: any, $7: any, $11: any, $14: any, $15: any;
+	let $0: any;
+	let $1: any;
+	let $2: any;
+	let $3: any;
+	let $4: any;
+	let $6: any;
+	let $7: any;
+	let $11: any;
 	let integrity: Value = this.obj_integrity / this.max_integrity * 100;
 	let cell_charge: Value = this.get_charge();
 	let int_tank_air: Value = this.internal_tank.return_air();
@@ -63,7 +70,6 @@ rt.def("/obj/mecha/combat/honker/proc/get_stats_part", function get_stats_part(f
 	} else {
 		$4 = null;
 	}
-	let $5: any = integrity;
 	if (cell_charge === null) {
 		$6 = "No powercell installed";
 	} else {
@@ -74,8 +80,6 @@ rt.def("/obj/mecha/combat/honker/proc/get_stats_part", function get_stats_part(f
 	} else {
 		$7 = "Environment";
 	}
-	let $8: any = tank_pressure;
-	let $9: any = tank_temperature;
 	let $10: any = tank_temperature - T0C;
 	if (cabin_pressure > WARNING_HIGH_PRESSURE) {
 		$11 = `<font color='red'>${cabin_pressure}</font>`;
@@ -84,17 +88,7 @@ rt.def("/obj/mecha/combat/honker/proc/get_stats_part", function get_stats_part(f
 	}
 	let $12: any = this.return_temperature();
 	let $13: any = this.return_temperature() - T0C;
-	if (this.lights) {
-		$14 = "on";
-	} else {
-		$14 = "off";
-	}
-	if (this.dna_lock) {
-		$15 = fmt("<b>DNA-locked:</b><br> <span style='font-size:10px;letter-spacing:-1px;'>＀</span> [<a href='?src=＃;reset_dna=1'>Reset</a>]<br>", [this.dna_lock, this]);
-	} else {
-		$15 = null;
-	}
-	return (output = `${$0}\n\t\t\t\t\t\t${$1}\n\t\t\t\t\t\t${$2}\n\t\t\t\t\t\t${$3}\n\t\t\t\t\t\t${$4}\n\t\t\t\t\t\t<b>IntegriHONK: </b> ${$5}%<br>\n\t\t\t\t\t\t<b>PowerHONK charge: </b>${$6}<br>\n\t\t\t\t\t\t<b>Air source: </b>${$7}<br>\n\t\t\t\t\t\t<b>AirHONK pressure: </b>${$8}kPa<br>\n\t\t\t\t\t\t<b>AirHONK temperature: </b>${$9}&deg;K|${$10}&deg;C<br>\n\t\t\t\t\t\t<b>HONK pressure: </b>${$11}kPa<br>\n\t\t\t\t\t\t<b>HONK temperature: </b> ${$12}&deg;K|${$13}&deg;C<br>\n\t\t\t\t\t\t<b>Lights: </b>${$14}<br>\n\t\t\t\t\t\t${$15}\n\t\t\t\t\t`);
+	return (output = `${$0}\n\t\t\t\t\t\t${$1}\n\t\t\t\t\t\t${$2}\n\t\t\t\t\t\t${$3}\n\t\t\t\t\t\t${$4}\n\t\t\t\t\t\t<b>IntegriHONK: </b> ${integrity}%<br>\n\t\t\t\t\t\t<b>PowerHONK charge: </b>${$6}<br>\n\t\t\t\t\t\t<b>Air source: </b>${$7}<br>\n\t\t\t\t\t\t<b>AirHONK pressure: </b>${tank_pressure}kPa<br>\n\t\t\t\t\t\t<b>AirHONK temperature: </b>${tank_temperature}&deg;K|${$10}&deg;C<br>\n\t\t\t\t\t\t<b>HONK pressure: </b>${$11}kPa<br>\n\t\t\t\t\t\t<b>HONK temperature: </b> ${$12}&deg;K|${$13}&deg;C<br>\n\t\t\t\t\t\t<b>Lights: </b>${this.lights ? "on" : "off"}<br>\n\t\t\t\t\t\t${this.dna_lock ? fmt("<b>DNA-locked:</b><br> <span style='font-size:10px;letter-spacing:-1px;'>＀</span> [<a href='?src=＃;reset_dna=1'>Reset</a>]<br>", [this.dna_lock, this]) : null}\n\t\t\t\t\t`);
 });
 
 // honker.dm:55

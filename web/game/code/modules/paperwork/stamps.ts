@@ -55,7 +55,8 @@ rt.def("/obj/item/weapon/stamp/chameleon/proc/<init>", function _init_(f: Frame)
 
 // stamps.dm:82
 rt.def("/obj/item/weapon/stamp/chameleon/proc/Initialize", function* Initialize(f: Frame) {
-	let i: Value = null, stamp_type: Value = null;
+	let i: Value = null;
+	let stamp_type: Value = null;
 	f.dot = (yield* parent_proc());
 	this.stamp_types = typesof(T("/obj/item/weapon/stamp")) - this.type;
 	this.stamp_names = list();
@@ -82,7 +83,8 @@ rt.def("/obj/item/weapon/stamp/chameleon/proc/change_to", function change_to(f: 
 
 // stamps.dm:102
 rt.def("/obj/item/weapon/stamp/chameleon/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let stamp_type: Value = null, i: Value = null;
+	let stamp_type: Value = null;
+	let i: Value = null;
 	let input_stamp: Value = (yield* g.op(f, "Prompt", [1], [null, "Choose a stamp.", "Choose a stamp to disguise as.", user, this.stamp_names]));
 	if (!(user && rt.isIn(f, this, user.contents) && input_stamp)) return f.dot;
 	for (i of each(this.stamp_types)) {

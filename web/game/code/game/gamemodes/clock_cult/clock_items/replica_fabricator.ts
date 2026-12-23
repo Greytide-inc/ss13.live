@@ -54,7 +54,8 @@ rt.def("/obj/item/clockwork/replica_fabricator/cyborg/proc/get_max_power", funct
 
 // replica_fabricator.dm:64
 rt.def("/obj/item/clockwork/replica_fabricator/cyborg/proc/can_use_power", function can_use_power(f: Frame) {
-	let R: Value = null, current_charge: Value = null;
+	let R: Value = null;
+	let current_charge: Value = null;
 	if (f.args[0] != "ratvar?") {
 		R = get_atom_on_turf(this, T("/mob/living"));
 		current_charge = 0;
@@ -129,7 +130,8 @@ rt.def("/obj/item/clockwork/replica_fabricator/proc/Destroy", function* Destroy(
 
 // replica_fabricator.dm:98
 rt.def("/obj/item/clockwork/replica_fabricator/proc/process", function* process(f: Frame) {
-	let L: Value = null, S: Value = null;
+	let L: Value = null;
+	let S: Value = null;
 	if (!this.charge_rate) {
 		return f.dot;
 	}
@@ -165,7 +167,6 @@ rt.def("/obj/item/clockwork/replica_fabricator/proc/ratvar_act", function ratvar
 
 // replica_fabricator.dm:122
 rt.def("/obj/item/clockwork/replica_fabricator/proc/examine", function examine(f: Frame, user: Value) {
-	let $3: any;
 	parent_proc();
 	if (!(is_servant_of_ratvar(user) || rt.istype(user, T("/mob/dead/observer")))) return f.dot;
 	to_chat(user, "<span class='brass'>Can be used to replace walls, floors, tables, windows, windoors, and airlocks with Clockwork variants.</span>");
@@ -173,22 +174,15 @@ rt.def("/obj/item/clockwork/replica_fabricator/proc/examine", function examine(f
 	if (!this.uses_power) return f.dot;
 	to_chat(user, `<span class='alloy'>It can consume floor tiles, rods, metal, and plasteel for power at rates of <b>2:${POWER_ROD}W</b>, <b>1:${POWER_ROD}W</b>, <b>1:${POWER_METAL}W</b>, and <b>1:${POWER_PLASTEEL}W</b>, respectively.</span>`);
 	to_chat(user, `<span class='alloy'>It can also consume brass sheets for power at a rate of <b>1:${POWER_FLOOR}W</b>.</span>`);
-	let $0: any = user;
-	let $1: any = this.get_power();
-	let $2: any = this.get_max_power();
-	if (this.charge_rate) {
-		$3 = `, and is gaining <b>${this.charge_rate * 0.5}W</b> of power per second`;
-	} else {
-		$3 = "";
-	}
-	to_chat($0, `<span class='alloy'>It is storing <b>${$1}W/${$2}W</b> of power${$3}.</span>`);
+	let power: any = this.get_power();
+	let max_power: any = this.get_max_power();
+	to_chat(user, `<span class='alloy'>It is storing <b>${power}W/${max_power}W</b> of power${this.charge_rate ? `, and is gaining <b>${this.charge_rate * 0.5}W</b> of power per second` : ""}.</span>`);
 	to_chat(user, `<span class='alloy'>Use it in-hand to produce <b>5</b> brass sheets at a cost of <b>${POWER_WALL_TOTAL}W</b> power.</span>`);
 	return f.dot;
 }, false);
 
 // replica_fabricator.dm:134
 rt.def("/obj/item/clockwork/replica_fabricator/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let $1: any;
 	if (!is_servant_of_ratvar(user)) return f.dot;
 	if (this.uses_power) {
 		if (!this.can_use_power(POWER_WALL_TOTAL)) {
@@ -199,13 +193,7 @@ rt.def("/obj/item/clockwork/replica_fabricator/proc/attack_self", function* atta
 	}
 	playsound(this, rt.rsc("sound/items/deconstruct.ogg"), 50, 1);
 	yield* new_(T("/obj/item/stack/tile/brass"), user.loc, 5);
-	let $0: any = user;
-	if (this.stored_power) {
-		$1 = "some";
-	} else {
-		$1 = "all";
-	}
-	to_chat($0, `<span class='brass'>You use ${$1} of ${this}'s power to produce <b>5</b> brass sheets. It now stores <b>${this.get_power()}W/${this.get_max_power()}W</b> of power.</span>`);
+	to_chat(user, `<span class='brass'>You use ${this.stored_power ? "some" : "all"} of ${this}'s power to produce <b>5</b> brass sheets. It now stores <b>${this.get_power()}W/${this.get_max_power()}W</b> of power.</span>`);
 	return f.dot;
 }, true);
 
@@ -243,7 +231,11 @@ rt.def("/obj/item/clockwork/replica_fabricator/proc/can_use_power", function can
 
 // replica_fabricator.dm:173
 rt.def("/obj/item/clockwork/replica_fabricator/proc/fabricate", function* fabricate(f: Frame, target: Value, user: Value, silent: Value, no_table_check: Value) {
-	let fabrication_values: Value = null, Y: Value = null, A: Value = null, _T: Value = null, A_4: Value = null;
+	let fabrication_values: Value = null;
+	let Y: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let A_4: Value = null;
 	if (!target || !user) {
 		return 0;
 	}
@@ -374,8 +366,12 @@ rt.def("/obj/item/clockwork/replica_fabricator/proc/fabricate_checks", function 
 
 // replica_fabricator.dm:290
 rt.def("/obj/item/clockwork/replica_fabricator/proc/fabricator_repair_checks", function fabricator_repair_checks(f: Frame, repair_values: Value, target: Value, user: Value, silent: Value) {
-	let L: Value = null, C: Value = null, O: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any;
+	let L: Value = null;
+	let C: Value = null;
+	let O: Value = null;
+	let power_required: Value = null;
+	let $2: any;
+	let $4: any;
 	if (!rt.istype(repair_values, T("/list")) || !target || target.gc_destroyed || !user || user.gc_destroyed) {
 		return 0;
 	}
@@ -419,20 +415,19 @@ rt.def("/obj/item/clockwork/replica_fabricator/proc/fabricator_repair_checks", f
 	rt.setAt(repair_values, "power_required", round(rt.at(repair_values, "healing_for_cycle") * MIN_CLOCKCULT_POWER, MIN_CLOCKCULT_POWER));
 	if (!this.can_use_power("ratvar?") && !this.can_use_power(rt.at(repair_values, "power_required"))) {
 		if (!silent) {
-			$0 = user;
-			$1 = rt.at(repair_values, "power_required");
+			power_required = rt.at(repair_values, "power_required");
 			if (target == user) {
 				$2 = "g yourself";
 			} else {
 				$2 = `g ${target}`;
 			}
-			$3 = round(rt.at(repair_values, "amount_to_heal") * MIN_CLOCKCULT_POWER, MIN_CLOCKCULT_POWER);
+			const rounded = round(rt.at(repair_values, "amount_to_heal") * MIN_CLOCKCULT_POWER, MIN_CLOCKCULT_POWER);
 			if (target == user) {
 				$4 = "yourself";
 			} else {
 				$4 = `${target.p_them()}`;
 			}
-			to_chat($0, `<span class='warning'>You need at least <b>${$1}W</b> power to start repairin${$2}, and at least <b>${$3}W</b> to fully repair ${$4}!</span>`);
+			to_chat(user, `<span class='warning'>You need at least <b>${power_required}W</b> power to start repairin${$2}, and at least <b>${rounded}W</b> to fully repair ${$4}!</span>`);
 		}
 		return 0;
 	}

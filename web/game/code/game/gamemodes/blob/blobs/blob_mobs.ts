@@ -48,7 +48,8 @@ rt.def("/mob/living/simple_animal/hostile/blob/proc/Destroy", function* Destroy(
 
 // blob_mobs.dm:33
 rt.def("/mob/living/simple_animal/hostile/blob/proc/blob_act", function* blob_act(f: Frame, B: Value) {
-	let i: Value = null, H: Value = null;
+	let i: Value = null;
+	let H: Value = null;
 	let $e: any;
 	if (!(this.stat != 2 && this.health < this.maxHealth)) return f.dot;
 	rt.forRange(f, 0, 1, 2, 1);
@@ -113,7 +114,8 @@ rt.def("/mob/living/simple_animal/hostile/blob/proc/handle_inherent_channels", f
 
 // blob_mobs.dm:67
 rt.def("/mob/living/simple_animal/hostile/blob/proc/blob_chat", function blob_chat(f: Frame, msg: Value) {
-	let M: Value = null, link: Value = null;
+	let M: Value = null;
+	let link: Value = null;
 	let spanned_message: Value = this.say_quote(msg, this.get_spans());
 	let rendered: Value = `<font color="#EE4000"><b>[Blob Telepathy] ${this.real_name}</b> ${spanned_message}</font>`;
 	for (M of each(GLOB.mob_list)) {
@@ -303,7 +305,8 @@ rt.def("/mob/living/simple_animal/hostile/blob/blobbernaut/proc/Initialize", fun
 
 // blob_mobs.dm:231
 rt.def("/mob/living/simple_animal/hostile/blob/blobbernaut/proc/Life", function* Life(f: Frame) {
-	let i: Value = null, I: Value = null;
+	let i: Value = null;
+	let I: Value = null;
 	let $e: any;
 	if (!(yield* parent_proc())) return f.dot;
 	if (this.independent) {

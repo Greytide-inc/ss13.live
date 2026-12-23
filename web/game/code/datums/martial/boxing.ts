@@ -22,7 +22,8 @@ rt.def("/datum/martial_art/boxing/proc/grab_act", function grab_act(f: Frame, A:
 
 // boxing.dm:14
 rt.def("/datum/martial_art/boxing/proc/harm_act", function* harm_act(f: Frame, A: Value, D: Value) {
-	let damage: Value = null, knockout_prob: Value = null;
+	let damage: Value = null;
+	let knockout_prob: Value = null;
 	yield* A.do_attack_animation(D, "punch");
 	let atk_verb: Value = pick("left hook", "right hook", "straight punch");
 	if (!(damage = rand(5, 8) + A.dna.species.punchdamagelow)) {

@@ -6,7 +6,8 @@ const { g } = rt;
 
 // soullink.dm:8
 rt.def("/mob/living/proc/Destroy", function* Destroy(f: Frame) {
-	let s: Value = null, S: Value = null;
+	let s: Value = null;
+	let S: Value = null;
 	for (s of each(this.ownedSoullinks)) {
 		yield* (S = s).ownerDies(0);
 		yield* qdel(s);
@@ -98,7 +99,8 @@ rt.type(863, "/datum/soullink/multisharer", "/datum/soullink", {
 
 // soullink.dm:82
 rt.def("/datum/soullink/multisharer/proc/parseArgs", function parseArgs(f: Frame, owner: Value, sharers: Value) {
-	let l: Value = null, L: Value = null;
+	let l: Value = null;
+	let L: Value = null;
 	if (!owner || !rt.length(sharers)) {
 		return 0;
 	}
@@ -174,7 +176,8 @@ rt.type(864, "/datum/soullink/multisharer/replacementpool", "/datum/soullink/mul
 
 // soullink.dm:149
 rt.def("/datum/soullink/multisharer/replacementpool/proc/ownerDies", function* ownerDies(f: Frame, gibbed: Value, owner: Value) {
-	let l: Value = null, L: Value = null;
+	let l: Value = null;
+	let L: Value = null;
 	if (!(rt.length(this.soulsharers) && !gibbed)) return f.dot;
 	let souls: Value = shuffle((yield* this.soulsharers.Copy()));
 	for (l of each(souls)) {

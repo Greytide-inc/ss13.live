@@ -94,17 +94,10 @@ rt.def("/obj/machinery/announcement_system/proc/power_change", function power_ch
 
 // announcement_system.dm:73
 rt.def("/obj/machinery/announcement_system/proc/attackby", function* attackby(f: Frame) {
-	let $0: any, $1: any;
 	if (rt.istype(f.args[0], T("/obj/item/weapon/screwdriver"))) {
 		playsound(this.loc, f.args[0].usesound, 50, 1);
 		this.panel_open = (!this.panel_open ? 1 : 0);
-		$0 = f.args[1];
-		if (this.panel_open) {
-			$1 = "open";
-		} else {
-			$1 = "close";
-		}
-		to_chat($0, `<span class='notice'>You ${$1} the maintenance hatch of ${this}.</span>`);
+		to_chat(f.args[1], `<span class='notice'>You ${this.panel_open ? "open" : "close"} the maintenance hatch of ${this}.</span>`);
 		yield* this.update_icon();
 	} else if (yield* this.default_deconstruction_crowbar(f.args[0])) {
 		return f.dot;
@@ -125,7 +118,8 @@ rt.def("/obj/machinery/announcement_system/proc/CompileText", function CompileTe
 
 // announcement_system.dm:93
 rt.def("/obj/machinery/announcement_system/proc/announce", function* announce(f: Frame, message_type: Value, user: Value, rank: Value, channels: Value) {
-	let message: Value = null, channel: Value = null;
+	let message: Value = null;
+	let channel: Value = null;
 	if (!this.is_operational()) {
 		return f.dot;
 	}
@@ -149,26 +143,13 @@ rt.def("/obj/machinery/announcement_system/proc/announce", function* announce(f:
 // announcement_system.dm:114
 rt.def("/obj/machinery/announcement_system/proc/interact", function* interact(f: Frame, user: Value) {
 	let popup: Value = null;
-	let $1: any;
 	if (rt.bitAnd(this.stat, 1)) {
 		this.visible_message(`<span class='warning'>${this} buzzes.</span>`, "<span class='italics'>You hear a faint buzz.</span>");
 		playsound(this.loc, rt.rsc("sound/machines/buzz-two.ogg"), 50, 1);
 		return f.dot;
 	}
-	let $0: any = this;
-	if (this.arrivalToggle) {
-		$1 = "On";
-	} else {
-		$1 = "Off";
-	}
-	let contents: Value = fmt("Arrival Announcement:  <A href='?src=＃;ArrivalT-Topic=1'>(＀)</a><br>\n<A href='?src=＃;ArrivalTopic=1'>＀</a><br><br>\n", [$0, $1, this, this.arrival]);
-	$0 = this;
-	if (this.newheadToggle) {
-		$1 = "On";
-	} else {
-		$1 = "Off";
-	}
-	contents += fmt("Departmental Head Announcement:  <A href='?src=＃;NewheadT-Topic=1'>(＀)</a><br>\n<A href='?src=＃;NewheadTopic=1'>＀</a><br><br>\n", [$0, $1, this, this.newhead]);
+	let contents: Value = fmt("Arrival Announcement:  <A href='?src=＃;ArrivalT-Topic=1'>(＀)</a><br>\n<A href='?src=＃;ArrivalTopic=1'>＀</a><br><br>\n", [this, this.arrivalToggle ? "On" : "Off", this, this.arrival]);
+	contents += fmt("Departmental Head Announcement:  <A href='?src=＃;NewheadT-Topic=1'>(＀)</a><br>\n<A href='?src=＃;NewheadTopic=1'>＀</a><br><br>\n", [this, this.newheadToggle ? "On" : "Off", this, this.newhead]);
 	(popup = (yield* new_(T("/datum/browser"), user, "announcement_config", "Automated Announcement Configuration", 370, 220))).set_content(contents);
 	yield* popup.open();
 	return f.dot;

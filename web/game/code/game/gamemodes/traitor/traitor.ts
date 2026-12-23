@@ -113,7 +113,17 @@ rt.def("/datum/game_mode/traitor/proc/declare_completion", function declare_comp
 
 // traitor.dm:94
 rt.def("/datum/game_mode/proc/auto_declare_completion_traitor", function auto_declare_completion_traitor(f: Frame) {
-	let text: Value = null, traitor: Value = null, traitorwin: Value = null, TC_uses: Value = null, uplink_true: Value = null, purchases: Value = null, H: Value = null, objectives: Value = null, count: Value = null, objective: Value = null, special_role_text: Value = null;
+	let text: Value = null;
+	let traitor: Value = null;
+	let traitorwin: Value = null;
+	let TC_uses: Value = null;
+	let uplink_true: Value = null;
+	let purchases: Value = null;
+	let H: Value = null;
+	let objectives: Value = null;
+	let count: Value = null;
+	let objective: Value = null;
+	let special_role_text: Value = null;
 	if (rt.len(f, this.traitors)) {
 		text = `<br><font size=3><b>The ${this.traitor_name}s were:</b></font>`;
 		for (traitor of each(this.traitors, T("/datum/mind"))) {

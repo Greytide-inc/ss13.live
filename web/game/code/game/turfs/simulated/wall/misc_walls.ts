@@ -146,7 +146,9 @@ rt.def("/turf/closed/wall/clockwork/proc/narsie_act", function* narsie_act(f: Fr
 
 // misc_walls.dm:99
 rt.def("/turf/closed/wall/clockwork/proc/dismantle_wall", function* dismantle_wall(f: Frame, devastated: Value, explode: Value) {
-	let newgirder: Value = null, O: Value = null, _P: Value = null;
+	let newgirder: Value = null;
+	let O: Value = null;
+	let _P: Value = null;
 	devastated ??= 0;
 	explode ??= 0;
 	if (devastated) {

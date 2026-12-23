@@ -13,7 +13,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalhighlander", function InitG
 
 // onlyone.dm:3
 rt.def("/client/proc/only_one", function* only_one(f: Frame) {
-	let N: Value = null, H: Value = null;
+	let N: Value = null;
+	let H: Value = null;
 	if (!GLOB.SSticker.HasRoundStarted()) {
 		yield* alert("The game hasn't started yet!");
 		return f.dot;
@@ -46,7 +47,12 @@ rt.def("/client/proc/only_one_delayed", function* only_one_delayed(f: Frame) {
 
 // onlyone.dm:29
 rt.def("/mob/living/carbon/human/proc/make_scottish", function* make_scottish(f: Frame) {
-	let steal_objective: Value = null, hijack_objective: Value = null, I: Value = null, _P: Value = null, W: Value = null, antiwelder: Value = null;
+	let steal_objective: Value = null;
+	let hijack_objective: Value = null;
+	let I: Value = null;
+	let _P: Value = null;
+	let W: Value = null;
+	let antiwelder: Value = null;
 	GLOB.SSticker.mode.traitors += this.mind;
 	this.mind.special_role = "highlander";
 	(rt.modField(f, this.dna.species, "species_traits", NOGUNS, rt.bitOr));
@@ -96,7 +102,13 @@ rt.def("/mob/living/carbon/human/proc/make_scottish", function* make_scottish(f:
 
 // onlyone.dm:82
 rt.def("/proc/only_me", function* only_me(f: Frame) {
-	let H: Value = null, hijack_objective: Value = null, G: Value = null, slot_item_ID: Value = null, slot_item_hand: Value = null, multi: Value = null, W: Value = null;
+	let H: Value = null;
+	let hijack_objective: Value = null;
+	let G: Value = null;
+	let slot_item_ID: Value = null;
+	let slot_item_hand: Value = null;
+	let multi: Value = null;
+	let W: Value = null;
 	if (!GLOB.SSticker.HasRoundStarted()) {
 		yield* alert("The game hasn't started yet!");
 		return f.dot;

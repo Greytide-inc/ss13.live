@@ -99,7 +99,8 @@ rt.def("/mob/living/simple_animal/mouse/proc/Crossed", function Crossed(f: Frame
 
 // mouse.dm:64
 rt.def("/mob/living/simple_animal/mouse/proc/handle_automated_action", function* handle_automated_action(f: Frame) {
-	let F: Value = null, C: Value = null;
+	let F: Value = null;
+	let C: Value = null;
 	if (!prob(this.chew_probability)) return f.dot;
 	if (!(rt.istype((F = rt.getStep(f, this, 0)), T("/turf/open/floor")) && !F.intact)) return f.dot;
 	if (!((C = rt.locateIn(f, T("/obj/structure/cable"), F)) && prob(15))) return f.dot;

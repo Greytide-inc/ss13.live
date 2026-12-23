@@ -6,7 +6,8 @@ const { T, P, g } = rt;
 
 // pai_shell.dm:3
 rt.def("/mob/living/silicon/pai/proc/fold_out", function* fold_out(f: Frame, force: Value) {
-	let _P: Value = null, L: Value = null;
+	let _P: Value = null;
+	let L: Value = null;
 	force ??= 0;
 	if (this.emitterhealth < 0) {
 		to_chat(this, "<span class='warning'>Your holochassis emitters are still too unstable! Please wait for automatic repair.</span>");
@@ -107,20 +108,13 @@ rt.def("/mob/living/silicon/pai/proc/lay_down", function* lay_down(f: Frame) {
 
 // pai_shell.dm:86
 rt.def("/mob/living/silicon/pai/proc/update_resting_icon", function update_resting_icon(f: Frame, rest: Value) {
-	let $1: any;
 	if (rest) {
 		this.icon_state = `${this.chassis}_rest`;
 	} else {
 		this.icon_state = `${this.chassis}`;
 	}
 	if (this.loc == this.card) return f.dot;
-	let $0: any = this;
-	if (rest) {
-		$1 = "lays down for a moment...";
-	} else {
-		$1 = "perks up from the ground";
-	}
-	this.visible_message(`<span class='notice'>${$0} ${$1}</span>`);
+	this.visible_message(`<span class='notice'>${this} ${rest ? "lays down for a moment..." : "perks up from the ground"}</span>`);
 	return f.dot;
 });
 

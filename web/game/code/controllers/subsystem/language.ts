@@ -25,7 +25,9 @@ rt.def("/datum/controller/subsystem/language/proc/New", function* New(f: Frame) 
 
 // language.dm:7
 rt.def("/datum/controller/subsystem/language/proc/Initialize", function* Initialize(f: Frame, timeofday: Value) {
-	let L: Value = null, language: Value = null, instance: Value = null;
+	let L: Value = null;
+	let language: Value = null;
+	let instance: Value = null;
 	for (L of each(typesof(T("/datum/language")) - T("/datum/language"))) {
 		if (!rt.initial(f, (language = L), "key")) {
 			continue;

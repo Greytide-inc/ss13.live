@@ -81,7 +81,8 @@ rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/Initialize"
 
 // mecha_pilot.dm:71
 rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/enter_mecha", function* enter_mecha(f: Frame, M: Value) {
-	let equip: Value = null, ME: Value = null;
+	let equip: Value = null;
+	let ME: Value = null;
 	if (!M) {
 		return 0;
 	}
@@ -163,7 +164,8 @@ rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/mecha_face_
 
 // mecha_pilot.dm:140
 rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/mecha_reload", function* mecha_reload(f: Frame) {
-	let equip: Value = null, ME: Value = null;
+	let equip: Value = null;
+	let ME: Value = null;
 	if (!this.mecha) return f.dot;
 	for (equip of each(this.mecha.equipment)) {
 		if ((ME = equip).needs_rearm()) {
@@ -175,7 +177,8 @@ rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/mecha_reloa
 
 // mecha_pilot.dm:147
 rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/get_mecha_equip_by_flag", function get_mecha_equip_by_flag(f: Frame, flag: Value) {
-	let equip: Value = null, ME: Value = null;
+	let equip: Value = null;
+	let ME: Value = null;
 	flag ??= 2;
 	f.dot = list();
 	if (!this.mecha) return f.dot;
@@ -189,7 +192,8 @@ rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/get_mecha_e
 
 // mecha_pilot.dm:160
 rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/OpenFire", function* OpenFire(f: Frame, A: Value) {
-	let possible_weapons: Value = null, ME: Value = null;
+	let possible_weapons: Value = null;
+	let ME: Value = null;
 	if (this.mecha) {
 		yield* this.mecha_reload();
 		this.mecha_face_target(A);
@@ -207,7 +211,9 @@ rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/OpenFire", 
 
 // mecha_pilot.dm:175
 rt.def("/mob/living/simple_animal/hostile/syndicate/mecha_pilot/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let possible_weapons: Value = null, ME: Value = null, M: Value = null;
+	let possible_weapons: Value = null;
+	let ME: Value = null;
+	let M: Value = null;
 	if (this.mecha) {
 		if (rt.len(f, (possible_weapons = this.get_mecha_equip_by_flag(1)))) {
 			ME = pick(possible_weapons);

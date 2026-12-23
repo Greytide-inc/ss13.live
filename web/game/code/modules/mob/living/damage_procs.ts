@@ -326,7 +326,8 @@ rt.def("/mob/living/proc/take_overall_damage", function* take_overall_damage(f: 
 
 // damage_procs.dm:266
 rt.def("/mob/living/proc/heal_ordered_damage", function* heal_ordered_damage(f: Frame, amount: Value, damage_types: Value) {
-	let i: Value = null, amount_to_heal: Value = null;
+	let i: Value = null;
+	let amount_to_heal: Value = null;
 	f.dot = amount;
 	for (i of each(damage_types)) {
 		if (amount_to_heal = min(amount, this.get_damage_amount(i))) {

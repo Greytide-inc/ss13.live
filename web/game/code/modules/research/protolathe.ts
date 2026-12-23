@@ -46,7 +46,9 @@ rt.def("/obj/machinery/r_n_d/protolathe/proc/Destroy", function* Destroy(f: Fram
 
 // protolathe.dm:55
 rt.def("/obj/machinery/r_n_d/protolathe/proc/RefreshParts", function* RefreshParts(f: Frame) {
-	let G: Value = null, M: Value = null, M_1: Value = null;
+	let G: Value = null;
+	let M: Value = null;
+	let M_1: Value = null;
 	this.reagents.maximum_volume = 0;
 	for (G of each(this.component_parts, T("/obj/item/weapon/reagent_containers/glass"))) {
 		this.reagents.maximum_volume += G.volume;
@@ -94,7 +96,12 @@ rt.def("/obj/machinery/r_n_d/protolathe/proc/disconnect_console", function disco
 
 // protolathe.dm:92
 rt.def("/obj/machinery/r_n_d/protolathe/proc/Insert_Item", function* Insert_Item(f: Frame, O: Value, user: Value) {
-	let sheet_material: Value = null, stack: Value = null, amount: Value = null, amount_inserted: Value = null, stack_name: Value = null, bs_material: Value = null;
+	let sheet_material: Value = null;
+	let stack: Value = null;
+	let amount: Value = null;
+	let amount_inserted: Value = null;
+	let stack_name: Value = null;
+	let bs_material: Value = null;
 	if (rt.istype(O, T("/obj/item/stack/sheet"))) {
 		f.dot = 1;
 		if (!this.is_insertion_ready(user)) {

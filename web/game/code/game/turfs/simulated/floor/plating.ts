@@ -35,7 +35,12 @@ rt.def("/turf/open/floor/plating/proc/update_icon", function update_icon(f: Fram
 
 // plating.dm:31
 rt.def("/turf/open/floor/plating/proc/attackby", function* attackby(f: Frame, C: Value, user: Value, params: Value) {
-	let R: Value = null, W: Value = null, _T: Value = null, L: Value = null, F: Value = null, welder: Value = null;
+	let R: Value = null;
+	let W: Value = null;
+	let _T: Value = null;
+	let L: Value = null;
+	let F: Value = null;
+	let welder: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

@@ -19,7 +19,10 @@ rt.def("/obj/machinery/door/firedoor/proc/test_weld", function* test_weld(f: Fra
 const want = ["5 remove_feul", "6 usesonud", "8 toolspeeed", "9 visible_mesage", "10 weld_it"];
 const got = checkText("game/test.ts", planted).map((h) => `${h.line} ${h.name}`);
 let bad = 0;
-if (got.join() !== want.join()) { bad++; console.log(`FAIL name-check planted: got [${got.join(", ")}], want [${want.join(", ")}]`); }
+if (got.join() !== want.join()) {
+	bad++;
+	console.log(`FAIL name-check planted: got [${got.join(", ")}], want [${want.join(", ")}]`);
+}
 if (checkFiles(gameFiles(), (t) => console.log(`FAIL name-check game/: ${t}`))) bad++;
 console.log(bad ? `name-check: ${bad} FAILED` : "name-check: OK");
 process.exit(bad ? 1 : 0);

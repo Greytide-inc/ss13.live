@@ -37,7 +37,8 @@ rt.def("/obj/machinery/computer/shuttle/labor/one_way/proc/<init>", function _in
 
 // laborshuttle.dm:18
 rt.def("/obj/machinery/computer/shuttle/labor/one_way/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let M: Value = null, S: Value = null;
+	let M: Value = null;
+	let S: Value = null;
 	if (rt.at(href_list, "move")) {
 		if (!(M = GLOB.SSshuttle.getShuttle("laborcamp"))) {
 			to_chat(f.usr, "<span class='warning'>Cannot locate shuttle!</span>");

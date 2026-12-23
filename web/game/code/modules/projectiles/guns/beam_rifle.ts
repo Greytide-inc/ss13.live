@@ -87,17 +87,8 @@ rt.def("/obj/item/weapon/gun/energy/beam_rifle/proc/update_icon", function updat
 
 // beam_rifle.dm:86
 rt.def("/obj/item/weapon/gun/energy/beam_rifle/proc/attack_self", function attack_self(f: Frame, user: Value) {
-	let $2: any;
 	this.projectile_setting_pierce = (!this.projectile_setting_pierce ? 1 : 0);
-	let $0: any = user;
-	let $1: any = this;
-	if (this.projectile_setting_pierce) {
-
-		$2 = "pierce";
-	} else {
-		$2 = "impact";
-	}
-	to_chat($0, fmt("<span class='boldnotice'>You set ％！ to ＀ mode.</span>", [$1, $2]));
+	to_chat(user, fmt("<span class='boldnotice'>You set ％！ to ＀ mode.</span>", [this, this.projectile_setting_pierce ? "pierce" : "impact"]));
 	return f.dot;
 });
 
@@ -179,7 +170,10 @@ rt.def("/obj/item/weapon/gun/energy/beam_rifle/proc/emp_act", function* emp_act(
 
 // beam_rifle.dm:139
 rt.def("/obj/item/weapon/gun/energy/beam_rifle/proc/aiming_beam", function* aiming_beam(f: Frame) {
-	let A: Value = null, _T: Value = null, _P: Value = null, percent: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let _P: Value = null;
+	let percent: Value = null;
 	if (!rt.istype((A = this.current_user.client.mouseObject), T("/atom")) || !A.loc) {
 		return f.dot;
 	}
@@ -204,7 +198,8 @@ rt.def("/obj/item/weapon/gun/energy/beam_rifle/proc/aiming_beam", function* aimi
 
 // beam_rifle.dm:160
 rt.def("/obj/item/weapon/gun/energy/beam_rifle/proc/clear_tracers", function* clear_tracers(f: Frame) {
-	let I: Value = null, PB: Value = null;
+	let I: Value = null;
+	let PB: Value = null;
 	for (I of each(this.current_tracers)) {
 		this.current_tracers -= I;
 		yield* qdel((PB = I));
@@ -441,7 +436,9 @@ rt.type(8866, "/obj/item/projectile/beam/beam_rifle", "/obj/item/projectile/beam
 
 // beam_rifle.dm:336
 rt.def("/obj/item/projectile/beam/beam_rifle/proc/AOE", function* AOE(f: Frame, epicenter: Value) {
-	let L: Value = null, _T: Value = null, O: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	if (!epicenter) {
 		return f.dot;
 	}
@@ -468,7 +465,8 @@ rt.def("/obj/item/projectile/beam/beam_rifle/proc/AOE", function* AOE(f: Frame, 
 
 // beam_rifle.dm:352
 rt.def("/obj/item/projectile/beam/beam_rifle/proc/check_pierce", function* check_pierce(f: Frame, target: Value) {
-	let AM: Value = null, O: Value = null;
+	let AM: Value = null;
+	let O: Value = null;
 	if (!this.do_pierce) {
 		return 0;
 	}
@@ -508,7 +506,8 @@ rt.def("/obj/item/projectile/beam/beam_rifle/proc/get_damage_coeff", function ge
 
 // beam_rifle.dm:379
 rt.def("/obj/item/projectile/beam/beam_rifle/proc/handle_impact", function* handle_impact(f: Frame, target: Value) {
-	let O: Value = null, L: Value = null;
+	let O: Value = null;
+	let L: Value = null;
 	if (rt.istype(target, T("/obj"))) {
 		yield* (O = target).take_damage(this.impact_structure_damage * this.get_damage_coeff(target), "fire", "laser", 0);
 	}
@@ -566,7 +565,14 @@ rt.type(8867, "/obj/item/projectile/beam/beam_rifle/hitscan", "/obj/item/project
 
 // beam_rifle.dm:418
 rt.def("/obj/item/projectile/beam/beam_rifle/hitscan/proc/fire", function* fire(f: Frame, setAngle: Value, direct_target: Value) {
-	let M: Value = null, Pixel_x: Value = null, Pixel_y: Value = null, pixel_x_offset: Value = null, pixel_y_offset: Value = null, new_x: Value = null, new_y: Value = null, delay: Value = null;
+	let M: Value = null;
+	let Pixel_x: Value = null;
+	let Pixel_y: Value = null;
+	let pixel_x_offset: Value = null;
+	let pixel_y_offset: Value = null;
+	let new_x: Value = null;
+	let new_y: Value = null;
+	let delay: Value = null;
 	if (!this.log_override && this.firer && this.original) {
 		add_logs(this.firer, this.original, "fired at", this, ` ${get_area(this)}`);
 	}
@@ -698,7 +704,8 @@ rt.type(11691, "/obj/effect/temp_visual/projectile_beam", "/obj/effect/temp_visu
 
 // beam_rifle.dm:518
 rt.def("/obj/effect/temp_visual/projectile_beam/proc/New", function* New(f: Frame) {
-	let look: Value = null, M: Value = null;
+	let look: Value = null;
+	let M: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 5;
 	}

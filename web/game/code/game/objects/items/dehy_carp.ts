@@ -25,7 +25,8 @@ rt.def("/obj/item/toy/carpplushie/dehy_carp/proc/attack_self", function* attack_
 
 // dehy_carp.dm:22
 rt.def("/obj/item/toy/carpplushie/dehy_carp/proc/Swell", function* Swell(f: Frame) {
-	let factions: Value = null, F: Value = null;
+	let factions: Value = null;
+	let F: Value = null;
 	this.desc = "It's growing!";
 	this.visible_message(`<span class='notice'>${this} swells up!</span>`);
 	this.icon = rt.rsc("icons/mob/animal.dmi");

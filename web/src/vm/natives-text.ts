@@ -2,7 +2,8 @@
 // splittext/jointext, html/url encoding, ckey, params, time2text, and the /regex datum.
 // Behaviour measured in BYOND 511 through web/tests/dm/boot_natives.dm unless marked "unverified".
 
-import type { NativeProc, VM } from "./interpreter.js";
+import type { NativeProc } from "./frame.js";
+import type { VM } from "./interpreter.js";
 import { DMList, DMObject, listSubtract, live, type SharedAssoc } from "./objects.js";
 import { DMProc, DMType } from "./objtree.js";
 import { DMRuntimeError, formatNumber, isTruthy, stringify, type Value } from "./value.js";
@@ -197,7 +198,7 @@ export function regexFind(R: DMObject, hay: Value, start: Value, end: Value): nu
 export function regexReplace(vm: VM, R: DMObject, hay: Value, repl: Value, start: Value, end: Value): Value {
 	if (typeof hay !== "string") return hay;
 	const { re, global } = regexParts(R);
-	let s = Math.max(1, Math.trunc(num(start, 1)));
+	const s = Math.max(1, Math.trunc(num(start, 1)));
 	let e = Math.trunc(num(end, 0));
 	if (e <= 0 || e > hay.length + 1) e = hay.length + 1;
 	if (s > e) return hay;
@@ -214,7 +215,7 @@ export function regexReplace(vm: VM, R: DMObject, hay: Value, repl: Value, start
 			if (k === "`") return region.slice(0, a[a.length - 2] as number);
 			if (k === "'") return region.slice((a[a.length - 2] as number) + m.length);
 			const g = groups[Number(k) - 1];
-			return k === "0" ? m : g ?? "";
+			return k === "0" ? m : (g ?? "");
 		});
 	});
 	return hay.slice(0, s - 1) + out + hay.slice(e - 1);
@@ -242,17 +243,28 @@ export function time2text(t: number, format: string): string {
 	const p2 = (n: number) => (n < 10 ? "0" : "") + n;
 	return format.replace(/YYYY|YY|Month|MMM|MM|Day|DDD|DD|hh|mm|ss/g, (tok) => {
 		switch (tok) {
-			case "YYYY": return String(d.getFullYear());
-			case "YY": return p2(d.getFullYear() % 100);
-			case "Month": return MONTHS[d.getMonth()];
-			case "MMM": return MONTHS[d.getMonth()].slice(0, 3);
-			case "MM": return p2(d.getMonth() + 1);
-			case "Day": return DAYS[d.getDay()];
-			case "DDD": return DAYS[d.getDay()].slice(0, 3);
-			case "DD": return p2(d.getDate());
-			case "hh": return p2(d.getHours());
-			case "mm": return p2(d.getMinutes());
-			default: return p2(d.getSeconds());
+			case "YYYY":
+				return String(d.getFullYear());
+			case "YY":
+				return p2(d.getFullYear() % 100);
+			case "Month":
+				return MONTHS[d.getMonth()];
+			case "MMM":
+				return MONTHS[d.getMonth()].slice(0, 3);
+			case "MM":
+				return p2(d.getMonth() + 1);
+			case "Day":
+				return DAYS[d.getDay()];
+			case "DDD":
+				return DAYS[d.getDay()].slice(0, 3);
+			case "DD":
+				return p2(d.getDate());
+			case "hh":
+				return p2(d.getHours());
+			case "mm":
+				return p2(d.getMinutes());
+			default:
+				return p2(d.getSeconds());
 		}
 	});
 }
@@ -297,7 +309,8 @@ function installTypecacheof(vm: VM): void {
 	const memo = new Map<string, SharedAssoc>();
 	vm.natives.set("/proc/typecacheof", (_vm, args) => {
 		const path = live(args[0] ?? null);
-		const ignoreRoot = isTruthy(args[1] ?? null), onlyRoot = isTruthy(args[2] ?? 0);
+		const ignoreRoot = isTruthy(args[1] ?? null),
+			onlyRoot = isTruthy(args[2] ?? 0);
 		// Memo key: the paths (only when every one is a type path) and the two flags.
 		let key: string | null = null;
 		if (path instanceof DMType) key = path.path;
@@ -305,7 +318,10 @@ function installTypecacheof(vm: VM): void {
 			key = "";
 			for (const x of path.items) {
 				const P = live(x);
-				if (!(P instanceof DMType)) { key = null; break; }
+				if (!(P instanceof DMType)) {
+					key = null;
+					break;
+				}
 				key += "," + P.path;
 			}
 		}
@@ -346,7 +362,8 @@ export function installTextNatives(vm: VM): void {
 	// rand(4,1) gives 3 or 4 (L minus 0..L-H-2). prob is an opcode (interpreter.ts).
 	def("/proc/rand", (vm, args) => {
 		if (args.length === 0) return vm.rng.next();
-		let lo = Math.floor(num(args[0], 0)), hi = Math.floor(num(args[1] ?? null, 0));
+		let lo = Math.floor(num(args[0], 0)),
+			hi = Math.floor(num(args[1] ?? null, 0));
 		if (args.length === 1) [lo, hi] = [0, lo];
 		if (hi >= lo) return vm.rng.int(lo, hi);
 		return lo - vm.rng.int(0, Math.max(0, lo - hi - 2));
@@ -375,7 +392,7 @@ export function installTextNatives(vm: VM): void {
 	def("/proc/splittext", (vm, [t = null, delim = null, start = null, end = null, incl = null]) => {
 		if (typeof t !== "string") return new DMList(); // unverified
 		// Measured: works on copytext(t, Start, End); "" splits into len+1 empty strings; "" text gives an empty list.
-		let s = Math.max(1, Math.trunc(num(start, 1)));
+		const s = Math.max(1, Math.trunc(num(start, 1)));
 		let e = Math.trunc(num(end, 0));
 		if (e <= 0 || e > t.length + 1) e = t.length + 1;
 		const region = s <= e ? t.slice(s - 1, e - 1) : "";
@@ -415,7 +432,7 @@ export function installTextNatives(vm: VM): void {
 	});
 	def("/proc/html_encode", (_vm, [t = null]) => stripMarkers(text(t)).replace(/[&<>"']/g, (c) => HTML_ENC[c]));
 	def("/proc/html_decode", (_vm, [t = null]) =>
-		text(t).replace(/&(#\d+|[a-zA-Z]+);/g, (m, e: string) => (e[0] === "#" ? String.fromCharCode(Number(e.slice(1))) : HTML_DEC[e] ?? m)),
+		text(t).replace(/&(#\d+|[a-zA-Z]+);/g, (m, e: string) => (e[0] === "#" ? String.fromCharCode(Number(e.slice(1))) : (HTML_DEC[e] ?? m))),
 	);
 	def("/proc/url_encode", (_vm, [t = null, f = null]) => urlEncode(text(t), Math.trunc(num(f, 0))));
 	def("/proc/url_decode", (_vm, [t = null]) => urlDecode(text(t)));
@@ -433,17 +450,20 @@ export function installTextNatives(vm: VM): void {
 		const first = stripMarkers(text(args[0] ?? null)).toLowerCase();
 		return args.every((a) => stripMarkers(text(a)).toLowerCase() === first) ? 1 : 0;
 	});
-	const sortText = (fold: boolean): NativeProc => (_vm, args) => {
-		// Measured: 1 if every pair ascends, -1 if every pair descends, else 0.
-		// Measured for sorttext: \proper / \improper markers are ignored (sorttextEx: unverified, kept).
-		const v = args.map((a) => (fold ? stripMarkers(text(a)).toLowerCase() : text(a)));
-		let asc = true, desc = true;
-		for (let i = 1; i < v.length; i++) {
-			if (!(v[i - 1] < v[i])) asc = false;
-			if (!(v[i - 1] > v[i])) desc = false;
-		}
-		return asc ? 1 : desc ? -1 : 0;
-	};
+	const sortText =
+		(fold: boolean): NativeProc =>
+		(_vm, args) => {
+			// Measured: 1 if every pair ascends, -1 if every pair descends, else 0.
+			// Measured for sorttext: \proper / \improper markers are ignored (sorttextEx: unverified, kept).
+			const v = args.map((a) => (fold ? stripMarkers(text(a)).toLowerCase() : text(a)));
+			let asc = true,
+				desc = true;
+			for (let i = 1; i < v.length; i++) {
+				if (!(v[i - 1] < v[i])) asc = false;
+				if (!(v[i - 1] > v[i])) desc = false;
+			}
+			return asc ? 1 : desc ? -1 : 0;
+		};
 	def("/proc/sorttext", sortText(true));
 	def("/proc/sorttextEx", sortText(false));
 	def("/proc/time2text", (_vm, [t = null, f = null]) => time2text(num(t, 0), typeof f === "string" ? f : "DDD MMM DD hh:mm:ss YYYY"));

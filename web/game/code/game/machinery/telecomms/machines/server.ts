@@ -15,9 +15,7 @@ rt.type(10737, "/obj/machinery/telecomms/server", "/obj/machinery/telecomms", {
 	salt: "null",
 	language: "human",
 	server_radio: null,
-	last_signal: 0,
 	anchored: 1,
-	machinetype: 4,
 	name: "telecommunication server",
 	icon_state: "comm_server",
 	desc: "A machine used to store data and network statistics.",
@@ -64,7 +62,9 @@ rt.def("/obj/item/weapon/circuitboard/machine/telecomms/server/proc/<init>", fun
 
 // server.dm:51
 rt.def("/obj/machinery/telecomms/server/proc/receive_information", function* receive_information(f: Frame, signal: Value, machine_from: Value) {
-	let log: Value = null, identifier: Value = null, can_send: Value = null;
+	let log: Value = null;
+	let identifier: Value = null;
+	let can_send: Value = null;
 	if (!rt.index(signal.data, "message")) return f.dot;
 	if (!this.is_freq_listening(signal)) return f.dot;
 	if (this.traffic > 0) {

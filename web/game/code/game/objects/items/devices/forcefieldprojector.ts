@@ -30,7 +30,9 @@ rt.def("/obj/item/device/forcefield/proc/<init>", function _init_(f: Frame) {
 
 // forcefieldprojector.dm:18
 rt.def("/obj/item/device/forcefield/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity_flag: Value) {
-	let F: Value = null, _T: Value = null, F_1: Value = null;
+	let F: Value = null;
+	let _T: Value = null;
+	let F_1: Value = null;
 	if (!this.check_allowed_items(target, 1)) {
 		return f.dot;
 	}

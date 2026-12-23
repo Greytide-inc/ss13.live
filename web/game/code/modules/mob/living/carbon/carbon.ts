@@ -14,7 +14,10 @@ rt.def("/mob/living/carbon/proc/Initialize", function* Initialize(f: Frame) {
 
 // carbon.dm:10
 rt.def("/mob/living/carbon/proc/Destroy", function* Destroy(f: Frame) {
-	let guts: Value = null, food: Value = null, BP: Value = null, imp: Value = null;
+	let guts: Value = null;
+	let food: Value = null;
+	let BP: Value = null;
+	let imp: Value = null;
 	for (guts of each(this.internal_organs)) {
 		yield* qdel(guts);
 	}
@@ -37,7 +40,9 @@ rt.def("/mob/living/carbon/proc/Destroy", function* Destroy(f: Frame) {
 
 // carbon.dm:25
 rt.def("/mob/living/carbon/proc/relaymove", function* relaymove(f: Frame, user: Value, direction: Value) {
-	let I: Value = null, BP: Value = null, A: Value = null;
+	let I: Value = null;
+	let BP: Value = null;
+	let A: Value = null;
 	if (!rt.isIn(f, user, this.stomach_contents)) return f.dot;
 	if (!prob(40)) return f.dot;
 	if (prob(25)) {
@@ -61,7 +66,8 @@ rt.def("/mob/living/carbon/proc/relaymove", function* relaymove(f: Frame, user: 
 
 // carbon.dm:49
 rt.def("/mob/living/carbon/proc/swap_hand", function swap_hand(f: Frame, held_index: Value) {
-	let item_in_hand: Value = null, H: Value = null;
+	let item_in_hand: Value = null;
+	let H: Value = null;
 	if (!held_index) {
 		held_index = this.active_hand_index % rt.len(f, this.held_items) + 1;
 	}
@@ -101,7 +107,9 @@ rt.def("/mob/living/carbon/proc/attackby", function* attackby(f: Frame, I: Value
 
 // carbon.dm:95
 rt.def("/mob/living/carbon/proc/throw_impact", function* throw_impact(f: Frame, hit_atom: Value, throwingdatum: Value) {
-	let D: Value = null, R: Value = null, victim: Value = null;
+	let D: Value = null;
+	let R: Value = null;
+	let victim: Value = null;
 	f.dot = (yield* parent_proc());
 	let hurt: Value = 1;
 	if (rt.istype(throwingdatum, T("/datum/thrownthing"))) {
@@ -163,7 +171,13 @@ rt.def("/mob/living/carbon/proc/throw_mode_on", function throw_mode_on(f: Frame)
 
 // carbon.dm:145
 rt.def("/mob/living/carbon/proc/throw_item", function* throw_item(f: Frame, target: Value) {
-	let thrown_thing: Value = null, I: Value = null, throwable_mob: Value = null, start_T: Value = null, end_T: Value = null, start_T_descriptor: Value = null, end_T_descriptor: Value = null;
+	let thrown_thing: Value = null;
+	let I: Value = null;
+	let throwable_mob: Value = null;
+	let start_T: Value = null;
+	let end_T: Value = null;
+	let start_T_descriptor: Value = null;
+	let end_T_descriptor: Value = null;
 	this.throw_mode_off();
 	if (!target || !isturf(this.loc)) {
 		return f.dot;
@@ -213,26 +227,14 @@ rt.def("/mob/living/carbon/proc/show_inv", function* show_inv(f: Frame, user: Va
 // carbon.dm:215
 rt.def("/mob/living/carbon/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
 	let ITEM: Value = null;
-	let $1: any, $2: any;
 	yield* parent_proc();
 	if (!f.usr.canUseTopic(this, BE_CLOSE, NO_DEXTERY)) return f.dot;
 	if (!rt.at(href_list, "internal")) return f.dot;
 	let slot: Value = text2num(rt.at(href_list, "internal"));
 	if (!((ITEM = this.get_item_by_slot(slot)) && rt.istype(ITEM, T("/obj/item/weapon/tank")) && this.wear_mask && rt.bitAnd(this.wear_mask.flags, MASKINTERNALS))) return f.dot;
-	let $0: any = f.usr;
-	if (this.internal) {
-		$1 = "close";
-	} else {
-		$1 = "open";
-	}
-	$0 = `<span class='danger'>${$0} tries to ${$1} the valve on ${this}'s ${ITEM.name}.</span>`;
-	$1 = f.usr;
-	if (this.internal) {
-		$2 = "close";
-	} else {
-		$2 = "open";
-	}
-	this.visible_message($0, `<span class='userdanger'>${$1} tries to ${$2} the valve on ${this}'s ${ITEM.name}.</span>`);
+	let usr_value: any = f.usr;
+	usr_value = `<span class='danger'>${usr_value} tries to ${this.internal ? "close" : "open"} the valve on ${this}'s ${ITEM.name}.</span>`;
+	this.visible_message(usr_value, `<span class='userdanger'>${f.usr} tries to ${this.internal ? "close" : "open"} the valve on ${this}'s ${ITEM.name}.</span>`);
 	if (!(yield* do_mob(f.usr, this, POCKET_STRIP_DELAY))) return f.dot;
 	if (this.internal) {
 		this.internal = null;
@@ -243,15 +245,9 @@ rt.def("/mob/living/carbon/proc/Topic", function* Topic(f: Frame, href: Value, h
 			this.update_internals_hud_icon(1);
 		}
 	}
-	$0 = f.usr;
-	$0 = `<span class='danger'>${$0} ${this.internal ? "opens" : "closes"} the valve on ${this}'s ${ITEM.name}.</span>`;
-	$1 = f.usr;
-	if (this.internal) {
-		$2 = "opens";
-	} else {
-		$2 = "closes";
-	}
-	this.visible_message($0, `<span class='userdanger'>${$1} ${$2} the valve on ${this}'s ${ITEM.name}.</span>`);
+	usr_value = f.usr;
+	usr_value = `<span class='danger'>${usr_value} ${this.internal ? "opens" : "closes"} the valve on ${this}'s ${ITEM.name}.</span>`;
+	this.visible_message(usr_value, `<span class='userdanger'>${f.usr} ${this.internal ? "opens" : "closes"} the valve on ${this}'s ${ITEM.name}.</span>`);
 	return f.dot;
 }, true);
 
@@ -401,8 +397,7 @@ rt.def("/mob/living/carbon/proc/clear_cuffs", function* clear_cuffs(f: Frame, I:
 	if (!I.loc || this.buckled) {
 		return f.dot;
 	}
-	let $0: any = this;
-	this.visible_message(`<span class='danger'>${$0} manages to ${cuff_break ? "break" : "remove"} ${I}!</span>`);
+	this.visible_message(`<span class='danger'>${this} manages to ${cuff_break ? "break" : "remove"} ${I}!</span>`);
 	to_chat(this, `<span class='notice'>You successfully ${cuff_break ? "break" : "remove"} ${I}.</span>`);
 	if (cuff_break) {
 		yield* qdel(I);
@@ -453,7 +448,10 @@ rt.def("/mob/living/carbon/proc/get_standard_pixel_y_offset", function get_stand
 
 // carbon.dm:389
 rt.def("/mob/living/carbon/proc/accident", function* accident(f: Frame, I: Value) {
-	let target: Value = null, range: Value = null, i: Value = null, new_turf: Value = null;
+	let target: Value = null;
+	let range: Value = null;
+	let i: Value = null;
+	let new_turf: Value = null;
 	if (!I || rt.bitAnd(I.flags, 130)) {
 		return f.dot;
 	}
@@ -509,7 +507,6 @@ rt.def("/mob/living/carbon/proc/RemoveAbility", function* RemoveAbility(f: Frame
 // carbon.dm:430
 rt.def("/mob/living/carbon/proc/add_abilities_to_panel", function add_abilities_to_panel(f: Frame) {
 	let A: Value = null;
-	let $e: any;
 	for (A of each(this.abilities, T("/obj/effect/proc_holder/alien"))) {
 		statpanel(`${A.panel}`, A.plasma_cost > 0 ? `(${A.plasma_cost})` : "", A);
 	}
@@ -625,7 +622,8 @@ rt.def("/mob/living/carbon/proc/fully_replace_character_name", function fully_re
 
 // carbon.dm:510
 rt.def("/mob/living/carbon/proc/updatehealth", function* updatehealth(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	if (rt.bitAnd(this.status_flags, 4096)) {
 		return f.dot;
 	}
@@ -646,7 +644,11 @@ rt.def("/mob/living/carbon/proc/updatehealth", function* updatehealth(f: Frame) 
 
 // carbon.dm:525
 rt.def("/mob/living/carbon/proc/update_sight", function* update_sight(f: Frame) {
-	let E: Value = null, A: Value = null, G: Value = null, X: Value = null, M: Value = null;
+	let E: Value = null;
+	let A: Value = null;
+	let G: Value = null;
+	let X: Value = null;
+	let M: Value = null;
 	if (!this.client) {
 		return f.dot;
 	}
@@ -718,7 +720,8 @@ rt.def("/mob/living/carbon/proc/update_tint", function* update_tint(f: Frame) {
 
 // carbon.dm:586
 rt.def("/mob/living/carbon/proc/get_total_tint", function get_total_tint(f: Frame) {
-	let HT: Value = null, E: Value = null;
+	let HT: Value = null;
+	let E: Value = null;
 	f.dot = 0;
 	if (rt.istype(this.head, T("/obj/item/clothing/head"))) {
 		f.dot += (HT = this.head).tint;
@@ -736,7 +739,9 @@ rt.def("/mob/living/carbon/proc/get_total_tint", function get_total_tint(f: Fram
 
 // carbon.dm:602
 rt.def("/mob/living/carbon/proc/update_damage_hud", function* update_damage_hud(f: Frame) {
-	let severity: Value = null, hurtdamage: Value = null, severity_1: Value = null;
+	let severity: Value = null;
+	let hurtdamage: Value = null;
+	let severity_1: Value = null;
 	if (!this.client) {
 		return f.dot;
 	}
@@ -896,7 +901,9 @@ rt.def("/mob/living/carbon/proc/update_handcuffed", function* update_handcuffed(
 
 // carbon.dm:715
 rt.def("/mob/living/carbon/proc/fully_heal", function* fully_heal(f: Frame) {
-	let B: Value = null, D: Value = null, R: Value = null;
+	let B: Value = null;
+	let D: Value = null;
+	let R: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 0;
 	}
@@ -937,7 +944,8 @@ rt.def("/mob/living/carbon/proc/can_be_revived", function can_be_revived(f: Fram
 
 // carbon.dm:742
 rt.def("/mob/living/carbon/proc/harvest", function* harvest(f: Frame, user: Value) {
-	let X: Value = null, O: Value = null;
+	let X: Value = null;
+	let O: Value = null;
 	if (!this || this.gc_destroyed) {
 		return f.dot;
 	}
@@ -959,7 +967,8 @@ rt.def("/mob/living/carbon/proc/harvest", function* harvest(f: Frame, user: Valu
 
 // carbon.dm:757
 rt.def("/mob/living/carbon/proc/ExtinguishMob", function* ExtinguishMob(f: Frame) {
-	let X: Value = null, I: Value = null;
+	let X: Value = null;
+	let I: Value = null;
 	for (X of each(this.get_equipped_items())) {
 		(I = X).acid_level = 0;
 		yield* I.extinguish();
@@ -1001,7 +1010,8 @@ rt.def("/mob/living/carbon/proc/devour_mob", function* devour_mob(f: Frame, C: V
 
 // carbon.dm:788
 rt.def("/mob/living/carbon/proc/create_bodyparts", function* create_bodyparts(f: Frame) {
-	let X: Value = null, O: Value = null;
+	let X: Value = null;
+	let O: Value = null;
 	let l_arm_index_next: Value = -1;
 	let r_arm_index_next: Value = 0;
 	for (X of each(this.bodyparts)) {
@@ -1023,7 +1033,8 @@ rt.def("/mob/living/carbon/proc/create_bodyparts", function* create_bodyparts(f:
 
 // carbon.dm:804
 rt.def("/mob/living/carbon/proc/create_internal_organs", function* create_internal_organs(f: Frame) {
-	let X: Value = null, I: Value = null;
+	let X: Value = null;
+	let I: Value = null;
 	for (X of each(this.internal_organs)) {
 		yield* (I = X).Insert(this);
 	}

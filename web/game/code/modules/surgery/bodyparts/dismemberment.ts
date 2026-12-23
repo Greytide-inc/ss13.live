@@ -13,7 +13,11 @@ rt.def("/obj/item/bodypart/proc/can_dismember", function can_dismember(f: Frame,
 
 // dismemberment.dm:8
 rt.def("/obj/item/bodypart/proc/dismember", function* dismember(f: Frame, dam_type: Value) {
-	let H: Value = null, affecting: Value = null, location: Value = null, i: Value = null, new_turf: Value = null;
+	let H: Value = null;
+	let affecting: Value = null;
+	let location: Value = null;
+	let i: Value = null;
+	let new_turf: Value = null;
 	let $e: any;
 	dam_type ??= "brute";
 	if (!this.owner) {
@@ -65,7 +69,10 @@ rt.def("/obj/item/bodypart/proc/dismember", function* dismember(f: Frame, dam_ty
 
 // dismemberment.dm:48
 rt.def("/obj/item/bodypart/chest/proc/dismember", function* dismember(f: Frame) {
-	let H: Value = null, X: Value = null, O: Value = null, org_zone: Value = null;
+	let H: Value = null;
+	let X: Value = null;
+	let O: Value = null;
+	let org_zone: Value = null;
 	if (!this.owner) {
 		return 0;
 	}
@@ -105,7 +112,12 @@ rt.def("/obj/item/bodypart/chest/proc/dismember", function* dismember(f: Frame) 
 
 // dismemberment.dm:83
 rt.def("/obj/item/bodypart/proc/drop_limb", function* drop_limb(f: Frame, special: Value) {
-	let X: Value = null, S: Value = null, I: Value = null, MT: Value = null, O: Value = null, org_zone: Value = null;
+	let X: Value = null;
+	let S: Value = null;
+	let I: Value = null;
+	let MT: Value = null;
+	let O: Value = null;
+	let org_zone: Value = null;
 	if (!this.owner) {
 		return f.dot;
 	}
@@ -324,7 +336,10 @@ rt.def("/obj/item/bodypart/l_leg/proc/drop_limb", function* drop_limb(f: Frame, 
 
 // dismemberment.dm:216
 rt.def("/obj/item/bodypart/head/proc/drop_limb", function* drop_limb(f: Frame, special: Value) {
-	let X: Value = null, I: Value = null, AP: Value = null, pill: Value = null;
+	let X: Value = null;
+	let I: Value = null;
+	let AP: Value = null;
+	let pill: Value = null;
 	if (!special) {
 		for (X of each(list(this.owner.glasses, this.owner.ears, this.owner.wear_mask, this.owner.head))) {
 			I = X;
@@ -344,7 +359,11 @@ rt.def("/obj/item/bodypart/head/proc/drop_limb", function* drop_limb(f: Frame, s
 
 // dismemberment.dm:259
 rt.def("/obj/item/bodypart/proc/attach_limb", function* attach_limb(f: Frame, C: Value, special: Value) {
-	let hand: Value = null, X: Value = null, S: Value = null, surgery_zone: Value = null, O: Value = null;
+	let hand: Value = null;
+	let X: Value = null;
+	let S: Value = null;
+	let surgery_zone: Value = null;
+	let O: Value = null;
 	this.loc = null;
 	this.owner = C;
 	C.bodyparts += this;
@@ -387,7 +406,9 @@ rt.def("/obj/item/bodypart/proc/attach_limb", function* attach_limb(f: Frame, C:
 
 // dismemberment.dm:298
 rt.def("/obj/item/bodypart/head/proc/attach_limb", function* attach_limb(f: Frame, C: Value, special: Value) {
-	let H: Value = null, _P: Value = null, AP: Value = null;
+	let H: Value = null;
+	let _P: Value = null;
+	let AP: Value = null;
 	let $e: any;
 	if (this.brain) {
 		if (this.brainmob) {

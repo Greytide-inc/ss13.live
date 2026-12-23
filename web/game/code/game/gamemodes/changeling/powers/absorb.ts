@@ -36,7 +36,10 @@ rt.def("/obj/effect/proc_holder/changeling/absorbDNA/proc/can_sting", function c
 
 // absorb.dm:30
 rt.def("/obj/effect/proc_holder/changeling/absorbDNA/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let i: Value = null, recent_speech: Value = null, say_log: Value = null, spoken_memory: Value = null;
+	let i: Value = null;
+	let recent_speech: Value = null;
+	let say_log: Value = null;
+	let spoken_memory: Value = null;
 	let $e: any;
 	let changeling: Value = user.mind.changeling;
 	let target: Value = user.pulling;

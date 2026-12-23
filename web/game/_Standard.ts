@@ -928,16 +928,7 @@ rt.def("/proc/lentext", function lentext(f: Frame, _T: Value) {
 
 // _Standard.dm:242
 rt.def("/proc/winshow", function winshow(f: Frame, player: Value, window: Value, show: Value) {
-	let $2: any;
 	show ??= 1;
-	let $0: any = player;
-	let $1: any = window;
-	if (show) {
-
-		$2 = "true";
-	} else {
-		$2 = "false";
-	}
-	winset($0, $1, `is-visible=${$2}`);
+	winset(player, window, `is-visible=${show ? "true" : "false"}`);
 	return f.dot;
 });

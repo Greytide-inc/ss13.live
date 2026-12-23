@@ -45,7 +45,16 @@ rt.def("/datum/controller/subsystem/augury/proc/stat_entry", function* stat_entr
 
 // augury.dm:21
 rt.def("/datum/controller/subsystem/augury/proc/fire", function* fire(f: Frame) {
-	let biggest_doom: Value = null, biggest_threat: Value = null, db: Value = null, d: Value = null, threat: Value = null, i: Value = null, A: Value = null, O: Value = null, A_4: Value = null, w: Value = null;
+	let biggest_doom: Value = null;
+	let biggest_threat: Value = null;
+	let db: Value = null;
+	let d: Value = null;
+	let threat: Value = null;
+	let i: Value = null;
+	let A: Value = null;
+	let O: Value = null;
+	let A_4: Value = null;
+	let w: Value = null;
 	for (db of each(this.doombringers)) {
 		if (!(d = db) || !d || d.gc_destroyed) {
 			this.doombringers -= d;

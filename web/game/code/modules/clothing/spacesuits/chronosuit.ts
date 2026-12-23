@@ -175,7 +175,11 @@ rt.def("/obj/item/clothing/suit/space/chronos/proc/finish_chronowalk", function*
 
 // chronosuit.dm:106
 rt.def("/obj/item/clothing/suit/space/chronos/proc/chronowalk", function* chronowalk(f: Frame, location: Value) {
-	let slot: Value = null, slot_item: Value = null, exposed_item: Value = null, exposed_I: Value = null, I: Value = null;
+	let slot: Value = null;
+	let slot_item: Value = null;
+	let exposed_item: Value = null;
+	let exposed_I: Value = null;
+	let I: Value = null;
 	let user: Value = this.loc;
 	if (!(this.activated && !this.teleporting && user && rt.istype(user, T("/mob/living/carbon/human")) && location && user.loc && location.loc && user.wear_suit == this && user.stat == 0)) return f.dot;
 	this.teleporting = 1;

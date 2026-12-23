@@ -6,8 +6,14 @@ const { T } = rt;
 
 // rightandwrong.dm:9
 rt.def("/proc/rightandwrong", function* rightandwrong(f: Frame, summon_type: Value, user: Value, survivor_probability: Value) {
-	let H: Value = null, guns: Value = null, magic: Value = null, survive: Value = null, randomizeguns: Value = null, randomizemagic: Value = null, randomizemagicspecial: Value = null, G: Value = null;
-	let $e: any;
+	let H: Value = null;
+	let guns: Value = null;
+	let magic: Value = null;
+	let survive: Value = null;
+	let randomizeguns: Value = null;
+	let randomizemagic: Value = null;
+	let randomizemagicspecial: Value = null;
+	let G: Value = null;
 	let gunslist: Value = list("taser", "gravgun", "egun", "laser", "revolver", "detective", "c20r", "nuclear", "deagle", "gyrojet", "pulse", "suppressed", "cannon", "doublebarrel", "shotgun", "combatshotgun", "bulldog", "mateba", "sabr", "crossbow", "saw", "car", "boltaction", "speargun", "arg", "uzi", "alienpistol", "dragnet", "turret", "pulsecarbine", "decloner", "mindflayer", "hyperkinetic", "advplasmacutter", "wormhole", "wt550", "bulldog", "grenadelauncher", "goldenrevolver", "sniper", "medibeam", "scatterbeam");
 	let magiclist: Value = list("fireball", "smoke", "blind", "mindswap", "forcewall", "knock", "horsemask", "charge", "summonitem", "wandnothing", "wanddeath", "wandresurrection", "wandpolymorph", "wandteleport", "wanddoor", "wandfireball", "staffchange", "staffhealing", "armor", "scrying", "staffdoor", "voodoo", "whistle", "battlemage", "immortality", "ghostsword", "special");
 	let magicspeciallist: Value = list("staffchange", "staffanimation", "wandbelt", "contract", "staffchaos", "necromantic", "bloodcontract");

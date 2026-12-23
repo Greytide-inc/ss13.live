@@ -47,7 +47,12 @@ rt.def("/obj/structure/AIcore/proc/Destroy", function* Destroy(f: Frame) {
 
 // ai_core.dm:28
 rt.def("/obj/structure/AIcore/proc/attackby", function* attackby(f: Frame) {
-	let WT: Value = null, C: Value = null, A: Value = null, G: Value = null, module: Value = null, M: Value = null;
+	let WT: Value = null;
+	let C: Value = null;
+	let A: Value = null;
+	let G: Value = null;
+	let module: Value = null;
+	let M: Value = null;
 	if (rt.istype(f.args[0], T("/obj/item/weapon/wrench"))) {
 		return (yield* this.default_unfasten_wrench(f.args[1], f.args[0], 20));
 	}

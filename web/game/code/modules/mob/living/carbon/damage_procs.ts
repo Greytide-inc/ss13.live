@@ -53,7 +53,8 @@ rt.def("/mob/living/carbon/proc/apply_damage", function* apply_damage(f: Frame, 
 
 // damage_procs.dm:45
 rt.def("/mob/living/carbon/proc/getBruteLoss", function getBruteLoss(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	let amount: Value = 0;
 	for (X of each(this.bodyparts)) {
 		amount += (BP = X).brute_dam;
@@ -63,7 +64,8 @@ rt.def("/mob/living/carbon/proc/getBruteLoss", function getBruteLoss(f: Frame) {
 
 // damage_procs.dm:52
 rt.def("/mob/living/carbon/proc/getFireLoss", function getFireLoss(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	let amount: Value = 0;
 	for (X of each(this.bodyparts)) {
 		amount += (BP = X).burn_dam;
@@ -121,7 +123,8 @@ rt.def("/mob/living/carbon/proc/adjustToxLoss", function* adjustToxLoss(f: Frame
 
 // damage_procs.dm:90
 rt.def("/mob/living/carbon/proc/get_damaged_bodyparts", function get_damaged_bodyparts(f: Frame, brute: Value, burn: Value) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	let parts: Value = list();
 	for (X of each(this.bodyparts)) {
 		BP = X;
@@ -134,7 +137,8 @@ rt.def("/mob/living/carbon/proc/get_damaged_bodyparts", function get_damaged_bod
 
 // damage_procs.dm:99
 rt.def("/mob/living/carbon/proc/get_damageable_bodyparts", function get_damageable_bodyparts(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	let parts: Value = list();
 	for (X of each(this.bodyparts)) {
 		if ((BP = X).brute_dam + BP.burn_dam < BP.max_damage) {
@@ -146,7 +150,8 @@ rt.def("/mob/living/carbon/proc/get_damageable_bodyparts", function get_damageab
 
 // damage_procs.dm:110
 rt.def("/mob/living/carbon/proc/heal_bodypart_damage", function* heal_bodypart_damage(f: Frame, brute: Value, burn: Value, only_robotic: Value, only_organic: Value) {
-	let parts: Value = null, picked: Value = null;
+	let parts: Value = null;
+	let picked: Value = null;
 	only_robotic ??= 0;
 	only_organic ??= 1;
 	if (!rt.len(f, (parts = this.get_damaged_bodyparts(brute, burn)))) {
@@ -159,7 +164,8 @@ rt.def("/mob/living/carbon/proc/heal_bodypart_damage", function* heal_bodypart_d
 
 // damage_procs.dm:121
 rt.def("/mob/living/carbon/proc/take_bodypart_damage", function* take_bodypart_damage(f: Frame, brute: Value, burn: Value) {
-	let parts: Value = null, picked: Value = null;
+	let parts: Value = null;
+	let picked: Value = null;
 	if (!rt.len(f, (parts = this.get_damageable_bodyparts()))) {
 		return f.dot;
 	}
@@ -170,7 +176,9 @@ rt.def("/mob/living/carbon/proc/take_bodypart_damage", function* take_bodypart_d
 
 // damage_procs.dm:131
 rt.def("/mob/living/carbon/proc/heal_overall_damage", function* heal_overall_damage(f: Frame, brute: Value, burn: Value, only_robotic: Value, only_organic: Value, updating_health: Value) {
-	let picked: Value = null, brute_was: Value = null, burn_was: Value = null;
+	let picked: Value = null;
+	let brute_was: Value = null;
+	let burn_was: Value = null;
 	only_robotic ??= 0;
 	only_organic ??= 1;
 	updating_health ??= 1;
@@ -195,7 +203,11 @@ rt.def("/mob/living/carbon/proc/heal_overall_damage", function* heal_overall_dam
 
 // damage_procs.dm:153
 rt.def("/mob/living/carbon/proc/take_overall_damage", function* take_overall_damage(f: Frame, brute: Value, burn: Value, updating_health: Value) {
-	let picked: Value = null, brute_per_part: Value = null, burn_per_part: Value = null, brute_was: Value = null, burn_was: Value = null;
+	let picked: Value = null;
+	let brute_per_part: Value = null;
+	let burn_per_part: Value = null;
+	let brute_was: Value = null;
+	let burn_was: Value = null;
 	updating_health ??= 1;
 	if (rt.bitAnd(this.status_flags, 4096)) {
 		return f.dot;

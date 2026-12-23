@@ -98,7 +98,8 @@ rt.def("/mob/living/simple_animal/hostile/guardian/ranged/proc/ToggleLight", fun
 
 // ranged.dm:87
 rt.def("/mob/living/simple_animal/hostile/guardian/ranged/verb/Snare", function* Snare(f: Frame) {
-	let snare_loc: Value = null, S: Value = null;
+	let snare_loc: Value = null;
+	let S: Value = null;
 	if (rt.len(f, this.snares) < 6) {
 		snare_loc = rt.getStep(f, this.loc, 0);
 		(S = (yield* new_(T("/obj/effect/snare"), snare_loc))).spawner = this;

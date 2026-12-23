@@ -23,7 +23,6 @@ rt.type(12102, "/obj/mecha", "/obj", {
 	spark_system: null,
 	lights: 0,
 	lights_power: 6,
-	last_user_hud: 1,
 	bumpsmash: 0,
 	use_internal_tank: 0,
 	internal_tank_valve: 101.325,
@@ -176,7 +175,11 @@ rt.def("/obj/mecha/proc/Initialize", function* Initialize(f: Frame) {
 
 // mecha.dm:150
 rt.def("/obj/mecha/proc/Destroy", function* Destroy(f: Frame) {
-	let AI: Value = null, M: Value = null, WR: Value = null, E: Value = null, E_1: Value = null;
+	let AI: Value = null;
+	let M: Value = null;
+	let WR: Value = null;
+	let E: Value = null;
+	let E_1: Value = null;
 	yield* this.go_out();
 	for (M of each(this, T("/mob"))) {
 		if (rt.istype(M, T("/mob/living/silicon/ai"))) {
@@ -301,8 +304,8 @@ rt.def("/obj/mecha/proc/can_use", function can_use(f: Frame, user: Value) {
 
 // mecha.dm:250
 rt.def("/obj/mecha/proc/examine", function examine(f: Frame, user: Value) {
-	let integrity: Value = null, ME: Value = null;
-	let $e: any;
+	let integrity: Value = null;
+	let ME: Value = null;
 	parent_proc();
 	const subject = (integrity = this.obj_integrity * 100 / this.max_integrity);
 	if (rt.inRange(subject, 85, 100)) {
@@ -326,7 +329,22 @@ rt.def("/obj/mecha/proc/examine", function examine(f: Frame, user: Value) {
 
 // mecha.dm:273
 rt.def("/obj/mecha/proc/process", function* process(f: Frame) {
-	let int_tank_air: Value = null, leaked_gas: Value = null, delta: Value = null, tank_air: Value = null, release_pressure: Value = null, cabin_pressure: Value = null, pressure_delta: Value = null, transfer_moles: Value = null, removed: Value = null, t_air: Value = null, removed_7: Value = null, cellcharge: Value = null, integrity: Value = null, actual_loc: Value = null, M: Value = null, lights_energy_drain: Value = null;
+	let int_tank_air: Value = null;
+	let leaked_gas: Value = null;
+	let delta: Value = null;
+	let tank_air: Value = null;
+	let release_pressure: Value = null;
+	let cabin_pressure: Value = null;
+	let pressure_delta: Value = null;
+	let transfer_moles: Value = null;
+	let removed: Value = null;
+	let t_air: Value = null;
+	let removed_7: Value = null;
+	let cellcharge: Value = null;
+	let integrity: Value = null;
+	let actual_loc: Value = null;
+	let M: Value = null;
+	let lights_energy_drain: Value = null;
 	let internal_temp_regulation: Value = 1;
 	if (this.internal_damage) {
 		if (rt.bitAnd(this.internal_damage, 1)) {
@@ -408,14 +426,14 @@ rt.def("/obj/mecha/proc/process", function* process(f: Frame) {
 	}
 	if (this.occupant) {
 		if (this.cell) {
-			const subject_2 = (cellcharge = this.cell.charge / this.cell.maxcharge);
-			if (rt.inRange(subject_2, 0.75, 1e+31)) {
+			const number = (cellcharge = this.cell.charge / this.cell.maxcharge);
+			if (rt.inRange(number, 0.75, 1e+31)) {
 				yield* this.occupant.clear_alert("charge");
-			} else if (rt.inRange(subject_2, 0.5, 0.75)) {
+			} else if (rt.inRange(number, 0.5, 0.75)) {
 				yield* this.occupant.throw_alert("charge", T("/obj/screen/alert/lowcell"), 1);
-			} else if (rt.inRange(subject_2, 0.25, 0.5)) {
+			} else if (rt.inRange(number, 0.25, 0.5)) {
 				yield* this.occupant.throw_alert("charge", T("/obj/screen/alert/lowcell"), 2);
-			} else if (rt.inRange(subject_2, 0.01, 0.25)) {
+			} else if (rt.inRange(number, 0.01, 0.25)) {
 				yield* this.occupant.throw_alert("charge", T("/obj/screen/alert/lowcell"), 3);
 			} else {
 				yield* this.occupant.throw_alert("charge", T("/obj/screen/alert/emptycell"));
@@ -455,7 +473,7 @@ rt.def("/obj/mecha/proc/process", function* process(f: Frame) {
 rt.def("/obj/mecha/proc/Hear", function* Hear(f: Frame, message: Value, speaker: Value, message_language: Value, raw_message: Value, radio_freq: Value, spans: Value, message_mode: Value) {
 	if (speaker != this.occupant) return f.dot;
 	if (!this.radio.broadcasting) return f.dot;
-	yield* this.radio.talk_into(speaker, this.text, null, spans, message_language);
+	yield* this.radio.talk_into(speaker, raw_message, null, spans, message_language); // tg_js: tg sent this.text, the mech's own empty text var (tg's own)
 	return f.dot;
 }, true);
 
@@ -661,7 +679,8 @@ rt.def("/obj/mecha/proc/mechsteprand", function* mechsteprand(f: Frame) {
 
 // mecha.dm:540
 rt.def("/obj/mecha/proc/Bump", function* Bump(f: Frame, obstacle: Value, yes: Value) {
-	let O: Value = null, M: Value = null;
+	let O: Value = null;
+	let M: Value = null;
 	if (this.phasing && this.get_charge() >= this.phasing_energy_drain && !this.throwing) {
 		rt.spawnTail(f, 0, "/obj/mecha/proc/Bump: spawn at game/mecha/mecha.dm:541", O, M);
 	} else {
@@ -708,7 +727,9 @@ rt.tail("/obj/mecha/proc/Bump: spawn at game/mecha/mecha.dm:541", function* (f: 
 
 // mecha.dm:578
 rt.def("/obj/mecha/proc/check_for_internal_damage", function* check_for_internal_damage(f: Frame, possible_int_damage: Value, ignore_threshold: Value) {
-	let _T: Value = null, int_dam_flag: Value = null, ME: Value = null;
+	let _T: Value = null;
+	let int_dam_flag: Value = null;
+	let ME: Value = null;
 	if (!rt.istype(possible_int_damage, T("/list")) || isemptylist(possible_int_damage)) {
 		return f.dot;
 	}
@@ -761,7 +782,9 @@ rt.def("/obj/mecha/proc/clearInternalDamage", function clearInternalDamage(f: Fr
 
 // mecha.dm:618
 rt.def("/obj/mecha/proc/attack_ai", function attack_ai(f: Frame, user: Value) {
-	let B: Value = null, can_control_mech: Value = null, A: Value = null;
+	let B: Value = null;
+	let can_control_mech: Value = null;
+	let A: Value = null;
 	let $e: any;
 	if (!rt.istype(user, T("/mob/living/silicon/ai"))) {
 		return f.dot;
@@ -801,7 +824,6 @@ rt.def("/obj/mecha/proc/attack_ai", function attack_ai(f: Frame, user: Value) {
 
 // mecha.dm:645
 rt.def("/obj/mecha/proc/transfer_ai", function* transfer_ai(f: Frame) {
-	let $0: any, $1: any, $2: any;
 	if (!(yield* parent_proc())) {
 		return f.dot;
 	}
@@ -851,15 +873,7 @@ rt.def("/obj/mecha/proc/transfer_ai", function* transfer_ai(f: Frame) {
 			return f.dot;
 		}
 		if (this.occupant || this.dna_lock) {
-			$0 = f.args[1];
-			$1 = this.name;
-			if (this.occupant) {
-
-				$2 = "currently occupied";
-			} else {
-				$2 = "secured with a DNA lock";
-			}
-			to_chat($0, `<span class='warning'>Access denied. ${$1} is ${$2}.`);
+			to_chat(f.args[1], `<span class='warning'>Access denied. ${this.name} is ${this.occupant ? "currently occupied" : "secured with a DNA lock"}.`);
 			return f.dot;
 		}
 		f.args[2].control_disabled = 0;
@@ -873,7 +887,6 @@ rt.def("/obj/mecha/proc/transfer_ai", function* transfer_ai(f: Frame) {
 
 // mecha.dm:702
 rt.def("/obj/mecha/proc/ai_enter_mech", function* ai_enter_mech(f: Frame, AI: Value, interaction: Value) {
-	let $1: any;
 	yield* AI.ai_restore_power();
 	yield* AI.forceMove(this);
 	this.occupant = AI;
@@ -887,13 +900,7 @@ rt.def("/obj/mecha/proc/ai_enter_mech", function* ai_enter_mech(f: Frame, AI: Va
 	AI.remote_control = this;
 	AI.canmove = 1;
 	AI.can_shunt = 0;
-	let $0: any = AI;
-	if (AI.can_dominate_mechs) {
-		$1 = `<span class='announce'>Takeover of ${this.name} complete! You are now loaded onto the onboard computer. Do not attempt to leave the station sector!</span>`;
-	} else {
-		$1 = "<span class='notice'>You have been uploaded to a mech's onboard computer.";
-	}
-	to_chat($0, `${$1}`);
+	to_chat(AI, `${AI.can_dominate_mechs ? `<span class='announce'>Takeover of ${this.name} complete! You are now loaded onto the onboard computer. Do not attempt to leave the station sector!</span>` : "<span class='notice'>You have been uploaded to a mech's onboard computer."}`);
 	to_chat(AI, "<span class='reallybig boldnotice'>Use Middle-Mouse to activate mech functions and equipment. Click normally for AI interactions.</span>");
 	if (interaction == AI_TRANS_FROM_CARD) {
 		yield* this.GrantActions(AI, 0);
@@ -999,7 +1006,8 @@ rt.def("/obj/mecha/proc/portableConnectorReturnAir", function portableConnectorR
 
 // mecha.dm:803
 rt.def("/obj/mecha/proc/MouseDrop_T", function* MouseDrop_T(f: Frame, M: Value, user: Value) {
-	let passed: Value = null, C: Value = null;
+	let passed: Value = null;
+	let C: Value = null;
 	if (!user.canUseTopic(this) || user != M) {
 		return f.dot;
 	}
@@ -1151,7 +1159,10 @@ rt.def("/obj/mecha/proc/Exited", function* Exited(f: Frame, M: Value, newloc: Va
 
 // mecha.dm:928
 rt.def("/obj/mecha/proc/go_out", function* go_out(f: Frame, forced: Value, newloc: Value) {
-	let mob_container: Value = null, brain: Value = null, AI: Value = null, mmi: Value = null;
+	let mob_container: Value = null;
+	let brain: Value = null;
+	let AI: Value = null;
+	let mmi: Value = null;
 	newloc ??= this.loc;
 	if (!this.occupant) {
 		return f.dot;
@@ -1237,40 +1248,19 @@ rt.def("/obj/mecha/proc/occupant_message", function occupant_message(f: Frame, m
 
 // mecha.dm:1009
 rt.def("/obj/mecha/proc/log_message", function log_message(f: Frame, message: Value, red: Value) {
-	let $9: any;
 	this.log.len++;
-	let $0: any = this.log;
+	let log: any = this.log;
 	let $1: any = rt.len(f, this.log);
-	let $2: any = "time";
 	let $3: any = `${worldtime2text()}`;
-	let $4: any = null;
-	let $5: any = "date";
-	let $6: any = "year";
-	let $7: any = `${GLOB.year_integer + 540}`;
-	let $8: any = "message";
-	if (red) {
-		$9 = "<font color='red'>";
-	} else {
-		$9 = null;
-	}
-	let $10: any = message;
-	rt.setAt($0, $1, rt.alist(f, [$2, $3, $4, $5, $6, $7, $8, `${$9}${$10}${red ? "</font>" : null}`]));
+	rt.setAt(log, $1, rt.alist(f, ["time", $3, null, "date", "year", `${GLOB.year_integer + 540}`, "message", `${red ? "<font color='red'>" : null}${message}${red ? "</font>" : null}`]));
 	return rt.len(f, this.log);
 });
 
 // mecha.dm:1014
 rt.def("/obj/mecha/proc/log_append_to_last", function log_append_to_last(f: Frame, message: Value, red: Value) {
 	let last_entry: Value = null;
-	let $2: any;
 	let $0: any = (last_entry = rt.index(this.log, rt.len(f, this.log)));
-	let $1: any = "message";
-	if (red) {
-		$2 = "<font color='red'>";
-	} else {
-		$2 = null;
-	}
-	let $3: any = message;
-	rt.modAt($0, $1, `<br>${$2}${$3}${red ? "</font>" : null}`, add);
+	rt.modAt($0, "message", `<br>${red ? "<font color='red'>" : null}${message}${red ? "</font>" : null}`, add);
 	return f.dot;
 });
 
@@ -1295,7 +1285,8 @@ rt.def("/obj/mecha/proc/has_charge", function has_charge(f: Frame, amount: Value
 
 // mecha.dm:1029
 rt.def("/obj/mecha/proc/get_charge", function get_charge(f: Frame) {
-	let R: Value = null, relay_charge: Value = null;
+	let R: Value = null;
+	let relay_charge: Value = null;
 	for (R of each(this.equipment, T("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay"))) {
 		if (relay_charge = R.get_charge()) {
 			return relay_charge;

@@ -11,8 +11,6 @@ rt.type(10378, "/obj/machinery/computer/communications", "/obj/machinery/compute
 	messagetext: null,
 	currmsg: 0,
 	aicurrmsg: 0,
-	message_cooldown: 0,
-	ai_message_cooldown: 0,
 	tmp_alertlevel: 0,
 	STATE_DEFAULT: 1,
 	STATE_CALLSHUTTLE: 2,
@@ -25,7 +23,6 @@ rt.type(10378, "/obj/machinery/computer/communications", "/obj/machinery/compute
 	STATE_CONFIRM_LEVEL: 9,
 	STATE_TOGGLE_EMERGENCY: 10,
 	STATE_PURCHASE: 11,
-	status_display_freq: "1435",
 	stat_msg1: null,
 	stat_msg2: null,
 	state: 1,
@@ -75,8 +72,19 @@ rt.def("/obj/machinery/computer/communications/proc/process", function* process(
 
 // communications.dm:55
 rt.def("/obj/machinery/computer/communications/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let M: Value = null, I: Value = null, AI: Value = null, pda: Value = null, old_level: Value = null, input: Value = null, shuttles: Value = null, S: Value = null, M_3: Value = null, title: Value = null, text: Value = null, old_level_1: Value = null;
-	let $0: any, $1: any, $e: any;
+	let M: Value = null;
+	let I: Value = null;
+	let AI: Value = null;
+	let pda: Value = null;
+	let old_level: Value = null;
+	let input: Value = null;
+	let shuttles: Value = null;
+	let S: Value = null;
+	let M_3: Value = null;
+	let title: Value = null;
+	let text: Value = null;
+	let old_level_1: Value = null;
+	let statdisp: Value;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -94,6 +102,11 @@ rt.def("/obj/machinery/computer/communications/proc/Topic", function* Topic(f: F
 	{
 		const opn = String(rt.at(href_list, "operation")), sil = truthy(rt.istype(f.usr, T("/mob/living/silicon"))), au = this.authenticated;
 		if (opn.startsWith("ai-") && !sil) return f.dot;
+		// a silicon's page has only the ai- links and the status display: the human links (announce, Centcom, shuttle purchase,
+		// emergency access) were open to it on a captain's login
+		if (sil && !opn.startsWith("ai-") && !["setstat", "setmsg1", "setmsg2"].includes(opn)) return f.dot;
+		// a human sees the message list only when logged in
+		if (["messagelist", "viewmessage", "delmessage", "delmessage2"].includes(opn) && !this.can_read_messages(sil)) return f.dot;
 		if (["enableemergency", "disableemergency", "RestoreBackup"].includes(opn) && au != 2) return f.dot;
 		if (["setstat", "setmsg1", "setmsg2"].includes(opn) && !sil && !au) return f.dot;
 	}
@@ -233,9 +246,9 @@ rt.def("/obj/machinery/computer/communications/proc/Topic", function* Topic(f: F
 	} else if (item === "viewmessage") {
 		this.state = 5;
 		if (!this.currmsg) {
-			$1 = rt.at(href_list, "message-num") ? text2num(rt.at(href_list, "message-num")) : null;
-			if (typeof $1 === "number" && Number.isInteger($1) && $1 >= 1 && $1 <= rt.len(f, this.messagetitle)) { // tg_js: only a message that exists
-				this.currmsg = $1;
+			const currmsg = rt.at(href_list, "message-num") ? text2num(rt.at(href_list, "message-num")) : null;
+			if (typeof currmsg === "number" && Number.isInteger(currmsg) && currmsg >= 1 && currmsg <= rt.len(f, this.messagetitle)) { // tg_js: only a message that exists
+				this.currmsg = currmsg;
 			} else {
 				this.state = 4;
 			}
@@ -247,8 +260,9 @@ rt.def("/obj/machinery/computer/communications/proc/Topic", function* Topic(f: F
 			if (this.currmsg && this.currmsg <= rt.len(f, this.messagetitle)) {
 				title = rt.index(this.messagetitle, this.currmsg);
 				text = rt.index(this.messagetext, this.currmsg);
-				yield* this.messagetitle.Remove(title);
-				yield* this.messagetext.Remove(text);
+				// tg_js: tg removed by title and text, and a list drops the last match: repeated titles desynced the lists (tg's own)
+				this.messagetitle.Cut(this.currmsg, this.currmsg + 1);
+				this.messagetext.Cut(this.currmsg, this.currmsg + 1);
 				if (this.currmsg == this.aicurrmsg) {
 					this.aicurrmsg = 0;
 				}
@@ -281,13 +295,13 @@ rt.def("/obj/machinery/computer/communications/proc/Topic", function* Topic(f: F
 		message_admins(`${key_name_admin(f.usr)} disabled emergency maintenance access.`);
 		this.state = 1;
 	} else if (item === "setstat") {
-		$0 = rt.at(href_list, "statdisp");
+		statdisp = rt.at(href_list, "statdisp");
 		// tg_js: only the commands and pictures the page offers
-		if (!["blank", "shuttle", "message", "alert"].includes(String($0)) || $0 === "alert" && !["default", "redalert", "lockdown", "biohazard"].includes(String(rt.at(href_list, "alert")))) return f.dot;
+		if (!["blank", "shuttle", "message", "alert"].includes(String(statdisp)) || statdisp === "alert" && !["default", "redalert", "lockdown", "biohazard"].includes(String(rt.at(href_list, "alert")))) return f.dot;
 		playsound(this, "terminal_type", 50, 0);
-		if ($0 === "message") {
+		if (statdisp === "message") {
 			yield* this.post_status("message", this.stat_msg1, this.stat_msg2);
-		} else if ($0 === "alert") {
+		} else if (statdisp === "alert") {
 			yield* this.post_status("alert", rt.at(href_list, "alert"));
 		} else {
 			yield* this.post_status(rt.at(href_list, "statdisp"));
@@ -360,9 +374,9 @@ rt.def("/obj/machinery/computer/communications/proc/Topic", function* Topic(f: F
 	} else if (item === "ai-viewmessage") {
 		this.aistate = 5;
 		if (!this.aicurrmsg) {
-			$1 = rt.at(href_list, "message-num") ? text2num(rt.at(href_list, "message-num")) : null;
-			if (typeof $1 === "number" && Number.isInteger($1) && $1 >= 1 && $1 <= rt.len(f, this.messagetitle)) {
-				this.aicurrmsg = $1;
+			const aicurrmsg = rt.at(href_list, "message-num") ? text2num(rt.at(href_list, "message-num")) : null;
+			if (typeof aicurrmsg === "number" && Number.isInteger(aicurrmsg) && aicurrmsg >= 1 && aicurrmsg <= rt.len(f, this.messagetitle)) {
+				this.aicurrmsg = aicurrmsg;
 			} else {
 				this.aistate = 4;
 			}
@@ -373,8 +387,8 @@ rt.def("/obj/machinery/computer/communications/proc/Topic", function* Topic(f: F
 		if (this.aicurrmsg && this.aicurrmsg <= rt.len(f, this.messagetitle)) {
 			title = rt.index(this.messagetitle, this.aicurrmsg);
 			text = rt.index(this.messagetext, this.aicurrmsg);
-			yield* this.messagetitle.Remove(title);
-			yield* this.messagetext.Remove(text);
+			this.messagetitle.Cut(this.aicurrmsg, this.aicurrmsg + 1); // tg_js: by place, not by title (see delmessage2)
+			this.messagetext.Cut(this.aicurrmsg, this.aicurrmsg + 1);
 			if (this.currmsg == this.aicurrmsg) {
 				this.currmsg = 0;
 			}
@@ -435,6 +449,11 @@ rt.def("/obj/machinery/computer/communications/proc/attackby", function* attackb
 	return f.dot;
 }, true);
 
+// tg_js: who may see the Central Command messages: a silicon (its own page lists them), or a human on a login
+rt.def("/obj/machinery/computer/communications/proc/can_read_messages", function can_read_messages(f: Frame, is_silicon: Value) {
+	return truthy(is_silicon) || truthy(this.authenticated) ? 1 : 0;
+});
+
 // communications.dm:401
 rt.def("/obj/machinery/computer/communications/proc/emag_act", function emag_act(f: Frame, user: Value) {
 	if (this.emagged) return f.dot;
@@ -465,7 +484,13 @@ rt.def("/obj/machinery/computer/communications/proc/ui_interact", function* ui_i
 
 // /obj/machinery/computer/communications/proc/ui_data
 rt.def("/obj/machinery/computer/communications/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let is_ai: boolean = false, timeleft: number = 0, cur: number = 0, n: number = 0, i: number = 0, shuttle_id: Value = null, S: Value = null;
+	let is_ai: boolean = false;
+	let timeleft: number = 0;
+	let cur: number = 0;
+	let n: number = 0;
+	let i: number = 0;
+	let shuttle_id: Value = null;
+	let S: Value = null;
 	let data: Value = list();
 	is_ai = truthy(rt.istype(user, T("/mob/living/silicon")));
 	let screen: Value = is_ai ? this.aistate : this.state;
@@ -494,11 +519,12 @@ rt.def("/obj/machinery/computer/communications/proc/ui_data", function ui_data(f
 	// messages
 	let msgs: Value = list();
 	n = Number(rt.len(f, this.messagetitle));
+	if (!this.can_read_messages(is_ai)) n = 0; // tg_js: a logged-out human sees no message titles
 	for (i = 1; i <= n; i++) {
 		rt.modify(msgs, list(rt.alist(f, ["num", i, "title", rt.index(this.messagetitle, i)])), add);
 	}
 	rt.setAt(data, "messages", msgs);
-	cur = Number(is_ai ? this.aicurrmsg : this.currmsg);
+	cur = n ? Number(is_ai ? this.aicurrmsg : this.currmsg) : 0;
 	if (cur > 0 && cur <= n) {
 		rt.setAt(data, "msg_title", rt.index(this.messagetitle, cur));
 		rt.setAt(data, "msg_text", rt.index(this.messagetext, cur));
@@ -573,7 +599,8 @@ rt.def("/obj/machinery/computer/communications/proc/make_announcement", function
 
 // communications.dm:669
 rt.def("/obj/machinery/computer/communications/proc/post_status", function* post_status(f: Frame, command: Value, data1: Value, data2: Value) {
-	let frequency: Value = null, status_signal: Value = null;
+	let frequency: Value = null;
+	let status_signal: Value = null;
 	if (!(frequency = GLOB.SSradio.return_frequency(1435))) {
 		return f.dot;
 	}

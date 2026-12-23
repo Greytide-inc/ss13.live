@@ -43,7 +43,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/proc/detach", func
 
 // work_tools.dm:30
 rt.def("/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/proc/action", function* action(f: Frame, target: Value) {
-	let O: Value = null, M: Value = null;
+	let O: Value = null;
+	let M: Value = null;
 	if (!this.action_checks(target)) {
 		return f.dot;
 	}
@@ -102,7 +103,8 @@ rt.type(9624, "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/kill", "/ob
 
 // work_tools.dm:81
 rt.def("/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/kill/proc/action", function* action(f: Frame, target: Value) {
-	let O: Value = null, M: Value = null;
+	let O: Value = null;
+	let M: Value = null;
 	if (!this.action_checks(target)) {
 		return f.dot;
 	}
@@ -167,7 +169,19 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/extinguisher/proc/New", function* 
 
 // work_tools.dm:135
 rt.def("/obj/item/mecha_parts/mecha_equipment/extinguisher/proc/action", function* action(f: Frame, target: Value) {
-	let WT: Value = null, direction: Value = null, _T: Value = null, T1: Value = null, T2: Value = null, the_targets: Value = null, a: Value = null, W: Value = null, my_target: Value = null, R: Value = null, b: Value = null, W_turf: Value = null, atm: Value = null;
+	let WT: Value = null;
+	let direction: Value = null;
+	let _T: Value = null;
+	let T1: Value = null;
+	let T2: Value = null;
+	let the_targets: Value = null;
+	let a: Value = null;
+	let W: Value = null;
+	let my_target: Value = null;
+	let R: Value = null;
+	let b: Value = null;
+	let W_turf: Value = null;
+	let atm: Value = null;
 	if (!this.action_checks(target) || get_dist(this.chassis, target) > 3) {
 		return f.dot;
 	}
@@ -271,7 +285,10 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/rcd/proc/Destroy", function* Destr
 
 // work_tools.dm:210
 rt.def("/obj/item/mecha_parts/mecha_equipment/rcd/proc/action", function* action(f: Frame, target: Value) {
-	let W: Value = null, F: Value = null, S: Value = null, _T: Value = null;
+	let W: Value = null;
+	let F: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
 	if (rt.istype(target, T("/turf/open/space/transit"))) {
 		return f.dot;
 	}
@@ -417,7 +434,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/Destroy", functio
 
 // work_tools.dm:329
 rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/action", function* action(f: Frame, target: Value) {
-	let cur_amount: Value = null, to_load: Value = null;
+	let cur_amount: Value = null;
+	let to_load: Value = null;
 	if (!this.action_checks(target)) {
 		return f.dot;
 	}
@@ -444,7 +462,8 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/action", function
 
 // work_tools.dm:350
 rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let m: Value = null, CC: Value = null;
+	let m: Value = null;
+	let CC: Value = null;
 	yield* parent_proc();
 	if (rt.at(href_list, "toggle")) {
 		this.set_ready_state((!this.equip_ready ? 1 : 0));
@@ -468,26 +487,15 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/Topic", function*
 // work_tools.dm:369
 rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/get_equip_info", function get_equip_info(f: Frame) {
 	let output: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let $2: any;
 	if (output = parent_proc()) {
-		$0 = output;
-		if (this.cable) {
-			$1 = this.cable.amount;
-		} else {
-			$1 = 0;
-		}
 		if (this.cable && this.cable.amount) {
 			$2 = this;
-			if (!this.equip_ready) {
-				$3 = "Dea";
-			} else {
-				$3 = "A";
-			}
-			$2 = fmt("- <a href='?src=＃;toggle=1'>＀ctivate</a>|<a href='?src=＃;cut=1'>Cut</a>", [$2, $3, this]);
+			$2 = fmt("- <a href='?src=＃;toggle=1'>＀ctivate</a>|<a href='?src=＃;cut=1'>Cut</a>", [$2, (!this.equip_ready) ? "Dea" : "A", this]);
 		} else {
 			$2 = null;
 		}
-		return `${$0} [Cable: ${$1} m]${$2}`;
+		return `${output} [Cable: ${this.cable ? this.cable.amount : 0} m]${$2}`;
 	}
 	return f.dot;
 });
@@ -531,7 +539,9 @@ rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/dismantleFloor", 
 
 // work_tools.dm:400
 rt.def("/obj/item/mecha_parts/mecha_equipment/cable_layer/proc/layCable", function* layCable(f: Frame, new_turf: Value) {
-	let LC: Value = null, NC: Value = null, PN: Value = null;
+	let LC: Value = null;
+	let NC: Value = null;
+	let PN: Value = null;
 	if (this.equip_ready || !rt.istype(new_turf, T("/turf")) || !(yield* this.dismantleFloor(new_turf))) {
 		return (yield* this.reset());
 	}

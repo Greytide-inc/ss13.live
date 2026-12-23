@@ -25,7 +25,11 @@ rt.def("/obj/structure/disposalholder/proc/Destroy", function* Destroy(f: Frame)
 
 // disposal-structures.dm:29
 rt.def("/obj/structure/disposalholder/proc/init", function* init(f: Frame, D: Value) {
-	let M: Value = null, O: Value = null, M_1: Value = null, AM: Value = null, _T: Value = null;
+	let M: Value = null;
+	let O: Value = null;
+	let M_1: Value = null;
+	let AM: Value = null;
+	let _T: Value = null;
 	this.gas = D.air_contents;
 	for (M of each(D, T("/mob/living"))) {
 		if (M.client) {
@@ -70,7 +74,8 @@ rt.def("/obj/structure/disposalholder/proc/start", function* start(f: Frame, D: 
 
 // disposal-structures.dm:71
 rt.def("/obj/structure/disposalholder/proc/move", function* move(f: Frame) {
-	let last: Value = null, curr: Value = null;
+	let last: Value = null;
+	let curr: Value = null;
 	while (this.active) {
 		last = (curr = this.loc);
 		if (!(curr = (yield* curr.transfer(this))) && this.active) {
@@ -106,7 +111,8 @@ rt.def("/obj/structure/disposalholder/proc/findpipe", function findpipe(f: Frame
 
 // disposal-structures.dm:102
 rt.def("/obj/structure/disposalholder/proc/merge", function* merge(f: Frame, other: Value) {
-	let AM: Value = null, M: Value = null;
+	let AM: Value = null;
+	let M: Value = null;
 	for (AM of each(other, T("/atom/movable"))) {
 		AM.loc = this;
 		if (ismob(AM)) {
@@ -199,7 +205,8 @@ rt.def("/obj/structure/disposalpipe/proc/Initialize", function* Initialize(f: Fr
 
 // disposal-structures.dm:184
 rt.def("/obj/structure/disposalpipe/proc/Destroy", function* Destroy(f: Frame) {
-	let H: Value = null, _T: Value = null;
+	let H: Value = null;
+	let _T: Value = null;
 	if (H = rt.locateIn(f, T("/obj/structure/disposalholder"), this)) {
 		H.active = 0;
 		_T = this.loc;
@@ -221,7 +228,8 @@ rt.def("/obj/structure/disposalpipe/proc/transfer", function* transfer(f: Frame,
 
 // disposal-structures.dm:204
 rt.def("/obj/structure/disposalpipe/proc/transfer_to_dir", function* transfer_to_dir(f: Frame, H: Value, nextdir: Value) {
-	let _P: Value = null, H2: Value = null;
+	let _P: Value = null;
+	let H2: Value = null;
 	yield* H.setDir(nextdir);
 	let _T: Value = H.nextloc();
 	if (_P = H.findpipe(_T)) {
@@ -262,7 +270,9 @@ rt.def("/obj/structure/disposalpipe/proc/updateicon", function updateicon(f: Fra
 
 // disposal-structures.dm:253
 rt.def("/obj/structure/disposalpipe/proc/expel", function* expel(f: Frame, H: Value, _T: Value, direction: Value) {
-	let target: Value = null, floorturf: Value = null, AM: Value = null;
+	let target: Value = null;
+	let floorturf: Value = null;
+	let AM: Value = null;
 	let eject_range: Value = 5;
 	if (rt.istype(_T, T("/turf/open/floor"))) {
 		if ((floorturf = _T).floor_tile) {
@@ -315,7 +325,8 @@ rt.def("/obj/structure/disposalpipe/proc/run_obj_armor", function run_obj_armor(
 
 // disposal-structures.dm:297
 rt.def("/obj/structure/disposalpipe/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let _T: Value = null, W: Value = null;
+	let _T: Value = null;
+	let W: Value = null;
 	if ((_T = this.loc).intact) {
 		return f.dot;
 	}
@@ -343,7 +354,9 @@ rt.def("/obj/structure/disposalpipe/proc/attackby", function* attackby(f: Frame,
 
 // disposal-structures.dm:320
 rt.def("/obj/structure/disposalpipe/proc/deconstruct", function* deconstruct(f: Frame, disassembled: Value) {
-	let _T: Value = null, D: Value = null, _P: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
+	let _P: Value = null;
 	disassembled ??= 1;
 	if (!rt.bitAnd(this.flags, NODECONSTRUCT)) {
 		if (disassembled) {
@@ -425,7 +438,9 @@ rt.def("/obj/structure/disposalpipe/junction/proc/Initialize", function* Initial
 
 // disposal-structures.dm:394
 rt.def("/obj/structure/disposalpipe/junction/proc/nextdir", function nextdir(f: Frame, fromdir: Value) {
-	let flipdir: Value = null, mask: Value = null, setbit: Value = null;
+	let flipdir: Value = null;
+	let mask: Value = null;
+	let setbit: Value = null;
 	if ((flipdir = turn(fromdir, 180)) != this.dir) {
 		return this.dir;
 	} else {
@@ -496,7 +511,9 @@ rt.def("/obj/structure/disposalpipe/sortjunction/proc/updatedir", function updat
 
 // disposal-structures.dm:453
 rt.def("/obj/structure/disposalpipe/sortjunction/proc/Initialize", function* Initialize(f: Frame) {
-	let sorts: Value = null, x: Value = null, n: Value = null;
+	let sorts: Value = null;
+	let x: Value = null;
+	let n: Value = null;
 	f.dot = (yield* parent_proc());
 	if (this.sortType) {
 		if (isnum(this.sortType)) {
@@ -633,7 +650,8 @@ rt.def("/obj/structure/disposalpipe/trunk/proc/Destroy", function* Destroy(f: Fr
 
 // disposal-structures.dm:575
 rt.def("/obj/structure/disposalpipe/trunk/proc/getlinked", function getlinked(f: Frame) {
-	let D: Value = null, O: Value = null;
+	let D: Value = null;
+	let O: Value = null;
 	this.linked = null;
 	if (D = rt.locateIn(f, T("/obj/machinery/disposal"), this.loc)) {
 		this.linked = D;
@@ -660,7 +678,8 @@ rt.def("/obj/structure/disposalpipe/trunk/proc/can_be_deconstructed", function c
 
 // disposal-structures.dm:599
 rt.def("/obj/structure/disposalpipe/trunk/proc/transfer", function* transfer(f: Frame, H: Value) {
-	let O: Value = null, D: Value = null;
+	let O: Value = null;
+	let D: Value = null;
 	if (H.dir == 32) {
 		return (yield* parent_proc());
 	}

@@ -6,7 +6,8 @@ const { T } = rt;
 
 // motion.dm:10
 rt.def("/obj/machinery/camera/proc/process", function process(f: Frame) {
-	let elapsed: Value = null, target: Value = null;
+	let elapsed: Value = null;
+	let target: Value = null;
 	if (!this.isMotion()) {
 		f.dot = PROCESS_KILL;
 		return f.dot;

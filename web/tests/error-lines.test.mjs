@@ -26,7 +26,10 @@ const gameFile = "game/code/game/turfs/open.ts";
 const lines = readFileSync(resolve(web, gameFile), "utf8").split("\n");
 const wantLine = lines.findIndex((l) => l.includes(".compare(enemy_air)")) + 1;
 let fail = 0;
-const check = (what, ok) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fail++; };
+const check = (what, ok) => {
+	console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
+	if (!ok) fail++;
+};
 check(`one runtime error (got ${errors.length})`, errors.length === 1);
 const e = errors[0] ?? {};
 console.log(`     ${e.message} | ${e.proc} (${e.source})`);

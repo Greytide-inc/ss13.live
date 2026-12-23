@@ -46,8 +46,12 @@ rt.type(12542, "/obj/structure/frame/machine", "/obj/structure/frame", {
 
 // constructable_frame.dm:33
 rt.def("/obj/structure/frame/machine/proc/examine", function examine(f: Frame, user: Value) {
-	let i: Value = null, tname: Value = null, amt: Value = null, use_and: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let i: Value = null;
+	let tname: Value = null;
+	let amt: Value = null;
+	let use_and: Value = null;
+	let $2: any;
+	let $e: any;
 	parent_proc();
 	if (!(this.state == 3 && this.req_components && this.req_component_names)) return f.dot;
 	let hasContent: Value = 0;
@@ -60,22 +64,12 @@ rt.def("/obj/structure/frame/machine/proc/examine", function examine(f: Frame, u
 			continue;
 		}
 		use_and = (i == rt.len(f, this.req_components) ? 1 : 0);
-		if (hasContent) {
-			if (use_and) {
-				$0 = ", and";
-			} else {
-				$0 = ",";
-			}
-		} else {
-			$0 = "";
-		}
-		$1 = amt;
 		if (amt == 1) {
 			$2 = rt.index(this.req_component_names, tname);
 		} else {
 			$2 = fmt("＀５", [rt.index(this.req_component_names, tname)]);
 		}
-		requires += `${$0} ${$1} ${$2}`;
+		requires += `${hasContent ? (use_and ? ", and" : ",") : ""} ${amt} ${$2}`;
 		hasContent = 1;
 	}
 	rt.endFor(f, 0);
@@ -89,7 +83,10 @@ rt.def("/obj/structure/frame/machine/proc/examine", function examine(f: Frame, u
 
 // constructable_frame.dm:53
 rt.def("/obj/structure/frame/machine/proc/update_namelist", function update_namelist(f: Frame) {
-	let tname: Value = null, S: Value = null, singular_name: Value = null, O: Value = null;
+	let tname: Value = null;
+	let S: Value = null;
+	let singular_name: Value = null;
+	let O: Value = null;
 	if (!this.req_components) {
 		return f.dot;
 	}
@@ -122,8 +119,25 @@ rt.def("/obj/structure/frame/machine/proc/get_req_components_amt", function get_
 
 // constructable_frame.dm:76
 rt.def("/obj/structure/frame/machine/proc/attackby", function* attackby(f: Frame) {
-	let C: Value = null, M: Value = null, B: Value = null, A: Value = null, component_check: Value = null, R: Value = null, new_machine: Value = null, O: Value = null, replacer: Value = null, added_components: Value = null, part_list: Value = null, co: Value = null, path: Value = null, part: Value = null, part_3: Value = null, I: Value = null, S: Value = null, used_amt: Value = null, NS: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let M: Value = null;
+	let B: Value = null;
+	let A: Value = null;
+	let component_check: Value = null;
+	let R: Value = null;
+	let new_machine: Value = null;
+	let O: Value = null;
+	let replacer: Value = null;
+	let added_components: Value = null;
+	let part_list: Value = null;
+	let co: Value = null;
+	let path: Value = null;
+	let part: Value = null;
+	let part_3: Value = null;
+	let I: Value = null;
+	let S: Value = null;
+	let used_amt: Value = null;
+	let NS: Value = null;
 	if (this.state === 1) {
 		if (rt.istype(f.args[0], T("/obj/item/weapon/circuitboard/machine"))) {
 			to_chat(f.args[1], "<span class='warning'>The frame needs wiring first!</span>");
@@ -323,7 +337,8 @@ rt.def("/obj/structure/frame/machine/proc/attackby", function* attackby(f: Frame
 
 // constructable_frame.dm:257
 rt.def("/obj/structure/frame/machine/proc/deconstruct", function* deconstruct(f: Frame) {
-	let X: Value = null, I: Value = null;
+	let X: Value = null;
+	let I: Value = null;
 	if (f.args[0] === null) {
 		f.args[0] = 1;
 	}
@@ -346,7 +361,9 @@ rt.type(6713, "/obj/item/weapon/circuitboard/machine", "/obj/item/weapon/circuit
 
 // constructable_frame.dm:281
 rt.def("/obj/item/weapon/circuitboard/machine/proc/apply_default_parts", function* apply_default_parts(f: Frame, M: Value) {
-	let comp_path: Value = null, comp_amt: Value = null, i: Value = null;
+	let comp_path: Value = null;
+	let comp_amt: Value = null;
+	let i: Value = null;
 	let $e: any;
 	if (!this.req_components) {
 		return f.dot;

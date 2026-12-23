@@ -99,7 +99,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/OpenFire", fu
 
 // bubblegum.dm:108
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/Initialize", function* Initialize(f: Frame) {
-	let B: Value = null, bloodspell: Value = null;
+	let B: Value = null;
+	let bloodspell: Value = null;
 	yield* parent_proc();
 	for (B of each(GLOB.mob_list, T("/mob/living/simple_animal/hostile/megafauna/bubblegum"))) {
 		if (B != this) {
@@ -212,7 +213,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/Bump", functi
 
 // bubblegum.dm:184
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/throw_impact", function* throw_impact(f: Frame, A: Value) {
-	let L: Value = null, throwtarget: Value = null;
+	let L: Value = null;
+	let throwtarget: Value = null;
 	if (!this.charging) {
 		return (yield* parent_proc());
 	}
@@ -231,7 +233,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/throw_impact"
 
 // bubblegum.dm:201
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/get_mobs_on_blood", function get_mobs_on_blood(f: Frame) {
-	let L: Value = null, bloodpool: Value = null;
+	let L: Value = null;
+	let bloodpool: Value = null;
 	let targets: Value = this.ListTargets();
 	f.dot = list();
 	for (L of each(targets, T("/mob/living"))) {
@@ -254,7 +257,10 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/try_bloodatta
 
 // bubblegum.dm:217
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodattack", function* bloodattack(f: Frame, targets: Value, handedness: Value) {
-	let target_two: Value = null, target_two_turf: Value = null, pools: Value = null, poolstwo: Value = null;
+	let target_two: Value = null;
+	let target_two_turf: Value = null;
+	let pools: Value = null;
+	let poolstwo: Value = null;
 	let target_one: Value = pick_n_take(targets);
 	let target_one_turf: Value = rt.getStep(f, target_one, 0);
 	if (rt.len(f, targets)) {
@@ -290,7 +296,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodattack",
 
 // bubblegum.dm:250
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodsmack", function* bloodsmack(f: Frame, _T: Value, handedness: Value) {
-	let L: Value = null, limb_to_hit: Value = null;
+	let L: Value = null;
+	let limb_to_hit: Value = null;
 	if (handedness) {
 		yield* new_(T("/obj/effect/temp_visual/bubblegum_hands/rightsmack"), _T);
 	} else {
@@ -311,7 +318,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodsmack", 
 
 // bubblegum.dm:264
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodgrab", function* bloodgrab(f: Frame, _T: Value, handedness: Value) {
-	let L: Value = null, targetturf: Value = null;
+	let L: Value = null;
+	let targetturf: Value = null;
 	if (handedness) {
 		yield* new_(T("/obj/effect/temp_visual/bubblegum_hands/rightpaw"), _T);
 		yield* new_(T("/obj/effect/temp_visual/bubblegum_hands/rightthumb"), _T);
@@ -338,7 +346,10 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodgrab", f
 
 // bubblegum.dm:309
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/blood_warp", function* blood_warp(f: Frame) {
-	let can_jaunt: Value = null, pools_to_remove: Value = null, DA: Value = null, found_bloodpool: Value = null;
+	let can_jaunt: Value = null;
+	let pools_to_remove: Value = null;
+	let DA: Value = null;
+	let found_bloodpool: Value = null;
 	if (this.Adjacent(this.target)) {
 		return 0;
 	}
@@ -418,7 +429,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/blood_spray",
 
 // bubblegum.dm:378
 rt.def("/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/slaughterlings", function* slaughterlings(f: Frame) {
-	let H: Value = null, B: Value = null;
+	let H: Value = null;
+	let B: Value = null;
 	this.visible_message(`<span class='danger'>${this} summons a shoal of slaughterlings!</span>`);
 	let max_amount: Value = 6;
 	for (H of each(this.get_pools(rt.getStep(f, this, 0), 1))) {

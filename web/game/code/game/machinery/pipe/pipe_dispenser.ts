@@ -31,7 +31,9 @@ rt.def("/obj/machinery/pipedispenser/proc/attack_hand", function* attack_hand(f:
 
 // pipe_dispenser.dm:48
 rt.def("/obj/machinery/pipedispenser/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let p_type: Value = null, p_dir: Value = null, _P: Value = null;
+	let p_type: Value = null;
+	let p_dir: Value = null;
+	let _P: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -136,7 +138,8 @@ rt.def("/obj/machinery/pipedispenser/disposal/proc/attack_hand", function* attac
 
 // pipe_dispenser.dm:159
 rt.def("/obj/machinery/pipedispenser/disposal/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let p_type: Value = null, C: Value = null;
+	let p_type: Value = null;
+	let C: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}
@@ -178,7 +181,8 @@ rt.def("/obj/machinery/pipedispenser/disposal/transit_tube/proc/attack_hand", fu
 
 // pipe_dispenser.dm:209
 rt.def("/obj/machinery/pipedispenser/disposal/transit_tube/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let tube_type: Value = null, C: Value = null;
+	let tube_type: Value = null;
+	let C: Value = null;
 	if (yield* parent_proc()) {
 		return 1;
 	}

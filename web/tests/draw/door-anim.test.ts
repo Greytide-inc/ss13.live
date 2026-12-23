@@ -9,7 +9,15 @@ const frameForState = (st: { frames: number; delay: number[]; loop: number; rewi
 
 const opening = { frames: 6, delay: [2, 2, 2, 2, 2, 2], loop: 1, rewind: false };
 const arrivedAt = 5000; // ds since page load: long after the shared clock passed the 12 ds the state lasts
-for (const [dt, want] of [[0, 0], [1, 0], [2, 1], [5, 2], [11, 5], [12, 5], [40, 5]] as const) {
+for (const [dt, want] of [
+	[0, 0],
+	[1, 0],
+	[2, 1],
+	[5, 2],
+	[11, 5],
+	[12, 5],
+	[40, 5],
+] as const) {
 	const now = arrivedAt + dt;
 	assert.equal(frameForState(opening, now, now - arrivedAt), want, `${dt} ds after arriving`);
 }

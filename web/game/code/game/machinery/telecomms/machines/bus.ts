@@ -6,7 +6,9 @@ const { T, add } = rt;
 
 // bus.dm:26
 rt.def("/obj/machinery/telecomms/bus/proc/receive_information", function* receive_information(f: Frame, signal: Value, machine_from: Value) {
-	let send_to_processor: Value = null, send: Value = null, can_send: Value = null;
+	let send_to_processor: Value = null;
+	let send: Value = null;
+	let can_send: Value = null;
 	if (!this.is_freq_listening(signal)) return f.dot;
 	if (this.change_frequency) {
 		if (signal.frequency != 1213) {

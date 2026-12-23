@@ -44,7 +44,8 @@ rt.def("/obj/machinery/holopad/proc/Initialize", function* Initialize(f: Frame) 
 
 // hologram.dm:61
 rt.def("/obj/machinery/holopad/proc/Destroy", function* Destroy(f: Frame) {
-	let I: Value = null, HC: Value = null;
+	let I: Value = null;
+	let HC: Value = null;
 	if (this.outgoing_call) {
 		yield* this.outgoing_call.ConnectionFailure(this);
 	}
@@ -119,7 +120,12 @@ rt.def("/obj/machinery/holopad/proc/AltClick", function* AltClick(f: Frame, user
 
 // hologram.dm:114
 rt.def("/obj/machinery/holopad/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, one_answered_call: Value = null, one_unanswered_call: Value = null, I: Value = null, HC: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let one_answered_call: Value = null;
+	let one_unanswered_call: Value = null;
+	let I: Value = null;
+	let HC: Value = null;
+	let popup: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) {
 		return f.dot;
 	}
@@ -163,7 +169,8 @@ rt.def("/obj/machinery/holopad/proc/interact", function* interact(f: Frame, user
 
 // hologram.dm:157
 rt.def("/obj/machinery/holopad/proc/hangup_all_calls", function* hangup_all_calls(f: Frame) {
-	let I: Value = null, HC: Value = null;
+	let I: Value = null;
+	let HC: Value = null;
 	for (I of each(this.holo_calls)) {
 		yield* (HC = I).Disconnect(this);
 	}
@@ -172,7 +179,14 @@ rt.def("/obj/machinery/holopad/proc/hangup_all_calls", function* hangup_all_call
 
 // hologram.dm:162
 rt.def("/obj/machinery/holopad/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let area: Value = null, AI: Value = null, callnames: Value = null, I: Value = null, A: Value = null, result: Value = null, call_to_connect: Value = null, call_to_disconnect: Value = null;
+	let area: Value = null;
+	let AI: Value = null;
+	let callnames: Value = null;
+	let I: Value = null;
+	let A: Value = null;
+	let result: Value = null;
+	let call_to_connect: Value = null;
+	let call_to_disconnect: Value = null;
 	if ((yield* parent_proc()) || rt.istype(f.usr, T("/mob/living/silicon/ai"))) {
 		return f.dot;
 	}
@@ -260,7 +274,12 @@ rt.def("/obj/machinery/holopad/proc/attack_ai", function* attack_ai(f: Frame, us
 
 // hologram.dm:238
 rt.def("/obj/machinery/holopad/proc/process", function* process(f: Frame) {
-	let I: Value = null, master: Value = null, AI: Value = null, pad_close: Value = null, h: Value = null, HC: Value = null;
+	let I: Value = null;
+	let master: Value = null;
+	let AI: Value = null;
+	let pad_close: Value = null;
+	let h: Value = null;
+	let HC: Value = null;
 	for (I of each(this.masters)) {
 		master = I;
 		if (!rt.istype((AI = master), T("/mob/living/silicon/ai"))) {
@@ -307,7 +326,8 @@ rt.def("/obj/machinery/holopad/proc/process", function* process(f: Frame) {
 
 // hologram.dm:275
 rt.def("/obj/machinery/holopad/proc/activate_holo", function* activate_holo(f: Frame, user: Value) {
-	let AI: Value = null, Hologram: Value = null;
+	let AI: Value = null;
+	let Hologram: Value = null;
 	if (!rt.istype((AI = user), T("/mob/living/silicon/ai"))) {
 		AI = null;
 	}
@@ -344,7 +364,9 @@ rt.def("/obj/machinery/holopad/proc/activate_holo", function* activate_holo(f: F
 
 // hologram.dm:313
 rt.def("/obj/machinery/holopad/proc/Hear", function* Hear(f: Frame, message: Value, speaker: Value, message_language: Value, raw_message: Value, radio_freq: Value, spans: Value, message_mode: Value) {
-	let master: Value = null, I: Value = null, HC: Value = null;
+	let master: Value = null;
+	let I: Value = null;
+	let HC: Value = null;
 	if (speaker && rt.len(f, this.masters) && !radio_freq) {
 		for (master of each(this.masters, T("/mob/living/silicon/ai"))) {
 			if (rt.index(this.masters, master) && speaker != master) {
@@ -408,7 +430,9 @@ rt.def("/obj/machinery/holopad/proc/unset_holo", function unset_holo(f: Frame, u
 
 // hologram.dm:359
 rt.def("/obj/machinery/holopad/proc/move_hologram", function* move_hologram(f: Frame, user: Value, new_turf: Value) {
-	let H: Value = null, holo_area: Value = null, eye_area: Value = null;
+	let H: Value = null;
+	let holo_area: Value = null;
+	let eye_area: Value = null;
 	if (rt.index(this.masters, user)) {
 		yield* step_to((H = rt.index(this.masters, user)), new_turf);
 		H.loc = new_turf;

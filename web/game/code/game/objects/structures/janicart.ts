@@ -54,7 +54,9 @@ rt.def("/obj/structure/janitorialcart/proc/put_in_cart", function* put_in_cart(f
 
 // janicart.dm:44
 rt.def("/obj/structure/janitorialcart/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let m: Value = null, t: Value = null, l: Value = null;
+	let m: Value = null;
+	let t: Value = null;
+	let l: Value = null;
 	let fail_msg: Value = `<span class='warning'>There is already one of those in ${this}!</span>`;
 	if (rt.istype(I, T("/obj/item/weapon/mop"))) {
 		if ((m = I).reagents.total_volume < m.reagents.maximum_volume) {
@@ -112,7 +114,8 @@ rt.def("/obj/structure/janitorialcart/proc/attackby", function* attackby(f: Fram
 
 // janicart.dm:94
 rt.def("/obj/structure/janitorialcart/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let dat: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let popup: Value = null;
 	yield* user.set_machine(this);
 	if (this.mybag) {
 		dat += fmt("<a href='?src=＃;garbage=1'>＀</a><br>", [this, this.mybag.name]);

@@ -57,15 +57,13 @@ rt.def("/obj/item/device/mmi/posibrain/proc/Topic", function* Topic(f: Frame, hr
 rt.def("/obj/item/device/mmi/posibrain/proc/ping_ghosts", function* ping_ghosts(f: Frame, msg: Value, newlymade: Value) {
 	let $3: any;
 	if (!(newlymade || GLOB.posibrain_notify_cooldown <= rt.worldTime(f))) return f.dot;
-	let $0: any = null;
 	let $1: any = `${this.name} ${msg} in ${get_area(this)}!`;
-	let $2: any = "ghost_sound";
 	if (!newlymade) {
 		$3 = rt.rsc("sound/effects/ghost2.ogg");
 	} else {
 		$3 = null;
 	}
-	yield* g.call(f, P("/proc/notify_ghosts"), null, [$0, $1, $2, $3, "enter_link", fmt("<a href=?src=＃;activate=1>(Click to enter)</a>", [this]), "source", this, "action", "attack", "flashwindow", 0], rt.Args.Named);
+	yield* g.call(f, P("/proc/notify_ghosts"), null, [null, $1, "ghost_sound", $3, "enter_link", fmt("<a href=?src=＃;activate=1>(Click to enter)</a>", [this]), "source", this, "action", "attack", "flashwindow", 0], rt.Args.Named);
 	if (newlymade) return f.dot;
 	GLOB.posibrain_notify_cooldown = rt.worldTime(f) + this.askDelay;
 	return f.dot;

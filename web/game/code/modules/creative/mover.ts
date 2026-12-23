@@ -139,7 +139,9 @@ rt.def("/datum/creative_mover/proc/let_go", function* let_go(f: Frame) {
 
 // The little buttons float over the first picked thing that is still there (none when nothing is picked).
 rt.def("/datum/creative_mover/proc/place_gizmos", function* place_gizmos(f: Frame) {
-	let A: Value = null, G: Value = null, at: Value = null;
+	let A: Value = null;
+	let G: Value = null;
+	let at: Value = null;
 	for (A of each(this.picked)) {
 		if (A && !A.gc_destroyed) {
 			at = isturf(A) ? A : A.loc;
@@ -174,9 +176,11 @@ rt.def("/datum/creative_mover/proc/place_gizmos", function* place_gizmos(f: Fram
 
 // Moves every picked thing that can move by the step from `from` to `to` (two tiles); walls stay.
 rt.def("/datum/creative_mover/proc/move_by", function* move_by(f: Frame, from: Value, to: Value) {
-	let A: Value = null, dest: Value = null;
+	let A: Value = null;
+	let dest: Value = null;
 	if (!from || !to) return 0;
-	const dx = to.x - from.x, dy = to.y - from.y;
+	const dx = to.x - from.x;
+	const dy = to.y - from.y;
 	if (!dx && !dy) return 0;
 	for (A of each(this.picked)) {
 		if (!A || A.gc_destroyed || isturf(A) || !isturf(A.loc)) continue;
@@ -248,7 +252,9 @@ rt.def("/datum/creative_mover/proc/InterceptClickOn", function* InterceptClickOn
 // Drags while the tool is on (client/MouseDrop asks first; true: used). A picked thing, the move button or any thing dragged onto a tile
 // moves there with everything picked; a drag from floor to floor picks everything in that box.
 rt.def("/datum/creative_mover/proc/InterceptMouseDrop", function* InterceptMouseDrop(f: Frame, src_object: Value, over_object: Value, over_location: Value) {
-	let A: Value = null, B: Value = null, here: Value = over_location || over_object;
+	let A: Value = null;
+	let B: Value = null;
+	let here: Value = over_location || over_object;
 	while (here && !isturf(here)) here = here.loc;
 	this.set_box("");
 	this.dragged = 0;

@@ -22,7 +22,8 @@ rt.def("/datum/surgery/organ_extraction/proc/<init>", function _init_(f: Frame) 
 
 // abduction_surgery.dm:8
 rt.def("/datum/surgery/organ_extraction/proc/can_start", function can_start(f: Frame, user: Value, target: Value) {
-	let H: Value = null, A: Value = null;
+	let H: Value = null;
+	let A: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon/human"))) {
 		return 0;
 	}

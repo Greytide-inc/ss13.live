@@ -76,7 +76,11 @@ rt.def("/obj/item/weapon/canvas/proc/getGlobalBackup", function getGlobalBackup(
 
 // artstuff.dm:86
 rt.def("/obj/item/weapon/canvas/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let masterpiece: Value = null, thePix: Value = null, Ico: Value = null, theOriginalPix: Value = null, C: Value = null;
+	let masterpiece: Value = null;
+	let thePix: Value = null;
+	let Ico: Value = null;
+	let theOriginalPix: Value = null;
+	let C: Value = null;
 	let click_params: Value = params2list(params);
 	let pixX: Value = text2num(rt.at(click_params, "icon-x"));
 	let pixY: Value = text2num(rt.at(click_params, "icon-y"));

@@ -215,7 +215,8 @@ rt.def("/obj/machinery/power/turbine/proc/locate_machinery", function locate_mac
 
 // turbine.dm:225
 rt.def("/obj/machinery/power/turbine/proc/process", function* process(f: Frame) {
-	let oamount: Value = null, removed: Value = null;
+	let oamount: Value = null;
+	let removed: Value = null;
 	if (!this.compressor) {
 		this.stat = 1;
 	}
@@ -282,7 +283,6 @@ rt.def("/obj/machinery/power/turbine/proc/attackby", function* attackby(f: Frame
 // turbine.dm:292
 rt.def("/obj/machinery/power/turbine/proc/interact", function* interact(f: Frame, user: Value) {
 	let popup: Value = null;
-	let $0: any;
 	if (!this.Adjacent(user) || rt.bitAnd(this.stat, 3) && !rt.istype(user, T("/mob/living/silicon"))) {
 		yield* user.unset_machine(this);
 		rt.op(f, "Browse", [], [user, null, "window=turbine"], false);
@@ -291,12 +291,7 @@ rt.def("/obj/machinery/power/turbine/proc/interact", function* interact(f: Frame
 	let t: Value = "<TT><B>Gas Turbine Generator</B><HR><PRE>";
 	t += `Generated power : ${round(this.lastgen)} W<BR><BR>`;
 	t += `Turbine: ${round(this.compressor.rpm)} RPM<BR>`;
-	if (this.compressor.starter) {
-		$0 = fmt("<A href='?src=＃;str=1'>Off</A> <B>On</B>", [this]);
-	} else {
-		$0 = fmt("<B>Off</B> <A href='?src=＃;str=1'>On</A>", [this]);
-	}
-	t += `Starter: ${$0}`;
+	t += `Starter: ${this.compressor.starter ? fmt("<A href='?src=＃;str=1'>Off</A> <B>On</B>", [this]) : fmt("<B>Off</B> <A href='?src=＃;str=1'>On</A>", [this])}`;
 	t += fmt("</PRE><HR><A href='?src=＃;close=1'>Close</A>", [this]);
 	t += "</TT>";
 	(popup = (yield* new_(T("/datum/browser"), user, "turbine", this.name))).set_content(t);
@@ -356,7 +351,8 @@ rt.def("/obj/machinery/computer/turbine_computer/proc/attack_hand", function* at
 
 // turbine.dm:356
 rt.def("/obj/machinery/computer/turbine_computer/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let popup: Value = null;
 	let $0: any;
 	if (this.compressor && this.compressor.turbine) {
 		dat += "<BR><B>Gas turbine remote control system</B><HR>";

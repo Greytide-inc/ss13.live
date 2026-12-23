@@ -7,7 +7,7 @@ const { T, g } = rt;
 // ooc.dm:6
 rt.def("/client/verb/ooc", function* ooc(f: Frame, msg: Value) {
 	let C: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let normal_ooc_colour: Value = null;
 	if (GLOB.say_disabled) {
 		to_chat(f.usr, "<span class='danger'>Speech is currently admin-disabled.</span>");
 		return f.dot;
@@ -77,38 +77,13 @@ rt.def("/client/verb/ooc", function* ooc(f: Frame, msg: Value) {
 			if (this.holder) {
 				if (!this.holder.fakekey || C.holder) {
 					if (check_rights_for(this, 2)) {
-						$0 = C;
-						if (GLOB.config.allow_admin_ooccolor && this.prefs.ooccolor) {
-							$1 = `<font color=${this.prefs.ooccolor}>`;
-						} else {
-							$1 = "";
-						}
-						$2 = keyname;
-						if (this.holder.fakekey) {
-							$3 = `/(${this.holder.fakekey})`;
-						} else {
-							$3 = "";
-						}
-						to_chat($0, `<span class='adminooc'>${$1}<span class='prefix'>OOC:</span> <span class='adminbadge'>ADMIN</span> <EM>${$2}${$3}:</EM> <span class='message'>${msg}</span></span></font>`);
+						to_chat(C, `<span class='adminooc'>${(GLOB.config.allow_admin_ooccolor && this.prefs.ooccolor) ? `<font color=${this.prefs.ooccolor}>` : ""}<span class='prefix'>OOC:</span> <span class='adminbadge'>ADMIN</span> <EM>${keyname}${this.holder.fakekey ? `/(${this.holder.fakekey})` : ""}:</EM> <span class='message'>${msg}</span></span></font>`);
 					} else {
-						$0 = C;
-						$1 = keyname;
-						if (this.holder.fakekey) {
-							$2 = `/(${this.holder.fakekey})`;
-						} else {
-							$2 = "";
-						}
-						to_chat($0, `<span class='adminobserverooc'><span class='prefix'>OOC:</span> <EM>${$1}${$2}:</EM> <span class='message'>${msg}</span></span>`);
+						to_chat(C, `<span class='adminobserverooc'><span class='prefix'>OOC:</span> <EM>${keyname}${this.holder.fakekey ? `/(${this.holder.fakekey})` : ""}:</EM> <span class='message'>${msg}</span></span>`);
 					}
 				} else {
-					$0 = C;
-					$1 = GLOB.normal_ooc_colour;
-					if (this.holder.fakekey) {
-						$2 = this.holder.fakekey;
-					} else {
-						$2 = this.key;
-					}
-					to_chat($0, `<font color='${$1}'><span class='ooc'><span class='prefix'>OOC:</span> <EM>${$2}:</EM> <span class='message'>${msg}</span></span></font>`);
+					normal_ooc_colour = GLOB.normal_ooc_colour;
+					to_chat(C, `<font color='${normal_ooc_colour}'><span class='ooc'><span class='prefix'>OOC:</span> <EM>${this.holder.fakekey ? this.holder.fakekey : this.key}:</EM> <span class='message'>${msg}</span></span></font>`);
 				}
 			} else if (!rt.isIn(f, this.key, C.prefs.ignoring)) {
 				to_chat(C, `<font color='${GLOB.normal_ooc_colour}'><span class='ooc'><span class='prefix'>OOC:</span> <EM>${keyname}:</EM> <span class='message'>${msg}</span></span></font>`);
@@ -129,8 +104,8 @@ rt.def("/proc/toggle_ooc", function toggle_ooc(f: Frame, toggle: Value) {
 	} else {
 		GLOB.ooc_allowed = (!GLOB.ooc_allowed ? 1 : 0);
 	}
-	let $0: any = rt.world();
-	to_chat($0, `<B>The OOC channel has been globally ${GLOB.ooc_allowed ? "enabled" : "disabled"}.</B>`);
+	let target: any = rt.world();
+	to_chat(target, `<B>The OOC channel has been globally ${GLOB.ooc_allowed ? "enabled" : "disabled"}.</B>`);
 	return f.dot;
 });
 
@@ -194,13 +169,12 @@ rt.def("/client/proc/ignore_key", function ignore_key(f: Frame, client: Value) {
 	} else {
 		(rt.modField(f, this.prefs, "ignoring", C.key, rt.bitOr));
 	}
-	let $0: any = this;
 	if (rt.isIn(f, C.key, this.prefs.ignoring)) {
 		$1 = "now";
 	} else {
 		$1 = "no longer";
 	}
-	to_chat($0, `You are ${$1} ignoring ${C.key} on the OOC channel.`);
+	to_chat(this, `You are ${$1} ignoring ${C.key} on the OOC channel.`);
 	this.prefs.save_preferences();
 	return f.dot;
 });

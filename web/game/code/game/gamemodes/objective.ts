@@ -34,7 +34,9 @@ rt.def("/datum/objective/proc/is_unique_objective", function is_unique_objective
 
 // objective.dm:28
 rt.def("/datum/objective/proc/get_crewmember_minds", function get_crewmember_minds(f: Frame) {
-	let V: Value = null, R: Value = null, M: Value = null;
+	let V: Value = null;
+	let R: Value = null;
+	let M: Value = null;
 	f.dot = list();
 	for (V of each(GLOB.data_core.locked)) {
 		R = V;
@@ -63,7 +65,8 @@ rt.def("/datum/objective/proc/find_target", function find_target(f: Frame) {
 
 // objective.dm:46
 rt.def("/datum/objective/proc/find_target_by_role", function find_target_by_role(f: Frame, role: Value, role_type: Value, invert: Value) {
-	let possible_target: Value = null, is_role: Value = null;
+	let possible_target: Value = null;
+	let is_role: Value = null;
 	role_type ??= 0;
 	invert ??= 0;
 	for (possible_target of each(this.get_crewmember_minds(), T("/datum/mind"))) {
@@ -95,7 +98,8 @@ rt.def("/datum/objective/proc/find_target_by_role", function find_target_by_role
 
 // objective.dm:71
 rt.def("/datum/objective/proc/give_special_equipment", function* give_special_equipment(f: Frame, special_equipment: Value) {
-	let eq_path: Value = null, O: Value = null;
+	let eq_path: Value = null;
+	let O: Value = null;
 	if (!(this.owner && this.owner.current)) return f.dot;
 	if (!rt.istype(this.owner.current, T("/mob/living/carbon/human"))) return f.dot;
 	let H: Value = this.owner.current;
@@ -141,16 +145,9 @@ rt.def("/datum/objective/assassinate/proc/check_completion", function check_comp
 
 // objective.dm:98
 rt.def("/datum/objective/assassinate/proc/update_explanation_text", function update_explanation_text(f: Frame) {
-	let $0: any, $1: any;
 	parent_proc();
 	if (this.target && this.target.current) {
-		$0 = this.target.name;
-		if (!this.target_role_type) {
-			$1 = this.target.assigned_role;
-		} else {
-			$1 = this.target.special_role;
-		}
-		this.explanation_text = `Assassinate ${$0}, the ${$1}.`;
+		this.explanation_text = `Assassinate ${this.target.name}, the ${(!this.target_role_type) ? this.target.assigned_role : this.target.special_role}.`;
 	} else {
 		this.explanation_text = "Free Objective";
 	}
@@ -206,16 +203,9 @@ rt.def("/datum/objective/mutiny/proc/check_completion", function check_completio
 
 // objective.dm:134
 rt.def("/datum/objective/mutiny/proc/update_explanation_text", function update_explanation_text(f: Frame) {
-	let $0: any, $1: any;
 	parent_proc();
 	if (this.target && this.target.current) {
-		$0 = this.target.name;
-		if (!this.target_role_type) {
-			$1 = this.target.assigned_role;
-		} else {
-			$1 = this.target.special_role;
-		}
-		this.explanation_text = `Assassinate or exile ${$0}, the ${$1}.`;
+		this.explanation_text = `Assassinate or exile ${this.target.name}, the ${(!this.target_role_type) ? this.target.assigned_role : this.target.special_role}.`;
 	} else {
 		this.explanation_text = "Free Objective";
 	}
@@ -258,15 +248,8 @@ rt.def("/datum/objective/maroon/proc/check_completion", function check_completio
 
 // objective.dm:162
 rt.def("/datum/objective/maroon/proc/update_explanation_text", function update_explanation_text(f: Frame) {
-	let $0: any, $1: any;
 	if (this.target && this.target.current) {
-		$0 = this.target.name;
-		if (!this.target_role_type) {
-			$1 = this.target.assigned_role;
-		} else {
-			$1 = this.target.special_role;
-		}
-		this.explanation_text = `Prevent ${$0}, the ${$1}, from escaping alive.`;
+		this.explanation_text = `Prevent ${this.target.name}, the ${(!this.target_role_type) ? this.target.assigned_role : this.target.special_role}, from escaping alive.`;
 	} else {
 		this.explanation_text = "Free Objective";
 	}
@@ -315,16 +298,9 @@ rt.def("/datum/objective/debrain/proc/check_completion", function check_completi
 
 // objective.dm:194
 rt.def("/datum/objective/debrain/proc/update_explanation_text", function update_explanation_text(f: Frame) {
-	let $0: any, $1: any;
 	parent_proc();
 	if (this.target && this.target.current) {
-		$0 = this.target.name;
-		if (!this.target_role_type) {
-			$1 = this.target.assigned_role;
-		} else {
-			$1 = this.target.special_role;
-		}
-		this.explanation_text = `Steal the brain of ${$0}, the ${$1}.`;
+		this.explanation_text = `Steal the brain of ${this.target.name}, the ${(!this.target_role_type) ? this.target.assigned_role : this.target.special_role}.`;
 	} else {
 		this.explanation_text = "Free Objective";
 	}
@@ -368,16 +344,9 @@ rt.def("/datum/objective/protect/proc/check_completion", function check_completi
 
 // objective.dm:223
 rt.def("/datum/objective/protect/proc/update_explanation_text", function update_explanation_text(f: Frame) {
-	let $0: any, $1: any;
 	parent_proc();
 	if (this.target && this.target.current) {
-		$0 = this.target.name;
-		if (!this.target_role_type) {
-			$1 = this.target.assigned_role;
-		} else {
-			$1 = this.target.special_role;
-		}
-		this.explanation_text = `Protect ${$0}, the ${$1}.`;
+		this.explanation_text = `Protect ${this.target.name}, the ${(!this.target_role_type) ? this.target.assigned_role : this.target.special_role}.`;
 	} else {
 		this.explanation_text = "Free Objective";
 	}
@@ -416,7 +385,8 @@ rt.type(1110, "/datum/objective/hijackclone", "/datum/objective", {
 
 // objective.dm:257
 rt.def("/datum/objective/hijackclone/proc/check_completion", function check_completion(f: Frame) {
-	let player: Value = null, location: Value = null;
+	let player: Value = null;
+	let location: Value = null;
 	if (!this.owner.current) {
 		return 0;
 	}
@@ -509,7 +479,8 @@ rt.type(1112, "/datum/objective/purge", "/datum/objective", {
 
 // objective.dm:323
 rt.def("/datum/objective/purge/proc/check_completion", function check_completion(f: Frame) {
-	let player: Value = null, H: Value = null;
+	let player: Value = null;
+	let H: Value = null;
 	if (GLOB.SSshuttle.emergency.mode != "endgame: game over") {
 		return 1;
 	}
@@ -736,7 +707,9 @@ rt.def("/datum/objective/steal/proc/set_target", function* set_target(f: Frame, 
 
 // objective.dm:493
 rt.def("/datum/objective/steal/proc/select_target", function* select_target(f: Frame) {
-	let new_target: Value = null, custom_target: Value = null, custom_name: Value = null;
+	let new_target: Value = null;
+	let custom_target: Value = null;
+	let custom_name: Value = null;
 	let possible_items_all: Value = GLOB.possible_items + "custom";
 	if (!(new_target = (yield* g.op(f, "Prompt", [1], [null, this.steal_target, "Objective target", "Select target:", possible_items_all])))) {
 		return f.dot;
@@ -865,7 +838,10 @@ rt.def("/datum/objective/download/proc/gen_amount_goal", function gen_amount_goa
 
 // objective.dm:585
 rt.def("/datum/objective/download/proc/check_completion", function check_completion(f: Frame) {
-	let H: Value = null, SN: Value = null, current_amount: Value = null, current_data: Value = null;
+	let H: Value = null;
+	let SN: Value = null;
+	let current_amount: Value = null;
+	let current_data: Value = null;
 	if (!rt.istype(this.owner.current, T("/mob/living/carbon/human"))) {
 		return 0;
 	}
@@ -956,7 +932,8 @@ rt.type(1125, "/datum/objective/absorb", "/datum/objective", {
 
 // objective.dm:656
 rt.def("/datum/objective/absorb/proc/gen_amount_goal", function gen_amount_goal(f: Frame, lowbound: Value, highbound: Value) {
-	let n_p: Value = null, _P: Value = null;
+	let n_p: Value = null;
+	let _P: Value = null;
 	lowbound ??= 4;
 	highbound ??= 6;
 	this.target_amount = rand(lowbound, highbound);
@@ -1110,8 +1087,8 @@ rt.def("/datum/objective/changeling_team_objective/impersonate_department/proc/<
 
 // objective.dm:762
 rt.def("/datum/objective/changeling_team_objective/impersonate_department/proc/get_department_staff", function* get_department_staff(f: Frame) {
-	let department_head: Value = null, M: Value = null;
-	let $e: any;
+	let department_head: Value = null;
+	let M: Value = null;
 	this.department_minds = list();
 	this.department_real_names = list();
 	let departments: Value = list("Head of Security", "Research Director", "Chief Engineer", "Chief Medical Officer");
@@ -1188,7 +1165,8 @@ rt.def("/datum/objective/changeling_team_objective/impersonate_department/proc/N
 
 // objective.dm:837
 rt.def("/datum/objective/changeling_team_objective/impersonate_department/proc/update_explanation_text", function update_explanation_text(f: Frame) {
-	let M: Value = null, string: Value = null;
+	let M: Value = null;
+	let string: Value = null;
 	parent_proc();
 	if (!rt.len(f, this.department_real_names) || !rt.len(f, this.department_minds)) {
 		this.explanation_text = "Free Objective";
@@ -1219,7 +1197,12 @@ rt.def("/datum/objective/changeling_team_objective/impersonate_department/proc/u
 
 // objective.dm:863
 rt.def("/datum/objective/changeling_team_objective/impersonate_department/proc/check_completion", function check_completion(f: Frame) {
-	let M: Value = null, mloc: Value = null, changeling: Value = null, H: Value = null, cloc: Value = null, name: Value = null;
+	let M: Value = null;
+	let mloc: Value = null;
+	let changeling: Value = null;
+	let H: Value = null;
+	let cloc: Value = null;
+	let name: Value = null;
 	let $e: any;
 	if (!rt.len(f, this.department_real_names) || !rt.len(f, this.department_minds)) {
 		return 1;

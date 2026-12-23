@@ -25,7 +25,10 @@ rt.def("/datum/round_event/ghost_role/sentience/proc/start", function* start(f: 
 
 // sentience.dm:27
 rt.def("/datum/round_event/ghost_role/sentience/proc/spawn_role", function* spawn_role(f: Frame) {
-	let L: Value = null, _T: Value = null, SA: Value = null, SG: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
+	let SA: Value = null;
+	let SG: Value = null;
 	let candidates: Value = (yield* this.get_candidates("xenomorph", null, "xenomorph"));
 	let potential: Value = list();
 	for (L of each(GLOB.living_mob_list, T("/mob/living/simple_animal"))) {

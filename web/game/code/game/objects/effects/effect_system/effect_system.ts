@@ -84,7 +84,8 @@ rt.def("/datum/effect_system/proc/start", function start(f: Frame) {
 
 // effect_system.dm:58
 rt.def("/datum/effect_system/proc/generate_effect", function* generate_effect(f: Frame) {
-	let direction: Value = null, j: Value = null;
+	let direction: Value = null;
+	let j: Value = null;
 	let $e: any;
 	if (this.holder) {
 		this.location = rt.getStep(f, this.holder, 0);

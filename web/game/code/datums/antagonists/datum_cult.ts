@@ -29,7 +29,11 @@ rt.def("/datum/antagonist/cult/proc/Destroy", function* Destroy(f: Frame) {
 
 // datum_cult.dm:13
 rt.def("/datum/antagonist/cult/proc/add_objectives", function* add_objectives(f: Frame) {
-	let player: Value = null, sacjob: Value = null, sacface: Value = null, reshape: Value = null, summon: Value = null;
+	let player: Value = null;
+	let sacjob: Value = null;
+	let sacface: Value = null;
+	let reshape: Value = null;
+	let summon: Value = null;
 	let target_candidates: Value = list();
 	for (player of each(GLOB.player_list, T("/mob/living/carbon/human"))) {
 		if (player.mind && !player.mind.has_antag_datum(T("/datum/antagonist/cult")) && !is_convertable_to_cult(player) && player != this.owner && player.stat != 2) {

@@ -21,7 +21,6 @@ rt.type(10872, "/obj/machinery/mech_bay_recharge_port", "/obj/machinery", {
 	recharge_console: null,
 	max_charge: 50,
 	on: 0,
-	repairability: 0,
 	recharging_turf: null,
 	anchored: 1,
 	name: "mech bay power port",
@@ -56,7 +55,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/mech_recharger/proc/<init>", funct
 
 // mech_bay.dm:43
 rt.def("/obj/machinery/mech_bay_recharge_port/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let MC: Value = null, C: Value = null;
+	let MC: Value = null;
+	let C: Value = null;
 	for (C of each(this.component_parts, T("/obj/item/weapon/stock_parts/capacitor"))) {
 		MC += C.rating;
 	}
@@ -172,7 +172,8 @@ rt.def("/obj/machinery/computer/mech_bay_power_console/proc/ui_data", function u
 
 // mech_bay.dm:131
 rt.def("/obj/machinery/computer/mech_bay_power_console/proc/reconnect", function reconnect(f: Frame) {
-	let D: Value = null, A: Value = null;
+	let D: Value = null;
+	let A: Value = null;
 	if (this.recharge_port) {
 		return f.dot;
 	}

@@ -30,7 +30,10 @@ rt.def("/atom/proc/Enter", function Enter(f: Frame, O: Value, oldloc: Value) {
 
 // _Atom.dm:115
 rt.def("/atom/proc/Exit", function Exit(f: Frame, O: Value, newloc: Value) {
-	let content: Value = null, L: Value = null, sk: Value = null, r: Value = null;
+	let content: Value = null;
+	let L: Value = null;
+	let sk: Value = null;
+	let r: Value = null;
 	// stress2c: only the contents whose Uncross isn't the base one (which returns 1): hook_list, see src/vm/natives-world.ts
 	if (isturf(this) && (L = hook_list(this, 1)) !== null) {
 		const chk = truthy(hook_check_mode());

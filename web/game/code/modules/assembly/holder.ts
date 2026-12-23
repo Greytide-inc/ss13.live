@@ -48,7 +48,9 @@ rt.def("/obj/item/device/assembly_holder/proc/attach", function* attach(f: Frame
 
 // holder.dm:40
 rt.def("/obj/item/device/assembly_holder/proc/update_icon", function* update_icon(f: Frame) {
-	let O: Value = null, right: Value = null, O_1: Value = null;
+	let O: Value = null;
+	let right: Value = null;
+	let O_1: Value = null;
 	this.cut_overlays();
 	if (this.a_left) {
 		this.add_overlay(`${this.a_left.icon_state}_left`);

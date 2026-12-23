@@ -6,7 +6,15 @@ const { T } = rt;
 
 // events.dm:2
 rt.def("/proc/power_failure", function* power_failure(f: Frame) {
-	let S: Value = null, A: Value = null, skip: Value = null, area_type: Value = null, AT: Value = null, C: Value = null, A_2: Value = null, skip_3: Value = null, area_type_4: Value = null;
+	let S: Value = null;
+	let A: Value = null;
+	let skip: Value = null;
+	let area_type: Value = null;
+	let AT: Value = null;
+	let C: Value = null;
+	let A_2: Value = null;
+	let skip_3: Value = null;
+	let area_type_4: Value = null;
 	let $e: any;
 	yield* priority_announce(`Abnormal activity detected in ${station_name()}'s powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.`, "Critical Power Failure", rt.rsc("sound/ai/poweroff.ogg"));
 	for (S of each(GLOB.machines, T("/obj/machinery/power/smes"))) {
@@ -73,7 +81,9 @@ rt.def("/proc/power_failure", function* power_failure(f: Frame) {
 
 // events.dm:49
 rt.def("/proc/power_restore", function* power_restore(f: Frame) {
-	let C: Value = null, S: Value = null, A: Value = null;
+	let C: Value = null;
+	let S: Value = null;
+	let A: Value = null;
 	yield* priority_announce(`Power has been restored to ${station_name()}. We apologize for the inconvenience.`, "Power Systems Nominal", rt.rsc("sound/ai/poweron.ogg"));
 	for (C of each(GLOB.machines, T("/obj/machinery/power/apc"))) {
 		if (C.cell && C.z == ZLEVEL_STATION) {

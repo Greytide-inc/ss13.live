@@ -7,7 +7,6 @@ const { T } = rt;
 rt.type(4823, "/mob/living/carbon/alien/larva", "/mob/living/carbon/alien", {
 	amount_grown: 0,
 	max_grown: 100,
-	time_of_birth: null,
 	pass_flags: 17,
 	name: "alien larva",
 	real_name: "alien larva",

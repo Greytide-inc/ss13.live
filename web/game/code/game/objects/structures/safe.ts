@@ -99,17 +99,11 @@ rt.def("/obj/structure/safe/proc/update_icon", function update_icon(f: Frame) {
 
 // safe.dm:83
 rt.def("/obj/structure/safe/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let i: Value = null, _P: Value = null;
-	let $1: any;
+	let i: Value = null;
+	let _P: Value = null;
 	yield* user.set_machine(this);
 	let dat: Value = "<center>";
-	let $0: any = this;
-	if (this.open) {
-		$1 = "Close";
-	} else {
-		$1 = "Open";
-	}
-	dat += fmt("<a href='?src=＃;open=1'>＀ ＀</a> | <a href='?src=＃;decrement=1'>-</a> ＀ <a href='?src=＃;increment=1'>+</a>", [$0, $1, this, this, this.dial * 5, this]);
+	dat += fmt("<a href='?src=＃;open=1'>＀ ＀</a> | <a href='?src=＃;decrement=1'>-</a> ＀ <a href='?src=＃;increment=1'>+</a>", [this, this.open ? "Close" : "Open", this, this, this.dial * 5, this]);
 	if (this.open) {
 		dat += "<table>";
 		i = rt.len(f, this.contents);

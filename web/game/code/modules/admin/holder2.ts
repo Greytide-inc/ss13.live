@@ -23,7 +23,6 @@ rt.type(358, "/datum/admins", "/datum", {
 	owner: null,
 	fakekey: null,
 	marked_datum: null,
-	spamcooldown: 0,
 	admincaster_screen: 0,
 	admin_signature: null,
 	admincaster_feed_message: null,

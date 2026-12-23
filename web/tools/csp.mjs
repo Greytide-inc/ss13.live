@@ -8,7 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export function fixCsp(html) {
-	const hashes = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
+	const hashes = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
+		(m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`,
+	);
 	const re = /(<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self')((?: 'sha256-[^']+')*)/;
 	if (!re.test(html)) throw new Error("csp: no CSP <meta> with \"script-src 'self'\" found");
 	return html.replace(re, (_, a) => a + hashes.map((h) => " " + h).join(""));
@@ -16,7 +18,8 @@ export function fixCsp(html) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const f = join(dirname(fileURLToPath(import.meta.url)), "../worker/index.html");
-	const a = readFileSync(f, "utf8"), b = fixCsp(a);
+	const a = readFileSync(f, "utf8"),
+		b = fixCsp(a);
 	if (a !== b) writeFileSync(f, b);
 	console.log(a === b ? "csp: hashes already current" : "csp: hashes updated in worker/index.html");
 }

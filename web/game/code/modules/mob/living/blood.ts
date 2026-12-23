@@ -33,8 +33,10 @@ rt.def("/mob/living/carbon/monkey/proc/handle_blood", function handle_blood(f: F
 
 // blood.dm:27
 rt.def("/mob/living/carbon/human/proc/handle_blood", function* handle_blood(f: Frame) {
-	let nutrition_ratio: Value = null, X: Value = null, BP: Value = null, brutedamage: Value = null;
-	let $e: any;
+	let nutrition_ratio: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let brutedamage: Value = null;
 	if (rt.isIn(f, NOBLOOD, this.dna.species.species_traits)) {
 		this.bleed_rate = 0;
 		return f.dot;
@@ -124,7 +126,9 @@ rt.def("/mob/living/proc/restore_blood", function restore_blood(f: Frame) {
 
 // blood.dm:119
 rt.def("/mob/living/proc/transfer_blood_to", function* transfer_blood_to(f: Frame, AM: Value, amount: Value, forced: Value) {
-	let blood_id: Value = null, C: Value = null, D: Value = null;
+	let blood_id: Value = null;
+	let C: Value = null;
+	let D: Value = null;
 	if (!this.blood_volume || !AM.reagents) {
 		return 0;
 	}
@@ -166,7 +170,9 @@ rt.def("/mob/living/proc/transfer_blood_to", function* transfer_blood_to(f: Fram
 
 // blood.dm:159
 rt.def("/mob/living/carbon/proc/get_blood_data", function* get_blood_data(f: Frame, blood_id: Value) {
-	let blood_data: Value = null, D: Value = null, R: Value = null;
+	let blood_data: Value = null;
+	let D: Value = null;
+	let R: Value = null;
 	if (blood_id != "blood") return f.dot;
 	rt.setAt((blood_data = list()), "donor", this);
 	rt.setAt(blood_data, "viruses", list());
@@ -256,7 +262,9 @@ rt.def("/proc/get_safe_blood", function get_safe_blood(f: Frame, bloodtype: Valu
 
 // blood.dm:239
 rt.def("/mob/living/proc/add_splatter_floor", function* add_splatter_floor(f: Frame, _T: Value, small_drip: Value) {
-	let temp_blood_DNA: Value = null, drop: Value = null, B: Value = null;
+	let temp_blood_DNA: Value = null;
+	let drop: Value = null;
+	let B: Value = null;
 	if (this.get_blood_id() != "blood") {
 		return f.dot;
 	}

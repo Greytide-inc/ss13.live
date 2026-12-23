@@ -54,7 +54,8 @@ rt.def("/datum/mapGeneratorModule/bottomLayer/massdelete/proc/<init>", function 
 
 // helpers.dm:25
 rt.def("/datum/mapGeneratorModule/bottomLayer/massdelete/proc/generate", function* generate(f: Frame) {
-	let V: Value = null, _T: Value = null;
+	let V: Value = null;
+	let _T: Value = null;
 	if (!this.mother) {
 		return f.dot;
 	}

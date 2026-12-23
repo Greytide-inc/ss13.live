@@ -240,7 +240,8 @@ rt.def("/proc/derpspeech", function derpspeech(f: Frame, message: Value, stutter
 
 // mob_helpers.dm:206
 rt.def("/proc/Gibberish", function Gibberish(f: Frame, t: Value, p: Value) {
-	let letter: Value = null, j: Value = null;
+	let letter: Value = null;
+	let j: Value = null;
 	let returntext: Value = "";
 	let i: Value = 1;
 	while (i <= rt.length(t)) {
@@ -362,7 +363,8 @@ rt.def("/proc/is_blind", function is_blind(f: Frame, A: Value) {
 
 // mob_helpers.dm:329
 rt.def("/proc/is_special_character", function is_special_character(f: Frame, M: Value) {
-	let R: Value = null, A: Value = null;
+	let R: Value = null;
+	let A: Value = null;
 	if (!GLOB.SSticker.HasRoundStarted()) {
 		return 0;
 	}
@@ -430,8 +432,8 @@ rt.def("/proc/is_special_character", function is_special_character(f: Frame, M: 
 
 // mob_helpers.dm:381
 rt.def("/proc/notify_ghosts", function* notify_ghosts(f: Frame, message: Value, ghost_sound: Value, enter_link: Value, source: Value, alert_overlay: Value, action: Value, flashwindow: Value) {
-	let O: Value = null, A: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let O: Value = null;
+	let A: Value = null;
 	action ??= "jump";
 	flashwindow ??= 1;
 	if (GLOB.SSatoms.initialized != INITIALIZATION_INNEW_REGULAR) {
@@ -439,15 +441,7 @@ rt.def("/proc/notify_ghosts", function* notify_ghosts(f: Frame, message: Value, 
 	}
 	for (O of each(GLOB.player_list, T("/mob/dead/observer"))) {
 		if (O.client) {
-			$0 = O;
-			$1 = message;
-			if (enter_link) {
-
-				$2 = ` ${enter_link}`;
-			} else {
-				$2 = "";
-			}
-			to_chat($0, `<span class='ghostalert'>${$1}${$2}<span>`);
+			to_chat(O, `<span class='ghostalert'>${message}${enter_link ? ` ${enter_link}` : ""}<span>`);
 			if (ghost_sound) {
 				rt.op(f, "Output", [], [O, sound(ghost_sound)], false);
 			}
@@ -477,8 +471,9 @@ rt.def("/proc/notify_ghosts", function* notify_ghosts(f: Frame, message: Value, 
 
 // mob_helpers.dm:405
 rt.def("/proc/item_heal_robotic", function* item_heal_robotic(f: Frame, H: Value, user: Value, brute_heal: Value, burn_heal: Value) {
-	let affecting: Value = null, dam: Value = null;
-	let $0: any, $1: any, $2: any;
+	let affecting: Value = null;
+	let dam: Value = null;
+	let $1: any;
 	if (!((affecting = H.get_bodypart(check_zone(user.zone_selected))) && affecting.status == BODYPART_ROBOTIC)) return f.dot;
 	if (brute_heal > burn_heal) {
 		dam = 1;
@@ -489,21 +484,9 @@ rt.def("/proc/item_heal_robotic", function* item_heal_robotic(f: Frame, H: Value
 		if (yield* affecting.heal_damage(brute_heal, burn_heal, 1, 0)) {
 			H.update_damage_overlays();
 		}
-		$0 = user;
 		$1 = user;
-		if (dam) {
-
-			$2 = "dents on";
-		} else {
-			$2 = "burnt wires in";
-		}
-		$1 = `${$1} has fixed some of the ${$2} ${H}'s ${affecting.name}.`;
-		if (dam) {
-			$2 = "dents on";
-		} else {
-			$2 = "burnt wires in";
-		}
-		$0.visible_message($1, `<span class='notice'>You fix some of the ${$2} ${H}'s ${affecting.name}.</span>`);
+		$1 = `${$1} has fixed some of the ${dam ? "dents on" : "burnt wires in"} ${H}'s ${affecting.name}.`;
+		user.visible_message($1, `<span class='notice'>You fix some of the ${dam ? "dents on" : "burnt wires in"} ${H}'s ${affecting.name}.</span>`);
 		return 1;
 	} else {
 		to_chat(user, `<span class='warning'>${affecting} is already in good condition!</span>`);
@@ -573,7 +556,8 @@ rt.def("/mob/proc/is_flying", function is_flying(f: Frame, M: Value) {
 
 // mob_helpers.dm:467
 rt.def("/mob/proc/click_random_mob", function* click_random_mob(f: Frame) {
-	let L: Value = null, _T: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
 	let nearby_mobs: Value = list();
 	for (L of each(range(1, this), T("/mob/living"))) {
 		if (L != this) {

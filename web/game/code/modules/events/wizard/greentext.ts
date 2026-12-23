@@ -8,7 +8,8 @@ rt.type(342, "/datum/round_event/wizard/greentext", "/datum/round_event/wizard",
 
 // greentext.dm:10
 rt.def("/datum/round_event/wizard/greentext/proc/start", function* start(f: Frame) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	let holder_canadates: Value = (yield* GLOB.player_list.Copy());
 	for (M of each(holder_canadates, T("/mob"))) {
 		if (!rt.istype(M, T("/mob/living/carbon/human"))) {
@@ -112,7 +113,8 @@ rt.def("/obj/item/weapon/greentext/proc/process", function* process(f: Frame) {
 
 // greentext.dm:81
 rt.def("/obj/item/weapon/greentext/proc/Destroy", function* Destroy(f: Frame, force: Value) {
-	let M: Value = null, message: Value = null;
+	let M: Value = null;
+	let message: Value = null;
 	if (!rt.bitAnd(this.resistance_flags, 8) && !force) {
 		return QDEL_HINT_LETMELIVE;
 	}

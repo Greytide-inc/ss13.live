@@ -88,8 +88,8 @@ rt.def("/obj/item/weapon/computer_hardware/card_slot/proc/try_insert", function*
 
 // card_slot.dm:65
 rt.def("/obj/item/weapon/computer_hardware/card_slot/proc/try_eject", function* try_eject(f: Frame, slot: Value, user: Value, forced: Value) {
-	let I: Value = null, _P: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let _P: Value = null;
 	slot ??= 0;
 	forced ??= 0;
 	if (!this.stored_card && !this.stored_card2) {

@@ -59,7 +59,10 @@ rt.def("/proc/spawn_meteors", function* spawn_meteors(f: Frame, number: Value, m
 
 // meteors.dm:32
 rt.def("/proc/spawn_meteor", function* spawn_meteor(f: Frame, meteortypes: Value) {
-	let pickedstart: Value = null, pickedgoal: Value = null, startSide: Value = null, M: Value = null;
+	let pickedstart: Value = null;
+	let pickedgoal: Value = null;
+	let startSide: Value = null;
+	let M: Value = null;
 	let max_i: Value = 10;
 	while (!rt.istype(pickedstart, T("/turf/open/space"))) {
 		pickedstart = spaceDebrisStartLoc((startSide = pick(GLOB.cardinal)), ZLEVEL_STATION);
@@ -84,7 +87,8 @@ rt.tail("/proc/spawn_meteor: spawn at game/gamemodes/meteor/meteors.dm:43", func
 
 // meteors.dm:49
 rt.def("/proc/spaceDebrisStartLoc", function spaceDebrisStartLoc(f: Frame, startSide: Value, Z: Value) {
-	let starty: Value = null, startx: Value = null;
+	let starty: Value = null;
+	let startx: Value = null;
 	if (startSide === 1) {
 		starty = rt.world().maxy - 8;
 		startx = rand(8, rt.world().maxx - 8);
@@ -104,7 +108,8 @@ rt.def("/proc/spaceDebrisStartLoc", function spaceDebrisStartLoc(f: Frame, start
 
 // meteors.dm:67
 rt.def("/proc/spaceDebrisFinishLoc", function spaceDebrisFinishLoc(f: Frame, startSide: Value, Z: Value) {
-	let endy: Value = null, endx: Value = null;
+	let endy: Value = null;
+	let endx: Value = null;
 	if (startSide === 1) {
 		endy = 8;
 		endx = rand(8, rt.world().maxx - 8);
@@ -250,8 +255,9 @@ rt.def("/obj/effect/meteor/proc/make_debris", function* make_debris(f: Frame) {
 
 // meteors.dm:188
 rt.def("/obj/effect/meteor/proc/meteor_effect", function meteor_effect(f: Frame) {
-	let M: Value = null, _T: Value = null, dist: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let _T: Value = null;
+	let dist: Value = null;
 	if (!this.heavy) return f.dot;
 	for (M of each(GLOB.player_list, T("/mob"))) {
 		if (M.orbiting && rt.index(GLOB.SSaugury.watchers, M)) {

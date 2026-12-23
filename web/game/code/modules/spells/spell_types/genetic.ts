@@ -21,7 +21,8 @@ rt.def("/obj/effect/proc_holder/spell/targeted/genetic/proc/<init>", function _i
 
 // genetic.dm:19
 rt.def("/obj/effect/proc_holder/spell/targeted/genetic/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let target: Value = null, A: Value = null;
+	let target: Value = null;
+	let A: Value = null;
 	user ??= f.usr;
 	this.playMagSound();
 	for (target of each(targets, T("/mob/living/carbon"))) {

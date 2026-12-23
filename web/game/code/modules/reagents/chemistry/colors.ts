@@ -6,7 +6,9 @@ const { T } = rt;
 
 // colors.dm:2
 rt.def("/proc/mix_color_from_reagents", function mix_color_from_reagents(f: Frame, reagent_list: Value) {
-	let mixcolor: Value = null, vol_temp: Value = null, R: Value = null;
+	let mixcolor: Value = null;
+	let vol_temp: Value = null;
+	let R: Value = null;
 	if (!rt.istype(reagent_list, T("/list"))) {
 		return f.dot;
 	}

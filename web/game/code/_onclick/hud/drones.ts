@@ -8,7 +8,8 @@ rt.type(70, "/datum/hud/dextrous/drone", "/datum/hud/dextrous", {});
 
 // drones.dm:2
 rt.def("/datum/hud/dextrous/drone/proc/New", function* New(f: Frame) {
-	let inv_box: Value = null, inv: Value = null;
+	let inv_box: Value = null;
+	let inv: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = rt.rsc("icons/mob/screen_midnight.dmi");
 	}

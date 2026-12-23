@@ -6,7 +6,9 @@ const { T, fmt } = rt;
 
 // human_defense.dm:6
 rt.def("/mob/living/carbon/human/proc/getarmor", function getarmor(f: Frame, def_zone: Value, type: Value) {
-	let affecting: Value = null, X: Value = null, BP: Value = null;
+	let affecting: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	let armorval: Value = 0;
 	let organnum: Value = 0;
 	if (def_zone) {
@@ -24,7 +26,8 @@ rt.def("/mob/living/carbon/human/proc/getarmor", function getarmor(f: Frame, def
 
 // human_defense.dm:21
 rt.def("/mob/living/carbon/human/proc/checkarmor", function checkarmor(f: Frame, def_zone: Value, d_type: Value) {
-	let bp: Value = null, C: Value = null;
+	let bp: Value = null;
+	let C: Value = null;
 	if (!d_type) {
 		return 0;
 	}
@@ -51,7 +54,10 @@ rt.def("/mob/living/carbon/human/proc/on_hit", function* on_hit(f: Frame, _P: Va
 
 // human_defense.dm:39
 rt.def("/mob/living/carbon/human/proc/bullet_act", function* bullet_act(f: Frame, _P: Value, def_zone: Value) {
-	let spec_return: Value = null, new_x: Value = null, new_y: Value = null, curloc: Value = null;
+	let spec_return: Value = null;
+	let new_x: Value = null;
+	let new_y: Value = null;
+	let curloc: Value = null;
 	if (spec_return = (yield* this.dna.species.bullet_act(_P, this))) {
 		return spec_return;
 	}
@@ -111,7 +117,9 @@ rt.def("/mob/living/carbon/human/proc/check_reflect", function* check_reflect(f:
 
 // human_defense.dm:89
 rt.def("/mob/living/carbon/human/proc/check_shields", function* check_shields(f: Frame, AM: Value, damage: Value, attack_text: Value, attack_type: Value, armour_penetration: Value) {
-	let I: Value = null, final_block_chance: Value = null, final_block_chance_1: Value = null;
+	let I: Value = null;
+	let final_block_chance: Value = null;
+	let final_block_chance_1: Value = null;
 	attack_text ??= "the attack";
 	attack_type ??= 1;
 	armour_penetration ??= 0;
@@ -151,7 +159,9 @@ rt.def("/mob/living/carbon/human/proc/check_block", function check_block(f: Fram
 
 // human_defense.dm:113
 rt.def("/mob/living/carbon/human/proc/hitby", function* hitby(f: Frame) {
-	let spec_return: Value = null, I: Value = null, L: Value = null;
+	let spec_return: Value = null;
+	let I: Value = null;
+	let L: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -261,7 +271,8 @@ rt.def("/mob/living/carbon/human/proc/attack_hand", function* attack_hand(f: Fra
 
 // human_defense.dm:194
 rt.def("/mob/living/carbon/human/proc/attack_paw", function* attack_paw(f: Frame, M: Value) {
-	let affecting: Value = null, damage: Value = null;
+	let affecting: Value = null;
+	let damage: Value = null;
 	let dam_zone: Value = pick("chest", "l_hand", "r_hand", "l_leg", "r_leg");
 	if (!(affecting = this.get_bodypart(ran_zone(dam_zone)))) {
 		affecting = this.get_bodypart("chest");
@@ -300,7 +311,9 @@ rt.def("/mob/living/carbon/human/proc/attack_paw", function* attack_paw(f: Frame
 
 // human_defense.dm:228
 rt.def("/mob/living/carbon/human/proc/attack_alien", function* attack_alien(f: Frame, M: Value) {
-	let damage: Value = null, affecting: Value = null, armor_block: Value = null;
+	let damage: Value = null;
+	let affecting: Value = null;
+	let armor_block: Value = null;
 	if (yield* this.check_shields(M, 0, "the M.name")) {
 		this.visible_message(`<span class='danger'>${M} attempted to touch ${this}!</span>`);
 		return 0;
@@ -362,7 +375,8 @@ rt.def("/mob/living/carbon/human/proc/attack_larva", function* attack_larva(f: F
 
 // human_defense.dm:286
 rt.def("/mob/living/carbon/human/proc/attack_animal", function* attack_animal(f: Frame, M: Value) {
-	let dam_zone: Value = null, affecting: Value = null;
+	let dam_zone: Value = null;
+	let affecting: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!f.dot) return f.dot;
 	let damage: Value = rand(M.melee_damage_lower, M.melee_damage_upper);
@@ -383,7 +397,8 @@ rt.def("/mob/living/carbon/human/proc/attack_animal", function* attack_animal(f:
 
 // human_defense.dm:303
 rt.def("/mob/living/carbon/human/proc/attack_slime", function* attack_slime(f: Frame, M: Value) {
-	let dam_zone: Value = null, affecting: Value = null;
+	let dam_zone: Value = null;
+	let affecting: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	let damage: Value = rand(5, 25);
 	if (M.is_adult) {
@@ -406,7 +421,9 @@ rt.def("/mob/living/carbon/human/proc/attack_slime", function* attack_slime(f: F
 
 // human_defense.dm:324
 rt.def("/mob/living/carbon/human/proc/mech_melee_attack", function* mech_melee_attack(f: Frame, M: Value) {
-	let temp: Value = null, update: Value = null, dmg: Value = null;
+	let temp: Value = null;
+	let update: Value = null;
+	let dmg: Value = null;
 	if (M.occupant.a_intent == "harm") {
 		yield* M.do_attack_animation(this);
 		if (M.damtype == "brute") {
@@ -446,8 +463,9 @@ rt.def("/mob/living/carbon/human/proc/mech_melee_attack", function* mech_melee_a
 
 // human_defense.dm:361
 rt.def("/mob/living/carbon/human/proc/ex_act", function* ex_act(f: Frame, severity: Value, target: Value, origin: Value) {
-	let throw_target: Value = null, X: Value = null, BP: Value = null;
-	let $e: any;
+	let throw_target: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	if (origin && rt.istype(origin, T("/datum/spacevine_mutation")) && isvineimmune(this)) {
 		return f.dot;
 	}
@@ -521,7 +539,11 @@ rt.def("/mob/living/carbon/human/proc/blob_act", function* blob_act(f: Frame, B:
 
 // human_defense.dm:430
 rt.def("/mob/living/carbon/human/proc/electrocute_act", function* electrocute_act(f: Frame, shock_damage: Value, source: Value, siemens_coeff: Value, safety: Value, override: Value, tesla_shock: Value, illusion: Value, stun: Value) {
-	let total_coeff: Value = null, G: Value = null, S: Value = null, gloves_siemens_coeff: Value = null, heart: Value = null;
+	let total_coeff: Value = null;
+	let G: Value = null;
+	let S: Value = null;
+	let gloves_siemens_coeff: Value = null;
+	let heart: Value = null;
 	siemens_coeff ??= 1;
 	safety ??= 0;
 	override ??= 0;
@@ -570,7 +592,6 @@ rt.def("/mob/living/carbon/human/proc/electrocute_act", function* electrocute_ac
 // human_defense.dm:461
 rt.def("/mob/living/carbon/human/proc/emp_act", function* emp_act(f: Frame, severity: Value) {
 	let L: Value = null;
-	let $e: any;
 	let informed: Value = 0;
 	for (L of each(this.bodyparts, T("/obj/item/bodypart"))) {
 		if (L.status == BODYPART_ROBOTIC) {
@@ -593,7 +614,12 @@ rt.def("/mob/living/carbon/human/proc/emp_act", function* emp_act(f: Frame, seve
 
 // human_defense.dm:476
 rt.def("/mob/living/carbon/human/proc/acid_act", function* acid_act(f: Frame, acidpwr: Value, acid_volume: Value, bodyzone_hit: Value) {
-	let head_clothes: Value = null, chest_clothes: Value = null, arm_clothes: Value = null, leg_clothes: Value = null, affecting: Value = null, I: Value = null;
+	let head_clothes: Value = null;
+	let chest_clothes: Value = null;
+	let arm_clothes: Value = null;
+	let leg_clothes: Value = null;
+	let affecting: Value = null;
+	let I: Value = null;
 	let damaged: Value = list();
 	let inventory_items_to_kill: Value = list();
 	let acidity: Value = acidpwr * min(acid_volume * 0.005, 0.1);
@@ -771,8 +797,14 @@ rt.def("/mob/living/carbon/human/proc/singularity_act", function* singularity_ac
 
 // human_defense.dm:628
 rt.def("/mob/living/carbon/human/proc/help_shake_act", function* help_shake_act(f: Frame, M: Value) {
-	let missing: Value = null, X: Value = null, LB: Value = null, status: Value = null, brutedamage: Value = null, burndamage: Value = null, I: Value = null, t: Value = null;
-	let $e: any;
+	let missing: Value = null;
+	let X: Value = null;
+	let LB: Value = null;
+	let status: Value = null;
+	let brutedamage: Value = null;
+	let burndamage: Value = null;
+	let I: Value = null;
+	let t: Value = null;
 	if (!rt.istype(M, T("/mob/living/carbon"))) {
 		return f.dot;
 	}
@@ -847,7 +879,11 @@ rt.def("/mob/living/carbon/human/proc/help_shake_act", function* help_shake_act(
 
 // human_defense.dm:691
 rt.def("/mob/living/carbon/human/proc/damage_clothes", function* damage_clothes(f: Frame, damage_amount: Value, damage_type: Value, damage_flag: Value, def_zone: Value) {
-	let head_clothes: Value = null, chest_clothes: Value = null, arm_clothes: Value = null, leg_clothes: Value = null, I: Value = null;
+	let head_clothes: Value = null;
+	let chest_clothes: Value = null;
+	let arm_clothes: Value = null;
+	let leg_clothes: Value = null;
+	let I: Value = null;
 	damage_type ??= "brute";
 	damage_flag ??= 0;
 	if (damage_type != "brute" && damage_type != "fire") {

@@ -91,8 +91,8 @@ rt.def("/proc/set_station_name", function set_station_name(f: Frame, newname: Va
 
 // names.dm:79
 rt.def("/proc/new_station_name", function new_station_name(f: Frame) {
-	let holiday_name: Value = null, holiday: Value = null;
-	let $e: any;
+	let holiday_name: Value = null;
+	let holiday: Value = null;
 	let random: Value = rand(1, 5);
 	let name: Value = "";
 	let new_station_name: Value = "";
@@ -169,8 +169,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalsyndicate_code_response", f
 
 // names.dm:172
 rt.def("/proc/generate_code_phrase", function generate_code_phrase(f: Frame, return_list: Value) {
-	let t: Value = null, new_name: Value = null;
-	let $e: any;
+	let t: Value = null;
+	let new_name: Value = null;
 	return_list ??= 0;
 	if (!return_list) {
 		f.dot = "";

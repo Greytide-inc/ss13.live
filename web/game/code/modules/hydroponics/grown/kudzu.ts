@@ -47,7 +47,6 @@ rt.def("/obj/item/seeds/kudzu/proc/suicide_act", function* suicide_act(f: Frame,
 
 // kudzu.dm:30
 rt.def("/obj/item/seeds/kudzu/proc/plant", function* plant(f: Frame, user: Value) {
-	let $1: any;
 	if (rt.istype(user.loc, T("/turf/open/space"))) {
 		return f.dot;
 	}
@@ -61,12 +60,7 @@ rt.def("/obj/item/seeds/kudzu/proc/plant", function* plant(f: Frame, user: Value
 	}
 	to_chat(user, `<span class='notice'>You plant ${this}.</span>`);
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	if (user) {
-		$1 = `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}`;
-	} else {
-		$1 = "nonexistent location";
-	}
-	message_admins(`Kudzu planted by ${$0} at ${`${$1}`}`, 0, 1);
+	message_admins(`Kudzu planted by ${$0} at ${`${user ? `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}` : "nonexistent location"}`}`, 0, 1);
 	this.investigate_log(`was planted by ${key_name(user)} at ${`(${user.x},${user.y},${user.z})`}`, "botany");
 	yield* new_(T("/datum/spacevine_controller"), rt.getStep(f, user, 0), this.mutations, this.potency, this.production);
 	yield* qdel(this);
@@ -83,7 +77,6 @@ rt.def("/obj/item/seeds/kudzu/proc/attack_self", function* attack_self(f: Frame,
 // kudzu.dm:49
 rt.def("/obj/item/seeds/kudzu/proc/get_analyzer_text", function get_analyzer_text(f: Frame) {
 	let SM: Value = null;
-	let $e: any;
 	let text: Value = parent_proc();
 	let text_string: Value = "";
 	for (SM of each(this.mutations, T("/datum/spacevine_mutation"))) {

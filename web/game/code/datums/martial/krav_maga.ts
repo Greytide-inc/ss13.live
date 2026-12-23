@@ -220,10 +220,7 @@ rt.def("/datum/martial_art/krav_maga/proc/disarm_act", function* disarm_act(f: F
 		D.visible_message(`<span class='danger'>${A} attempted to disarm ${D}!</span>`, `<span class='userdanger'>${A} attempted to disarm ${D}!</span>`);
 		playsound(D, rt.rsc("sound/weapons/punchmiss.ogg"), 25, 1, -1);
 	}
-	let $0: any = A;
-	let $1: any = D;
-	let $2: any = "disarmed with krav maga";
-	add_logs($0, $1, $2, `${I ? fmt(" removing ％！", [I]) : ""}`);
+	add_logs(A, D, "disarmed with krav maga", `${I ? fmt(" removing ％！", [I]) : ""}`);
 	return 1;
 }, true);
 

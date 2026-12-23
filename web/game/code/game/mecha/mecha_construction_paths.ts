@@ -8,7 +8,9 @@ rt.type(1036, "/datum/construction/mecha", "/datum/construction", {});
 
 // mecha_construction_paths.dm:6
 rt.def("/datum/construction/mecha/proc/custom_action", function* custom_action(f: Frame, step: Value, used_atom: Value, user: Value) {
-	let W: Value = null, C: Value = null, S: Value = null;
+	let W: Value = null;
+	let C: Value = null;
+	let S: Value = null;
 	if (rt.istype(used_atom, T("/obj/item/weapon/weldingtool"))) {
 		if (yield* (W = used_atom).remove_fuel(0, user)) {
 			playsound(this.holder, rt.rsc("sound/items/welder2.ogg"), 50, 1);
@@ -46,7 +48,9 @@ rt.type(1029, "/datum/construction/reversible/mecha", "/datum/construction/rever
 
 // mecha_construction_paths.dm:41
 rt.def("/datum/construction/reversible/mecha/proc/custom_action", function* custom_action(f: Frame, index: Value, diff: Value, used_atom: Value, user: Value) {
-	let W: Value = null, C: Value = null, S: Value = null;
+	let W: Value = null;
+	let C: Value = null;
+	let S: Value = null;
 	if (rt.istype(used_atom, T("/obj/item/weapon/weldingtool"))) {
 		if (yield* (W = used_atom).remove_fuel(0, user)) {
 			playsound(this.holder, rt.rsc("sound/items/welder2.ogg"), 50, 1);
@@ -135,7 +139,8 @@ rt.def("/datum/construction/reversible/mecha/ripley/proc/action", function* acti
 
 // mecha_construction_paths.dm:168
 rt.def("/datum/construction/reversible/mecha/ripley/proc/custom_action", function* custom_action(f: Frame, index: Value, diff: Value, used_atom: Value, user: Value) {
-	let coil: Value = null, MS: Value = null;
+	let coil: Value = null;
+	let MS: Value = null;
 	if (!(yield* parent_proc())) {
 		return 0;
 	}
@@ -316,7 +321,9 @@ rt.def("/datum/construction/reversible/mecha/gygax/proc/action", function* actio
 
 // mecha_construction_paths.dm:401
 rt.def("/datum/construction/reversible/mecha/gygax/proc/custom_action", function* custom_action(f: Frame, index: Value, diff: Value, used_atom: Value, user: Value) {
-	let coil: Value = null, I: Value = null, MS: Value = null;
+	let coil: Value = null;
+	let I: Value = null;
+	let MS: Value = null;
 	if (!(yield* parent_proc())) {
 		return 0;
 	}
@@ -556,7 +563,8 @@ rt.def("/datum/construction/reversible/mecha/firefighter/proc/action", function*
 
 // mecha_construction_paths.dm:667
 rt.def("/datum/construction/reversible/mecha/firefighter/proc/custom_action", function* custom_action(f: Frame, index: Value, diff: Value, used_atom: Value, user: Value) {
-	let coil: Value = null, MS: Value = null;
+	let coil: Value = null;
+	let MS: Value = null;
 	if (!(yield* parent_proc())) {
 		return 0;
 	}
@@ -830,7 +838,9 @@ rt.def("/datum/construction/reversible/mecha/durand/proc/action", function* acti
 
 // mecha_construction_paths.dm:986
 rt.def("/datum/construction/reversible/mecha/durand/proc/custom_action", function* custom_action(f: Frame, index: Value, diff: Value, used_atom: Value, user: Value) {
-	let coil: Value = null, I: Value = null, MS: Value = null;
+	let coil: Value = null;
+	let I: Value = null;
+	let MS: Value = null;
 	if (!(yield* parent_proc())) {
 		return 0;
 	}
@@ -1071,7 +1081,9 @@ rt.def("/datum/construction/reversible/mecha/phazon/proc/action", function* acti
 
 // mecha_construction_paths.dm:1291
 rt.def("/datum/construction/reversible/mecha/phazon/proc/custom_action", function* custom_action(f: Frame, index: Value, diff: Value, used_atom: Value, user: Value) {
-	let coil: Value = null, I: Value = null, MS: Value = null;
+	let coil: Value = null;
+	let I: Value = null;
+	let MS: Value = null;
 	if (!(yield* parent_proc())) {
 		return 0;
 	}
@@ -1342,7 +1354,8 @@ rt.def("/datum/construction/reversible/mecha/odysseus/proc/action", function* ac
 
 // mecha_construction_paths.dm:1581
 rt.def("/datum/construction/reversible/mecha/odysseus/proc/custom_action", function* custom_action(f: Frame, index: Value, diff: Value, used_atom: Value, user: Value) {
-	let coil: Value = null, MS: Value = null;
+	let coil: Value = null;
+	let MS: Value = null;
 	if (!(yield* parent_proc())) {
 		return 0;
 	}

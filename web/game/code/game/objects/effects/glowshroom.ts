@@ -82,7 +82,17 @@ rt.def("/obj/structure/glowshroom/proc/New", function* New(f: Frame, loc: Value,
 
 // glowshroom.dm:84
 rt.def("/obj/structure/glowshroom/proc/Spread", function* Spread(f: Frame) {
-	let i: Value = null, possibleLocs: Value = null, spreadsIntoAdjacent: Value = null, earth: Value = null, newLoc: Value = null, shroomCount: Value = null, placeCount: Value = null, shroom: Value = null, wallDir: Value = null, isWall: Value = null, child: Value = null;
+	let i: Value = null;
+	let possibleLocs: Value = null;
+	let spreadsIntoAdjacent: Value = null;
+	let earth: Value = null;
+	let newLoc: Value = null;
+	let shroomCount: Value = null;
+	let placeCount: Value = null;
+	let shroom: Value = null;
+	let wallDir: Value = null;
+	let isWall: Value = null;
+	let child: Value = null;
 	let $e: any;
 	let ownturf: Value = rt.getStep(f, this, 0);
 	let shrooms_planted: Value = 0;
@@ -147,7 +157,10 @@ rt.def("/obj/structure/glowshroom/proc/Spread", function* Spread(f: Frame) {
 
 // glowshroom.dm:133
 rt.def("/obj/structure/glowshroom/proc/CalcDir", function CalcDir(f: Frame, location: Value) {
-	let wallDir: Value = null, newTurf: Value = null, shroom: Value = null, newDir: Value = null;
+	let wallDir: Value = null;
+	let newTurf: Value = null;
+	let shroom: Value = null;
+	let newDir: Value = null;
 	location ??= this.loc;
 	let direction: Value = 16;
 	for (wallDir of each(GLOB.cardinal)) {

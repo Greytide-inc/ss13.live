@@ -81,8 +81,7 @@ rt.def("/obj/item/clothing/mask/pig/proc/<init>", function _init_(f: Frame) {
 // miscellaneous.dm:59
 rt.def("/obj/item/clothing/mask/pig/proc/attack_self", function attack_self(f: Frame, user: Value) {
 	this.voicechange = (!this.voicechange ? 1 : 0);
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You turn the voice box ${this.voicechange ? "on" : "off"}!</span>`);
+	to_chat(user, `<span class='notice'>You turn the voice box ${this.voicechange ? "on" : "off"}!</span>`);
 	return f.dot;
 });
 

@@ -26,7 +26,8 @@ rt.def("/datum/research/proc/<init>", function _init_(f: Frame) {
 
 // research.dm:56
 rt.def("/datum/research/proc/New", function* New(f: Frame) {
-	let _T: Value = null, D: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
 	for (_T of each(typesof(T("/datum/tech")) - T("/datum/tech"))) {
 		this.possible_tech += (yield* new_(_T, this));
 	}
@@ -39,7 +40,8 @@ rt.def("/datum/research/proc/New", function* New(f: Frame) {
 
 // research.dm:65
 rt.def("/datum/research/proc/TechHasReqs", function TechHasReqs(f: Frame, _T: Value) {
-	let req: Value = null, known: Value = null;
+	let req: Value = null;
+	let known: Value = null;
 	if (rt.len(f, _T.req_tech) == 0) {
 		return 1;
 	}
@@ -53,7 +55,8 @@ rt.def("/datum/research/proc/TechHasReqs", function TechHasReqs(f: Frame, _T: Va
 
 // research.dm:76
 rt.def("/datum/research/proc/DesignHasReqs", function DesignHasReqs(f: Frame, D: Value) {
-	let req: Value = null, known: Value = null;
+	let req: Value = null;
+	let known: Value = null;
 	if (rt.len(f, D.req_tech) == 0) {
 		return 1;
 	}
@@ -93,7 +96,10 @@ rt.def("/datum/research/proc/AddDesign2Known", function AddDesign2Known(f: Frame
 
 // research.dm:104
 rt.def("/datum/research/proc/RefreshResearch", function* RefreshResearch(f: Frame) {
-	let PT: Value = null, PD: Value = null, v: Value = null, _T: Value = null;
+	let PT: Value = null;
+	let PD: Value = null;
+	let v: Value = null;
+	let _T: Value = null;
 	for (PT of each(this.possible_tech, T("/datum/tech"))) {
 		if (this.TechHasReqs(PT)) {
 			yield* this.AddTech2Known(PT);
@@ -138,7 +144,9 @@ rt.type(4182, "/datum/research/autolathe", "/datum/research", {});
 
 // research.dm:140
 rt.def("/datum/research/autolathe/proc/New", function* New(f: Frame) {
-	let _T: Value = null, path: Value = null, D: Value = null;
+	let _T: Value = null;
+	let path: Value = null;
+	let D: Value = null;
 	for (_T of each(typesof(T("/datum/tech")) - T("/datum/tech"))) {
 		this.possible_tech += (yield* new_(_T, this));
 	}
@@ -155,7 +163,9 @@ rt.type(4183, "/datum/research/limbgrower", "/datum/research", {});
 
 // research.dm:150
 rt.def("/datum/research/limbgrower/proc/New", function* New(f: Frame) {
-	let _T: Value = null, path: Value = null, D: Value = null;
+	let _T: Value = null;
+	let path: Value = null;
+	let D: Value = null;
 	for (_T of each(typesof(T("/datum/tech")) - T("/datum/tech"))) {
 		this.possible_tech += (yield* new_(_T, this));
 	}
@@ -181,7 +191,9 @@ rt.type(4184, "/datum/research/biogenerator", "/datum/research", {});
 
 // research.dm:165
 rt.def("/datum/research/biogenerator/proc/New", function* New(f: Frame) {
-	let _T: Value = null, path: Value = null, D: Value = null;
+	let _T: Value = null;
+	let path: Value = null;
+	let D: Value = null;
 	for (_T of each(typesof(T("/datum/tech")) - T("/datum/tech"))) {
 		this.possible_tech += (yield* new_(_T, this));
 	}
@@ -207,7 +219,9 @@ rt.type(4185, "/datum/research/smelter", "/datum/research", {});
 
 // research.dm:180
 rt.def("/datum/research/smelter/proc/New", function* New(f: Frame) {
-	let _T: Value = null, path: Value = null, D: Value = null;
+	let _T: Value = null;
+	let path: Value = null;
+	let D: Value = null;
 	for (_T of each(typesof(T("/datum/tech")) - T("/datum/tech"))) {
 		this.possible_tech += (yield* new_(_T, this));
 	}
@@ -348,7 +362,9 @@ rt.def("/obj/item/weapon/disk/tech_disk/debug/proc/<init>", function _init_(f: F
 
 // research.dm:358
 rt.def("/obj/item/weapon/disk/tech_disk/debug/proc/Initialize", function* Initialize(f: Frame) {
-	let techs: Value = null, V: Value = null, _T: Value = null;
+	let techs: Value = null;
+	let V: Value = null;
+	let _T: Value = null;
 	f.dot = (yield* parent_proc());
 	this.max_tech_stored = rt.len(f, (techs = typesof(T("/datum/tech")) - T("/datum/tech")));
 	for (V of each(techs)) {

@@ -90,7 +90,9 @@ export function iconLoader(baseDirs: string[]): (path: string) => IconImage | nu
 			for (const dir of baseDirs) {
 				const file = resolve(dir, path);
 				if (!existsSync(file)) continue;
-				const bytes = readFileSync(file), dmi = parseDmiBytes(bytes), png = decodePng(bytes);
+				const bytes = readFileSync(file),
+					dmi = parseDmiBytes(bytes),
+					png = decodePng(bytes);
 				if (dmi && png) icon = iconFromSheet(dmi, png.rgba, png.width);
 				break;
 			}

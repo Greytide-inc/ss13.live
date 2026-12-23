@@ -34,7 +34,6 @@ rt.type(10301, "/obj/machinery/power/apc", "/obj/machinery/power", {
 	malfai: null,
 	has_electronics: 0,
 	overload: 1,
-	beenhit: 0,
 	occupier: null,
 	transfer_in_progress: 0,
 	longtermpower: 10,
@@ -66,7 +65,6 @@ rt.def("/obj/machinery/power/apc/proc/connect_to_network", function* connect_to_
 
 // apc.dm:106
 rt.def("/obj/machinery/power/apc/proc/New", function* New(f: Frame) {
-	let $0: any;
 	if (f.args[2] === null) {
 		f.args[2] = 0;
 	}
@@ -87,24 +85,8 @@ rt.def("/obj/machinery/power/apc/proc/New", function* New(f: Frame) {
 	if (this.auto_name) {
 		this.name = `ÿ\u0016${get_area(this)} APC`;
 	}
-	if (rt.bitAnd(this.tdir, 3)) {
-		$0 = 0;
-	} else if (this.tdir == 4) {
-		$0 = 24;
-	} else {
-		$0 = -24;
-	}
-	this.pixel_x = $0;
-	if (rt.bitAnd(this.tdir, 3)) {
-		if (this.tdir == 1) {
-			$0 = 24;
-		} else {
-			$0 = -24;
-		}
-	} else {
-		$0 = 0;
-	}
-	this.pixel_y = $0;
+	this.pixel_x = rt.bitAnd(this.tdir, 3) ? 0 : ((this.tdir == 4) ? 24 : (-24));
+	this.pixel_y = rt.bitAnd(this.tdir, 3) ? ((this.tdir == 1) ? 24 : (-24)) : 0;
 	if (!f.args[2]) return f.dot;
 	this.area = get_area(this);
 	this.opened = 1;
@@ -184,20 +166,13 @@ rt.def("/obj/machinery/power/apc/proc/Initialize", function* Initialize(f: Frame
 
 // apc.dm:192
 rt.def("/obj/machinery/power/apc/proc/examine", function examine(f: Frame, user: Value) {
-	let $0: any, $1: any;
 	parent_proc();
 	if (rt.bitAnd(this.stat, 1)) {
 		return f.dot;
 	}
 	if (this.opened) {
 		if (this.has_electronics && this.terminal) {
-			$0 = user;
-			if (this.opened == 2) {
-				$1 = "removed";
-			} else {
-				$1 = "open";
-			}
-			to_chat($0, `The cover is ${$1} and the power cell is ${this.cell ? "installed" : "missing"}.`);
+			to_chat(user, `The cover is ${(this.opened == 2) ? "removed" : "open"} and the power cell is ${this.cell ? "installed" : "missing"}.`);
 		} else {
 			to_chat(user, `It's ${!this.terminal ? "not" : ""} wired up.`);
 			to_chat(user, `The electronics are${!this.has_electronics ? "n't" : ""} installed.`);
@@ -214,7 +189,9 @@ rt.def("/obj/machinery/power/apc/proc/examine", function examine(f: Frame, user:
 
 // apc.dm:214
 rt.def("/obj/machinery/power/apc/proc/update_icon", function update_icon(f: Frame) {
-	let update: Value = null, basestate: Value = null, O: Value = null;
+	let update: Value = null;
+	let basestate: Value = null;
+	let O: Value = null;
 	if (!(update = this.check_updates())) {
 		this.icon_update_needed = 0;
 		return f.dot;
@@ -362,7 +339,11 @@ rt.def("/obj/machinery/power/apc/proc/check_updates", function check_updates(f: 
 
 // apc.dm:355
 rt.def("/obj/machinery/power/apc/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let host_turf: Value = null, C: Value = null, _T: Value = null, N: Value = null, WT: Value = null;
+	let host_turf: Value = null;
+	let C: Value = null;
+	let _T: Value = null;
+	let N: Value = null;
+	let WT: Value = null;
 	if (rt.istype(user, T("/mob/living/silicon")) && get_dist(this, user) > 1) {
 		return (yield* this.attack_hand(user));
 	}
@@ -675,7 +656,6 @@ rt.def("/obj/machinery/power/apc/proc/attack_hand", function* attack_hand(f: Fra
 
 // apc.dm:641
 rt.def("/obj/machinery/power/apc/proc/ui_interact", function* ui_interact(f: Frame, user: Value, ui_key: Value, ui: Value, force_open: Value, master_ui: Value, state: Value) {
-	let $2: any;
 	ui_key ??= "main";
 	force_open ??= 0;
 	state ??= GLOB.default_state;
@@ -683,14 +663,7 @@ rt.def("/obj/machinery/power/apc/proc/ui_interact", function* ui_interact(f: Fra
 		yield* (ui = (yield* new_(T("/datum/tgui"), user, this, ui_key, "apc", this.name, 535, 515, master_ui, state))).open();
 	}
 	if (!ui) return f.dot;
-	let $0: any = ui;
-	let $1: any = "state";
-	if (this.failure_timer) {
-		$2 = 1;
-	} else {
-		$2 = 0;
-	}
-	yield* g.callName(f, $0, "set_autoupdate", [$1, $2], rt.Args.Named);
+	yield* g.callName(f, ui, "set_autoupdate", ["state", this.failure_timer ? 1 : 0], rt.Args.Named);
 	return f.dot;
 }, true);
 
@@ -698,21 +671,16 @@ rt.def("/obj/machinery/power/apc/proc/ui_interact", function* ui_interact(f: Fra
 rt.def("/obj/machinery/power/apc/proc/ui_data", function ui_data(f: Frame, user: Value) {
 	let data: Value = null;
 	let $9: any;
-	let $0: any = "locked";
-	let $1: any = this.locked;
-	let $2: any = "failTime";
-	let $3: any = this.failure_timer;
-	let $4: any = "isOperating";
-	let $5: any = this.operating;
-	let $6: any = "externalPower";
-	let $7: any = this.main_status;
-	let $8: any = "powerCellStatus";
+	let locked: any = this.locked;
+	let failure_timer: any = this.failure_timer;
+	let operating: any = this.operating;
+	let main_status: any = this.main_status;
 	if (this.cell) {
 		$9 = this.cell.percent();
 	} else {
 		$9 = null;
 	}
-	return (data = rt.alist(f, [$0, $1, $2, $3, $4, $5, $6, $7, $8, $9, "chargeMode", this.chargemode, "chargingStatus", this.charging, "totalLoad", this.lastused_total, "coverLocked", this.coverlocked, "siliconUser", (user.has_unlimited_silicon_privilege || user.using_power_flow_console()), "malfStatus", this.get_malf_status(user), "powerChannels", list(rt.alist(f, ["title", "Equipment", "powerLoad", this.lastused_equip, "status", this.equipment, "topicParams", rt.alist(f, ["auto", rt.alist(f, ["eqp", 3]), "on", rt.alist(f, ["eqp", 2]), "off", rt.alist(f, ["eqp", 1])])]), rt.alist(f, ["title", "Lighting", "powerLoad", this.lastused_light, "status", this.lighting, "topicParams", rt.alist(f, ["auto", rt.alist(f, ["lgt", 3]), "on", rt.alist(f, ["lgt", 2]), "off", rt.alist(f, ["lgt", 1])])]), rt.alist(f, ["title", "Environment", "powerLoad", this.lastused_environ, "status", this.environ, "topicParams", rt.alist(f, ["auto", rt.alist(f, ["env", 3]), "on", rt.alist(f, ["env", 2]), "off", rt.alist(f, ["env", 1])])]))]));
+	return (data = rt.alist(f, ["locked", locked, "failTime", failure_timer, "isOperating", operating, "externalPower", main_status, "powerCellStatus", $9, "chargeMode", this.chargemode, "chargingStatus", this.charging, "totalLoad", this.lastused_total, "coverLocked", this.coverlocked, "siliconUser", (user.has_unlimited_silicon_privilege || user.using_power_flow_console()), "malfStatus", this.get_malf_status(user), "powerChannels", list(rt.alist(f, ["title", "Equipment", "powerLoad", this.lastused_equip, "status", this.equipment, "topicParams", rt.alist(f, ["auto", rt.alist(f, ["eqp", 3]), "on", rt.alist(f, ["eqp", 2]), "off", rt.alist(f, ["eqp", 1])])]), rt.alist(f, ["title", "Lighting", "powerLoad", this.lastused_light, "status", this.lighting, "topicParams", rt.alist(f, ["auto", rt.alist(f, ["lgt", 3]), "on", rt.alist(f, ["lgt", 2]), "off", rt.alist(f, ["lgt", 1])])]), rt.alist(f, ["title", "Environment", "powerLoad", this.lastused_environ, "status", this.environ, "topicParams", rt.alist(f, ["auto", rt.alist(f, ["env", 3]), "on", rt.alist(f, ["env", 2]), "off", rt.alist(f, ["env", 1])])]))]));
 });
 
 // apc.dm:700
@@ -736,12 +704,12 @@ rt.def("/obj/machinery/power/apc/proc/get_malf_status", function get_malf_status
 
 // apc.dm:714
 rt.def("/obj/machinery/power/apc/proc/report", function report(f: Frame) {
-	let $0: any = this.area.name;
-	let $1: any = this.equipment;
-	let $2: any = this.lighting;
-	let $3: any = this.environ;
+	let name_value: any = this.area.name;
+	let equipment: any = this.equipment;
+	let lighting: any = this.lighting;
+	let environ: any = this.environ;
 	let $4: any = this.lastused_equip + this.lastused_light + this.lastused_environ;
-	return `${$0} : ${$1}/${$2}/${$3} (${$4}) : ${this.cell ? this.cell.percent() : "N/C"} (${this.charging})`;
+	return `${name_value} : ${equipment}/${lighting}/${environ} (${$4}) : ${this.cell ? this.cell.percent() : "N/C"} (${this.charging})`;
 });
 
 // apc.dm:717
@@ -761,7 +729,8 @@ rt.def("/obj/machinery/power/apc/proc/update", function* update(f: Frame) {
 
 // apc.dm:728
 rt.def("/obj/machinery/power/apc/proc/can_use", function can_use(f: Frame, user: Value, loud: Value) {
-	let AI: Value = null, robot: Value = null;
+	let AI: Value = null;
+	let robot: Value = null;
 	loud ??= 0;
 	if (IsAdminGhost(user)) {
 		return 1;
@@ -1030,7 +999,8 @@ rt.def("/obj/machinery/power/apc/proc/avail", function avail(f: Frame) {
 
 // apc.dm:943
 rt.def("/obj/machinery/power/apc/proc/process", function* process(f: Frame) {
-	let cellused: Value = null, ch: Value = null;
+	let cellused: Value = null;
+	let ch: Value = null;
 	if (this.icon_update_needed) {
 		yield* this.update_icon();
 	}
@@ -1262,7 +1232,8 @@ rt.def("/obj/machinery/power/apc/proc/overload_lighting", function* overload_lig
 
 // apc.dm:1175
 rt.def("/obj/machinery/power/apc/proc/break_lights", function* break_lights(f: Frame) {
-	let A: Value = null, L: Value = null;
+	let A: Value = null;
+	let L: Value = null;
 	for (A of each(this.area.related, T("/area"))) {
 		L = null;
 		for (L of each(A, T("/obj/machinery/light"))) {
@@ -1305,7 +1276,9 @@ rt.def("/obj/machinery/power/apc/proc/setsubsystem", function setsubsystem(f: Fr
 
 // apc.dm:1203
 rt.def("/obj/machinery/power/apc/proc/energy_fail", function energy_fail(f: Frame, duration: Value) {
-	let M: Value = null, A: Value = null, I: Value = null;
+	let M: Value = null;
+	let A: Value = null;
+	let I: Value = null;
 	for (M of each(this.area.contents, T("/obj/machinery"))) {
 		if (M.critical_machine) {
 			return f.dot;

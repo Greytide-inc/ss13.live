@@ -95,7 +95,14 @@ rt.tail("/datum/camerachunk/proc/hasChanged: spawn at modules/mob/living/silicon
 
 // chunk.dm:71
 rt.def("/datum/camerachunk/proc/update", function update(f: Frame) {
-	let camera: Value = null, c: Value = null, point: Value = null, t: Value = null, turf: Value = null, eye: Value = null, m: Value = null, client: Value = null;
+	let camera: Value = null;
+	let c: Value = null;
+	let point: Value = null;
+	let t: Value = null;
+	let turf: Value = null;
+	let eye: Value = null;
+	let m: Value = null;
+	let client: Value = null;
 	let newVisibleTurfs: Value = list();
 	for (camera of each(this.cameras)) {
 		if (!(c = camera)) {
@@ -158,7 +165,13 @@ rt.def("/datum/camerachunk/proc/update", function update(f: Frame) {
 
 // chunk.dm:136
 rt.def("/datum/camerachunk/proc/New", function New(f: Frame, loc: Value, x: Value, y: Value, z: Value) {
-	let c: Value = null, t: Value = null, camera: Value = null, c_1: Value = null, t_2: Value = null, turf: Value = null, t_1: Value = null;
+	let c: Value = null;
+	let t: Value = null;
+	let camera: Value = null;
+	let c_1: Value = null;
+	let t_2: Value = null;
+	let turf: Value = null;
+	let t_1: Value = null;
 	(x = rt.modify(x, 16777200, rt.bitAnd));
 	(y = rt.modify(y, 16777200, rt.bitAnd));
 	this.x = x;

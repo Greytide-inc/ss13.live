@@ -60,7 +60,8 @@ rt.def("/obj/item/clothing/head/hardhat/cakehat/proc/<init>", function _init_(f:
 
 // misc_special.dm:53
 rt.def("/obj/item/clothing/head/hardhat/cakehat/proc/process", function* process(f: Frame) {
-	let location: Value = null, M: Value = null;
+	let location: Value = null;
+	let M: Value = null;
 	if (rt.istype((location = this.loc), T("/mob/living/carbon/human"))) {
 		if ((M = location).is_holding(this) || M.head == this) {
 			location = M.loc;
@@ -203,7 +204,8 @@ rt.type(8177, "/obj/item/clothing/head/cardborg", "/obj/item/clothing/head", {
 
 // misc_special.dm:167
 rt.def("/obj/item/clothing/head/cardborg/proc/equipped", function* equipped(f: Frame, user: Value, slot: Value) {
-	let H: Value = null, CB: Value = null;
+	let H: Value = null;
+	let CB: Value = null;
 	yield* parent_proc();
 	if (!(rt.istype(user, T("/mob/living/carbon/human")) && slot == slot_head)) return f.dot;
 	if (!rt.istype((H = user).wear_suit, T("/obj/item/clothing/suit/cardborg"))) return f.dot;

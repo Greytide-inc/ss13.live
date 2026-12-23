@@ -32,15 +32,9 @@ rt.type(5175, "/obj/item/weapon/gun/energy/pulse/prize", "/obj/item/weapon/gun/e
 // pulse.dm:21
 rt.def("/obj/item/weapon/gun/energy/pulse/prize/proc/Initialize", function* Initialize(f: Frame) {
 	let msg: Value = null;
-	let $0: any;
 	f.dot = (yield* parent_proc());
 	GLOB.poi_list += this;
-	if (this) {
-		$0 = `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`;
-	} else {
-		$0 = "nonexistent location";
-	}
-	message_admins((msg = `A pulse rifle prize has been created at ${`${$0}`}`));
+	message_admins((msg = `A pulse rifle prize has been created at ${`${this ? `${`(${this.x},${this.y},${this.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}` : "nonexistent location"}`}`));
 	log_game(msg);
 	yield* notify_ghosts("Someone won a pulse rifle as a prize!", { source: this, action: "orbit" });
 	return f.dot;

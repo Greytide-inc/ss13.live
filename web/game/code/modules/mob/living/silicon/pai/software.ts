@@ -53,7 +53,16 @@ rt.def("/mob/living/silicon/pai/verb/paiInterface", function* paiInterface(f: Fr
 
 // software.dm:118
 rt.def("/mob/living/silicon/pai/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let target: Value = null, cost: Value = null, newImage: Value = null, pID: Value = null, new_frequency: Value = null, M: Value = null, count: Value = null, sec: Value = null, med: Value = null, _T: Value = null;
+	let target: Value = null;
+	let cost: Value = null;
+	let newImage: Value = null;
+	let pID: Value = null;
+	let new_frequency: Value = null;
+	let M: Value = null;
+	let count: Value = null;
+	let sec: Value = null;
+	let med: Value = null;
+	let _T: Value = null;
 	yield* parent_proc();
 	let soft: Value = rt.at(href_list, "software");
 	let sub: Value = rt.at(href_list, "sub");
@@ -84,26 +93,25 @@ rt.def("/mob/living/silicon/pai/proc/Topic", function* Topic(f: Frame, href: Val
 	} else if ($0 === "image") {
 		newImage = (yield* g.op(f, "Prompt", [0], [null, "Happy", "Display Image", "Select your new display image.", list("Happy", "Cat", "Extremely Happy", "Face", "Laugh", "Off", "Sad", "Angry", "What")]));
 		pID = 1;
-		$0 = newImage;
-		if ($0 === "Happy") {
+		if (newImage === "Happy") {
 			pID = 1;
-		} else if ($0 === "Cat") {
+		} else if (newImage === "Cat") {
 			pID = 2;
-		} else if ($0 === "Extremely Happy") {
+		} else if (newImage === "Extremely Happy") {
 			pID = 3;
-		} else if ($0 === "Face") {
+		} else if (newImage === "Face") {
 			pID = 4;
-		} else if ($0 === "Laugh") {
+		} else if (newImage === "Laugh") {
 			pID = 5;
-		} else if ($0 === "Off") {
+		} else if (newImage === "Off") {
 			pID = 6;
-		} else if ($0 === "Sad") {
+		} else if (newImage === "Sad") {
 			pID = 7;
-		} else if ($0 === "Angry") {
+		} else if (newImage === "Angry") {
 			pID = 8;
-		} else if ($0 === "What") {
+		} else if (newImage === "What") {
 			pID = 9;
-		} else if ($0 === "Null") {
+		} else if (newImage === "Null") {
 			pID = 10;
 		}
 		this.card.setEmotion(pID);
@@ -233,8 +241,8 @@ rt.tail("/mob/living/silicon/pai/proc/Topic: spawn at modules/mob/living/silicon
 
 // software.dm:277
 rt.def("/mob/living/silicon/pai/proc/softwareMenu", function softwareMenu(f: Frame) {
-	let s: Value = null, translator_on: Value = null;
-	let $0: any, $1: any, $e: any;
+	let s: Value = null;
+	let translator_on: Value = null;
 	let dat: Value = "";
 	dat += fmt("<A href='byond://?src=＃;software=refresh'>Refresh</A><br>", [this]);
 	dat += fmt("<A href='byond://?src=＃;software=directives'>Directives</A><br>", [this]);
@@ -273,32 +281,14 @@ rt.def("/mob/living/silicon/pai/proc/softwareMenu", function softwareMenu(f: Fra
 			dat += fmt("<a href='byond://?src=＃;software=＀'>Heartbeat Sensor</a> <br>", [this, s]);
 		}
 		if (s == "security HUD") {
-			$0 = this;
-			if (this.secHUD) {
-				$1 = "<font color=#55FF55> On</font>";
-			} else {
-				$1 = "<font color=#FF5555> Off</font>";
-			}
-			dat += fmt("<a href='byond://?src=＃;software=securityhud;sub=0'>Facial Recognition Suite</a>＀ <br>", [$0, $1]);
+			dat += fmt("<a href='byond://?src=＃;software=securityhud;sub=0'>Facial Recognition Suite</a>＀ <br>", [this, this.secHUD ? "<font color=#55FF55> On</font>" : "<font color=#FF5555> Off</font>"]);
 		}
 		if (s == "medical HUD") {
-			$0 = this;
-			if (this.medHUD) {
-				$1 = "<font color=#55FF55> On</font>";
-			} else {
-				$1 = "<font color=#FF5555> Off</font>";
-			}
-			dat += fmt("<a href='byond://?src=＃;software=medicalhud;sub=0'>Medical Analysis Suite</a>＀ <br>", [$0, $1]);
+			dat += fmt("<a href='byond://?src=＃;software=medicalhud;sub=0'>Medical Analysis Suite</a>＀ <br>", [this, this.medHUD ? "<font color=#55FF55> On</font>" : "<font color=#FF5555> Off</font>"]);
 		}
 		if (s == "universal translator") {
 			translator_on = this.secondary_flags ? rt.index(this.secondary_flags, "omnitongue") : 0;
-			$0 = this;
-			if (translator_on) {
-				$1 = "<font color=#55FF55> On</font>";
-			} else {
-				$1 = "<font color=#FF5555> Off</font>";
-			}
-			dat += fmt("<a href='byond://?src=＃;software=translator;sub=0'>Universal Translator</a>＀ <br>", [$0, $1]);
+			dat += fmt("<a href='byond://?src=＃;software=translator;sub=0'>Universal Translator</a>＀ <br>", [this, translator_on ? "<font color=#55FF55> On</font>" : "<font color=#FF5555> Off</font>"]);
 		}
 		if (s == "projection array") {
 			dat += fmt("<a href='byond://?src=＃;software=projectionarray;sub=0'>Projection Array</a> <br>", [this]);
@@ -317,7 +307,10 @@ rt.def("/mob/living/silicon/pai/proc/softwareMenu", function softwareMenu(f: Fra
 
 // software.dm:332
 rt.def("/mob/living/silicon/pai/proc/downloadSoftware", function downloadSoftware(f: Frame) {
-	let s: Value = null, cost: Value = null, displayName: Value = null, displayName_2: Value = null;
+	let s: Value = null;
+	let cost: Value = null;
+	let displayName: Value = null;
+	let displayName_2: Value = null;
 	let dat: Value = "";
 	dat += "<h2>Centcom pAI Module Subversion Network</h2><br>";
 	dat += `<pre>Remaining Available Memory: ${this.ram}</pre><br>`;
@@ -337,7 +330,6 @@ rt.def("/mob/living/silicon/pai/proc/downloadSoftware", function downloadSoftwar
 // software.dm:351
 rt.def("/mob/living/silicon/pai/proc/directives", function directives(f: Frame) {
 	let slaws: Value = null;
-	let $e: any;
 	let dat: Value = "";
 	dat += `${this.master ? `Your master: ${this.master} (${this.master_dna})` : "You are bound to no one."}`;
 	dat += "<br><br>";
@@ -396,7 +388,6 @@ rt.def("/mob/living/silicon/pai/proc/softwareManifest", function* softwareManife
 // software.dm:425
 rt.def("/mob/living/silicon/pai/proc/softwareMedicalRecord", function* softwareMedicalRecord(f: Frame) {
 	let R: Value = null;
-	let $e: any;
 	if (this.subscreen === 0) {
 		f.dot += "<h3>Medical Records</h3><HR>";
 		if (GLOB.data_core.general) {
@@ -424,7 +415,6 @@ rt.def("/mob/living/silicon/pai/proc/softwareMedicalRecord", function* softwareM
 // software.dm:446
 rt.def("/mob/living/silicon/pai/proc/softwareSecurityRecord", function* softwareSecurityRecord(f: Frame) {
 	let R: Value = null;
-	let $e: any;
 	f.dot = "";
 	if (this.subscreen === 0) {
 		f.dot += "<h3>Security Records</h3><HR>";
@@ -453,50 +443,42 @@ rt.def("/mob/living/silicon/pai/proc/softwareSecurityRecord", function* software
 // software.dm:468
 rt.def("/mob/living/silicon/pai/proc/softwareTranslator", function softwareTranslator(f: Frame) {
 	let translator_on: Value = null;
-	let $0: any, $1: any;
+	let omnitongue: Value;
 	if (this.secondary_flags) {
-		$0 = rt.index(this.secondary_flags, "omnitongue");
+		omnitongue = rt.index(this.secondary_flags, "omnitongue");
 	} else {
-		$0 = 0;
+		omnitongue = 0;
 	}
-	if (translator_on = $0) {
-		$0 = "<font color=#55FF55>en";
+	if (translator_on = omnitongue) {
+		omnitongue = "<font color=#55FF55>en";
 	} else {
-		$0 = "<font color=#FF5555>dis";
+		omnitongue = "<font color=#FF5555>dis";
 	}
-	if (translator_on) {
-		$1 = "";
-	} else {
-		$1 = fmt("<a href='byond://?src=＃;software=translator;sub=0;toggle=1'>Activate Translation Module</a><br>", [this]);
-	}
-	f.dot = `<h3>Universal Translator</h3><br>\n\t\t\t\tWhen enabled, this device will permamently be able to speak and understand all known forms of communication.<br><br>\n\t\t\t\tThe device is currently ${$0}abled.</font><br>${$1}`;
+	f.dot = `<h3>Universal Translator</h3><br>\n\t\t\t\tWhen enabled, this device will permamently be able to speak and understand all known forms of communication.<br><br>\n\t\t\t\tThe device is currently ${omnitongue}abled.</font><br>${translator_on ? "" : fmt("<a href='byond://?src=＃;software=translator;sub=0;toggle=1'>Activate Translation Module</a><br>", [this])}`;
 	return f.dot;
 });
 
 // software.dm:476
 rt.def("/mob/living/silicon/pai/proc/facialRecognition", function facialRecognition(f: Frame) {
 	let dat: Value = null;
-	let $0: any;
-	if (this.secHUD) {
-		$0 = "<font color=#55FF55>en";
-	} else {
-		$0 = "<font color=#FF5555>dis";
-	}
-	return (dat = fmt("<h3>Facial Recognition Suite</h3><br>\n\t\t\t\tWhen enabled, this package will scan all viewable faces and compare them against the known criminal database, providing real-time graphical data about any detected persons of interest.<br><br>\n\t\t\t\tThe package is currently ＀abled.</font><br>\n\t\t\t\t<a href='byond://?src=＃;software=securityhud;sub=0;toggle=1'>Toggle Package</a><br>\n\t\t\t\t", [$0, this]));
+	return (dat = fmt("<h3>Facial Recognition Suite</h3><br>\n\t\t\t\tWhen enabled, this package will scan all viewable faces and compare them against the known criminal database, providing real-time graphical data about any detected persons of interest.<br><br>\n\t\t\t\tThe package is currently ＀abled.</font><br>\n\t\t\t\t<a href='byond://?src=＃;software=securityhud;sub=0;toggle=1'>Toggle Package</a><br>\n\t\t\t\t", [this.secHUD ? "<font color=#55FF55>en" : "<font color=#FF5555>dis", this]));
 });
 
 // software.dm:485
 rt.def("/mob/living/silicon/pai/proc/medicalAnalysis", function medicalAnalysis(f: Frame) {
-	let M: Value = null, D: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $6: any, $7: any, $8: any, $e: any;
+	let M: Value = null;
+	let D: Value = null;
+	let status: Value = null;
+	let respiratory: Value = null;
+	let toxicology: Value = null;
+	let burns: Value = null;
+	let integrity: Value = null;
+	let $3: any;
+	let $5: any;
+	let $7: any;
 	let dat: Value = "";
 	if (this.subscreen == 0) {
-		if (this.medHUD) {
-			$0 = "<font color=#55FF55>en";
-		} else {
-			$0 = "<font color=#FF5555>dis";
-		}
-		dat += fmt("<h3>Medical Analysis Suite</h3><br>\n\t\t\t\t <h4>Visual Status Overlay</h4><br>\n\t\t\t\t\tWhen enabled, this package will scan all nearby crewmembers' vitals and provide real-time graphical data about their state of health.<br><br>\n\t\t\t\t\tThe suite is currently ＀abled.</font><br>\n\t\t\t\t\t<a href='byond://?src=＃;software=medicalhud;sub=0;toggle=1'>Toggle Suite</a><br>\n\t\t\t\t\t<br>\n\t\t\t\t\t<a href='byond://?src=＃;software=medicalhud;sub=1'>Host Bioscan</a><br>\n\t\t\t\t\t", [$0, this, this]);
+		dat += fmt("<h3>Medical Analysis Suite</h3><br>\n\t\t\t\t <h4>Visual Status Overlay</h4><br>\n\t\t\t\t\tWhen enabled, this package will scan all nearby crewmembers' vitals and provide real-time graphical data about their state of health.<br><br>\n\t\t\t\t\tThe suite is currently ＀abled.</font><br>\n\t\t\t\t\t<a href='byond://?src=＃;software=medicalhud;sub=0;toggle=1'>Toggle Suite</a><br>\n\t\t\t\t\t<br>\n\t\t\t\t\t<a href='byond://?src=＃;software=medicalhud;sub=1'>Host Bioscan</a><br>\n\t\t\t\t\t", [this.medHUD ? "<font color=#55FF55>en" : "<font color=#FF5555>dis", this, this]);
 	}
 	if (this.subscreen == 1) {
 		dat += "<h3>Medical Analysis Suite</h3><br>\n\t\t\t\t <h4>Host Bioscan</h4><br>\n\t\t\t\t";
@@ -510,36 +492,35 @@ rt.def("/mob/living/silicon/pai/proc/medicalAnalysis", function medicalAnalysis(
 				M = M.loc;
 			}
 		}
-		$0 = M;
 		if (M.stat > 1) {
-			$1 = "dead";
+			status = "dead";
 		} else {
-			$1 = `${M.health}% healthy`;
+			status = `${M.health}% healthy`;
 		}
 		if (M.getOxyLoss() > 50) {
-			$2 = "<font color=#FF5555>";
+			respiratory = "<font color=#FF5555>";
 		} else {
-			$2 = "<font color=#55FF55>";
+			respiratory = "<font color=#55FF55>";
 		}
 		$3 = M.getOxyLoss();
 		if (M.getToxLoss() > 50) {
-			$4 = "<font color=#FF5555>";
+			toxicology = "<font color=#FF5555>";
 		} else {
-			$4 = "<font color=#55FF55>";
+			toxicology = "<font color=#55FF55>";
 		}
 		$5 = M.getToxLoss();
 		if (M.getFireLoss() > 50) {
-			$6 = "<font color=#FF5555>";
+			burns = "<font color=#FF5555>";
 		} else {
-			$6 = "<font color=#55FF55>";
+			burns = "<font color=#55FF55>";
 		}
 		$7 = M.getFireLoss();
 		if (M.getBruteLoss() > 50) {
-			$8 = "<font color=#FF5555>";
+			integrity = "<font color=#FF5555>";
 		} else {
-			$8 = "<font color=#55FF55>";
+			integrity = "<font color=#55FF55>";
 		}
-		dat += `Bioscan Results for ${$0}: <br>"\n\t\tOverall Status: ${$1} <br>\n\t\tScan Breakdown: <br>\n\t\tRespiratory: ${$2}${$3}</font><br>\n\t\tToxicology: ${$4}${$5}</font><br>\n\t\tBurns: ${$6}${$7}</font><br>\n\t\tStructural Integrity: ${$8}${M.getBruteLoss()}</font><br>\n\t\tBody Temperature: ${M.bodytemperature - T0C}&deg;C (${M.bodytemperature * 1.8 - 459.67}&deg;F)<br>\n\t\t`;
+		dat += `Bioscan Results for ${M}: <br>"\n\t\tOverall Status: ${status} <br>\n\t\tScan Breakdown: <br>\n\t\tRespiratory: ${respiratory}${$3}</font><br>\n\t\tToxicology: ${toxicology}${$5}</font><br>\n\t\tBurns: ${burns}${$7}</font><br>\n\t\tStructural Integrity: ${integrity}${M.getBruteLoss()}</font><br>\n\t\tBody Temperature: ${M.bodytemperature - T0C}&deg;C (${M.bodytemperature * 1.8 - 459.67}&deg;F)<br>\n\t\t`;
 		for (D of each(M.viruses, T("/datum/disease"))) {
 			dat += `<h4>Infection Detected.</h4><br>\n\t\t\t\t\t Name: ${D.name}<br>\n\t\t\t\t\t Type: ${D.spread_text}<br>\n\t\t\t\t\t Stage: ${D.stage}/${D.max_stages}<br>\n\t\t\t\t\t Possible Cure: ${D.cure_text}<br>\n\t\t\t\t\t`;
 		}
@@ -550,7 +531,13 @@ rt.def("/mob/living/silicon/pai/proc/medicalAnalysis", function medicalAnalysis(
 
 // software.dm:528
 rt.def("/mob/living/silicon/pai/proc/softwareAtmo", function softwareAtmo(f: Frame) {
-	let _T: Value = null, environment: Value = null, env_gases: Value = null, pressure: Value = null, total_moles: Value = null, id: Value = null, gas_level: Value = null;
+	let _T: Value = null;
+	let environment: Value = null;
+	let env_gases: Value = null;
+	let pressure: Value = null;
+	let total_moles: Value = null;
+	let id: Value = null;
+	let gas_level: Value = null;
 	let dat: Value = "<h3>Atmospheric Sensor</h4>";
 	if ((_T = rt.getStep(f, this.loc, 0)) === null) {
 		dat += "Unable to obtain a reading.<br>";
@@ -654,21 +641,8 @@ rt.def("/mob/living/silicon/pai/proc/hackloop", function* hackloop(f: Frame) {
 // software.dm:627
 rt.def("/mob/living/silicon/pai/proc/pdamessage", function* pdamessage(f: Frame) {
 	let _P: Value = null;
-	let $1: any, $3: any, $e: any;
 	let dat: Value = "<h3>Digital Messenger</h3>";
-	let $0: any = this;
-	if (this.pda.toff) {
-		$1 = "<font color='red'>[Off]</font>";
-	} else {
-		$1 = "<font color='green'>[On]</font>";
-	}
-	let $2: any = this;
-	if (this.pda.silent) {
-		$3 = "<font color='red'>[Off]</font>";
-	} else {
-		$3 = "<font color='green'>[On]</font>";
-	}
-	dat += fmt("<b>Signal/Receiver Status:</b> <A href='byond://?src=＃;software=pdamessage;toggler=1'>\n\t＀</a><br>\n\t<b>Ringer Status:</b> <A href='byond://?src=＃;software=pdamessage;ringer=1'>\n\t＀</a><br><br>", [$0, $1, $2, $3]);
+	dat += fmt("<b>Signal/Receiver Status:</b> <A href='byond://?src=＃;software=pdamessage;toggler=1'>\n\t＀</a><br>\n\t<b>Ringer Status:</b> <A href='byond://?src=＃;software=pdamessage;ringer=1'>\n\t＀</a><br><br>", [this, this.pda.toff ? "<font color='red'>[Off]</font>" : "<font color='green'>[On]</font>", this, this.pda.silent ? "<font color='red'>[Off]</font>" : "<font color='green'>[On]</font>"]);
 	dat += "<ul>";
 	if (!this.pda.toff) {
 		for (_P of each((yield* sortNames(get_viewable_pdas())), T("/obj/item/device/pda"))) {

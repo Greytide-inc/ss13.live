@@ -25,7 +25,14 @@ rt.def("/obj/effect/gibspawner/proc/<init>", function _init_(f: Frame) {
 
 // gibspawner.dm:10
 rt.def("/obj/effect/gibspawner/proc/Initialize", function* Initialize(f: Frame, mapload: Value, viruses: Value, MobDNA: Value) {
-	let gib: Value = null, s: Value = null, j: Value = null, gibType: Value = null, digester: Value = null, D: Value = null, viruus: Value = null, directions: Value = null;
+	let gib: Value = null;
+	let s: Value = null;
+	let j: Value = null;
+	let gibType: Value = null;
+	let digester: Value = null;
+	let D: Value = null;
+	let viruus: Value = null;
+	let directions: Value = null;
 	yield* parent_proc();
 	if (rt.len(f, this.gibtypes) != rt.len(f, this.gibamounts) || rt.len(f, this.gibamounts) != rt.len(f, this.gibdirections)) {
 		to_chat(rt.world(), "<span class='danger'>Gib list length mismatch!</span>");

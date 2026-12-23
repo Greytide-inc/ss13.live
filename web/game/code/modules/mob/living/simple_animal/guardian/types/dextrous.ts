@@ -36,21 +36,16 @@ rt.def("/mob/living/simple_animal/hostile/guardian/dextrous/proc/death", functio
 
 // dextrous.dm:29
 rt.def("/mob/living/simple_animal/hostile/guardian/dextrous/proc/examine", function examine(f: Frame, user: Value) {
-	let msg: Value = null, I: Value = null;
-	let $0: any, $1: any, $e: any;
+	let msg: Value = null;
+	let I: Value = null;
 	if (this.dextrous) {
 		msg = fmt("<span class='info'>*---------*\nThis is ＀ ＇<b>！</b>!\n", [bicon(this), this]);
 		msg += `${this.desc}\n`;
 		for (I of each(this.held_items, T("/obj/item"))) {
 			if (!rt.bitAnd(I.flags, ABSTRACT)) {
 				if (I.blood_DNA) {
-					$0 = bicon(I);
-					if (I.gender == "plural") {
-						$1 = "some";
-					} else {
-						$1 = "a";
-					}
-					msg += `<span class='warning'>It has ${$0} ${$1} blood-stained ${I.name} in its ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
+					const icon_html = bicon(I);
+					msg += `<span class='warning'>It has ${icon_html} ${(I.gender == "plural") ? "some" : "a"} blood-stained ${I.name} in its ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
 				} else {
 					msg += fmt("It has ＀ ＇！ in its ＀.\n", [bicon(I), I, this.get_held_index_name(this.get_held_index_of_item(I))]);
 				}
@@ -58,13 +53,8 @@ rt.def("/mob/living/simple_animal/hostile/guardian/dextrous/proc/examine", funct
 		}
 		if (this.internal_storage && !rt.bitAnd(this.internal_storage.flags, ABSTRACT)) {
 			if (this.internal_storage.blood_DNA) {
-				$0 = bicon(this.internal_storage);
-				if (this.internal_storage.gender == "plural") {
-					$1 = "some";
-				} else {
-					$1 = "a";
-				}
-				msg += `<span class='warning'>It is holding ${$0} ${$1} blood-stained ${this.internal_storage.name} in its internal storage!</span>\n`;
+				const icon_html = bicon(this.internal_storage);
+				msg += `<span class='warning'>It is holding ${icon_html} ${(this.internal_storage.gender == "plural") ? "some" : "a"} blood-stained ${this.internal_storage.name} in its internal storage!</span>\n`;
 			} else {
 				msg += fmt("It is holding ＀ ＇！ in its internal storage.\n", [bicon(this.internal_storage), this.internal_storage]);
 			}

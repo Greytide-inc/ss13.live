@@ -90,7 +90,8 @@ export function installIoNatives(vm: VM): void {
 		return path !== null && vm.vfs.delete(path) ? 1 : 0;
 	});
 	def("/proc/fcopy", (vm, [src = null, dst = null]) => {
-		const a = filePath(src), b = filePath(dst);
+		const a = filePath(src),
+			b = filePath(dst);
 		return a !== null && b !== null && vm.vfs.copy(a, b) ? 1 : 0;
 	});
 	// Measured: flist("dir/") lists the directory (subdirectories end in "/"); flist("dir/x")

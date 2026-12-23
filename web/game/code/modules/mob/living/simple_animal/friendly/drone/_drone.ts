@@ -76,7 +76,9 @@ rt.def("/mob/living/simple_animal/drone/proc/<init>", function _init_(f: Frame) 
 
 // _drone.dm:81
 rt.def("/mob/living/simple_animal/drone/proc/Initialize", function* Initialize(f: Frame) {
-	let I: Value = null, SF: Value = null, diag_hud: Value = null;
+	let I: Value = null;
+	let SF: Value = null;
+	let diag_hud: Value = null;
 	f.dot = (yield* parent_proc());
 	this.access_card = (yield* new_(T("/obj/item/weapon/card/id"), this));
 	let C: Value = (yield* new_(T("/datum/job/captain")));
@@ -185,18 +187,12 @@ rt.def("/mob/living/simple_animal/drone/proc/ratvar_act", function* ratvar_act(f
 // _drone.dm:173
 rt.def("/mob/living/simple_animal/drone/proc/examine", function examine(f: Frame, user: Value) {
 	let I: Value = null;
-	let $0: any, $1: any, $e: any;
 	let msg: Value = fmt("<span class='info'>*---------*\nThis is ＀ ＇<b>！</b>!\n", [bicon(this), this]);
 	for (I of each(this.held_items, T("/obj/item"))) {
 		if (!rt.bitAnd(I.flags, ABSTRACT)) {
 			if (I.blood_DNA) {
-				$0 = bicon(I);
-				if (I.gender == "plural") {
-					$1 = "some";
-				} else {
-					$1 = "a";
-				}
-				msg += `<span class='warning'>It has ${$0} ${$1} blood-stained ${I.name} in its ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
+				const icon_html = bicon(I);
+				msg += `<span class='warning'>It has ${icon_html} ${(I.gender == "plural") ? "some" : "a"} blood-stained ${I.name} in its ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
 			} else {
 				msg += fmt("It has ＀ ＇！ in its ＀.\n", [bicon(I), I, this.get_held_index_name(this.get_held_index_of_item(I))]);
 			}
@@ -204,26 +200,16 @@ rt.def("/mob/living/simple_animal/drone/proc/examine", function examine(f: Frame
 	}
 	if (this.internal_storage && !rt.bitAnd(this.internal_storage.flags, ABSTRACT)) {
 		if (this.internal_storage.blood_DNA) {
-			$0 = bicon(this.internal_storage);
-			if (this.internal_storage.gender == "plural") {
-				$1 = "some";
-			} else {
-				$1 = "a";
-			}
-			msg += `<span class='warning'>It is holding ${$0} ${$1} blood-stained ${this.internal_storage.name} in its internal storage!</span>\n`;
+			const icon_html = bicon(this.internal_storage);
+			msg += `<span class='warning'>It is holding ${icon_html} ${(this.internal_storage.gender == "plural") ? "some" : "a"} blood-stained ${this.internal_storage.name} in its internal storage!</span>\n`;
 		} else {
 			msg += fmt("It is holding ＀ ＇！ in its internal storage.\n", [bicon(this.internal_storage), this.internal_storage]);
 		}
 	}
 	if (this.head && !rt.bitAnd(this.head.flags, ABSTRACT)) {
 		if (this.head.blood_DNA) {
-			$0 = bicon(this.head);
-			if (this.head.gender == "plural") {
-				$1 = "some";
-			} else {
-				$1 = "a";
-			}
-			msg += `<span class='warning'>It is wearing ${$0} ${$1} blood-stained ${this.head.name} on its head!</span>\n`;
+			const icon_html = bicon(this.head);
+			msg += `<span class='warning'>It is wearing ${icon_html} ${(this.head.gender == "plural") ? "some" : "a"} blood-stained ${this.head.name} on its head!</span>\n`;
 		} else {
 			msg += fmt("It is wearing ＀ ＇！ on its head.\n", [bicon(this.head), this.head]);
 		}
@@ -265,7 +251,9 @@ rt.def("/mob/living/simple_animal/drone/proc/emp_act", function* emp_act(f: Fram
 
 // _drone.dm:235
 rt.def("/mob/living/simple_animal/drone/proc/triggerAlarm", function triggerAlarm(f: Frame, _class: Value, A: Value, O: Value, alarmsource: Value) {
-	let I: Value = null, alarm: Value = null, sources: Value = null;
+	let I: Value = null;
+	let alarm: Value = null;
+	let sources: Value = null;
 	if (alarmsource.z != this.z) {
 		return f.dot;
 	}
@@ -288,7 +276,9 @@ rt.def("/mob/living/simple_animal/drone/proc/triggerAlarm", function triggerAlar
 
 // _drone.dm:251
 rt.def("/mob/living/simple_animal/drone/proc/cancelAlarm", function cancelAlarm(f: Frame, _class: Value, A: Value, origin: Value) {
-	let I: Value = null, alarm: Value = null, srcs: Value = null;
+	let I: Value = null;
+	let alarm: Value = null;
+	let srcs: Value = null;
 	if (this.stat == 2) return f.dot;
 	let L: Value = rt.index(this.alarms, _class);
 	let cleared: Value = 0;

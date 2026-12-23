@@ -2,7 +2,26 @@
 // name, with FAST_OPS and OPS), istype, locate, in, the for-list and for-range loops. Split out of runtime.ts,
 // which re-exports all of it (game code still loads only runtime.js as rt).
 
-import { EndProc, Frame, assocList, ListEnumerator, NONE, num, rangeEnumerator, DMList, DMObject, live, ArgsType, DMRuntimeError, NotImplementedError, toInt, type Value, output, rgb, DMType } from "../vm/index.js";
+import {
+	EndProc,
+	Frame,
+	assocList,
+	ListEnumerator,
+	NONE,
+	num,
+	rangeEnumerator,
+	DMList,
+	DMObject,
+	live,
+	ArgsType,
+	DMRuntimeError,
+	NotImplementedError,
+	toInt,
+	type Value,
+	output,
+	rgb,
+	DMType,
+} from "../vm/index.js";
 import { vm, enumPool, fullStack } from "./runtime-state.js";
 
 // ---- operations by name ---------------------------------------------------------------------------
@@ -24,11 +43,24 @@ export function gap(e: unknown): null {
 	return null;
 }
 
-export const enum RefKind { Field, SrcVar, Index, Glob, Src, Usr, World, None }
+export const enum RefKind {
+	Field,
+	SrcVar,
+	Index,
+	Glob,
+	Src,
+	Usr,
+	World,
+	None,
+}
 /** A place an operation reads or writes (`L[k] << v`, `L[k] >> x`): the owner (Field) or list and index (Index) are the
  * first of the operation's values. */
 export class Ref {
-	constructor(readonly kind: RefKind, readonly index: number, readonly name: string) {}
+	constructor(
+		readonly kind: RefKind,
+		readonly index: number,
+		readonly name: string,
+	) {}
 }
 /** Refs for the operations that take one (never locals: translated procs keep those in JS variables). */
 export const R = {
@@ -44,14 +76,23 @@ export const R = {
 /** What `r` holds now. A src var reads through f's bound src without binding it (as the instruction's own frame did). */
 export function refGet(f: Frame, r: Ref, vals: Value[]): Value {
 	switch (r.kind) {
-		case RefKind.Field: f.lastDeref = vals[0]; return vm.getField(vals[0], r.name);
-		case RefKind.SrcVar: return vm.getField(f.boundSrc === undefined ? f.src : f.boundSrc, r.name);
-		case RefKind.Index: return vm.getIndex(vals[0], vals[1]);
-		case RefKind.Glob: return live(vm.globals[r.index]);
-		case RefKind.Src: return live(f.src);
-		case RefKind.Usr: return live(f.usr);
-		case RefKind.World: return vm.world;
-		case RefKind.None: return null;
+		case RefKind.Field:
+			f.lastDeref = vals[0];
+			return vm.getField(vals[0], r.name);
+		case RefKind.SrcVar:
+			return vm.getField(f.boundSrc === undefined ? f.src : f.boundSrc, r.name);
+		case RefKind.Index:
+			return vm.getIndex(vals[0], vals[1]);
+		case RefKind.Glob:
+			return live(vm.globals[r.index]);
+		case RefKind.Src:
+			return live(f.src);
+		case RefKind.Usr:
+			return live(f.usr);
+		case RefKind.World:
+			return vm.world;
+		case RefKind.None:
+			return null;
 	}
 }
 
@@ -121,7 +162,9 @@ const FAST_OPS: Record<string, (vals: Value[], operands: unknown[]) => Value> = 
 	LogE: (v) => Math.log(num(v[0])),
 	// `x in a to b` (OpenDream's semantics: non-numbers count as 0; unverified in BYOND)
 	IsInRange: (v) => {
-		const hi = typeof v[2] === "number" ? v[2] : 0, lo = typeof v[1] === "number" ? v[1] : 0, x = typeof v[0] === "number" ? v[0] : 0;
+		const hi = typeof v[2] === "number" ? v[2] : 0,
+			lo = typeof v[1] === "number" ? v[1] : 0,
+			x = typeof v[0] === "number" ? v[0] : 0;
 		return lo <= x && x <= hi ? 1 : 0;
 	},
 	CreateMultidimensionalList: (v) => vm.newList(v),
@@ -129,16 +172,31 @@ const FAST_OPS: Record<string, (vals: Value[], operands: unknown[]) => Value> = 
 
 /** The other operations: output to players and files, animate(), rgb(), for(var/T/x). */
 const OPS: Record<string, (f: Frame, operands: unknown[], vals: Value[]) => Value> = {
-	Output: (f, o, v) => { output(vm, v[0], v[1]); return null; },
-	// browse()/browse_rsc()/output()/link()/ftp() sent to a player: recorded for the page (vm/clients.ts).
-	Browse: (f, o, v) => { vm.clients.browse(v[0], v[1], v[2]); return null; },
-	BrowseResource: (f, o, v) => { vm.clients.browseRsc(v[0], v[1], v[2]); return null; },
-	OutputControl: (f, o, v) => { vm.clients.outputControl(v[0], v[1], v[2]); return null; },
-	Link: (f, o, v) => { vm.clients.link(v[0], v[1]); return null; },
-	Ftp: (f, o, v) => { vm.clients.ftp(v[0], v[1], v[2]); return null; },
+	Output: (f, o, v) => {
+		output(vm, v[0], v[1]);
+		return null;
+	},
+	// browse()/browse_rsc()/output()/link() sent to a player: recorded for the page (vm/clients.ts).
+	Browse: (f, o, v) => {
+		vm.clients.browse(v[0], v[1], v[2]);
+		return null;
+	},
+	BrowseResource: (f, o, v) => {
+		vm.clients.browseRsc(v[0], v[1], v[2]);
+		return null;
+	},
+	OutputControl: (f, o, v) => {
+		vm.clients.outputControl(v[0], v[1], v[2]);
+		return null;
+	},
+	Link: (f, o, v) => {
+		vm.clients.link(v[0], v[1]);
+		return null;
+	},
 	/** `ref << v`; `savefile[k] << v` is `savefile[k] = v` (OpenDream's Output handler). */
 	OutputReference: (f, o, v) => {
-		const r = o[0] as Ref, x = v[v.length - 1];
+		const r = o[0] as Ref,
+			x = v[v.length - 1];
 		if (r.kind === RefKind.Index) {
 			const indexing = v[0];
 			if (indexing instanceof DMObject && indexing.type.special) {
@@ -152,7 +210,10 @@ const OPS: Record<string, (f: Frame, operands: unknown[], vals: Value[]) => Valu
 	/** rgb(): operands [ArgsType, count]. */
 	Rgb: (f, o, v) => rgb(vm.popArgs(v, f.args, null, o[0] as ArgsType)),
 	/** animate(): operands [ArgsType, count]. */
-	Animate: (f, o, v) => { vm.animate(f, o[0] as ArgsType, v); return null; },
+	Animate: (f, o, v) => {
+		vm.animate(f, o[0] as ArgsType, v);
+		return null;
+	},
 	/** for(var/T/x) with no `in` (operand: the enumerator's index). */
 	CreateTypeEnumerator: (f, o, v) => {
 		const i = o[0] as number;

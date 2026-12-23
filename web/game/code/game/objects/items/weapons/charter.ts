@@ -66,7 +66,8 @@ rt.def("/obj/item/weapon/station_charter/proc/attack_self", function* attack_sel
 
 // charter.dm:65
 rt.def("/obj/item/weapon/station_charter/proc/reject_proposed", function* reject_proposed(f: Frame, user: Value) {
-	let _T: Value = null, m: Value = null;
+	let _T: Value = null;
+	let m: Value = null;
 	if (!user) {
 		return f.dot;
 	}

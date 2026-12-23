@@ -15,7 +15,8 @@ rt.type(9611, "/obj/item/mecha_parts/mecha_equipment/drill", "/obj/item/mecha_pa
 
 // mining_tools.dm:14
 rt.def("/obj/item/mecha_parts/mecha_equipment/drill/proc/action", function* action(f: Frame, target: Value) {
-	let target_obj: Value = null, _T: Value = null;
+	let target_obj: Value = null;
+	let _T: Value = null;
 	if (!this.action_checks(target)) {
 		return f.dot;
 	}

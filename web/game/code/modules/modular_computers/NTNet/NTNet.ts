@@ -77,8 +77,8 @@ rt.def("/datum/ntnet/proc/add_log", function add_log(f: Frame, log_string: Value
 
 // NTNet.dm:55
 rt.def("/datum/ntnet/proc/check_function", function check_function(f: Frame, specific_action: Value) {
-	let M: Value = null, R: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let R: Value = null;
 	specific_action ??= 0;
 	if (!this.relays || !rt.len(f, this.relays)) {
 		return 0;
@@ -107,7 +107,8 @@ rt.def("/datum/ntnet/proc/check_function", function check_function(f: Frame, spe
 
 // NTNet.dm:83
 rt.def("/datum/ntnet/proc/build_software_lists", function* build_software_lists(f: Frame) {
-	let F: Value = null, prog: Value = null;
+	let F: Value = null;
+	let prog: Value = null;
 	this.available_station_software = list();
 	this.available_antag_software = list();
 	for (F of each(typesof(T("/datum/computer_file/program")))) {
@@ -126,7 +127,8 @@ rt.def("/datum/ntnet/proc/build_software_lists", function* build_software_lists(
 
 // NTNet.dm:98
 rt.def("/datum/ntnet/proc/find_ntnet_file_by_name", function find_ntnet_file_by_name(f: Frame, filename: Value) {
-	let N: Value = null, _P: Value = null;
+	let N: Value = null;
+	let _P: Value = null;
 	for (N of each(this.available_station_software)) {
 		_P = N;
 		if (filename == _P.filename) {
@@ -175,36 +177,16 @@ rt.def("/datum/ntnet/proc/toggle_function", function toggle_function(f: Frame, _
 	let $0: any = (_function = text2num(_function));
 	if ($0 === 1) {
 		this.setting_softwaredownload = (!this.setting_softwaredownload ? 1 : 0);
-		if (this.setting_softwaredownload) {
-			$0 = "allows";
-		} else {
-			$0 = "disallows";
-		}
-		this.add_log(`Configuration Updated. Wireless network firewall now ${$0} connection to software repositories.`);
+		this.add_log(`Configuration Updated. Wireless network firewall now ${this.setting_softwaredownload ? "allows" : "disallows"} connection to software repositories.`);
 	} else if ($0 === NTNET_PEERTOPEER) {
 		this.setting_peertopeer = (!this.setting_peertopeer ? 1 : 0);
-		if (this.setting_peertopeer) {
-			$0 = "allows";
-		} else {
-			$0 = "disallows";
-		}
-		this.add_log(`Configuration Updated. Wireless network firewall now ${$0} peer to peer network traffic.`);
+		this.add_log(`Configuration Updated. Wireless network firewall now ${this.setting_peertopeer ? "allows" : "disallows"} peer to peer network traffic.`);
 	} else if ($0 === NTNET_COMMUNICATION) {
 		this.setting_communication = (!this.setting_communication ? 1 : 0);
-		if (this.setting_communication) {
-			$0 = "allows";
-		} else {
-			$0 = "disallows";
-		}
-		this.add_log(`Configuration Updated. Wireless network firewall now ${$0} instant messaging and similar communication services.`);
+		this.add_log(`Configuration Updated. Wireless network firewall now ${this.setting_communication ? "allows" : "disallows"} instant messaging and similar communication services.`);
 	} else if ($0 === NTNET_SYSTEMCONTROL) {
 		this.setting_systemcontrol = (!this.setting_systemcontrol ? 1 : 0);
-		if (this.setting_systemcontrol) {
-			$0 = "allows";
-		} else {
-			$0 = "disallows";
-		}
-		this.add_log(`Configuration Updated. Wireless network firewall now ${$0} remote control of station's systems.`);
+		this.add_log(`Configuration Updated. Wireless network firewall now ${this.setting_systemcontrol ? "allows" : "disallows"} remote control of station's systems.`);
 	}
 	return f.dot;
 });

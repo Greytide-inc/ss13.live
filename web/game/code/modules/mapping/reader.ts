@@ -34,7 +34,22 @@ rt.def("/dmm_suite/load_map", function* load_map(f: Frame, dmm_file: Value, x_of
 
 // reader.dm:47
 rt.def("/dmm_suite/proc/load_map_impl", function* load_map_impl(f: Frame, dmm_file: Value, x_offset: Value, y_offset: Value, z_offset: Value, cropMap: Value, measureOnly: Value, no_changeturf: Value) {
-	let tfile: Value = null, key: Value = null, xcrdStart: Value = null, xcrd: Value = null, ycrd: Value = null, zcrd: Value = null, zexpansion: Value = null, gridLines: Value = null, leadingBlanks: Value = null, maxx: Value = null, line: Value = null, tpos: Value = null, model_key: Value = null, no_afterchange: Value = null, t: Value = null, _T: Value = null;
+	let tfile: Value = null;
+	let key: Value = null;
+	let xcrdStart: Value = null;
+	let xcrd: Value = null;
+	let ycrd: Value = null;
+	let zcrd: Value = null;
+	let zexpansion: Value = null;
+	let gridLines: Value = null;
+	let leadingBlanks: Value = null;
+	let maxx: Value = null;
+	let line: Value = null;
+	let tpos: Value = null;
+	let model_key: Value = null;
+	let no_afterchange: Value = null;
+	let t: Value = null;
+	let _T: Value = null;
 	let $e: any;
 	if (isfile((tfile = dmm_file))) {
 		tfile = file2text(tfile);
@@ -174,8 +189,24 @@ rt.def("/dmm_suite/proc/load_map_impl", function* load_map_impl(f: Frame, dmm_fi
 
 // reader.dm:197
 rt.def("/dmm_suite/proc/parse_grid", function* parse_grid(f: Frame, model: Value, model_key: Value, xcrd: Value, ycrd: Value, zcrd: Value, no_changeturf: Value) {
-	let members: Value = null, members_attributes: Value = null, index: Value = null, old_position: Value = null, dpos: Value = null, full_def: Value = null, variables_start: Value = null, atom_def: Value = null, fields: Value = null, I: Value = null, value: Value = null, instance: Value = null, atype: Value = null, A: Value = null, _T: Value = null, underlay: Value = null;
-	let $e: any, $t: any;
+	let members: Value = null;
+	let members_attributes: Value = null;
+	let index: Value = null;
+	let old_position: Value = null;
+	let dpos: Value = null;
+	let full_def: Value = null;
+	let variables_start: Value = null;
+	let atom_def: Value = null;
+	let fields: Value = null;
+	let I: Value = null;
+	let value: Value = null;
+	let instance: Value = null;
+	let atype: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let underlay: Value = null;
+	let $e: any;
+	let $t: any;
 	let cached: Value = rt.index(GLOB.modelCache, model);
 	if (cached) {
 		members = rt.index(cached, 1);
@@ -321,23 +352,17 @@ rt.def("/dmm_suite/proc/find_next_delimiter_position", function find_next_delimi
 
 // reader.dm:375
 rt.def("/dmm_suite/proc/readlist", function readlist(f: Frame, text: Value, delimiter: Value) {
-	let position: Value = null, equal_position: Value = null, trim_left: Value = null, trim_right: Value = null;
-	let $0: any, $1: any, $2: any;
+	let position: Value = null;
+	let equal_position: Value = null;
+	let trim_left: Value = null;
+	let trim_right: Value = null;
 	delimiter ??= ",";
 	let to_return: Value = list();
 	let old_position: Value = 1;
 	while (true) {
 		position = this.find_next_delimiter_position(text, old_position, delimiter);
 		equal_position = findtext(text, "=", old_position, position);
-		$0 = text;
-		$1 = old_position;
-		if (equal_position) {
-
-			$2 = equal_position;
-		} else {
-			$2 = position;
-		}
-		trim_left = this.trim_text(copytext($0, $1, $2), 1);
+		trim_left = this.trim_text(copytext(text, old_position, equal_position ? equal_position : position), 1);
 		old_position = position + 1;
 		if (equal_position) {
 			if (findtext((trim_right = this.trim_text(copytext(text, equal_position + 1, position))), "\"", 1, 2)) {
@@ -386,7 +411,10 @@ rt.def("/dmm_suite/preloader/proc/setup", function setup(f: Frame, the_attribute
 // tg bug fixed: readlist doesn't know `newlist(...)` (MetaStation's hitman briefcase, `contents = newlist(...)`), so the raw text
 // was written to the var. Here the listed types are made inside the object instead, after its other vars are set.
 rt.def("/dmm_suite/preloader/proc/load", function* load(f: Frame, what: Value) {
-	let attribute: Value = null, value: Value = null, made: Value = null, path: Value = null;
+	let attribute: Value = null;
+	let value: Value = null;
+	let made: Value = null;
+	let path: Value = null;
 	let $e: any;
 	for (attribute of each(this.attributes)) {
 		if (rt.istype((value = rt.index(this.attributes, attribute)), T("/list"))) {

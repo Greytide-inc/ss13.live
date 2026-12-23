@@ -27,7 +27,9 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalBanlist", function InitGlob
 
 // NewBan.dm:7
 rt.def("/proc/CheckBan", function CheckBan(f: Frame, ckey: Value, id: Value, address: Value) {
-	let appeal: Value = null, A: Value = null, matches: Value = null;
+	let appeal: Value = null;
+	let A: Value = null;
+	let matches: Value = null;
 	if (!GLOB.Banlist) {
 		LoadBans();
 		if (!GLOB.Banlist) {
@@ -202,7 +204,8 @@ rt.def("/proc/RemoveBan", function RemoveBan(f: Frame, foldername: Value) {
 
 // NewBan.dm:156
 rt.def("/proc/GetExp", function GetExp(f: Frame, minutes: Value) {
-	let exp: Value = null, timeleftstring: Value = null;
+	let exp: Value = null;
+	let timeleftstring: Value = null;
 	UpdateTime();
 	if ((exp = minutes - GLOB.CMinutes) <= 0) {
 		return 0;
@@ -220,7 +223,15 @@ rt.def("/proc/GetExp", function GetExp(f: Frame, minutes: Value) {
 
 // NewBan.dm:174
 rt.def("/datum/admins/proc/unbanpanel", function unbanpanel(f: Frame) {
-	let dat: Value = null, A: Value = null, ref: Value = null, key: Value = null, id: Value = null, ip: Value = null, reason: Value = null, by: Value = null, expiry: Value = null;
+	let dat: Value = null;
+	let A: Value = null;
+	let ref: Value = null;
+	let key: Value = null;
+	let id: Value = null;
+	let ip: Value = null;
+	let reason: Value = null;
+	let by: Value = null;
+	let expiry: Value = null;
 	let count: Value = 0;
 	GLOB.Banlist.cd = "/base";
 	for (A of each(GLOB.Banlist.dir)) {

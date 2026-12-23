@@ -15,7 +15,8 @@ rt.type(11865, "/obj/effect/spawner/lootdrop", "/obj/effect/spawner", {
 
 // lootdrop.dm:10
 rt.def("/obj/effect/spawner/lootdrop/proc/Initialize", function* Initialize(f: Frame, mapload: Value) {
-	let _T: Value = null, lootspawn: Value = null;
+	let _T: Value = null;
+	let lootspawn: Value = null;
 	yield* parent_proc();
 	if (this.loot && rt.len(f, this.loot)) {
 		_T = rt.getStep(f, this, 0);

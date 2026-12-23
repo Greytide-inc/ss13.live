@@ -32,7 +32,6 @@ rt.def("/obj/machinery/firealarm/proc/<init>", function _init_(f: Frame) {
 
 // firealarm.dm:32
 rt.def("/obj/machinery/firealarm/proc/New", function* New(f: Frame, loc: Value, dir: Value, building: Value) {
-	let $0: any;
 	yield* parent_proc();
 	if (dir) {
 		yield* this.setDir(dir);
@@ -40,24 +39,8 @@ rt.def("/obj/machinery/firealarm/proc/New", function* New(f: Frame, loc: Value, 
 	if (building) {
 		this.buildstage = 0;
 		this.panel_open = 1;
-		if (rt.bitAnd(dir, 3)) {
-			$0 = 0;
-		} else if (dir == 4) {
-			$0 = -24;
-		} else {
-			$0 = 24;
-		}
-		this.pixel_x = $0;
-		if (rt.bitAnd(dir, 3)) {
-			if (dir == 1) {
-				$0 = -24;
-			} else {
-				$0 = 24;
-			}
-		} else {
-			$0 = 0;
-		}
-		this.pixel_y = $0;
+		this.pixel_x = rt.bitAnd(dir, 3) ? 0 : ((dir == 4) ? (-24) : 24);
+		this.pixel_y = rt.bitAnd(dir, 3) ? ((dir == 1) ? (-24) : 24) : 0;
 	}
 	yield* this.update_icon();
 	return f.dot;
@@ -211,7 +194,9 @@ rt.def("/obj/machinery/firealarm/proc/AltClick", function* AltClick(f: Frame, us
 
 // firealarm.dm:146
 rt.def("/obj/machinery/firealarm/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let WT: Value = null, coil: Value = null, frame: Value = null;
+	let WT: Value = null;
+	let coil: Value = null;
+	let frame: Value = null;
 	yield* this.add_fingerprint(user);
 	if (rt.istype(W, T("/obj/item/weapon/screwdriver")) && this.buildstage == 2) {
 		playsound(this.loc, W.usesound, 50, 1);
@@ -355,7 +340,9 @@ rt.type(10791, "/obj/machinery/firealarm/partyalarm", "/obj/machinery/firealarm"
 
 // firealarm.dm:266
 rt.def("/obj/machinery/firealarm/partyalarm/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let d1: Value = null, dat: Value = null, popup: Value = null;
+	let d1: Value = null;
+	let dat: Value = null;
+	let popup: Value = null;
 	if (user.stat && !IsAdminGhost(user) || rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}
@@ -387,7 +374,8 @@ rt.def("/obj/machinery/firealarm/partyalarm/proc/attack_hand", function* attack_
 
 // firealarm.dm:300
 rt.def("/obj/machinery/firealarm/partyalarm/proc/reset", function reset(f: Frame) {
-	let A: Value = null, RA: Value = null;
+	let A: Value = null;
+	let RA: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}
@@ -402,7 +390,8 @@ rt.def("/obj/machinery/firealarm/partyalarm/proc/reset", function reset(f: Frame
 
 // firealarm.dm:311
 rt.def("/obj/machinery/firealarm/partyalarm/proc/alarm", function alarm(f: Frame) {
-	let A: Value = null, RA: Value = null;
+	let A: Value = null;
+	let RA: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return f.dot;
 	}

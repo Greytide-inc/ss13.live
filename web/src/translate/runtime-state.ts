@@ -15,7 +15,10 @@ export let vm: VM;
 /** Frames of the plain procs running now, innermost last (VM.extraFrames: GC roots). */
 export let plainFrames: Frame[] = [];
 /** attach's: the VM translated code runs on now, and its extra frames. */
-export function setVM(v: VM): void { vm = v; plainFrames = v.extraFrames; }
+export function setVM(v: VM): void {
+	vm = v;
+	plainFrames = v.extraFrames;
+}
 /** the rt.def calls in bundle order; install() matches the i-th to the i-th declared proc (typedefs.procDecls). */
 export const defs: { path: string; fn: PlainFn | GenFn | undefined; gen: boolean }[] = [];
 export const plain: (PlainFn | undefined)[] = [];
@@ -51,7 +54,11 @@ export function fullStack(): Frame[] {
 /** Diff detail mode (src/tools/diff/diary.ts, --diff-trace): called at each DM proc entry that doesn't go through VM.enter (callPlain,
  * callGen), with the padded args. Null (always, outside a diff trace) = one module-variable check per call. */
 export let enterHook: ((proc: DMProc, src: Value, args: Value[]) => void) | null = null;
-export function setHook(h: typeof enterHook): void { enterHook = h; }
+export function setHook(h: typeof enterHook): void {
+	enterHook = h;
+}
 /** The (init)/New proc newPlain is calling right now (callGenFromPlain reads it on entry: a sleep there is a bug in the caller's translation). */
 export let newPlainProc: DMProc | null = null;
-export function setNewPlainProc(p: DMProc | null): void { newPlainProc = p; }
+export function setNewPlainProc(p: DMProc | null): void {
+	newPlainProc = p;
+}

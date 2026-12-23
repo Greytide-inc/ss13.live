@@ -73,7 +73,9 @@ rt.def("/obj/machinery/atmospherics/proc/nullifyNode", function* nullifyNode(f: 
 
 // atmosmachinery.dm:67
 rt.def("/obj/machinery/atmospherics/proc/getNodeConnects", function getNodeConnects(f: Frame) {
-	let node_connects: Value = null, I: Value = null, D: Value = null;
+	let node_connects: Value = null;
+	let I: Value = null;
+	let D: Value = null;
 	let $e: any;
 	(node_connects = list()).len = this.device_type;
 	rt.forRange(f, 0, 1, this.device_type, 1);
@@ -96,7 +98,8 @@ rt.def("/obj/machinery/atmospherics/proc/getNodeConnects", function getNodeConne
 
 // atmosmachinery.dm:82
 rt.def("/obj/machinery/atmospherics/proc/atmosinit", function* atmosinit(f: Frame, node_connects: Value) {
-	let I: Value = null, target: Value = null;
+	let I: Value = null;
+	let target: Value = null;
 	let $e: any;
 	if (!node_connects) {
 		node_connects = this.getNodeConnects();
@@ -137,7 +140,11 @@ rt.def("/obj/machinery/atmospherics/proc/disconnect", function* disconnect(f: Fr
 
 // atmosmachinery.dm:134
 rt.def("/obj/machinery/atmospherics/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let _T: Value = null, int_air: Value = null, env_air: Value = null, unsafe_wrenching: Value = null, internal_pressure: Value = null;
+	let _T: Value = null;
+	let int_air: Value = null;
+	let env_air: Value = null;
+	let unsafe_wrenching: Value = null;
+	let internal_pressure: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/wrench"))) {
 		if (this.can_unwrench(user)) {
 			_T = rt.getStep(f, this, 0);
@@ -173,7 +180,9 @@ rt.def("/obj/machinery/atmospherics/proc/attackby", function* attackby(f: Frame,
 
 // atmosmachinery.dm:172
 rt.def("/obj/machinery/atmospherics/proc/unsafe_pressure_release", function* unsafe_pressure_release(f: Frame, user: Value, pressures: Value) {
-	let int_air: Value = null, env_air: Value = null, fuck_you_dir: Value = null;
+	let int_air: Value = null;
+	let env_air: Value = null;
+	let fuck_you_dir: Value = null;
 	if (!user) {
 		return f.dot;
 	}
@@ -227,8 +236,8 @@ rt.def("/obj/machinery/atmospherics/proc/getpipeimage", function getpipeimage(f:
 
 // atmosmachinery.dm:214
 rt.def("/obj/machinery/atmospherics/proc/on_construction", function* on_construction(f: Frame, pipe_type: Value, obj_color: Value) {
-	let _T: Value = null, A: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let A: Value = null;
 	if (this.can_unwrench) {
 		this.add_atom_colour(obj_color, FIXED_COLOUR_PRIORITY);
 		this.pipe_color = obj_color;
@@ -264,7 +273,8 @@ rt.def("/obj/machinery/atmospherics/proc/findConnecting", function findConnectin
 
 // atmosmachinery.dm:240
 rt.def("/obj/machinery/atmospherics/proc/relaymove", function* relaymove(f: Frame, user: Value, direction: Value) {
-	let target_move: Value = null, pipenetdiff: Value = null;
+	let target_move: Value = null;
+	let pipenetdiff: Value = null;
 	if (!rt.bitAnd(direction, this.initialize_directions)) {
 		return f.dot;
 	}
@@ -326,7 +336,9 @@ rt.def("/obj/machinery/atmospherics/proc/update_remote_sight", function update_r
 
 // atmosmachinery.dm:292
 rt.def("/obj/machinery/atmospherics/proc/shuttleRotate", function* shuttleRotate(f: Frame, rotation: Value) {
-	let I: Value = null, I_3: Value = null, new_pos: Value = null;
+	let I: Value = null;
+	let I_3: Value = null;
+	let new_pos: Value = null;
 	let $e: any;
 	let real_node_connect: Value = this.getNodeConnects();
 	rt.forRange(f, 0, 1, this.device_type, 1);
@@ -351,7 +363,11 @@ rt.def("/obj/machinery/atmospherics/proc/shuttleRotate", function* shuttleRotate
 
 // atmosmachinery.dm:306
 rt.def("/obj/machinery/atmospherics/proc/afterShuttleMove", function* afterShuttleMove(f: Frame) {
-	let I: Value = null, node: Value = null, connected: Value = null, D: Value = null, A: Value = null;
+	let I: Value = null;
+	let node: Value = null;
+	let connected: Value = null;
+	let D: Value = null;
+	let A: Value = null;
 	let $e: any;
 	yield* parent_proc();
 	// A shuttle docked at world start (Cere's escape shuttle at CentCom) moves before SSair has joined any pipe: each machine

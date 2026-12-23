@@ -6,7 +6,8 @@ const { T, fmt } = rt;
 
 // seed_extractor.dm:3
 rt.def("/proc/seedify", function* seedify(f: Frame, O: Value, t_max: Value, extractor: Value, user: Value) {
-	let F: Value = null, t_prod: Value = null;
+	let F: Value = null;
+	let t_prod: Value = null;
 	let t_amount: Value = 0;
 	if (t_max == -1) {
 		if (extractor) {
@@ -90,7 +91,8 @@ rt.def("/obj/item/weapon/circuitboard/machine/seed_extractor/proc/<init>", funct
 
 // seed_extractor.dm:65
 rt.def("/obj/machinery/seed_extractor/proc/RefreshParts", function RefreshParts(f: Frame) {
-	let B: Value = null, M: Value = null;
+	let B: Value = null;
+	let M: Value = null;
 	for (B of each(this.component_parts, T("/obj/item/weapon/stock_parts/matter_bin"))) {
 		this.max_seeds = 1000 * B.rating;
 	}
@@ -102,7 +104,9 @@ rt.def("/obj/machinery/seed_extractor/proc/RefreshParts", function RefreshParts(
 
 // seed_extractor.dm:72
 rt.def("/obj/machinery/seed_extractor/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let _P: Value = null, loaded: Value = null, G: Value = null;
+	let _P: Value = null;
+	let loaded: Value = null;
+	let G: Value = null;
 	if (this.default_deconstruction_screwdriver(user, "sextractor_open", "sextractor", O)) {
 		return f.dot;
 	}
@@ -160,7 +164,8 @@ rt.def("/obj/machinery/seed_extractor/proc/attack_hand", function* attack_hand(f
 
 // seed_extractor.dm:142
 rt.def("/obj/machinery/seed_extractor/proc/interact", function* interact(f: Frame, user: Value) {
-	let O: Value = null, popup: Value = null;
+	let O: Value = null;
+	let popup: Value = null;
 	if (this.stat) {
 		return 0;
 	}
@@ -183,7 +188,9 @@ rt.def("/obj/machinery/seed_extractor/proc/interact", function* interact(f: Fram
 
 // seed_extractor.dm:159
 rt.def("/obj/machinery/seed_extractor/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let N: Value = null, _T: Value = null, O: Value = null;
+	let N: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -219,7 +226,9 @@ rt.def("/obj/machinery/seed_extractor/proc/Topic", function* Topic(f: Frame, hre
 
 // seed_extractor.dm:190
 rt.def("/obj/machinery/seed_extractor/proc/add_seed", function* add_seed(f: Frame, O: Value) {
-	let M: Value = null, S: Value = null, N: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let N: Value = null;
 	if (rt.len(f, this.contents) >= 999) {
 		to_chat(f.usr, fmt("<span class='notice'>＄！ is full.</span>", [this]));
 		return 0;

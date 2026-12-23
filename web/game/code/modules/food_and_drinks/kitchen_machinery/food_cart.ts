@@ -8,7 +8,6 @@ rt.type(10892, "/obj/machinery/food_cart", "/obj/machinery", {
 	food_stored: 0,
 	glasses: 0,
 	portion: 10,
-	selected_drink: null,
 	stored_food: null,
 	mixer: null,
 	anchored: 0,
@@ -56,7 +55,10 @@ rt.def("/obj/machinery/food_cart/proc/attack_hand", function* attack_hand(f: Fra
 
 // food_cart.dm:40
 rt.def("/obj/machinery/food_cart/proc/interact", function* interact(f: Frame, user: Value) {
-	let dat: Value = null, R: Value = null, V: Value = null, popup: Value = null;
+	let dat: Value = null;
+	let R: Value = null;
+	let V: Value = null;
+	let popup: Value = null;
 	dat += "<br><b>STORED INGREDIENTS AND DRINKS</b><br><div class='statusDisplay'>";
 	dat += `Remaining glasses: ${this.glasses}<br>`;
 	dat += fmt("Portion: <a href='?src=＃;portion=1'>＀</a><br>", [this, this.portion]);
@@ -97,7 +99,11 @@ rt.def("/obj/machinery/food_cart/proc/isFull", function isFull(f: Frame) {
 
 // food_cart.dm:70
 rt.def("/obj/machinery/food_cart/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let DG: Value = null, S: Value = null, G: Value = null, _T: Value = null, S_1: Value = null;
+	let DG: Value = null;
+	let S: Value = null;
+	let G: Value = null;
+	let _T: Value = null;
+	let S_1: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/reagent_containers/food/drinks/drinkingglass"))) {
 		if (!(DG = O).reagents.total_volume) {
 			if (!(yield* user.drop_item())) {
@@ -153,7 +159,8 @@ rt.def("/obj/machinery/food_cart/proc/attackby", function* attackby(f: Frame, O:
 
 // food_cart.dm:115
 rt.def("/obj/machinery/food_cart/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let O: Value = null, DG: Value = null;
+	let O: Value = null;
+	let DG: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

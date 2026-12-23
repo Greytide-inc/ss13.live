@@ -252,7 +252,8 @@ rt.def("/obj/item/weapon/melee/supermatter_sword/proc/New", function* New(f: Fra
 
 // misc.dm:199
 rt.def("/obj/item/weapon/melee/supermatter_sword/proc/process", function* process(f: Frame) {
-	let target: Value = null, _T: Value = null;
+	let target: Value = null;
+	let _T: Value = null;
 	if (this.balanced || this.throwing || ismob(this.loc) || this.loc === null) {
 		return f.dot;
 	}

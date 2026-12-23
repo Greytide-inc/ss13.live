@@ -52,8 +52,15 @@ rt.def("/obj/machinery/computer/pandemic/proc/get_virus_id_by_index", function* 
 
 // pandemic.dm:36
 rt.def("/obj/machinery/computer/pandemic/proc/get_viruses_data", function* get_viruses_data(f: Frame, B: Value) {
-	let virus: Value = null, D: Value = null, _this: Value = null, A: Value = null, symptom: Value = null, S: Value = null, this_symptom: Value = null;
-	let $e: any, $t: any;
+	let virus: Value = null;
+	let D: Value = null;
+	let _this: Value = null;
+	let A: Value = null;
+	let symptom: Value = null;
+	let S: Value = null;
+	let this_symptom: Value = null;
+	let $e: any;
+	let $t: any;
 	f.dot = list();
 	if (!rt.istype(rt.index(B.data, "viruses"), T("/list"))) {
 		return f.dot;
@@ -95,7 +102,9 @@ rt.def("/obj/machinery/computer/pandemic/proc/get_viruses_data", function* get_v
 
 // pandemic.dm:73
 rt.def("/obj/machinery/computer/pandemic/proc/get_resistance_data", function get_resistance_data(f: Frame, B: Value) {
-	let id: Value = null, _this: Value = null, D: Value = null;
+	let id: Value = null;
+	let _this: Value = null;
+	let D: Value = null;
 	f.dot = list();
 	if (!rt.istype(rt.index(B.data, "resistances"), T("/list"))) {
 		return f.dot;
@@ -155,7 +164,8 @@ rt.def("/obj/machinery/computer/pandemic/proc/ui_interact", function* ui_interac
 
 // pandemic.dm:113
 rt.def("/obj/machinery/computer/pandemic/proc/ui_data", function* ui_data(f: Frame, user: Value) {
-	let data: Value = null, B: Value = null;
+	let data: Value = null;
+	let B: Value = null;
 	rt.setAt((data = list()), "is_ready", (!this.wait ? 1 : 0));
 	if (this.beaker) {
 		rt.setAt(data, "has_beaker", 1);
@@ -176,8 +186,15 @@ rt.def("/obj/machinery/computer/pandemic/proc/ui_data", function* ui_data(f: Fra
 
 // pandemic.dm:131
 rt.def("/obj/machinery/computer/pandemic/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let id: Value = null, A: Value = null, new_name: Value = null, AD: Value = null, data: Value = null, B: Value = null, index: Value = null, D: Value = null, B_2: Value = null;
-	let $e: any;
+	let id: Value = null;
+	let A: Value = null;
+	let new_name: Value = null;
+	let AD: Value = null;
+	let data: Value = null;
+	let B: Value = null;
+	let index: Value = null;
+	let D: Value = null;
+	let B_2: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

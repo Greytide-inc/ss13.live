@@ -18,7 +18,9 @@ rt.def("/mob/living/carbon/monkey/proc/regenerate_icons", function* regenerate_i
 
 // update_icons.dm:16
 rt.def("/mob/living/carbon/monkey/proc/update_hair", function update_hair(f: Frame) {
-	let HD: Value = null, I: Value = null, M: Value = null;
+	let HD: Value = null;
+	let I: Value = null;
+	let M: Value = null;
 	this.remove_overlay(HAIR_LAYER);
 	if (!(HD = this.get_bodypart("head"))) {
 		return f.dot;

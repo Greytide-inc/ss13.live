@@ -132,7 +132,10 @@ rt.def("/obj/machinery/computer/arcade/battle/proc/attack_hand", function* attac
 
 // arcade.dm:163
 rt.def("/obj/machinery/computer/arcade/battle/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let attackamt: Value = null, pointamt: Value = null, healamt: Value = null, chargeamt: Value = null;
+	let attackamt: Value = null;
+	let pointamt: Value = null;
+	let healamt: Value = null;
+	let chargeamt: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -198,7 +201,9 @@ rt.def("/obj/machinery/computer/arcade/battle/proc/Topic", function* Topic(f: Fr
 
 // arcade.dm:231
 rt.def("/obj/machinery/computer/arcade/battle/proc/arcade_action", function* arcade_action(f: Frame) {
-	let boomamt: Value = null, stealamt: Value = null, attackamt: Value = null;
+	let boomamt: Value = null;
+	let stealamt: Value = null;
+	let attackamt: Value = null;
 	if (this.enemy_mp <= 0 || this.enemy_hp <= 0) {
 		if (!this.gameover) {
 			this.gameover = 1;
@@ -341,7 +346,10 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/newgame", function newga
 
 // arcade.dm:413
 rt.def("/obj/machinery/computer/arcade/orion_trail/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let M: Value = null, title: Value = null, subtext: Value = null, popup: Value = null;
+	let M: Value = null;
+	let title: Value = null;
+	let subtext: Value = null;
+	let popup: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -414,8 +422,23 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/attack_hand", function* 
 
 // arcade.dm:477
 rt.def("/obj/machinery/computer/arcade/orion_trail/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let M: Value = null, severity: Value = null, F: Value = null, _T: Value = null, oldfood: Value = null, oldfuel: Value = null, L: Value = null, S: Value = null, sheriff: Value = null, bought: Value = null, sold: Value = null, success: Value = null, FU: Value = null, FO: Value = null, lost_crew: Value = null, i: Value = null, O: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let severity: Value = null;
+	let F: Value = null;
+	let _T: Value = null;
+	let oldfood: Value = null;
+	let oldfuel: Value = null;
+	let L: Value = null;
+	let S: Value = null;
+	let sheriff: Value = null;
+	let bought: Value = null;
+	let sold: Value = null;
+	let success: Value = null;
+	let FU: Value = null;
+	let FO: Value = null;
+	let lost_crew: Value = null;
+	let i: Value = null;
+	let O: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -691,14 +714,14 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/Topic", function* Topic(
 	} else if (rt.at(href_list, "buyparts")) {
 		if (this.gameStatus == ORION_STATUS_MARKET) {
 			if (!this.spaceport_raided && this.fuel > 5) {
-				const text2num_2 = text2num(rt.at(href_list, "buyparts"));
-				if (text2num_2 === 1) {
+				const number = text2num(rt.at(href_list, "buyparts"));
+				if (number === 1) {
 					this.engine++;
 					this.last_spaceport_action = "Bought Engine Parts";
-				} else if (text2num_2 === 2) {
+				} else if (number === 2) {
 					this.hull++;
 					this.last_spaceport_action = "Bought Hull Plates";
-				} else if (text2num_2 === 3) {
+				} else if (number === 3) {
 					this.electronics++;
 					this.last_spaceport_action = "Bought Spare Electronics";
 				}
@@ -709,15 +732,15 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/Topic", function* Topic(
 	} else if (rt.at(href_list, "trade")) {
 		if (this.gameStatus == ORION_STATUS_MARKET) {
 			if (!this.spaceport_raided) {
-				const text2num_2 = text2num(rt.at(href_list, "trade"));
-				if (text2num_2 === 1) {
+				const number = text2num(rt.at(href_list, "trade"));
+				if (number === 1) {
 					if (this.fuel > 5) {
 						this.fuel -= 5;
 						this.food += 5;
 						this.last_spaceport_action = "Traded Fuel for Food";
 						yield* this.event();
 					}
-				} else if (text2num_2 === 2) {
+				} else if (number === 2) {
 					if (this.food > 5) {
 						this.fuel += 5;
 						this.food -= 5;
@@ -736,11 +759,21 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/Topic", function* Topic(
 
 // arcade.dm:762
 rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f: Frame) {
-	let sfood: Value = null, sfuel: Value = null, deadname: Value = null, ling1: Value = null, ling2: Value = null, chance2attack: Value = null, chancetokill: Value = null, deadguy: Value = null, FU: Value = null, FO: Value = null, freecrew: Value = null;
+	let sfood: Value = null;
+	let sfuel: Value = null;
+	let deadname: Value = null;
+	let ling1: Value = null;
+	let ling2: Value = null;
+	let chance2attack: Value = null;
+	let chancetokill: Value = null;
+	let deadguy: Value = null;
+	let FU: Value = null;
+	let FO: Value = null;
+	let freecrew: Value = null;
 	this.eventdat = `<center><h1>${this.event}</h1></center>`;
 	this.canContinueEvent = 0;
-	let $0: any = this.event;
-	if ($0 === "Raiders") {
+	let event: any = this.event;
+	if (event === "Raiders") {
 		this.eventdat += "Raiders have come aboard your ship!";
 		if (prob(50)) {
 			sfood = rand(1, 10);
@@ -756,18 +789,18 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;eventclose=1'>Continue</a></P>", [this]);
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
 		this.canContinueEvent = 1;
-	} else if ($0 === "Interstellar Flux") {
+	} else if (event === "Interstellar Flux") {
 		this.eventdat += "This region of space is highly turbulent. <br>If we go slowly we may avoid more damage, but if we keep our speed we won't waste supplies.";
 		this.eventdat += "<br>What will you do?";
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;slow=1'>Slow Down</a> <a href='byond://?src=＃;keepspeed=1'>Continue</a></P>", [this, this]);
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
-	} else if ($0 === "Illness") {
+	} else if (event === "Illness") {
 		this.eventdat += "A deadly illness has been contracted!";
 		this.eventdat += `<br>${(deadname = this.remove_crewmember())} was killed by the disease.`;
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;eventclose=1'>Continue</a></P>", [this]);
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
 		this.canContinueEvent = 1;
-	} else if ($0 === "Breakdown") {
+	} else if (event === "Breakdown") {
 		this.eventdat += "Oh no! The engine has broken down!";
 		this.eventdat += "<br>You can repair it with an engine part, or you can make repairs for 3 days.";
 		if (this.engine >= 1) {
@@ -776,7 +809,7 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 			this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;wait=1'>Wait</a></P>", [this]);
 		}
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
-	} else if ($0 === "Malfunction") {
+	} else if (event === "Malfunction") {
 		this.eventdat += "The ship's systems are malfunctioning!";
 		this.eventdat += "<br>You can replace the broken electronics with spares, or you can spend 3 days troubleshooting the AI.";
 		if (this.electronics >= 1) {
@@ -785,7 +818,7 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 			this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;wait=1'>Wait</a></P>", [this]);
 		}
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
-	} else if ($0 === "Collision") {
+	} else if (event === "Collision") {
 		this.eventdat += "Something hit us! Looks like there's some hull damage.";
 		if (prob(25)) {
 			sfood = rand(5, 15);
@@ -804,12 +837,12 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 			this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;wait=1'>Wait</a></P>", [this]);
 		}
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
-	} else if ($0 === "BlackHole") {
+	} else if (event === "BlackHole") {
 		this.eventdat += "You were swept away into the black hole.";
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;holedeath=1'>Oh...</a></P>", [this]);
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
 		this.settlers = list();
-	} else if ($0 === "Changelings?") {
+	} else if (event === "Changelings?") {
 		this.eventdat += "Strange reports warn of changelings infiltrating crews on trips to Orion...";
 		if (rt.len(f, this.settlers) <= 2) {
 			this.eventdat += "<br>Your crew's chance of reaching Orion is so slim the changelings likely avoided your ship...";
@@ -831,7 +864,7 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 			this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
 		}
 		this.canContinueEvent = 1;
-	} else if ($0 === "Changeling Ambush") {
+	} else if (event === "Changeling Ambush") {
 		if (this.lings_aboard <= 0) {
 			this.eventdat += "Haha, fooled you, there are no changelings on board!";
 			this.eventdat += "<br>(You should report this to a coder :S)";
@@ -850,25 +883,10 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 			if (prob((chance2attack = this.alive * 20))) {
 				if (prob((chancetokill = 30 * this.lings_aboard - 5 * this.alive))) {
 					deadguy = this.remove_crewmember();
-					if (ling2) {
-						$0 = "s";
-					} else {
-						$0 = "";
-					}
-					this.eventdat += `<br>The Changeling${$0} run${ling2 ? "" : "s"} up to ${deadguy} and capitulates them!`;
+					this.eventdat += `<br>The Changeling${ling2 ? "s" : ""} run${ling2 ? "" : "s"} up to ${deadguy} and capitulates them!`;
 				} else {
-					if (ling2) {
-						$0 = "s";
-					} else {
-						$0 = "";
-					}
-					this.eventdat += `<br>You valiantly fight off the Changeling${$0}!`;
-					if (ling2) {
-						$0 = "s";
-					} else {
-						$0 = "";
-					}
-					this.eventdat += `<br>You cut the Changeling${$0} up into meat... Eww`;
+					this.eventdat += `<br>You valiantly fight off the Changeling${ling2 ? "s" : ""}!`;
+					this.eventdat += `<br>You cut the Changeling${ling2 ? "s" : ""} up into meat... Eww`;
 					if (ling2) {
 						this.food += 30;
 						this.lings_aboard = max(0, this.lings_aboard - 2);
@@ -878,12 +896,7 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 					}
 				}
 			} else {
-				if (ling2) {
-					$0 = "s";
-				} else {
-					$0 = "";
-				}
-				this.eventdat += `<br>The Changeling${$0} run${ling2 ? "" : "s"} away, What wimps!`;
+				this.eventdat += `<br>The Changeling${ling2 ? "s" : ""} run${ling2 ? "" : "s"} away, What wimps!`;
 				if (ling2) {
 					this.lings_aboard = max(0, this.lings_aboard - 2);
 				} else {
@@ -894,7 +907,7 @@ rt.def("/obj/machinery/computer/arcade/orion_trail/proc/event", function event(f
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;eventclose=1'>Continue</a></P>", [this]);
 		this.eventdat += fmt("<P ALIGN=Right><a href='byond://?src=＃;close=1'>Close</a></P>", [this]);
 		this.canContinueEvent = 1;
-	} else if ($0 === "Spaceport") {
+	} else if (event === "Spaceport") {
 		this.gameStatus = ORION_STATUS_MARKET;
 		if (this.spaceport_raided) {
 			this.eventdat += "The Spaceport is on high alert! They won't let you dock since you tried to attack them!";

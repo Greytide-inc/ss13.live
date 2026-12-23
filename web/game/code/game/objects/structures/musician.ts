@@ -42,8 +42,8 @@ rt.def("/datum/song/proc/Destroy", function* Destroy(f: Frame) {
 
 // musician.dm:32
 rt.def("/datum/song/proc/playnote", function playnote(f: Frame, note: Value, acc: Value, oct: Value) {
-	let soundfile: Value = null, M: Value = null;
-	let $e: any;
+	let soundfile: Value = null;
+	let M: Value = null;
 	if (acc == "b" && (note == 3 || note == 6)) {
 		if (note == 3) {
 			oct--;
@@ -106,7 +106,17 @@ rt.def("/datum/song/proc/shouldStopPlaying", function shouldStopPlaying(f: Frame
 
 // musician.dm:78
 rt.def("/datum/song/proc/playsong", function* playsong(f: Frame, user: Value) {
-	let cur_oct: Value = null, cur_acc: Value = null, i: Value = null, line: Value = null, beat: Value = null, notes: Value = null, note: Value = null, cur_note: Value = null, i_7: Value = null, ni: Value = null, my_run: Value = null;
+	let cur_oct: Value = null;
+	let cur_acc: Value = null;
+	let i: Value = null;
+	let line: Value = null;
+	let beat: Value = null;
+	let notes: Value = null;
+	let note: Value = null;
+	let cur_note: Value = null;
+	let i_7: Value = null;
+	let ni: Value = null;
+	let my_run: Value = null;
 	let $e: any;
 	this.play_run++;
 	my_run = this.play_run;
@@ -187,27 +197,19 @@ rt.def("/datum/song/proc/playsong", function* playsong(f: Frame, user: Value) {
 
 // musician.dm:130
 rt.def("/datum/song/proc/interact", function* interact(f: Frame, user: Value) {
-	let bpm: Value = null, linecount: Value = null, line: Value = null, popup: Value = null;
-	let $0: any, $e: any;
+	let bpm: Value = null;
+	let linecount: Value = null;
+	let line: Value = null;
+	let popup: Value = null;
 	let dat: Value = "";
 	if (rt.len(f, this.lines) > 0) {
 		dat += "<H3>Playback</H3>";
 		if (!this.playing) {
 			dat += fmt("<A href='?src=＃;play=1'>Play</A> <SPAN CLASS='linkOn'>Stop</SPAN><BR><BR>", [this]);
 			dat += "Repeat Song: ";
-			if (this.repeat > 0) {
-				$0 = fmt("<A href='?src=＃;repeat=-10'>-</A><A href='?src=＃;repeat=-1'>-</A>", [this, this]);
-			} else {
-				$0 = "<SPAN CLASS='linkOff'>-</SPAN><SPAN CLASS='linkOff'>-</SPAN>";
-			}
-			dat += $0;
+			dat += ((this.repeat > 0) ? fmt("<A href='?src=＃;repeat=-10'>-</A><A href='?src=＃;repeat=-1'>-</A>", [this, this]) : "<SPAN CLASS='linkOff'>-</SPAN><SPAN CLASS='linkOff'>-</SPAN>");
 			dat += ` ${this.repeat} times `;
-			if (this.repeat < this.max_repeats) {
-				$0 = fmt("<A href='?src=＃;repeat=1'>+</A><A href='?src=＃;repeat=10'>+</A>", [this, this]);
-			} else {
-				$0 = "<SPAN CLASS='linkOff'>+</SPAN><SPAN CLASS='linkOff'>+</SPAN>";
-			}
-			dat += $0;
+			dat += ((this.repeat < this.max_repeats) ? fmt("<A href='?src=＃;repeat=1'>+</A><A href='?src=＃;repeat=10'>+</A>", [this, this]) : "<SPAN CLASS='linkOff'>+</SPAN><SPAN CLASS='linkOff'>+</SPAN>");
 			dat += "<BR>";
 		} else {
 			dat += fmt("<SPAN CLASS='linkOn'>Play</SPAN> <A href='?src=＃;stop=1'>Stop</A><BR>", [this]);
@@ -271,7 +273,11 @@ rt.def("/datum/song/proc/ParseSong", function* ParseSong(f: Frame, text: Value) 
 
 // musician.dm:208
 rt.def("/datum/song/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let t: Value = null, cont: Value = null, newline: Value = null, num: Value = null, content: Value = null;
+	let t: Value = null;
+	let cont: Value = null;
+	let newline: Value = null;
+	let num: Value = null;
+	let content: Value = null;
 	if (!f.usr.canUseTopic(this.instrumentObj)) {
 		rt.op(f, "Browse", [], [f.usr, null, "window=instrument"], false);
 		yield* f.usr.unset_machine();

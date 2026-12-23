@@ -74,7 +74,8 @@ rt.def("/mob/living/simple_animal/hostile/illusion/proc/examine", function* exam
 
 // illusion.dm:51
 rt.def("/mob/living/simple_animal/hostile/illusion/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let L: Value = null, M: Value = null;
+	let L: Value = null;
+	let M: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!(f.dot && rt.istype(this.target, T("/mob/living")) && prob(this.multiply_chance))) return f.dot;
 	if ((L = this.target).stat == 2) {

@@ -49,7 +49,11 @@ rt.def("/obj/item/device/uplink/proc/Destroy", function* Destroy(f: Frame) {
 
 // uplink.dm:38
 rt.def("/obj/item/device/uplink/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let item: Value = null, UI: Value = null, path: Value = null, cost: Value = null, refundable: Value = null;
+	let item: Value = null;
+	let UI: Value = null;
+	let path: Value = null;
+	let cost: Value = null;
+	let refundable: Value = null;
 	for (item of each(typesof(T("/datum/uplink_item")) - T("/datum/uplink_item"))) {
 		UI = item;
 		path = null;
@@ -99,8 +103,13 @@ rt.def("/obj/item/device/uplink/proc/ui_interact", function* ui_interact(f: Fram
 
 // uplink.dm:74
 rt.def("/obj/item/device/uplink/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, category: Value = null, cat: Value = null, item: Value = null, I: Value = null, is_inaccessible: Value = null, R: Value = null;
-	let $e: any;
+	let data: Value = null;
+	let category: Value = null;
+	let cat: Value = null;
+	let item: Value = null;
+	let I: Value = null;
+	let is_inaccessible: Value = null;
+	let R: Value = null;
 	if (!user.mind) {
 		return f.dot;
 	}
@@ -137,8 +146,10 @@ rt.def("/obj/item/device/uplink/proc/ui_data", function ui_data(f: Frame, user: 
 
 // uplink.dm:107
 rt.def("/obj/item/device/uplink/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value, ui: Value) {
-	let item: Value = null, buyable_items: Value = null, category: Value = null, I: Value = null;
-	let $e: any;
+	let item: Value = null;
+	let buyable_items: Value = null;
+	let category: Value = null;
+	let I: Value = null;
 	// An href can reach this with the window closed or out of reach: only an interactive window may act.
 	if (!ui || ui.status != 2) {
 		return 1;

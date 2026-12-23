@@ -63,7 +63,8 @@ rt.def("/datum/beam/proc/Start", function* Start(f: Frame) {
 
 // beam.dm:40
 rt.def("/datum/beam/proc/recalculate", function* recalculate(f: Frame) {
-	let origin_turf: Value = null, target_turf: Value = null;
+	let origin_turf: Value = null;
+	let target_turf: Value = null;
 	if (this.recalculating) {
 		yield* this.recalculate_in(this.sleep_time);
 		return f.dot;
@@ -138,8 +139,14 @@ rt.def("/datum/beam/proc/Destroy", function* Destroy(f: Frame) {
 
 // beam.dm:90
 rt.def("/datum/beam/proc/Draw", function* Draw(f: Frame) {
-	let rot_matrix: Value = null, X: Value = null, II: Value = null, Pixel_x: Value = null, Pixel_y: Value = null, a: Value = null;
-	let $0: any, $e: any;
+	let rot_matrix: Value = null;
+	let X: Value = null;
+	let II: Value = null;
+	let Pixel_x: Value = null;
+	let Pixel_y: Value = null;
+	let a: Value = null;
+	let $0: any;
+	let $e: any;
 	let Angle: Value = round(Get_Angle(this.origin, this.target));
 	(rot_matrix = matrix()).Turn(Angle);
 	let DX: Value = 32 * this.target.x + this.target.pixel_x - (32 * this.origin.x + this.origin.pixel_x);

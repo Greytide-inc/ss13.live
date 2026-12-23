@@ -116,7 +116,8 @@ rt.def("/obj/item/proc/Initialize", function* Initialize(f: Frame) {
 
 // items.dm:132
 rt.def("/obj/item/proc/Destroy", function* Destroy(f: Frame) {
-	let m: Value = null, X: Value = null;
+	let m: Value = null;
+	let X: Value = null;
 	(rt.modSrcVar(f, "flags", 16760831, rt.bitAnd));
 	if (ismob(this.loc)) {
 		yield* (m = this.loc).temporarilyRemoveItemFromInventory(this, 1);
@@ -158,7 +159,10 @@ rt.def("/obj/item/verb/move_to_top", function move_to_top(f: Frame) {
 
 // items.dm:179
 rt.def("/obj/item/proc/examine", function examine(f: Frame, user: Value) {
-	let pronoun: Value = null, techlvls: Value = null, _T: Value = null, mat: Value = null;
+	let pronoun: Value = null;
+	let techlvls: Value = null;
+	let _T: Value = null;
+	let mat: Value = null;
 	parent_proc();
 	if (this.gender == "plural") {
 		pronoun = "They are";
@@ -216,8 +220,9 @@ rt.def("/obj/item/proc/ui_act", function* ui_act(f: Frame, action: Value, params
 
 // items.dm:225
 rt.def("/obj/item/proc/attack_hand", function* attack_hand(f: Frame, user: Value) {
-	let C: Value = null, affecting: Value = null, S: Value = null;
-	let $0: any, $1: any;
+	let C: Value = null;
+	let affecting: Value = null;
+	let S: Value = null;
 	if (!user) {
 		return f.dot;
 	}
@@ -231,13 +236,7 @@ rt.def("/obj/item/proc/attack_hand", function* attack_hand(f: Frame, user: Value
 				to_chat(user, `<span class='notice'>You put out the fire on ${this}.</span>`);
 			} else {
 				to_chat(user, `<span class='warning'>You burn your hand on ${this}!</span>`);
-				$0 = C;
-				if (user.active_hand_index % 2 == 0) {
-					$1 = "r";
-				} else {
-					$1 = "l";
-				}
-				if ((affecting = $0.get_bodypart(`${$1}_arm`)) && (yield* affecting.receive_damage(0, 5))) {
+				if ((affecting = C.get_bodypart(`${(user.active_hand_index % 2 == 0) ? "r" : "l"}_arm`)) && (yield* affecting.receive_damage(0, 5))) {
 					C.update_damage_overlays();
 				}
 				return f.dot;
@@ -250,13 +249,7 @@ rt.def("/obj/item/proc/attack_hand", function* attack_hand(f: Frame, user: Value
 		if (rt.istype((C = user), T("/mob/living/carbon"))) {
 			if (!C.gloves || !rt.bitAnd(C.gloves.resistance_flags, 48)) {
 				to_chat(user, `<span class='warning'>The acid on ${this} burns your hand!</span>`);
-				$0 = C;
-				if (user.active_hand_index % 2 == 0) {
-					$1 = "r";
-				} else {
-					$1 = "l";
-				}
-				if ((affecting = $0.get_bodypart(`${$1}_arm`)) && (yield* affecting.receive_damage(0, 5))) {
+				if ((affecting = C.get_bodypart(`${(user.active_hand_index % 2 == 0) ? "r" : "l"}_arm`)) && (yield* affecting.receive_damage(0, 5))) {
 					C.update_damage_overlays();
 				}
 			}
@@ -346,7 +339,11 @@ rt.def("/obj/item/proc/attack_ai", function* attack_ai(f: Frame, user: Value) {
 
 // items.dm:323
 rt.def("/obj/item/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let S: Value = null, rejections: Value = null, things: Value = null, len: Value = null, progress: Value = null;
+	let S: Value = null;
+	let rejections: Value = null;
+	let things: Value = null;
+	let len: Value = null;
+	let progress: Value = null;
 	if (!rt.istype(W, T("/obj/item/weapon/storage"))) return f.dot;
 	if (!(S = W).use_to_pickup) return f.dot;
 	if (S.collection_mode) {
@@ -417,7 +414,8 @@ rt.def("/obj/item/proc/hit_reaction", function hit_reaction(f: Frame, owner: Val
 
 // items.dm:384
 rt.def("/obj/item/proc/dropped", function* dropped(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	for (X of each(this.actions)) {
 		yield* (A = X).Remove(user);
 	}
@@ -430,7 +428,8 @@ rt.def("/obj/item/proc/dropped", function* dropped(f: Frame, user: Value) {
 
 // items.dm:394
 rt.def("/obj/item/proc/do_pickup_animation", function* do_pickup_animation(f: Frame, target: Value, from: Value) {
-	let I: Value = null, M: Value = null;
+	let I: Value = null;
+	let M: Value = null;
 	if (!target || !from) {
 		return f.dot;
 	}
@@ -466,7 +465,8 @@ rt.def("/obj/item/proc/do_drop_animation", function* do_drop_animation(f: Frame,
 
 // items.dm:447
 rt.def("/obj/item/proc/equipped", function* equipped(f: Frame, user: Value, slot: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	for (X of each(this.actions)) {
 		A = X;
 		if (this.item_action_slot_check(slot, user)) {
@@ -513,7 +513,10 @@ rt.def("/obj/item/proc/ui_action_click", function* ui_action_click(f: Frame, use
 
 // items.dm:492
 rt.def("/obj/item/proc/eyestab", function* eyestab(f: Frame, M: Value, user: Value) {
-	let H: Value = null, Mo: Value = null, U: Value = null, eyes: Value = null;
+	let H: Value = null;
+	let Mo: Value = null;
+	let U: Value = null;
+	let eyes: Value = null;
 	let is_human_victim: Value = 0;
 	let affecting: Value = M.get_bodypart("head");
 	if (rt.istype(M, T("/mob/living/carbon/human"))) {
@@ -682,7 +685,9 @@ rt.def("/obj/item/proc/get_dismember_sound", function get_dismember_sound(f: Fra
 
 // items.dm:634
 rt.def("/obj/item/proc/open_flame", function* open_flame(f: Frame, flame_heat: Value) {
-	let location: Value = null, M: Value = null, success: Value = null;
+	let location: Value = null;
+	let M: Value = null;
+	let success: Value = null;
 	flame_heat ??= 700;
 	if (ismob((location = this.loc))) {
 		M = location;
@@ -765,27 +770,11 @@ rt.def("/obj/item/proc/set_force_string", function set_force_string(f: Frame) {
 
 // items.dm:712
 rt.def("/obj/item/proc/openTip", function openTip(f: Frame, location: Value, control: Value, params: Value, user: Value) {
-	let $0: any, $1: any, $2: any, $3: any, $4: any, $5: any, $6: any, $7: any, $8: any, $9: any, $10: any;
 	if (this.last_force_string_check != this.force && !this.force_string_override) {
 		this.set_force_string();
 	}
 	if (!this.force_string_override) {
-		$0 = null;
-		$1 = user;
-		$2 = null;
-		$3 = this;
-		$4 = null;
-		$5 = params;
-		$6 = "title";
-		$7 = this.name;
-		$8 = "content";
-		$9 = this.desc;
-		if (this.force) {
-			$10 = `<b>Force:</b> ${this.force_string}`;
-		} else {
-			$10 = "";
-		}
-		rt.call(f, P("/proc/openToolTip"), null, [$0, $1, $2, $3, $4, $5, $6, $7, $8, `${$9}<br>${$10}`, "theme", ""], rt.Args.Named);
+		rt.call(f, P("/proc/openToolTip"), null, [null, user, null, this, null, params, "title", this.name, "content", `${this.desc}<br>${this.force ? `<b>Force:</b> ${this.force_string}` : ""}`, "theme", ""], rt.Args.Named);
 	} else {
 		openToolTip(user, this, params, { title: this.name, content: `${this.desc}<br><b>Force:</b> ${this.force_string}`, theme: "" });
 	}

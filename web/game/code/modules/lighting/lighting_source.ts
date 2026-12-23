@@ -99,16 +99,6 @@ rt.def("/datum/light_source/proc/update", function update(f: Frame, new_top_atom
 	return f.dot;
 });
 
-// lighting_source.dm:90
-rt.def("/datum/light_source/proc/force_update", function force_update(f: Frame) {
-	if (this.needs_update == 0) {
-		GLOB.lighting_update_lights += this;
-	}
-	if (!(this.needs_update < 3)) return f.dot;
-	this.needs_update = 3;
-	return f.dot;
-});
-
 // lighting_source.dm:94
 rt.def("/datum/light_source/proc/vis_update", function vis_update(f: Frame) {
 	if (this.needs_update == 0) {
@@ -135,7 +125,9 @@ rt.def("/datum/light_source/proc/parse_light_color", function parse_light_color(
 
 // lighting_source.dm:179
 rt.def("/datum/light_source/proc/remove_lum", function remove_lum(f: Frame) {
-	let thing: Value = null, _T: Value = null, C: Value = null;
+	let thing: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	this.applied = 0;
 	for (thing of each(this.affecting_turfs)) {
 		if ((_T = thing).affecting_lights) {
@@ -183,7 +175,13 @@ rt.def("/datum/light_source/proc/recalc_corner", function recalc_corner(f: Frame
 
 // lighting_source.dm:206
 rt.def("/datum/light_source/proc/update_corners", function* update_corners(f: Frame) {
-	let _P: Value = null, thing: Value = null, C: Value = null, _T: Value = null, oldlum: Value = null, L: Value = null, OLD: Value = null;
+	let _P: Value = null;
+	let thing: Value = null;
+	let C: Value = null;
+	let _T: Value = null;
+	let oldlum: Value = null;
+	let L: Value = null;
+	let OLD: Value = null;
 	let update: Value = 0;
 	if (!this.source_atom || !this.source_atom || this.source_atom.gc_destroyed) {
 		yield* qdel(this);

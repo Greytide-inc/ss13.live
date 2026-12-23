@@ -37,7 +37,9 @@ rt.def("/datum/map_template/proc/preload_size", function* preload_size(f: Frame,
 
 // map_template.dm:25
 rt.def("/datum/map_template/proc/initTemplateBounds", function* initTemplateBounds(f: Frame, bounds: Value) {
-	let L: Value = null, B: Value = null, A: Value = null;
+	let L: Value = null;
+	let B: Value = null;
+	let A: Value = null;
 	let atmos_machines: Value = list();
 	let cables: Value = list();
 	let atoms: Value = list();

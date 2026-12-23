@@ -159,7 +159,8 @@ rt.type(9830, "/obj/item/borg/upgrade/ddrill", "/obj/item/borg/upgrade", {
 
 // robot_upgrades.dm:140
 rt.def("/obj/item/borg/upgrade/ddrill/proc/action", function* action(f: Frame, R: Value) {
-	let D: Value = null, S: Value = null;
+	let D: Value = null;
+	let S: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -306,8 +307,8 @@ rt.def("/obj/item/borg/upgrade/selfrepair/proc/ui_action_click", function* ui_ac
 
 // robot_upgrades.dm:256
 rt.def("/obj/item/borg/upgrade/selfrepair/proc/update_icon", function* update_icon(f: Frame) {
-	let X: Value = null, A: Value = null;
-	let $e: any;
+	let X: Value = null;
+	let A: Value = null;
 	if (this.cyborg) {
 		this.icon_state = `selfrepair_${this.on ? "on" : "off"}`;
 		for (X of each(this.actions)) {
@@ -397,7 +398,8 @@ rt.def("/obj/item/borg/upgrade/hypospray/proc/<init>", function _init_(f: Frame)
 
 // robot_upgrades.dm:321
 rt.def("/obj/item/borg/upgrade/hypospray/proc/action", function* action(f: Frame, R: Value) {
-	let H: Value = null, re: Value = null;
+	let H: Value = null;
+	let re: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

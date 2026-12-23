@@ -174,7 +174,10 @@ rt.type(12088, "/obj/effect/goliath_tentacle/original", "/obj/effect/goliath_ten
 
 // goliath.dm:113
 rt.def("/obj/effect/goliath_tentacle/original/proc/Initialize", function* Initialize(f: Frame) {
-	let O: Value = null, i: Value = null, spawndir: Value = null, _T: Value = null;
+	let O: Value = null;
+	let i: Value = null;
+	let spawndir: Value = null;
+	let _T: Value = null;
 	let $e: any;
 	f.dot = (yield* parent_proc());
 	for (O of each(this.loc, T("/obj/effect/goliath_tentacle/original"))) {

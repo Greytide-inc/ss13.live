@@ -70,7 +70,8 @@ rt.def("/obj/item/areaeditor/blueprints/proc/Destroy", function* Destroy(f: Fram
 
 // blueprints.dm:67
 rt.def("/obj/item/areaeditor/blueprints/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let A: Value = null, popup: Value = null;
+	let A: Value = null;
+	let popup: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!this.legend) {
 		A = this.get_area();
@@ -132,7 +133,8 @@ rt.def("/obj/item/areaeditor/blueprints/proc/Topic", function* Topic(f: Frame, h
 
 // blueprints.dm:116
 rt.def("/obj/item/areaeditor/blueprints/proc/get_images", function get_images(f: Frame, _T: Value, viewsize: Value) {
-	let tt: Value = null, TT: Value = null;
+	let tt: Value = null;
+	let TT: Value = null;
 	f.dot = list();
 	for (tt of each(block(rt.locate(max(_T.x - viewsize, 1), max(_T.y - viewsize, 1), _T.z), rt.locate(min(_T.x + viewsize, rt.world().maxx), min(_T.y + viewsize, rt.world().maxy), _T.z)))) {
 		if ((TT = tt).blueprint_data) {
@@ -214,7 +216,10 @@ rt.def("/obj/item/areaeditor/blueprints/proc/view_wire_devices", function view_w
 
 // blueprints.dm:179
 rt.def("/obj/item/areaeditor/blueprints/proc/view_wire_set", function view_wire_set(f: Frame, user: Value, wireset: Value) {
-	let device: Value = null, message: Value = null, Col: Value = null, wire_name: Value = null;
+	let device: Value = null;
+	let message: Value = null;
+	let Col: Value = null;
+	let wire_name: Value = null;
 	for (device of each(GLOB.wire_color_directory)) {
 		if (`${device}` == wireset) {
 			message = `<p><b>${rt.index(GLOB.wire_name_directory, device)}:</b>`;
@@ -232,8 +237,15 @@ rt.def("/obj/item/areaeditor/blueprints/proc/view_wire_set", function view_wire_
 
 // blueprints.dm:191
 rt.def("/proc/create_area", function* create_area(f: Frame, creator: Value) {
-	let res: Value = null, str: Value = null, A: Value = null, key: Value = null, _T: Value = null, old_area: Value = null, RA: Value = null, D: Value = null, FD: Value = null;
-	let $e: any;
+	let res: Value = null;
+	let str: Value = null;
+	let A: Value = null;
+	let key: Value = null;
+	let _T: Value = null;
+	let old_area: Value = null;
+	let RA: Value = null;
+	let D: Value = null;
+	let FD: Value = null;
 	if (!rt.istype((res = detect_room(rt.getStep(f, creator, 0))), T("/list"))) {
 		if (res === ROOM_ERR_SPACE) {
 			to_chat(creator, "<span class='warning'>The new area must be completely airtight.</span>");
@@ -297,7 +309,10 @@ rt.def("/proc/create_area", function* create_area(f: Frame, creator: Value) {
 
 // blueprints.dm:248
 rt.def("/obj/item/areaeditor/proc/edit_area", function* edit_area(f: Frame) {
-	let str: Value = null, RA: Value = null, D: Value = null, FD: Value = null;
+	let str: Value = null;
+	let RA: Value = null;
+	let D: Value = null;
+	let FD: Value = null;
 	let A: Value = this.get_area();
 	let prevname: Value = `${A.name}`;
 	if (!(str = trim((yield* stripped_input(f.usr, "New area name:", "Area Creation", "", 42)))) || !rt.length(str) || str == prevname) {
@@ -324,7 +339,8 @@ rt.def("/obj/item/areaeditor/proc/edit_area", function* edit_area(f: Frame) {
 
 // blueprints.dm:269
 rt.def("/obj/item/areaeditor/proc/set_area_machinery_title", function set_area_machinery_title(f: Frame, A: Value, title: Value, oldtitle: Value) {
-	let RA: Value = null, M: Value = null;
+	let RA: Value = null;
+	let M: Value = null;
 	if (!oldtitle) {
 		return f.dot;
 	}
@@ -356,7 +372,7 @@ rt.def("/obj/item/areaeditor/proc/set_area_machinery_title", function set_area_m
 // blueprints.dm:295
 rt.def("/turf/open/proc/check_tile_is_border", function check_tile_is_border(f: Frame) {
 	let AM: Value = null;
-	let $0: any, $e: any;
+	let $0: any;
 	for (AM of each(this, T("/atom/movable"))) {
 		if (AM.CanAtmosPass == -1) {
 			$0 = AM.CanAtmosPass(this);
@@ -374,8 +390,17 @@ rt.def("/turf/open/proc/check_tile_is_border", function check_tile_is_border(f: 
 
 // blueprints.dm:305
 rt.def("/proc/detect_room", function detect_room(f: Frame, first: Value) {
-	let _T: Value = null, dir: Value = null, skip: Value = null, W: Value = null, D: Value = null, NT: Value = null, A: Value = null, V: Value = null, F: Value = null, direction: Value = null, U: Value = null;
-	let $e: any;
+	let _T: Value = null;
+	let dir: Value = null;
+	let skip: Value = null;
+	let W: Value = null;
+	let D: Value = null;
+	let NT: Value = null;
+	let A: Value = null;
+	let V: Value = null;
+	let F: Value = null;
+	let direction: Value = null;
+	let U: Value = null;
 	let found: Value = new_(T("/list"));
 	let pending: Value = list(first);
 	let border: Value = list();

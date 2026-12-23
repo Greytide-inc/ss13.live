@@ -29,7 +29,8 @@ rt.def("/obj/machinery/vr_sleeper/proc/<init>", function _init_(f: Frame) {
 
 // vr_sleeper.dm:22
 rt.def("/obj/machinery/vr_sleeper/proc/Initialize", function* Initialize(f: Frame) {
-	let V: Value = null, _T: Value = null;
+	let V: Value = null;
+	let _T: Value = null;
 	f.dot = (yield* parent_proc());
 	this.sparks = (yield* new_(T("/datum/effect_system/spark_spread")));
 	yield* this.sparks.set_up(2, 0);
@@ -120,7 +121,8 @@ rt.def("/obj/machinery/vr_sleeper/proc/ui_interact", function* ui_interact(f: Fr
 
 // vr_sleeper.dm:92
 rt.def("/obj/machinery/vr_sleeper/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let human_occupant: Value = null, _T: Value = null;
+	let human_occupant: Value = null;
+	let _T: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

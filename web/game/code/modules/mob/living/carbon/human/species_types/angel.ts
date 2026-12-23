@@ -81,7 +81,8 @@ rt.def("/datum/species/angel/proc/HandleFlight", function* HandleFlight(f: Frame
 
 // angel.dm:50
 rt.def("/datum/species/angel/proc/CanFly", function CanFly(f: Frame, H: Value) {
-	let _T: Value = null, environment: Value = null;
+	let _T: Value = null;
+	let environment: Value = null;
 	if (H.stat || H.IsStun() || H.IsKnockdown()) {
 		return 0;
 	}
@@ -126,7 +127,9 @@ rt.def("/datum/action/innate/flight/proc/Activate", function* Activate(f: Frame)
 
 // angel.dm:87
 rt.def("/datum/species/angel/proc/flyslip", function* flyslip(f: Frame, H: Value) {
-	let buckled_obj: Value = null, I: Value = null, i: Value = null;
+	let buckled_obj: Value = null;
+	let I: Value = null;
+	let i: Value = null;
 	if (H.buckled) {
 		buckled_obj = H.buckled;
 	}

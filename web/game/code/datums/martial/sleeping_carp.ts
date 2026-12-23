@@ -229,7 +229,11 @@ rt.def("/obj/item/weapon/twohanded/bostaff/proc/update_icon", function update_ic
 
 // sleeping_carp.dm:196
 rt.def("/obj/item/weapon/twohanded/bostaff/proc/attack", function* attack(f: Frame, target: Value, user: Value) {
-	let H: Value = null, C: Value = null, H_1: Value = null, fluffmessages: Value = null, total_health: Value = null;
+	let H: Value = null;
+	let C: Value = null;
+	let H_1: Value = null;
+	let fluffmessages: Value = null;
+	let total_health: Value = null;
 	yield* this.add_fingerprint(user);
 	if (rt.isIn(f, 256, user.disabilities) && prob(50)) {
 		to_chat(user, `<span class ='warning'>You club yourself over the head with ${this}.</span>`);

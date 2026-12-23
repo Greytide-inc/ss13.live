@@ -35,7 +35,11 @@ rt.def("/obj/effect/proc_holder/spell/targeted/shapeshift/proc/<init>", function
 
 // shapeshift.dm:24
 rt.def("/obj/effect/proc_holder/spell/targeted/shapeshift/proc/cast", function* cast(f: Frame, targets: Value, user: Value) {
-	let M: Value = null, animal_list: Value = null, path: Value = null, A: Value = null, new_shapeshift_type: Value = null;
+	let M: Value = null;
+	let animal_list: Value = null;
+	let path: Value = null;
+	let A: Value = null;
+	let new_shapeshift_type: Value = null;
 	user ??= f.usr;
 	for (M of each(targets, T("/mob/living"))) {
 		if (!this.shapeshift_type) {
@@ -86,7 +90,8 @@ rt.def("/obj/effect/proc_holder/spell/targeted/shapeshift/proc/Shapeshift", func
 
 // shapeshift.dm:61
 rt.def("/obj/effect/proc_holder/spell/targeted/shapeshift/proc/Restore", function* Restore(f: Frame, shape: Value) {
-	let caster: Value = null, M: Value = null;
+	let caster: Value = null;
+	let M: Value = null;
 	for (M of each(shape, T("/mob/living"))) {
 		if (rt.isIn(f, M, this.current_casters)) {
 			caster = M;

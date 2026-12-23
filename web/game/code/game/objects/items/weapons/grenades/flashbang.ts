@@ -13,7 +13,11 @@ rt.type(6917, "/obj/item/weapon/grenade/flashbang", "/obj/item/weapon/grenade", 
 
 // flashbang.dm:8
 rt.def("/obj/item/weapon/grenade/flashbang/proc/prime", function* prime(f: Frame) {
-	let flashbang_turf: Value = null, M: Value = null, B: Value = null, distance: Value = null, damage: Value = null;
+	let flashbang_turf: Value = null;
+	let M: Value = null;
+	let B: Value = null;
+	let distance: Value = null;
+	let damage: Value = null;
 	yield* this.update_mob();
 	if (!(flashbang_turf = rt.getStep(f, this, 0))) {
 		return f.dot;

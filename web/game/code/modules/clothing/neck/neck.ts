@@ -13,8 +13,12 @@ rt.type(8600, "/obj/item/clothing/neck/stethoscope", "/obj/item/clothing/neck", 
 
 // neck.dm:38
 rt.def("/obj/item/clothing/neck/stethoscope/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let body_part: Value = null, heart_strength: Value = null, lung_strength: Value = null, heart: Value = null, lungs: Value = null, diagnosis: Value = null;
-	let $0: any;
+	let body_part: Value = null;
+	let heart_strength: Value = null;
+	let lung_strength: Value = null;
+	let heart: Value = null;
+	let lungs: Value = null;
+	let diagnosis: Value = null;
 	if (rt.istype(M, T("/mob/living/carbon/human")) && rt.istype(user, T("/mob/living"))) {
 		if (user.a_intent == "help") {
 			body_part = parse_zone(user.zone_selected);
@@ -36,12 +40,7 @@ rt.def("/obj/item/clothing/neck/stethoscope/proc/attack", function* attack(f: Fr
 					}
 				}
 			}
-			if (body_part == "chest") {
-				$0 = `You hear ${heart_strength} pulse and ${lung_strength} respiration.`;
-			} else {
-				$0 = `You faintly hear ${heart_strength} pulse.`;
-			}
-			diagnosis = $0;
+			diagnosis = (body_part == "chest") ? `You hear ${heart_strength} pulse and ${lung_strength} respiration.` : `You faintly hear ${heart_strength} pulse.`;
 			user.visible_message(`${user} places ${this} against ${M}'s ${body_part} and listens attentively.`, `<span class='notice'>You place ${this} against ${M}'s ${body_part}. ${diagnosis}</span>`);
 			return f.dot;
 		}

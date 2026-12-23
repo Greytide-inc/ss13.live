@@ -6,8 +6,28 @@ const { T, fmt } = rt;
 
 // examine.dm:3
 rt.def("/mob/living/carbon/human/proc/examine", function examine(f: Frame, user: Value) {
-	let accessory_msg: Value = null, U: Value = null, I: Value = null, hand_number: Value = null, foundghost: Value = null, G: Value = null, X: Value = null, BP: Value = null, I_14: Value = null, t: Value = null, i: Value = null, auto: Value = null, dodebug: Value = null, interestdebug: Value = null, H: Value = null, CIH: Value = null, perpname: Value = null, R: Value = null, cyberimp_detect: Value = null, CI: Value = null, health_r: Value = null, criminal: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let accessory_msg: Value = null;
+	let U: Value = null;
+	let I: Value = null;
+	let hand_number: Value = null;
+	let foundghost: Value = null;
+	let G: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
+	let I_14: Value = null;
+	let t: Value = null;
+	let i: Value = null;
+	let auto: Value = null;
+	let dodebug: Value = null;
+	let interestdebug: Value = null;
+	let H: Value = null;
+	let CIH: Value = null;
+	let perpname: Value = null;
+	let R: Value = null;
+	let cyberimp_detect: Value = null;
+	let CI: Value = null;
+	let health_r: Value = null;
+	let criminal: Value = null;
 	let t_He: Value = this.p_they(1);
 	let t_His: Value = this.p_their(1);
 	let t_his: Value = this.p_their();
@@ -24,59 +44,30 @@ rt.def("/mob/living/carbon/human/proc/examine", function examine(f: Frame, user:
 			}
 		}
 		if (this.w_uniform.blood_DNA) {
-			$0 = t_He;
-			$1 = t_is;
-			$2 = this.w_uniform;
-			if (this.w_uniform.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += fmt("<span class='warning'>＀ ＀ wearing ６＂ ＀ blood-stained ＀＀!</span>\n", [$0, $1, $2, $3, this.w_uniform.name, accessory_msg]);
+			msg += fmt("<span class='warning'>＀ ＀ wearing ６＂ ＀ blood-stained ＀＀!</span>\n", [t_He, t_is, this.w_uniform, (this.w_uniform.gender == "plural") ? "some" : "a", this.w_uniform.name, accessory_msg]);
 		} else {
 			msg += fmt("＀ ＀ wearing ＀ ＇！＀.\n", [t_He, t_is, bicon(this.w_uniform), this.w_uniform, accessory_msg]);
 		}
 	}
 	if (this.head) {
 		if (this.head.blood_DNA) {
-			$0 = t_He;
-			$1 = t_is;
-			$2 = bicon(this.head);
-			if (this.head.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} wearing ${$2} ${$3} blood-stained ${this.head.name} on ${t_his} head!</span>\n`;
+			const icon_html = bicon(this.head);
+			msg += `<span class='warning'>${t_He} ${t_is} wearing ${icon_html} ${(this.head.gender == "plural") ? "some" : "a"} blood-stained ${this.head.name} on ${t_his} head!</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ wearing ＀ ＇！ on ＀ head.\n", [t_He, t_is, bicon(this.head), this.head, t_his]);
 		}
 	}
 	if (this.wear_suit) {
 		if (this.wear_suit.blood_DNA) {
-			$0 = t_He;
-			$1 = t_is;
-			$2 = bicon(this.wear_suit);
-			if (this.wear_suit.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} wearing ${$2} ${$3} blood-stained ${this.wear_suit.name}!</span>\n`;
+			const icon_html = bicon(this.wear_suit);
+			msg += `<span class='warning'>${t_He} ${t_is} wearing ${icon_html} ${(this.wear_suit.gender == "plural") ? "some" : "a"} blood-stained ${this.wear_suit.name}!</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ wearing ＀ ＇！.\n", [t_He, t_is, bicon(this.wear_suit), this.wear_suit]);
 		}
 		if (this.s_store) {
 			if (this.s_store.blood_DNA) {
-				$0 = t_He;
-				$1 = t_is;
-				$2 = bicon(this.s_store);
-				if (this.s_store.gender == "plural") {
-					$3 = "some";
-				} else {
-					$3 = "a";
-				}
-				msg += `<span class='warning'>${$0} ${$1} carrying ${$2} ${$3} blood-stained ${this.s_store.name} on ${t_his} ${this.wear_suit.name}!</span>\n`;
+				const icon_html = bicon(this.s_store);
+				msg += `<span class='warning'>${t_He} ${t_is} carrying ${icon_html} ${(this.s_store.gender == "plural") ? "some" : "a"} blood-stained ${this.s_store.name} on ${t_his} ${this.wear_suit.name}!</span>\n`;
 			} else {
 				msg += fmt("＀ ＀ carrying ＀ ＇！ on ＀ ＀.\n", [t_He, t_is, bicon(this.s_store), this.s_store, t_his, this.wear_suit.name]);
 			}
@@ -84,15 +75,8 @@ rt.def("/mob/living/carbon/human/proc/examine", function examine(f: Frame, user:
 	}
 	if (this.back) {
 		if (this.back.blood_DNA) {
-			$0 = t_He;
-			$1 = t_has;
-			$2 = bicon(this.back);
-			if (this.back.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} ${$2} ${$3} blood-stained ${this.back} on ${t_his} back.</span>\n`;
+			const icon_html = bicon(this.back);
+			msg += `<span class='warning'>${t_He} ${t_has} ${icon_html} ${(this.back.gender == "plural") ? "some" : "a"} blood-stained ${this.back} on ${t_his} back.</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ ＀ ＇！ on ＀ back.\n", [t_He, t_has, bicon(this.back), this.back, t_his]);
 		}
@@ -100,15 +84,8 @@ rt.def("/mob/living/carbon/human/proc/examine", function examine(f: Frame, user:
 	for (I of each(this.held_items, T("/obj/item"))) {
 		if (!rt.bitAnd(I.flags, ABSTRACT)) {
 			if (I.blood_DNA) {
-				$0 = t_He;
-				$1 = t_is;
-				$2 = bicon(I);
-				if (I.gender == "plural") {
-					$3 = "some";
-				} else {
-					$3 = "a";
-				}
-				msg += `<span class='warning'>${$0} ${$1} holding ${$2} ${$3} blood-stained ${I.name} in ${t_his} ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
+				const icon_html = bicon(I);
+				msg += `<span class='warning'>${t_He} ${t_is} holding ${icon_html} ${(I.gender == "plural") ? "some" : "a"} blood-stained ${I.name} in ${t_his} ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
 			} else {
 				msg += fmt("＀ ＀ holding ＀ ＇！ in ＀ ＀.\n", [t_He, t_is, bicon(I), I, t_his, this.get_held_index_name(this.get_held_index_of_item(I))]);
 			}
@@ -116,33 +93,14 @@ rt.def("/mob/living/carbon/human/proc/examine", function examine(f: Frame, user:
 	}
 	if (this.gloves && !rt.isIn(f, slot_gloves, obscured)) {
 		if (this.gloves.blood_DNA) {
-			$0 = t_He;
-			$1 = t_has;
-			$2 = bicon(this.gloves);
-			if (this.gloves.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} ${$2} ${$3} blood-stained ${this.gloves.name} on ${t_his} hands!</span>\n`;
+			const icon_html = bicon(this.gloves);
+			msg += `<span class='warning'>${t_He} ${t_has} ${icon_html} ${(this.gloves.gender == "plural") ? "some" : "a"} blood-stained ${this.gloves.name} on ${t_his} hands!</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ ＀ ＇！ on ＀ hands.\n", [t_He, t_has, bicon(this.gloves), this.gloves, t_his]);
 		}
 	} else if (this.blood_DNA) {
 		if (hand_number = this.get_num_arms()) {
-			$0 = t_He;
-			$1 = t_has;
-			if (hand_number > 1) {
-				$2 = "";
-			} else {
-				$2 = "a";
-			}
-			if (hand_number > 1) {
-				$3 = "s";
-			} else {
-				$3 = "";
-			}
-			msg += `<span class='warning'>${$0} ${$1} ${$2} blood-stained hand${$3}!</span>\n`;
+			msg += `<span class='warning'>${t_He} ${t_has} ${(hand_number > 1) ? "" : "a"} blood-stained hand${(hand_number > 1) ? "s" : ""}!</span>\n`;
 		}
 	}
 	if (this.handcuffed) {
@@ -154,45 +112,24 @@ rt.def("/mob/living/carbon/human/proc/examine", function examine(f: Frame, user:
 	}
 	if (this.belt) {
 		if (this.belt.blood_DNA) {
-			$0 = t_He;
-			$1 = t_has;
-			$2 = bicon(this.belt);
-			if (this.belt.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} ${$2} ${$3} blood-stained ${this.belt.name} about ${t_his} waist!</span>\n`;
+			const icon_html = bicon(this.belt);
+			msg += `<span class='warning'>${t_He} ${t_has} ${icon_html} ${(this.belt.gender == "plural") ? "some" : "a"} blood-stained ${this.belt.name} about ${t_his} waist!</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ ＀ ＇！ about ＀ waist.\n", [t_He, t_has, bicon(this.belt), this.belt, t_his]);
 		}
 	}
 	if (this.shoes && !rt.isIn(f, slot_shoes, obscured)) {
 		if (this.shoes.blood_DNA) {
-			$0 = t_He;
-			$1 = t_is;
-			$2 = bicon(this.shoes);
-			if (this.shoes.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} wearing ${$2} ${$3} blood-stained ${this.shoes.name} on ${t_his} feet!</span>\n`;
+			const icon_html = bicon(this.shoes);
+			msg += `<span class='warning'>${t_He} ${t_is} wearing ${icon_html} ${(this.shoes.gender == "plural") ? "some" : "a"} blood-stained ${this.shoes.name} on ${t_his} feet!</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ wearing ＀ ＇！ on ＀ feet.\n", [t_He, t_is, bicon(this.shoes), this.shoes, t_his]);
 		}
 	}
 	if (this.wear_mask && !rt.isIn(f, slot_wear_mask, obscured)) {
 		if (this.wear_mask.blood_DNA) {
-			$0 = t_He;
-			$1 = t_has;
-			$2 = bicon(this.wear_mask);
-			if (this.wear_mask.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} ${$2} ${$3} blood-stained ${this.wear_mask.name} on ${t_his} face!</span>\n`;
+			const icon_html = bicon(this.wear_mask);
+			msg += `<span class='warning'>${t_He} ${t_has} ${icon_html} ${(this.wear_mask.gender == "plural") ? "some" : "a"} blood-stained ${this.wear_mask.name} on ${t_his} face!</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ ＀ ＇！ on ＀ face.\n", [t_He, t_has, bicon(this.wear_mask), this.wear_mask, t_his]);
 		}
@@ -202,15 +139,8 @@ rt.def("/mob/living/carbon/human/proc/examine", function examine(f: Frame, user:
 	}
 	if (this.glasses && !rt.isIn(f, slot_glasses, obscured)) {
 		if (this.glasses.blood_DNA) {
-			$0 = t_He;
-			$1 = t_has;
-			$2 = bicon(this.glasses);
-			if (this.glasses.gender == "plural") {
-				$3 = "some";
-			} else {
-				$3 = "a";
-			}
-			msg += `<span class='warning'>${$0} ${$1} ${$2} ${$3} blood-stained ${this.glasses} covering ${t_his} eyes!</span>\n`;
+			const icon_html = bicon(this.glasses);
+			msg += `<span class='warning'>${t_He} ${t_has} ${icon_html} ${(this.glasses.gender == "plural") ? "some" : "a"} blood-stained ${this.glasses} covering ${t_his} eyes!</span>\n`;
 		} else {
 			msg += fmt("＀ ＀ ＀ ＇！ covering ＀ eyes.\n", [t_He, t_has, bicon(this.glasses), this.glasses, t_his]);
 		}

@@ -200,8 +200,14 @@ rt.def("/obj/effect/clockwork/spatial_gateway/proc/check_uses", function* check_
 
 // spatial_gateway.dm:150
 rt.def("/atom/movable/proc/procure_gateway", function* procure_gateway(f: Frame, invoker: Value, time_duration: Value, gateway_uses: Value, two_way: Value) {
-	let O: Value = null, A: Value = null, locname: Value = null, L: Value = null, L_4: Value = null, issrcobelisk: Value = null, CO: Value = null, efficiency: Value = null;
-	let $2: any, $6: any, $e: any;
+	let O: Value = null;
+	let A: Value = null;
+	let locname: Value = null;
+	let L: Value = null;
+	let L_4: Value = null;
+	let issrcobelisk: Value = null;
+	let CO: Value = null;
+	let efficiency: Value = null;
 	let possible_targets: Value = list();
 	let teleportnames: Value = list();
 	for (O of each(GLOB.all_clockwork_objects, T("/obj/structure/destructible/clockwork/powered/clockwork_obelisk"))) {
@@ -265,21 +271,7 @@ rt.def("/atom/movable/proc/procure_gateway", function* procure_gateway(f: Frame,
 		CO.active = 1;
 	}
 	let $0: any = invoker;
-	let $1: any = `<span class='warning'>The air in front of ${invoker} ripples before suddenly tearing open!</span>`;
-	if (two_way) {
-		$2 = "two-way";
-	} else {
-		$2 = "one-way";
-	}
-	let $3: any = input_target_key;
-	let $4: any = time_duration / 10;
-	let $5: any = gateway_uses;
-	if (gateway_uses > 1) {
-		$6 = "s";
-	} else {
-		$6 = "";
-	}
-	$0.visible_message($1, `<span class='brass'>With a word, you rip open a ${$2} rift to ${$3}. It will last for ${$4} seconds and has ${$5} use${$6}.</span>`);
+	$0.visible_message(`<span class='warning'>The air in front of ${invoker} ripples before suddenly tearing open!</span>`, `<span class='brass'>With a word, you rip open a ${two_way ? "two-way" : "one-way"} rift to ${input_target_key}. It will last for ${time_duration / 10} seconds and has ${gateway_uses} use${(gateway_uses > 1) ? "s" : ""}.</span>`);
 	if (issrcobelisk) {
 		$0 = rt.getStep(f, this, 0);
 	} else {

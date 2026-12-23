@@ -42,7 +42,9 @@ rt.def("/atom/proc/MouseWheel", function* MouseWheel(f: Frame, delta_x: Value, d
 
 // click.dm:59
 rt.def("/mob/proc/ClickOn", function* ClickOn(f: Frame, A: Value, params: Value) {
-	let modifiers: Value = null, M: Value = null, W: Value = null;
+	let modifiers: Value = null;
+	let M: Value = null;
+	let W: Value = null;
 	if (rt.worldTime(f) <= this.next_click) {
 		return f.dot;
 	}
@@ -136,7 +138,8 @@ rt.def("/mob/proc/ClickOn", function* ClickOn(f: Frame, A: Value, params: Value)
 
 // click.dm:149
 rt.def("/atom/proc/IsObscured", function IsObscured(f: Frame) {
-	let _T: Value = null, AM: Value = null;
+	let _T: Value = null;
+	let AM: Value = null;
 	if (!isturf(this.loc)) {
 		return 0;
 	}
@@ -230,7 +233,9 @@ rt.def("/mob/living/proc/DirectAccess", function DirectAccess(f: Frame, target: 
 
 // click.dm:217
 rt.def("/proc/CheckToolReach", function* CheckToolReach(f: Frame, here: Value, there: Value, reach: Value) {
-	let dummy: Value = null, i: Value = null, _T: Value = null;
+	let dummy: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
 	let $e: any;
 	if (!here || !there) {
 		return f.dot;
@@ -446,7 +451,9 @@ rt.def("/obj/screen/click_catcher/proc/New", function* New(f: Frame) {
 
 // click.dm:445
 rt.def("/obj/screen/click_catcher/proc/Click", function* Click(f: Frame, location: Value, control: Value, params: Value) {
-	let modifiers: Value = null, C: Value = null, _T: Value = null;
+	let modifiers: Value = null;
+	let C: Value = null;
+	let _T: Value = null;
 	if (rt.index((modifiers = params2list(params)), "middle") && rt.istype(f.usr, T("/mob/living/carbon"))) {
 		(C = f.usr).swap_hand();
 	} else {

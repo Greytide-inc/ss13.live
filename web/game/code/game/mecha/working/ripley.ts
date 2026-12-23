@@ -45,7 +45,8 @@ rt.def("/obj/mecha/working/ripley/proc/Move", function* Move(f: Frame) {
 
 // ripley.dm:27
 rt.def("/obj/mecha/working/ripley/proc/collect_ore", function* collect_ore(f: Frame) {
-	let ore_box: Value = null, ore: Value = null;
+	let ore_box: Value = null;
+	let ore: Value = null;
 	if (!rt.locateIn(f, T("/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp"), this.equipment)) return f.dot;
 	if (!(ore_box = rt.locateIn(f, T("/obj/structure/ore_box"), this.cargo))) return f.dot;
 	for (ore of each(range(1, this), T("/obj/item/weapon/ore"))) {
@@ -147,7 +148,11 @@ rt.type(12123, "/obj/mecha/working/ripley/mining", "/obj/mecha/working/ripley", 
 
 // ripley.dm:97
 rt.def("/obj/mecha/working/ripley/mining/proc/Initialize", function* Initialize(f: Frame) {
-	let D: Value = null, M: Value = null, HC: Value = null, B: Value = null, scanner: Value = null;
+	let D: Value = null;
+	let M: Value = null;
+	let HC: Value = null;
+	let B: Value = null;
+	let scanner: Value = null;
 	f.dot = (yield* parent_proc());
 	if (this.cell) {
 		this.cell.charge = Floor(this.cell.charge * 0.25);
@@ -195,7 +200,8 @@ rt.def("/obj/mecha/working/ripley/proc/Topic", function* Topic(f: Frame, href: V
 
 // ripley.dm:142
 rt.def("/obj/mecha/working/ripley/proc/contents_explosion", function* contents_explosion(f: Frame, severity: Value, target: Value) {
-	let X: Value = null, O: Value = null;
+	let X: Value = null;
+	let O: Value = null;
 	for (X of each(this.cargo)) {
 		O = X;
 		if (prob(30 / severity)) {
@@ -224,7 +230,8 @@ rt.def("/obj/mecha/working/ripley/proc/get_stats_part", function get_stats_part(
 
 // ripley.dm:161
 rt.def("/obj/mecha/working/ripley/proc/update_pressure", function update_pressure(f: Frame) {
-	let pressure: Value = null, drill: Value = null;
+	let pressure: Value = null;
+	let drill: Value = null;
 	let _T: Value = rt.getStep(f, this.loc, 0);
 	let environment: Value = _T.return_air();
 	if ((pressure = environment.return_pressure()) < 40) {

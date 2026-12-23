@@ -46,7 +46,9 @@ rt.def("/datum/computer_file/program/alarm_monitor/proc/process_tick", function*
 
 // alarm.dm:33
 rt.def("/datum/computer_file/program/alarm_monitor/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let data: Value = null, _class: Value = null, area: Value = null;
+	let data: Value = null;
+	let _class: Value = null;
+	let area: Value = null;
 	rt.setAt((data = this.get_header_data()), "alarms", list());
 	for (_class of each(this.alarms)) {
 		rt.setAt(rt.at(data, "alarms"), _class, list());
@@ -60,8 +62,11 @@ rt.def("/datum/computer_file/program/alarm_monitor/proc/ui_data", function ui_da
 
 // alarm.dm:44
 rt.def("/datum/computer_file/program/alarm_monitor/proc/triggerAlarm", function triggerAlarm(f: Frame, _class: Value, A: Value, O: Value, source: Value) {
-	let I: Value = null, alarm: Value = null, sources: Value = null, C: Value = null, CL: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let alarm: Value = null;
+	let sources: Value = null;
+	let C: Value = null;
+	let CL: Value = null;
 	if (!rt.isIn(f, source.z, this.alarm_z)) {
 		return f.dot;
 	}
@@ -83,17 +88,17 @@ rt.def("/datum/computer_file/program/alarm_monitor/proc/triggerAlarm", function 
 	} else if (O && rt.istype(O, T("/obj/machinery/camera"))) {
 		C = O;
 	}
-	let $0: any = L;
-	let $1: any = A.name;
-	let $2: any = A;
-	rt.setAt($0, $1, list($2, C ? C : O, list(source)));
+	let name_value: any = A.name;
+	rt.setAt(L, name_value, list(A, C ? C : O, list(source)));
 	this.update_alarm_display();
 	return 1;
 });
 
 // alarm.dm:71
 rt.def("/datum/computer_file/program/alarm_monitor/proc/cancelAlarm", function cancelAlarm(f: Frame, _class: Value, A: Value, origin: Value) {
-	let I: Value = null, alarm: Value = null, srcs: Value = null;
+	let I: Value = null;
+	let alarm: Value = null;
+	let srcs: Value = null;
 	let L: Value = rt.index(this.alarms, _class);
 	let cleared: Value = 0;
 	for (I of each(L)) {
@@ -115,7 +120,8 @@ rt.def("/datum/computer_file/program/alarm_monitor/proc/cancelAlarm", function c
 
 // alarm.dm:88
 rt.def("/datum/computer_file/program/alarm_monitor/proc/update_alarm_display", function update_alarm_display(f: Frame) {
-	let cat: Value = null, L: Value = null;
+	let cat: Value = null;
+	let L: Value = null;
 	this.has_alert = 0;
 	for (cat of each(this.alarms)) {
 		if (rt.len(f, (L = rt.index(this.alarms, cat)))) {

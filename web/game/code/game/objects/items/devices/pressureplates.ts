@@ -13,7 +13,6 @@ rt.type(9278, "/obj/item/device/pressure_plate", "/obj/item/device", {
 	roundstart_signaller: 0,
 	roundstart_signaller_freq: 1447,
 	roundstart_signaller_code: 30,
-	roundstart_hide: 0,
 	removable_signaller: 1,
 	active: 0,
 	tile_overlay: null,

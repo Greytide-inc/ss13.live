@@ -152,7 +152,9 @@ rt.def("/datum/status_effect/agent_pinpointer/proc/point_to_target", function po
 
 // datum_internal_affairs.dm:129
 rt.def("/datum/status_effect/agent_pinpointer/proc/scan_for_target", function scan_for_target(f: Frame) {
-	let objective_: Value = null, objective: Value = null, current: Value = null;
+	let objective_: Value = null;
+	let objective: Value = null;
+	let current: Value = null;
 	this.scan_target = null;
 	if (!this.owner) return f.dot;
 	if (!this.owner.mind) return f.dot;
@@ -187,7 +189,8 @@ rt.def("/proc/is_internal_objective", function is_internal_objective(f: Frame, O
 
 // datum_internal_affairs.dm:152
 rt.def("/datum/antagonist/traitor/proc/replace_escape_objective", function replace_escape_objective(f: Frame) {
-	let objective_: Value = null, martyr_objective: Value = null;
+	let objective_: Value = null;
+	let martyr_objective: Value = null;
 	if (!this.owner || !this.owner.objectives) {
 		return f.dot;
 	}
@@ -237,8 +240,11 @@ rt.def("/datum/antagonist/traitor/AI/internal_affairs/proc/reinstate_escape_obje
 
 // datum_internal_affairs.dm:184
 rt.def("/datum/antagonist/traitor/proc/steal_targets", function steal_targets(f: Frame, victim: Value) {
-	let objective_: Value = null, objective: Value = null, new_objective: Value = null, status_text: Value = null;
-	let $0: any, $e: any;
+	let objective_: Value = null;
+	let objective: Value = null;
+	let new_objective: Value = null;
+	let status_text: Value = null;
+	let $0: any;
 	let _this: Value = this;
 	if (!this.owner.current || this.owner.current.stat == 2) {
 		return f.dot;
@@ -308,7 +314,9 @@ rt.def("/datum/antagonist/traitor/proc/steal_targets", function steal_targets(f:
 
 // datum_internal_affairs.dm:232
 rt.def("/datum/antagonist/traitor/proc/iaa_process", function iaa_process(f: Frame) {
-	let objective_: Value = null, objective: Value = null, fail_msg: Value = null;
+	let objective_: Value = null;
+	let objective: Value = null;
+	let fail_msg: Value = null;
 	let _this: Value = this;
 	if (!(this.owner && this.owner.current && this.owner.current.stat != 2)) return f.dot;
 	for (objective_ of each(this.owner.objectives)) {
@@ -344,7 +352,9 @@ rt.def("/datum/antagonist/traitor/proc/iaa_process", function iaa_process(f: Fra
 
 // datum_internal_affairs.dm:260
 rt.def("/datum/antagonist/traitor/proc/forge_iaa_objectives", function* forge_iaa_objectives(f: Frame) {
-	let target_mind: Value = null, destroy_objective: Value = null, kill_objective: Value = null;
+	let target_mind: Value = null;
+	let destroy_objective: Value = null;
+	let kill_objective: Value = null;
 	let _this: Value = this;
 	if (rt.len(f, GLOB.SSticker.mode.target_list) && rt.index(GLOB.SSticker.mode.target_list, this.owner)) {
 		if (rt.istype((target_mind = rt.index(GLOB.SSticker.mode.target_list, this.owner)).current, T("/mob/living/silicon"))) {

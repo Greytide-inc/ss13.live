@@ -99,9 +99,7 @@ rt.def("/obj/machinery/portable_atmospherics/pump/proc/ui_data", function ui_dat
 	let data: Value = null;
 	rt.setAt((data = list()), "on", this.on);
 	rt.setAt(data, "direction", this.direction);
-	let $0: any = data;
-	let $1: any = "connected";
-	rt.setAt($0, $1, this.connected_port ? 1 : 0);
+	rt.setAt(data, "connected", this.connected_port ? 1 : 0);
 	rt.setAt(data, "pressure", round(this.air_contents.return_pressure() ? this.air_contents.return_pressure() : 0));
 	rt.setAt(data, "target_pressure", round(this.pump.target_pressure ? this.pump.target_pressure : 0));
 	rt.setAt(data, "default_pressure", round(101.325));
@@ -117,8 +115,11 @@ rt.def("/obj/machinery/portable_atmospherics/pump/proc/ui_data", function ui_dat
 
 // pump.dm:97
 rt.def("/obj/machinery/portable_atmospherics/pump/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let plasma: Value = null, n2o: Value = null, A: Value = null, pressure: Value = null;
-	let $0: any, $1: any, $2: any, $3: any;
+	let plasma: Value = null;
+	let n2o: Value = null;
+	let A: Value = null;
+	let pressure: Value = null;
+	let $0: any;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -129,39 +130,9 @@ rt.def("/obj/machinery/portable_atmospherics/pump/proc/ui_act", function* ui_act
 			if ((n2o = rt.index(this.air_contents.gases, "n2o")) || plasma) {
 				A = get_area(this);
 				$0 = `${key_name_admin(f.usr)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [f.usr])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [f.usr])}`;
-				if (n2o) {
-					$1 = "N2O";
-				} else {
-					$1 = "";
-				}
-				if (n2o && plasma) {
-					$2 = " & ";
-				} else {
-					$2 = "";
-				}
-				if (plasma) {
-					$3 = "Plasma";
-				} else {
-					$3 = "";
-				}
-				message_admins(`${$0} turned on a pump that contains ${$1}${$2}${$3} at ${A}${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`);
+				message_admins(`${$0} turned on a pump that contains ${n2o ? "N2O" : ""}${(n2o && plasma) ? " & " : ""}${plasma ? "Plasma" : ""} at ${A}${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}`);
 				$0 = key_name(f.usr);
-				if (n2o) {
-					$1 = "N2O";
-				} else {
-					$1 = "";
-				}
-				if (n2o && plasma) {
-					$2 = " & ";
-				} else {
-					$2 = "";
-				}
-				if (plasma) {
-					$3 = "Plasma";
-				} else {
-					$3 = "";
-				}
-				log_admin(`${$0} turned on a pump that contains ${$1}${$2}${$3} at ${A}${`(${this.x},${this.y},${this.z})`}`);
+				log_admin(`${$0} turned on a pump that contains ${n2o ? "N2O" : ""}${(n2o && plasma) ? " & " : ""}${plasma ? "Plasma" : ""} at ${A}${`(${this.x},${this.y},${this.z})`}`);
 			}
 		}
 		f.dot = 1;

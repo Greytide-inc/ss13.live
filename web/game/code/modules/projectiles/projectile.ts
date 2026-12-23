@@ -97,7 +97,13 @@ rt.def("/mob/living/carbon/proc/check_limb_hit", function check_limb_hit(f: Fram
 
 // projectile.dm:85
 rt.def("/obj/item/projectile/proc/on_hit", function* on_hit(f: Frame, target: Value, blocked: Value) {
-	let L: Value = null, splatter_dir: Value = null, organ_hit_text: Value = null, limb_hit: Value = null, volume: Value = null, reagent_note: Value = null, R: Value = null;
+	let L: Value = null;
+	let splatter_dir: Value = null;
+	let organ_hit_text: Value = null;
+	let limb_hit: Value = null;
+	let volume: Value = null;
+	let reagent_note: Value = null;
+	let R: Value = null;
 	blocked ??= 0;
 	let target_loca: Value = rt.getStep(f, target, 0);
 	if (!rt.istype(target, T("/mob/living"))) {
@@ -163,7 +169,11 @@ rt.def("/obj/item/projectile/proc/vol_by_damage", function vol_by_damage(f: Fram
 
 // projectile.dm:139
 rt.def("/obj/item/projectile/proc/Bump", function* Bump(f: Frame, A: Value, yes: Value) {
-	let volume: Value = null, permutation: Value = null, mobs_list: Value = null, L: Value = null, picked_mob: Value = null;
+	let volume: Value = null;
+	let permutation: Value = null;
+	let mobs_list: Value = null;
+	let L: Value = null;
+	let picked_mob: Value = null;
 	if (!yes) {
 		return f.dot;
 	}
@@ -233,7 +243,15 @@ rt.def("/obj/item/projectile/proc/check_ricochet_flag", function check_ricochet_
 
 // projectile.dm:197
 rt.def("/obj/item/projectile/proc/fire", function* fire(f: Frame, setAngle: Value, direct_target: Value) {
-	let next_run: Value = null, M: Value = null, Pixel_x: Value = null, Pixel_y: Value = null, pixel_x_offset: Value = null, pixel_y_offset: Value = null, new_x: Value = null, new_y: Value = null, delay: Value = null;
+	let next_run: Value = null;
+	let M: Value = null;
+	let Pixel_x: Value = null;
+	let Pixel_y: Value = null;
+	let pixel_x_offset: Value = null;
+	let pixel_y_offset: Value = null;
+	let new_x: Value = null;
+	let new_y: Value = null;
+	let delay: Value = null;
 	if (!this.log_override && this.firer && this.original) {
 		add_logs(this.firer, this.original, "fired at", this, ` ${get_area(this)}`);
 	}
@@ -358,7 +376,14 @@ rt.def("/obj/item/projectile/proc/preparePixelProjectile", function* preparePixe
 
 // projectile.dm:304
 rt.def("/proc/calculate_projectile_angle_and_pixel_offsets", function calculate_projectile_angle_and_pixel_offsets(f: Frame, user: Value, params: Value) {
-	let screen_loc_params: Value = null, screen_loc_X: Value = null, screen_loc_Y: Value = null, x: Value = null, y: Value = null, screenview: Value = null, ox: Value = null, oy: Value = null;
+	let screen_loc_params: Value = null;
+	let screen_loc_X: Value = null;
+	let screen_loc_Y: Value = null;
+	let x: Value = null;
+	let y: Value = null;
+	let screenview: Value = null;
+	let ox: Value = null;
+	let oy: Value = null;
 	let mouse_control: Value = params2list(params);
 	let p_x: Value = 0;
 	let p_y: Value = 0;

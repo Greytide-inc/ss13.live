@@ -6,7 +6,8 @@ const { T, add, fmt } = rt;
 
 // detective_work.dm:6
 rt.def("/atom/proc/add_fibers", function* add_fibers(f: Frame, M: Value) {
-	let G: Value = null, fibertext: Value = null;
+	let G: Value = null;
+	let fibertext: Value = null;
 	if (M.gloves && rt.istype(M.gloves, T("/obj/item/clothing"))) {
 		if ((G = M.gloves).transfer_blood > 1) {
 			if (yield* this.add_blood(G.blood_DNA)) {
@@ -65,7 +66,8 @@ rt.def("/atom/proc/add_fibers", function* add_fibers(f: Frame, M: Value) {
 
 // detective_work.dm:52
 rt.def("/atom/proc/add_hiddenprint", function add_hiddenprint(f: Frame, M: Value) {
-	let H: Value = null, laststamppos: Value = null;
+	let H: Value = null;
+	let laststamppos: Value = null;
 	if (!M || !M.key) {
 		return f.dot;
 	}
@@ -93,7 +95,8 @@ rt.def("/atom/proc/add_hiddenprint", function add_hiddenprint(f: Frame, M: Value
 
 // detective_work.dm:78
 rt.def("/atom/proc/add_fingerprint", function* add_fingerprint(f: Frame, M: Value, ignoregloves: Value) {
-	let H: Value = null, G: Value = null;
+	let H: Value = null;
+	let G: Value = null;
 	ignoregloves ??= 0;
 	if (!M || !M.key) {
 		return f.dot;

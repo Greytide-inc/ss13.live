@@ -144,7 +144,8 @@ rt.def("/obj/structure/blob/core/proc/Life", function* Life(f: Frame) {
 
 // core.dm:81
 rt.def("/obj/structure/blob/core/proc/create_overmind", function* create_overmind(f: Frame, new_overmind: Value, override_delay: Value) {
-	let C: Value = null, B: Value = null;
+	let C: Value = null;
+	let B: Value = null;
 	if (this.overmind_get_delay > rt.worldTime(f) && !override_delay) {
 		return f.dot;
 	}

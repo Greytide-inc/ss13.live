@@ -11,7 +11,8 @@ rt.def("/mob/living/carbon/proc/getorgan", function getorgan(f: Frame, typepath:
 
 // helpers.dm:14
 rt.def("/mob/living/carbon/proc/getorganszone", function getorganszone(f: Frame, zone: Value, subzones: Value) {
-	let X: Value = null, O: Value = null;
+	let X: Value = null;
+	let O: Value = null;
 	subzones ??= 0;
 	let returnorg: Value = list();
 	if (subzones) {

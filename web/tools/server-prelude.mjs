@@ -26,14 +26,21 @@ if (workerData.saves) {
 		// A file that can't be read is moved aside first (code review 2026-10-27): the game starts with no saves after a failed load and
 		// writes FILE within seconds, which would lose every setup in a file that could be mended by hand.
 		async load() {
-			try { return Object.fromEntries(Object.entries(JSON.parse(readFileSync(file, "utf8"))).map(([k, v]) => [k, new Uint8Array(Buffer.from(v, "base64"))])); } catch (e) {
+			try {
+				return Object.fromEntries(
+					Object.entries(JSON.parse(readFileSync(file, "utf8"))).map(([k, v]) => [k, new Uint8Array(Buffer.from(v, "base64"))]),
+				);
+			} catch (e) {
 				if (e.code === "ENOENT") return {};
 				const aside = `${file}.broken-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 				renameSync(file, aside);
-				throw new Error(`${e.message}; the file is kept as ${aside}`);
+				throw new Error(`${e.message}; the file is kept as ${aside}`, { cause: e });
 			}
 		},
-		async save(files) { writeFileSync(file + ".tmp", JSON.stringify(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, Buffer.from(v).toString("base64")])))); renameSync(file + ".tmp", file); },
+		async save(files) {
+			writeFileSync(file + ".tmp", JSON.stringify(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, Buffer.from(v).toString("base64")]))));
+			renameSync(file + ".tmp", file);
+		},
 	};
 }
 globalThis.tgjsServer = true; // game code reads this: single-player-only features (zoom out) are off on a server
@@ -43,10 +50,22 @@ if (!performance.memory) Object.defineProperty(performance, "memory", { get: () 
 // Lag logs (2026-12-03): the server logged 300-500 ms "woke late" stalls and long ticks with no cause. A JS garbage collection
 // of 100 ms or more (TGJS_GC_LOG_MS to change) gets its own round log line, so a stall at the same second is known to be one.
 const gcLogMs = Number(process.env.TGJS_GC_LOG_MS) > 0 ? Number(process.env.TGJS_GC_LOG_MS) : 100; // unset, empty or 0: 100
-const gcKinds = { [constants.NODE_PERFORMANCE_GC_MAJOR]: "full", [constants.NODE_PERFORMANCE_GC_MINOR]: "young", [constants.NODE_PERFORMANCE_GC_INCREMENTAL]: "incremental", [constants.NODE_PERFORMANCE_GC_WEAKCB]: "weak callbacks" };
+const gcKinds = {
+	[constants.NODE_PERFORMANCE_GC_MAJOR]: "full",
+	[constants.NODE_PERFORMANCE_GC_MINOR]: "young",
+	[constants.NODE_PERFORMANCE_GC_INCREMENTAL]: "incremental",
+	[constants.NODE_PERFORMANCE_GC_WEAKCB]: "weak callbacks",
+};
 new PerformanceObserver((list) => {
-	for (const e of list.getEntries()) if (e.duration >= gcLogMs) parentPort.postMessage({ type: "log", line: `[vm-boot] JS garbage collection ${e.duration.toFixed(0)} ms (${gcKinds[e.detail?.kind] ?? "other"}), heap now ${Math.round(getHeapStatistics().used_heap_size / 1048576)} MB` });
+	for (const e of list.getEntries())
+		if (e.duration >= gcLogMs)
+			parentPort.postMessage({
+				type: "log",
+				line: `[vm-boot] JS garbage collection ${e.duration.toFixed(0)} ms (${gcKinds[e.detail?.kind] ?? "other"}), heap now ${Math.round(getHeapStatistics().used_heap_size / 1048576)} MB`,
+			});
 }).observe({ entryTypes: ["gc"] });
-parentPort.on("message", (data) => { if (typeof globalThis.onmessage === "function") globalThis.onmessage({ data }); });
+parentPort.on("message", (data) => {
+	if (typeof globalThis.onmessage === "function") globalThis.onmessage({ data });
+});
 await import(pathToFileURL(workerData.script).href);
 parentPort.postMessage({ type: "worker-ready" });

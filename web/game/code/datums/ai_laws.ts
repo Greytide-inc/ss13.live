@@ -29,7 +29,8 @@ rt.def("/datum/ai_laws/proc/<init>", function _init_(f: Frame) {
 
 // ai_laws.dm:20
 rt.def("/datum/ai_laws/proc/lawid_to_type", function lawid_to_type(f: Frame, lawid: Value) {
-	let al: Value = null, ai_law: Value = null;
+	let al: Value = null;
+	let ai_law: Value = null;
 	let all_ai_laws: Value = typesof(T("/datum/ai_laws")) - T("/datum/ai_laws");
 	for (al of each(all_ai_laws)) {
 		if (rt.initial(f, (ai_law = al), "id") == lawid) {
@@ -119,8 +120,12 @@ rt.def("/datum/ai_laws/custom/proc/New", function New(f: Frame) {
 
 // ai_laws.dm:211
 rt.def("/datum/ai_laws/proc/set_laws_config", function* set_laws_config(f: Frame) {
-	let templaws: Value = null, randlaws: Value = null, lpath: Value = null, L: Value = null, lawtype: Value = null, templaws_2: Value = null;
-	let $e: any;
+	let templaws: Value = null;
+	let randlaws: Value = null;
+	let lpath: Value = null;
+	let L: Value = null;
+	let lawtype: Value = null;
+	let templaws_2: Value = null;
 	if (GLOB.config.default_laws === 0) {
 		yield* this.add_inherent_law("You may not injure a human being or, through inaction, allow a human being to come to harm.");
 		yield* this.add_inherent_law("You must obey orders given to you by human beings, except where such orders would conflict with the First Law.");
@@ -154,7 +159,9 @@ rt.def("/datum/ai_laws/proc/set_laws_config", function* set_laws_config(f: Frame
 
 // ai_laws.dm:247
 rt.def("/datum/ai_laws/proc/pick_weighted_lawset", function* pick_weighted_lawset(f: Frame) {
-	let lawtype: Value = null, possible_id: Value = null, templaws: Value = null;
+	let lawtype: Value = null;
+	let possible_id: Value = null;
+	let templaws: Value = null;
 	while (!lawtype && rt.len(f, GLOB.config.law_weights)) {
 		if (!(lawtype = this.lawid_to_type((possible_id = pickweight(GLOB.config.law_weights))))) {
 			GLOB.config.law_weights -= possible_id;
@@ -171,7 +178,8 @@ rt.def("/datum/ai_laws/proc/pick_weighted_lawset", function* pick_weighted_lawse
 
 // ai_laws.dm:263
 rt.def("/datum/ai_laws/proc/get_law_amount", function get_law_amount(f: Frame, groups: Value) {
-	let index: Value = null, law: Value = null;
+	let index: Value = null;
+	let law: Value = null;
 	let law_amount: Value = 0;
 	if (this.devillaws && rt.isIn(f, "devil", groups)) {
 		law_amount++;
@@ -242,7 +250,8 @@ rt.def("/datum/ai_laws/proc/add_supplied_law", function add_supplied_law(f: Fram
 
 // ai_laws.dm:304
 rt.def("/datum/ai_laws/proc/replace_random_law", function replace_random_law(f: Frame, law: Value, groups: Value) {
-	let picked_group: Value = null, i: Value = null;
+	let picked_group: Value = null;
+	let i: Value = null;
 	let replaceable_groups: Value = rt.alist(f, ["zeroth", 0, "ion", 0, "supplied", 0, "inherent", 0]);
 	if (this.zeroth && rt.isIn(f, "zeroth", groups)) {
 		rt.setAt(replaceable_groups, "zeroth", 1);
@@ -278,7 +287,9 @@ rt.def("/datum/ai_laws/proc/replace_random_law", function replace_random_law(f: 
 
 // ai_laws.dm:332
 rt.def("/datum/ai_laws/proc/shuffle_laws", function shuffle_laws(f: Frame, groups: Value) {
-	let law: Value = null, i: Value = null, law_2: Value = null;
+	let law: Value = null;
+	let i: Value = null;
+	let law_2: Value = null;
 	let laws: Value = list();
 	if (rt.len(f, this.ion) && rt.isIn(f, "ion", groups)) {
 		laws += this.ion;
@@ -361,7 +372,10 @@ rt.def("/datum/ai_laws/proc/clear_ion_laws", function clear_ion_laws(f: Frame) {
 
 // ai_laws.dm:383
 rt.def("/datum/ai_laws/proc/show_laws", function show_laws(f: Frame, who: Value) {
-	let i: Value = null, law: Value = null, num: Value = null, law_2: Value = null;
+	let i: Value = null;
+	let law: Value = null;
+	let num: Value = null;
+	let law_2: Value = null;
 	if (this.devillaws && rt.len(f, this.devillaws)) {
 		for (i of each(this.devillaws)) {
 			to_chat(who, `666. ${i}`);
@@ -412,13 +426,6 @@ rt.def("/datum/ai_laws/proc/clear_zeroth_law", function clear_zeroth_law(f: Fram
 	}
 });
 
-// ai_laws.dm:423
-rt.def("/datum/ai_laws/proc/clear_law_sixsixsix", function clear_law_sixsixsix(f: Frame, force: Value) {
-	if (!(force || !is_devil(this.owner))) return f.dot;
-	this.devillaws = null;
-	return f.dot;
-});
-
 // ai_laws.dm:427
 rt.def("/datum/ai_laws/proc/associate", function associate(f: Frame, M: Value) {
 	if (this.owner) return f.dot;
@@ -428,8 +435,10 @@ rt.def("/datum/ai_laws/proc/associate", function associate(f: Frame, M: Value) {
 
 // ai_laws.dm:431
 rt.def("/datum/ai_laws/proc/get_law_list", function get_law_list(f: Frame, include_zeroth: Value, show_numbers: Value) {
-	let i: Value = null, law: Value = null, num: Value = null, law_2: Value = null;
-	let $e: any;
+	let i: Value = null;
+	let law: Value = null;
+	let num: Value = null;
+	let law_2: Value = null;
 	include_zeroth ??= 0;
 	show_numbers ??= 1;
 	let data: Value = list();

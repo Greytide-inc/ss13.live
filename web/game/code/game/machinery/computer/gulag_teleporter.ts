@@ -72,7 +72,8 @@ rt.def("/obj/machinery/computer/gulag_teleporter_computer/proc/ui_interact", fun
 
 // gulag_teleporter.dm:48
 rt.def("/obj/machinery/computer/gulag_teleporter_computer/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let r: Value = null, R: Value = null;
+	let r: Value = null;
+	let R: Value = null;
 	let data: Value = list();
 	let prisoner_list: Value = list();
 	let can_teleport: Value = 0;
@@ -113,7 +114,8 @@ rt.def("/obj/machinery/computer/gulag_teleporter_computer/proc/ui_data", functio
 
 // gulag_teleporter.dm:84
 rt.def("/obj/machinery/computer/gulag_teleporter_computer/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let I: Value = null, new_goal: Value = null;
+	let I: Value = null;
+	let new_goal: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

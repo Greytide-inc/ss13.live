@@ -109,7 +109,8 @@ rt.def("/datum/reagent/blob/networked_fibers/proc/reaction_mob", function* react
 
 // blob_reagents.dm:96
 rt.def("/datum/reagent/blob/networked_fibers/proc/expand_reaction", function* expand_reaction(f: Frame, B: Value, newB: Value, _T: Value, O: Value) {
-	let A: Value = null, C: Value = null;
+	let A: Value = null;
+	let C: Value = null;
 	if (!O && newB.overmind) {
 		if (!rt.istype(B, T("/obj/structure/blob/node"))) {
 			newB.overmind.add_points(1);
@@ -161,7 +162,10 @@ rt.def("/datum/reagent/blob/shifting_fragments/proc/expand_reaction", function* 
 
 // blob_reagents.dm:131
 rt.def("/datum/reagent/blob/shifting_fragments/proc/damage_reaction", function* damage_reaction(f: Frame, B: Value, damage: Value, damage_type: Value, damage_flag: Value) {
-	let blobstopick: Value = null, OB: Value = null, targeted: Value = null, _T: Value = null;
+	let blobstopick: Value = null;
+	let OB: Value = null;
+	let targeted: Value = null;
+	let _T: Value = null;
 	if ((damage_flag == "melee" || damage_flag == "bullet" || damage_flag == "laser") && damage > 0 && B.obj_integrity - damage > 0 && prob(60 - damage)) {
 		blobstopick = list();
 		for (OB of each(orange(1, B), T("/obj/structure/blob"))) {
@@ -217,7 +221,8 @@ rt.def("/datum/reagent/blob/blazing_oil/proc/extinguish_reaction", function* ext
 
 // blob_reagents.dm:170
 rt.def("/datum/reagent/blob/blazing_oil/proc/damage_reaction", function* damage_reaction(f: Frame, B: Value, damage: Value, damage_type: Value, damage_flag: Value) {
-	let _T: Value = null, C: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
 	if (damage_type == "fire" && damage_flag != "energy") {
 		for (_T of each(range(1, B), T("/turf/open"))) {
 			if (!((C = rt.locateIn(f, T("/obj/structure/blob"), _T)) && C.overmind && C.overmind.blob_reagent_datum.id == B.overmind.blob_reagent_datum.id) && prob(80)) {
@@ -387,7 +392,9 @@ rt.type(3530, "/datum/reagent/blob/explosive_lattice", "/datum/reagent/blob", {
 
 // blob_reagents.dm:298
 rt.def("/datum/reagent/blob/explosive_lattice/proc/reaction_mob", function* reaction_mob(f: Frame) {
-	let E: Value = null, L: Value = null, aoe_volume: Value = null;
+	let E: Value = null;
+	let L: Value = null;
+	let aoe_volume: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = TOUCH;
 	}
@@ -538,7 +545,8 @@ rt.def("/datum/reagent/blob/synchronous_mesh/proc/reaction_mob", function* react
 
 // blob_reagents.dm:406
 rt.def("/datum/reagent/blob/synchronous_mesh/proc/damage_reaction", function* damage_reaction(f: Frame, B: Value, damage: Value, damage_type: Value, damage_flag: Value) {
-	let damagesplit: Value = null, C: Value = null;
+	let damagesplit: Value = null;
+	let C: Value = null;
 	if (damage_flag == "melee" || damage_flag == "bullet" || damage_flag == "laser") {
 		damagesplit = 1;
 		for (C of each(orange(1, B), T("/obj/structure/blob"))) {
@@ -648,7 +656,9 @@ rt.def("/datum/reagent/blob/pressurized_slime/proc/death_reaction", function* de
 
 // blob_reagents.dm:482
 rt.def("/datum/reagent/blob/pressurized_slime/proc/extinguisharea", function* extinguisharea(f: Frame, B: Value, probchance: Value) {
-	let _T: Value = null, O: Value = null, L: Value = null;
+	let _T: Value = null;
+	let O: Value = null;
+	let L: Value = null;
 	for (_T of each(range(1, B), T("/turf/open"))) {
 		if (prob(probchance)) {
 			yield* _T.MakeSlippery({ min_wet_time: 10, wet_time_to_add: 5 });

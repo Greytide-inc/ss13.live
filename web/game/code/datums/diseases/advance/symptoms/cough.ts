@@ -16,7 +16,8 @@ rt.type(986, "/datum/symptom/cough", "/datum/symptom", {
 
 // cough.dm:29
 rt.def("/datum/symptom/cough/proc/Activate", function* Activate(f: Frame, A: Value) {
-	let M: Value = null, I: Value = null;
+	let M: Value = null;
+	let I: Value = null;
 	yield* parent_proc();
 	if (prob(GLOB.SYMPTOM_ACTIVATION_PROB)) {
 		M = A.affected_mob;

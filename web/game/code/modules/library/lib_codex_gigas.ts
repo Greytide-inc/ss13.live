@@ -46,7 +46,9 @@ rt.def("/obj/item/weapon/book/codex_gigas/proc/attack_self", function* attack_se
 
 // lib_codex_gigas.dm:40
 rt.def("/obj/item/weapon/book/codex_gigas/proc/perform_research", function* perform_research(f: Frame, user: Value, devilName: Value) {
-	let U: Value = null, usedName: Value = null, devil: Value = null;
+	let U: Value = null;
+	let usedName: Value = null;
+	let devil: Value = null;
 	if (!devilName) {
 		user.visible_message(`${user} closes ${this.title} without looking anything up.`);
 		return f.dot;
@@ -77,20 +79,13 @@ rt.def("/obj/item/weapon/book/codex_gigas/proc/perform_research", function* perf
 
 // lib_codex_gigas.dm:64
 rt.def("/obj/item/weapon/book/codex_gigas/proc/display_devil", function display_devil(f: Frame, devil: Value, reader: Value, devilName: Value) {
-	let $6: any;
-	let $0: any = reader;
 	let $1: any = devilName;
 	let $2: any = rt.index(rt.index(GLOB.lawlorify, LORE), devil.ban);
 	let $3: any = rt.index(rt.index(GLOB.lawlorify, LORE), devil.bane);
 	let $4: any = rt.index(rt.index(GLOB.lawlorify, LORE), devil.obligation);
 	let $5: any = rt.index(rt.index(GLOB.lawlorify, LORE), devil.banish);
-	if (devil.ascendable) {
-		$6 = "This devil may ascend given enough souls.";
-	} else {
-		$6 = "";
-	}
-	$1 = `Information on ${$1}<br><br><br>${$2}<br>${$3}<br>${$4}<br>${$5}<br>${$6}`;
-	rt.op(f, "Browse", [], [$0, $1, `window=book${this.window_size !== null ? `;size=${this.window_size}` : ""}`], false);
+	$1 = `Information on ${$1}<br><br><br>${$2}<br>${$3}<br>${$4}<br>${$5}<br>${devil.ascendable ? "This devil may ascend given enough souls." : ""}`;
+	rt.op(f, "Browse", [], [reader, $1, `window=book${this.window_size !== null ? `;size=${this.window_size}` : ""}`], false);
 	return f.dot;
 });
 

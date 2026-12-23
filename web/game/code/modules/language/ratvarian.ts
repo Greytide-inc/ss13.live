@@ -7,8 +7,6 @@ import type { Frame, Value } from "#runtime";
 rt.type(2784, "/datum/language/ratvar", "/datum/language", {
 	name: "Ratvarian",
 	desc: "A timeless language full of power and incomprehensible to the unenlightened.",
-	ask_verb: "requests",
-	exclaim_verb: "proclaims",
 	whisper_verb: "imparts",
 	key: "r",
 	default_priority: 10,

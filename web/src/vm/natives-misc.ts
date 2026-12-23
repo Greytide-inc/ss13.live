@@ -10,7 +10,9 @@
 //    connection fails.
 //  - md5(): real.
 
-import { objectOperators, type NativeProc, type VM } from "./interpreter.js";
+import { objectOperators } from "./operators.js";
+import { type NativeProc } from "./frame.js";
+import { type VM } from "./interpreter.js";
 import { normLookVar, parseColorText } from "./look.js";
 import { DMList, DMObject } from "./objects.js";
 import { Resource } from "./objtree.js";
@@ -50,7 +52,8 @@ export function installMiscNatives(vm: VM): void {
 		if (first instanceof DMObject) {
 			for (const k of APPEARANCE_VARS) if (first.hasVar(k) && img.hasVar(k)) img.setVar(k, first.getVar(k));
 		} else if (first !== null) img.setVar("icon", first);
-		let gotState = false, slot = 0;
+		let gotState = false,
+			slot = 0;
 		for (let p = 1; p < args.length; p++) {
 			const a = args[p];
 			if (a instanceof DMAtom && img.hasVar("loc")) img.setVar("loc", a);
@@ -91,7 +94,7 @@ export function installMiscNatives(vm: VM): void {
 	const iconSrc = (vm: VM, v: Value): IconRecipe["src"] => {
 		if (v instanceof DMObject) return recipes.get(v) ?? (v.hasVar("icon") ? iconSrc(vm, v.getVar("icon")) : null);
 		const path = v instanceof Resource ? v.path : typeof v === "string" ? v : null;
-		return path === null ? null : vm.runtimeIcons.get(path) ?? path;
+		return path === null ? null : (vm.runtimeIcons.get(path) ?? path);
 	};
 	const asRecipe = (s: IconRecipe["src"]): IconRecipe => (s !== null && typeof s !== "string" ? s : { src: s, state: null, dir: 0, frame: 0, ops: [] });
 	const recipeOf = (vm: VM, o: Value): IconRecipe => {
@@ -132,12 +135,14 @@ export function installMiscNatives(vm: VM): void {
 		return s === null ? null : addOp(vm, src, { mode: m, x: num(x, 1), y: num(y, 1), icon: asRecipe(s) });
 	});
 	def("/icon/proc/GetPixel", (vm, [x = null, y = null, state = null, dir = null, frame = null], src) =>
-		getPixel(pixelsOf(vm, src), num(x, 0), num(y, 0), typeof state === "string" ? state : null, num(dir, 0), num(frame, 0)));
+		getPixel(pixelsOf(vm, src), num(x, 0), num(y, 0), typeof state === "string" ? state : null, num(dir, 0), num(frame, 0)),
+	);
 	def("/proc/icon", (vm, args) => vm.newObject(type("/icon")!, args));
 	def("/icon/proc/Width", (vm, _a, src) => sizeOf(vm, src)[0]);
 	def("/icon/proc/Height", (vm, _a, src) => sizeOf(vm, src)[1]);
 	def("/icon/proc/Scale", (vm, [w = null, h = null], src) =>
-		typeof w === "number" && typeof h === "number" ? addOp(vm, src, { kind: "scale", w: Math.trunc(w), h: Math.trunc(h) }) : null);
+		typeof w === "number" && typeof h === "number" ? addOp(vm, src, { kind: "scale", w: Math.trunc(w), h: Math.trunc(h) }) : null,
+	);
 	def("/icon/proc/Crop", (vm, [x1 = null, y1 = null, x2 = null, y2 = null], src) => {
 		const c = [x1, y1, x2, y2].map((n) => Math.trunc(num(n, NaN)));
 		return c.some(isNaN) ? null : addOp(vm, src, { kind: "crop", x1: c[0], y1: c[1], x2: c[2], y2: c[3] });
@@ -145,9 +150,11 @@ export function installMiscNatives(vm: VM): void {
 	def("/icon/proc/Flip", (vm, [dir = null], src) => addOp(vm, src, { kind: "flip", dir: num(dir, 0) }));
 	def("/icon/proc/Turn", (vm, [angle = null], src) => addOp(vm, src, { kind: "turn", angle: num(angle, 0) }));
 	def("/icon/proc/Shift", (vm, [dir = null, offset = null, wrap = null], src) =>
-		addOp(vm, src, { kind: "shift", dir: num(dir, 0), offset: Math.trunc(num(offset, 0)), wrap: !!wrap }));
+		addOp(vm, src, { kind: "shift", dir: num(dir, 0), offset: Math.trunc(num(offset, 0)), wrap: !!wrap }),
+	);
 	def("/icon/proc/SwapColor", (vm, [from = null, to = null], src) => {
-		const f = colorArg(from), t = colorArg(to);
+		const f = colorArg(from),
+			t = colorArg(to);
 		if ((from !== null && !f) || (to !== null && !t)) return null; // unverified: bad colours
 		return addOp(vm, src, { kind: "swap", from: f ? f[0] : null, exact: f ? f[1] : false, to: t ? t[0] : null });
 	});
@@ -164,7 +171,8 @@ export function installMiscNatives(vm: VM): void {
 			if (args.length < 3 || args.length > 5) return null;
 			const cs = args.map((a) => colorArg(a)?.[0]);
 			if (cs.some((c) => !c)) return null;
-			const alpha = args.length === 5, rows = alpha ? [0, 1, 2, 3, 4] : [0, 1, 2, 4];
+			const alpha = args.length === 5,
+				rows = alpha ? [0, 1, 2, 3, 4] : [0, 1, 2, 4];
 			cs.forEach((c, i) => c!.forEach((v, k) => (k < 3 || alpha) && (m[rows[i] * 4 + k] = v / 255)));
 			return addOp(vm, src, { kind: "map", m, alpha });
 		}
@@ -180,15 +188,21 @@ export function installMiscNatives(vm: VM): void {
 	def("/icon/proc/DrawBox", (vm, [rgb = null, x1 = null, y1 = null, x2 = null, y2 = null], src) => {
 		const c = colorArg(rgb);
 		if (rgb !== null && !c) return null;
-		const X1 = Math.trunc(num(x1, 1)), Y1 = Math.trunc(num(y1, 1));
+		const X1 = Math.trunc(num(x1, 1)),
+			Y1 = Math.trunc(num(y1, 1));
 		return addOp(vm, src, { kind: "box", color: c ? c[0] : null, x1: X1, y1: Y1, x2: Math.trunc(num(x2, X1)), y2: Math.trunc(num(y2, Y1)) });
 	});
 	def("/icon/proc/Insert", (vm, [icon = null, state = null, dir = null, frame = null, moving = null, delay = null], src) => {
 		const s = iconSrc(vm, icon);
 		if (s === null) return null;
 		return addOp(vm, src, {
-			kind: "insert", icon: asRecipe(s), state: typeof state === "string" ? state : "",
-			dir: num(dir, 0), frame: Math.trunc(num(frame, 0)), delay: typeof delay === "number" ? delay : null, moving: !!moving,
+			kind: "insert",
+			icon: asRecipe(s),
+			state: typeof state === "string" ? state : "",
+			dir: num(dir, 0),
+			frame: Math.trunc(num(frame, 0)),
+			delay: typeof delay === "number" ? delay : null,
+			moving: !!moving,
 		});
 	});
 	// icon_states(icon, mode): measured: each name once, in file order, whatever the mode.
@@ -220,13 +234,18 @@ export function installMiscNatives(vm: VM): void {
 	const setM = (o: DMObject, v: number[]) => ["a", "b", "c", "d", "e", "f"].forEach((k, i) => o.setVar(k, v[i]));
 	const mul = (x: number[], y: number[]) => {
 		// x then y (BYOND's Multiply: src = src * m, applying src first).
-		const [a, b, c, d, e, f] = x, [A, B, C, D, E, F] = y;
+		const [a, b, c, d, e, f] = x,
+			[A, B, C, D, E, F] = y;
 		return [A * a + B * d, A * b + B * e, A * c + B * f + C, D * a + E * d, D * b + E * e, D * c + E * f + F];
 	};
 	def("/matrix/proc/New", (_vm, args, src) => {
 		const o = M(src);
 		if (args[0] instanceof DMObject) setM(o, getM(args[0]));
-		else if (args.length >= 6) setM(o, args.slice(0, 6).map((v) => num(v, 0)));
+		else if (args.length >= 6)
+			setM(
+				o,
+				args.slice(0, 6).map((v) => num(v, 0)),
+			);
 		else setM(o, [1, 0, 0, 0, 1, 0]); // unverified: other argument counts
 		return null;
 	});
@@ -234,25 +253,33 @@ export function installMiscNatives(vm: VM): void {
 	def("/matrix/proc/Multiply", (_vm, [m = null], src) => {
 		const o = M(src);
 		if (m instanceof DMObject) setM(o, mul(getM(o), getM(m)));
-		else setM(o, getM(o).map((x) => x * num(m, 1)));
+		else
+			setM(
+				o,
+				getM(o).map((x) => x * num(m, 1)),
+			);
 		return o;
 	});
 	def("/matrix/proc/Scale", (_vm, [x = null, y = null], src) => {
 		const o = M(src);
-		const sx = num(x, 1), sy = y === null ? sx : num(y, 1);
+		const sx = num(x, 1),
+			sy = y === null ? sx : num(y, 1);
 		setM(o, mul(getM(o), [sx, 0, 0, 0, sy, 0]));
 		return o;
 	});
 	def("/matrix/proc/Translate", (_vm, [x = null, y = null], src) => {
 		const o = M(src);
-		const tx = num(x, 0), ty = y === null ? tx : num(y, 0);
+		const tx = num(x, 0),
+			ty = y === null ? tx : num(y, 0);
 		setM(o, mul(getM(o), [1, 0, tx, 0, 1, ty]));
 		return o;
 	});
 	def("/matrix/proc/Turn", (_vm, [angle = null], src) => {
 		// Clockwise degrees (BYOND's screen y points up).
 		const o = M(src);
-		const r = (num(angle, 0) * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+		const r = (num(angle, 0) * Math.PI) / 180,
+			c = Math.cos(r),
+			s = Math.sin(r);
 		setM(o, mul(getM(o), [c, s, 0, -s, c, 0]));
 		return o;
 	});
@@ -282,10 +309,14 @@ export function installMiscNatives(vm: VM): void {
 		if (isM(b)) {
 			const y = getM(b);
 			switch (op) {
-				case "+": return fresh(x.map((v, i) => v + y[i]));
-				case "-": return fresh(x.map((v, i) => v - y[i]));
-				case "*": return fresh(mul(x, y));
-				case "/": return fresh(mul(x, inverse(y)));
+				case "+":
+					return fresh(x.map((v, i) => v + y[i]));
+				case "-":
+					return fresh(x.map((v, i) => v - y[i]));
+				case "*":
+					return fresh(mul(x, y));
+				case "/":
+					return fresh(mul(x, inverse(y)));
 			}
 		}
 		if (typeof b === "number" && (op === "*" || op === "/")) return fresh(x.map((v) => (op === "*" ? v * b : v / b)));
@@ -294,14 +325,22 @@ export function installMiscNatives(vm: VM): void {
 	// turn(matrix, angle): a turned copy (measured: the original is unchanged).
 	vm.matrixTurn = (m, angle) => {
 		if (!isM(m)) return undefined;
-		const r = (angle * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+		const r = (angle * Math.PI) / 180,
+			c = Math.cos(r),
+			s = Math.sin(r);
 		return fresh(mul(getM(m), [c, s, 0, -s, c, 0]));
 	};
-	for (const [name, sign] of [["Add", 1], ["Subtract", -1]] as const) {
+	for (const [name, sign] of [
+		["Add", 1],
+		["Subtract", -1],
+	] as const) {
 		def(`/matrix/proc/${name}`, (_vm, [m = null], src) => {
 			const o = M(src);
 			const other = getM(M(m));
-			setM(o, getM(o).map((x, i) => x + sign * other[i]));
+			setM(
+				o,
+				getM(o).map((x, i) => x + sign * other[i]),
+			);
 			return o;
 		});
 	}
@@ -313,8 +352,31 @@ export function installMiscNatives(vm: VM): void {
 	// execute reports success with no rows (next_row 0): tg's jobban_buildcache and friends query without a
 	// connection check, and their warn_execute would otherwise print "A SQL error occured" in chat (sql1).
 	// Audited: every unguarded caller reads rows only behind NextRow().
-	for (const p of ["close", "columns", "connect", "error_msg", "execute", "is_connected", "new_con", "new_query", "next_row", "quote", "row_count", "rows_affected"]) {
-		def(`/proc/_dm_db_${p}`, () => (p === "error_msg" ? "database disabled" : p === "quote" ? "" : p === "execute" ? 1 : p === "is_connected" || p === "connect" || p === "next_row" ? 0 : null));
+	for (const p of [
+		"close",
+		"columns",
+		"connect",
+		"error_msg",
+		"execute",
+		"is_connected",
+		"new_con",
+		"new_query",
+		"next_row",
+		"quote",
+		"row_count",
+		"rows_affected",
+	]) {
+		def(`/proc/_dm_db_${p}`, () =>
+			p === "error_msg"
+				? "database disabled"
+				: p === "quote"
+					? ""
+					: p === "execute"
+						? 1
+						: p === "is_connected" || p === "connect" || p === "next_row"
+							? 0
+							: null,
+		);
 	}
 
 	// ---- md5 (text, or a file's contents). Unverified: md5 of a file value hashes the file.
@@ -337,16 +399,34 @@ export function md5(str: string): string {
 	for (let i = 0; i < 8; i++) bytes.push(i < 4 ? (bits >>> (8 * i)) & 0xff : i === 4 ? Math.floor(bits / 2 ** 32) & 0xff : 0);
 	const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0);
 	const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
-	let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+	let a0 = 0x67452301,
+		b0 = 0xefcdab89,
+		c0 = 0x98badcfe,
+		d0 = 0x10325476;
 	for (let off = 0; off < bytes.length; off += 64) {
-		const M = Array.from({ length: 16 }, (_, i) => bytes[off + i * 4] | (bytes[off + i * 4 + 1] << 8) | (bytes[off + i * 4 + 2] << 16) | (bytes[off + i * 4 + 3] << 24));
-		let A = a0, B = b0, C = c0, D = d0;
+		const M = Array.from(
+			{ length: 16 },
+			(_, i) => bytes[off + i * 4] | (bytes[off + i * 4 + 1] << 8) | (bytes[off + i * 4 + 2] << 16) | (bytes[off + i * 4 + 3] << 24),
+		);
+		let A = a0,
+			B = b0,
+			C = c0,
+			D = d0;
 		for (let i = 0; i < 64; i++) {
 			let F: number, g: number;
-			if (i < 16) { F = (B & C) | (~B & D); g = i; }
-			else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
-			else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
-			else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+			if (i < 16) {
+				F = (B & C) | (~B & D);
+				g = i;
+			} else if (i < 32) {
+				F = (D & B) | (~D & C);
+				g = (5 * i + 1) % 16;
+			} else if (i < 48) {
+				F = B ^ C ^ D;
+				g = (3 * i + 5) % 16;
+			} else {
+				F = C ^ (B | ~D);
+				g = (7 * i) % 16;
+			}
 			const s = S[(i >> 4) * 4 + (i % 4)];
 			const tmp = D;
 			D = C;
@@ -355,7 +435,10 @@ export function md5(str: string): string {
 			B = (B + ((x << s) | (x >>> (32 - s)))) | 0;
 			A = tmp;
 		}
-		a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+		a0 = (a0 + A) | 0;
+		b0 = (b0 + B) | 0;
+		c0 = (c0 + C) | 0;
+		d0 = (d0 + D) | 0;
 	}
 	return [a0, b0, c0, d0].map((w) => Array.from({ length: 4 }, (_, i) => ((w >>> (8 * i)) & 0xff).toString(16).padStart(2, "0")).join("")).join("");
 }

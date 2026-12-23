@@ -442,20 +442,19 @@ rt.type(600, "/datum/mutation/human/tourettes", "/datum/mutation/human", {
 
 // mutations.dm:320
 rt.def("/datum/mutation/human/tourettes/proc/on_life", function* on_life(f: Frame, owner: Value) {
-	let $0: any, $1: any;
+	let $1: any;
 	if (!(prob(10) && owner.stat == 0)) return f.dot;
 	yield* owner.Stun(200);
 	const die = rand(1, 3);
 	if (die === 1) {
 		yield* owner.emote("twitch");
 	} else if (rt.inRange(die, 2, 3)) {
-		$0 = owner;
 		if (prob(50)) {
 			$1 = ";";
 		} else {
 			$1 = "";
 		}
-		yield* $0.say(`${$1}${pick("SHIT", "PISS", "FUCK", "CUNT", "COCKSUCKER", "MOTHERFUCKER", "TITS")}`);
+		yield* owner.say(`${$1}${pick("SHIT", "PISS", "FUCK", "CUNT", "COCKSUCKER", "MOTHERFUCKER", "TITS")}`);
 	}
 	let x_offset_old: Value = owner.pixel_x;
 	let y_offset_old: Value = owner.pixel_y;
@@ -658,7 +657,12 @@ rt.type(609, "/datum/mutation/human/unintelligable", "/datum/mutation/human", {
 
 // mutations.dm:507
 rt.def("/datum/mutation/human/unintelligable/proc/say_mod", function say_mod(f: Frame, message: Value) {
-	let prefix: Value = null, words: Value = null, rearranged: Value = null, i: Value = null, cword: Value = null, suffix: Value = null;
+	let prefix: Value = null;
+	let words: Value = null;
+	let rearranged: Value = null;
+	let i: Value = null;
+	let cword: Value = null;
+	let suffix: Value = null;
 	if (message) {
 		if ((prefix = copytext(message, 1, 2)) == ";") {
 			message = copytext(message, 2);
@@ -733,7 +737,8 @@ rt.type(612, "/datum/mutation/human/elvis", "/datum/mutation/human", {
 
 // mutations.dm:589
 rt.def("/datum/mutation/human/elvis/proc/on_life", function on_life(f: Frame, owner: Value) {
-	let dancetypes: Value = null, dancemoves: Value = null;
+	let dancetypes: Value = null;
+	let dancemoves: Value = null;
 	const chosen = pick(1, 2);
 	if (chosen === 1) {
 		if (prob(15)) {
@@ -810,7 +815,10 @@ rt.def("/datum/mutation/human/laser_eyes/proc/on_ranged_attack", function* on_ra
 
 // mutations.dm:654
 rt.def("/mob/living/carbon/human/proc/update_mutations_overlay", function* update_mutations_overlay(f: Frame) {
-	let CM: Value = null, mut_overlay: Value = null, V: Value = null, MA: Value = null;
+	let CM: Value = null;
+	let mut_overlay: Value = null;
+	let V: Value = null;
+	let MA: Value = null;
 	for (CM of each(this.dna.mutations, T("/datum/mutation/human"))) {
 		if (rt.len(f, CM.species_allowed) && !CM.species_allowed.Find(this.dna.species.id)) {
 			yield* CM.force_lose(this);

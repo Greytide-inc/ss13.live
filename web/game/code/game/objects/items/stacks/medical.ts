@@ -26,7 +26,12 @@ rt.type(9099, "/obj/item/stack/medical", "/obj/item/stack", {
 
 // medical.dm:22
 rt.def("/obj/item/stack/medical/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let t_him: Value = null, affecting: Value = null, C: Value = null, H: Value = null, critter: Value = null, t_himself: Value = null;
+	let t_him: Value = null;
+	let affecting: Value = null;
+	let C: Value = null;
+	let H: Value = null;
+	let critter: Value = null;
+	let t_himself: Value = null;
 	if (M.stat == 2) {
 		t_him = "it";
 		if (M.gender == "male") {

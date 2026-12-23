@@ -177,7 +177,8 @@ rt.def("/obj/machinery/suit_storage_unit/proc/MouseDrop_T", function* MouseDrop_
 
 // suit_storage_unit.dm:210
 rt.def("/obj/machinery/suit_storage_unit/proc/cook", function* cook(f: Frame) {
-	let mob_occupant: Value = null, I: Value = null;
+	let mob_occupant: Value = null;
+	let I: Value = null;
 	if (this.uv_cycles) {
 		this.uv_cycles--;
 		this.uv = 1;
@@ -363,8 +364,10 @@ rt.def("/obj/machinery/suit_storage_unit/proc/ui_data", function ui_data(f: Fram
 
 // suit_storage_unit.dm:351
 rt.def("/obj/machinery/suit_storage_unit/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let mob_occupant: Value = null, item_name: Value = null, I: Value = null;
-	let $0: any, $1: any, $2: any;
+	let mob_occupant: Value = null;
+	let item_name: Value = null;
+	let I: Value = null;
+	let target: Value = null;
 	if ((yield* parent_proc()) || this.uv) {
 		return f.dot;
 	}
@@ -388,14 +391,8 @@ rt.def("/obj/machinery/suit_storage_unit/proc/ui_act", function* ui_act(f: Frame
 			return f.dot;
 		} else {
 			if (this.occupant) {
-				$0 = (mob_occupant = this.occupant);
-				$1 = this;
-				if (!mob_occupant.stat) {
-					$2 = "alive";
-				} else {
-					$2 = "away";
-				}
-				to_chat($0, `<span class='userdanger'>${$1}'s confines grow warm, then hot, then scorching. You're being burned ${$2}!</span>`);
+				target = (mob_occupant = this.occupant);
+				to_chat(target, `<span class='userdanger'>${this}'s confines grow warm, then hot, then scorching. You're being burned ${(!mob_occupant.stat) ? "alive" : "away"}!</span>`);
 			}
 			yield* this.cook();
 			f.dot = 1;

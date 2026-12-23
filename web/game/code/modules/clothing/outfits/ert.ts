@@ -14,7 +14,9 @@ rt.type(651, "/datum/outfit/ert", "/datum/outfit", {
 
 // ert.dm:13
 rt.def("/datum/outfit/ert/proc/post_equip", function* post_equip(f: Frame, H: Value, visualsOnly: Value) {
-	let L: Value = null, R: Value = null, W: Value = null;
+	let L: Value = null;
+	let R: Value = null;
+	let W: Value = null;
 	visualsOnly ??= 0;
 	if (visualsOnly) {
 		return f.dot;
@@ -226,7 +228,8 @@ rt.type(660, "/datum/outfit/centcom_official", "/datum/outfit", {
 
 // ert.dm:184
 rt.def("/datum/outfit/centcom_official/proc/post_equip", function post_equip(f: Frame, H: Value, visualsOnly: Value) {
-	let pda: Value = null, W: Value = null;
+	let pda: Value = null;
+	let W: Value = null;
 	visualsOnly ??= 0;
 	if (visualsOnly) {
 		return f.dot;

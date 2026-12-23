@@ -36,7 +36,10 @@ rt.def("/mob/living/carbon/proc/gib", function* gib(f: Frame, no_brain: Value, n
 
 // death.dm:24
 rt.def("/mob/living/carbon/proc/spill_organs", function* spill_organs(f: Frame, no_brain: Value, no_organs: Value, no_bodyparts: Value) {
-	let X: Value = null, O: Value = null, org_zone: Value = null, I: Value = null;
+	let X: Value = null;
+	let O: Value = null;
+	let org_zone: Value = null;
+	let I: Value = null;
 	if (!no_bodyparts) {
 		if (no_organs) {
 			for (X of each(this.internal_organs)) {
@@ -81,7 +84,8 @@ rt.def("/mob/living/carbon/proc/spill_organs", function* spill_organs(f: Frame, 
 
 // death.dm:55
 rt.def("/mob/living/carbon/proc/spread_bodyparts", function* spread_bodyparts(f: Frame) {
-	let X: Value = null, BP: Value = null;
+	let X: Value = null;
+	let BP: Value = null;
 	for (X of each(this.bodyparts)) {
 		yield* (BP = X).drop_limb();
 		yield* BP.throw_at(get_edge_target_turf(this, pick(GLOB.alldirs)), rand(1, 3), 5);

@@ -35,7 +35,9 @@ rt.def("/datum/controller/subsystem/minimap/proc/<init>", function _init_(f: Fra
 
 // minimap.dm:11
 rt.def("/datum/controller/subsystem/minimap/proc/Initialize", function Initialize(f: Frame, timeofday: Value) {
-	let z: Value = null, fileloc: Value = null, z_2: Value = null;
+	let z: Value = null;
+	let fileloc: Value = null;
+	let z_2: Value = null;
 	let hash: Value = md5(GLOB.SSmapping.config.GetFullMapPath());
 	if (GLOB.config.generate_minimaps) {
 		if (hash == trim(file2text(this.hash_path()))) {
@@ -116,7 +118,9 @@ rt.def("/datum/controller/subsystem/minimap/proc/send", function* send(f: Frame,
 
 // minimap.dm:66
 rt.def("/datum/controller/subsystem/minimap/proc/generate", function generate(f: Frame, z: Value, x1: Value, y1: Value, x2: Value, y2: Value) {
-	let minimap: Value = null, _T: Value = null, final: Value = null;
+	let minimap: Value = null;
+	let _T: Value = null;
+	let final: Value = null;
 	z ??= 1;
 	x1 ??= 1;
 	y1 ??= 1;
@@ -133,7 +137,11 @@ rt.def("/datum/controller/subsystem/minimap/proc/generate", function generate(f:
 
 // minimap.dm:84
 rt.def("/datum/controller/subsystem/minimap/proc/generate_tile", function generate_tile(f: Frame, tile: Value, minimap: Value) {
-	let tile_icon: Value = null, obj: Value = null, obj_icons: Value = null, I: Value = null, obj_icon: Value = null;
+	let tile_icon: Value = null;
+	let obj: Value = null;
+	let obj_icons: Value = null;
+	let I: Value = null;
+	let obj_icon: Value = null;
 	if (rt.istype(tile, T("/turf/open/space"))) {
 		if (obj = rt.locateIn(f, T("/obj/structure/lattice/catwalk"), tile)) {
 			tile_icon = new_(T("/icon"), rt.rsc("icons/obj/smooth_structures/catwalk.dmi"), "catwalk", 2);

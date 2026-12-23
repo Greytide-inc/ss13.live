@@ -8,7 +8,6 @@ rt.type(895, "/datum/antagonist", "/datum", {
 	name: "Antagonist",
 	owner: null,
 	silent: 0,
-	can_coexist_with_others: 1,
 	typecache_datum_blacklist: null,
 	delete_on_death: 1,
 });
@@ -44,7 +43,8 @@ rt.def("/datum/antagonist/proc/Destroy", function* Destroy(f: Frame) {
 
 // antag_datum.dm:25
 rt.def("/datum/antagonist/proc/can_be_owned", function can_be_owned(f: Frame, new_owner: Value) {
-	let i: Value = null, A: Value = null;
+	let i: Value = null;
+	let A: Value = null;
 	f.dot = 1;
 	if (this.owner.has_antag_datum(this.type)) {
 		return 0;

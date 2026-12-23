@@ -55,7 +55,8 @@ rt.type(10861, "/obj/machinery/doorButtons/access_button", "/obj/machinery/doorB
 
 // access_controller.dm:50
 rt.def("/obj/machinery/doorButtons/access_button/proc/findObjsByTag", function findObjsByTag(f: Frame) {
-	let A: Value = null, I: Value = null;
+	let A: Value = null;
+	let I: Value = null;
 	for (A of each(GLOB.machines, T("/obj/machinery/doorButtons/airlock_controller"))) {
 		if (A.idSelf == this.idSelf) {
 			this.controller = A;

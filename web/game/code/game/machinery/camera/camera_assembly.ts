@@ -55,7 +55,12 @@ rt.def("/obj/structure/camera_assembly/proc/Destroy", function* Destroy(f: Frame
 
 // camera_assembly.dm:40
 rt.def("/obj/structure/camera_assembly/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let C: Value = null, input: Value = null, tempnetwork: Value = null, C_2: Value = null, A: Value = null, U: Value = null;
+	let C: Value = null;
+	let input: Value = null;
+	let tempnetwork: Value = null;
+	let C_2: Value = null;
+	let A: Value = null;
+	let U: Value = null;
 	if (this.state === 1) {
 		if (rt.istype(W, T("/obj/item/weapon/weldingtool"))) {
 			if (yield* this.weld(W, user)) {

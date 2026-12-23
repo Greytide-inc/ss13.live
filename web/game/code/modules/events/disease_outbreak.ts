@@ -23,7 +23,11 @@ rt.def("/datum/round_event/disease_outbreak/proc/setup", function setup(f: Frame
 
 // disease_outbreak.dm:21
 rt.def("/datum/round_event/disease_outbreak/proc/start", function* start(f: Frame) {
-	let H: Value = null, _T: Value = null, foundAlready: Value = null, D: Value = null, DS: Value = null;
+	let H: Value = null;
+	let _T: Value = null;
+	let foundAlready: Value = null;
+	let D: Value = null;
+	let DS: Value = null;
 	let $e: any;
 	if (!this.virus_type) {
 		this.virus_type = pick(T("/datum/disease/dnaspread"), T("/datum/disease/advance/flu"), T("/datum/disease/advance/cold"), T("/datum/disease/brainrot"), T("/datum/disease/magnitis"));

@@ -8,8 +8,8 @@ rt.type(5417, "/obj/item/weapon/storage/box/syndicate", "/obj/item/weapon/storag
 
 // uplink_kits.dm:4
 rt.def("/obj/item/weapon/storage/box/syndicate/proc/PopulateContents", function* PopulateContents(f: Frame) {
-	const pickweight_2 = pickweight(rt.alist(f, ["bloodyspai", 3, "stealth", 2, "bond", 2, "screwed", 2, "sabotage", 3, "guns", 2, "murder", 2, "implant", 1, "hacker", 3, "darklord", 1, "sniper", 1, "metaops", 1, "ninja", 1]));
-	if (pickweight_2 === "bloodyspai") {
+	const picked = pickweight(rt.alist(f, ["bloodyspai", 3, "stealth", 2, "bond", 2, "screwed", 2, "sabotage", 3, "guns", 2, "murder", 2, "implant", 1, "hacker", 3, "darklord", 1, "sniper", 1, "metaops", 1, "ninja", 1]));
+	if (picked === "bloodyspai") {
 		yield* new_(T("/obj/item/clothing/under/chameleon"), this);
 		yield* new_(T("/obj/item/clothing/mask/chameleon"), this);
 		yield* new_(T("/obj/item/weapon/card/id/syndicate"), this);
@@ -22,14 +22,14 @@ rt.def("/obj/item/weapon/storage/box/syndicate/proc/PopulateContents", function*
 		yield* new_(T("/obj/item/weapon/storage/fancy/cigarettes/cigpack_syndicate"), this);
 		yield* new_(T("/obj/item/device/flashlight/emp"), this);
 		yield* new_(T("/obj/item/device/chameleon"), this);
-	} else if (pickweight_2 === "stealth") {
+	} else if (picked === "stealth") {
 		yield* new_(T("/obj/item/weapon/gun/energy/kinetic_accelerator/crossbow"), this);
 		yield* new_(T("/obj/item/weapon/pen/sleepy"), this);
 		yield* new_(T("/obj/item/device/healthanalyzer/rad_laser"), this);
 		yield* new_(T("/obj/item/device/chameleon"), this);
 		yield* new_(T("/obj/item/weapon/soap/syndie"), this);
 		yield* new_(T("/obj/item/clothing/glasses/thermal/syndi"), this);
-	} else if (pickweight_2 === "bond") {
+	} else if (picked === "bond") {
 		yield* new_(T("/obj/item/weapon/gun/ballistic/automatic/pistol"), this);
 		yield* new_(T("/obj/item/weapon/suppressor"), this);
 		yield* new_(T("/obj/item/ammo_box/magazine/m10mm"), this);
@@ -37,14 +37,14 @@ rt.def("/obj/item/weapon/storage/box/syndicate/proc/PopulateContents", function*
 		yield* new_(T("/obj/item/clothing/under/chameleon"), this);
 		yield* new_(T("/obj/item/weapon/card/id/syndicate"), this);
 		yield* new_(T("/obj/item/weapon/reagent_containers/syringe/stimulants"), this);
-	} else if (pickweight_2 === "screwed") {
+	} else if (picked === "screwed") {
 		yield* new_(T("/obj/item/device/sbeacondrop/bomb"), this);
 		yield* new_(T("/obj/item/weapon/grenade/syndieminibomb"), this);
 		yield* new_(T("/obj/item/device/sbeacondrop/powersink"), this);
 		yield* new_(T("/obj/item/clothing/suit/space/syndicate/black/red"), this);
 		yield* new_(T("/obj/item/clothing/head/helmet/space/syndicate/black/red"), this);
 		yield* new_(T("/obj/item/device/encryptionkey/syndicate"), this);
-	} else if (pickweight_2 === "guns") {
+	} else if (picked === "guns") {
 		yield* new_(T("/obj/item/weapon/gun/ballistic/revolver"), this);
 		yield* new_(T("/obj/item/ammo_box/a357"), this);
 		yield* new_(T("/obj/item/ammo_box/a357"), this);
@@ -53,32 +53,32 @@ rt.def("/obj/item/weapon/storage/box/syndicate/proc/PopulateContents", function*
 		yield* new_(T("/obj/item/clothing/gloves/color/latex/nitrile"), this);
 		yield* new_(T("/obj/item/clothing/mask/gas/clown_hat"), this);
 		yield* new_(T("/obj/item/clothing/under/suit_jacket/really_black"), this);
-	} else if (pickweight_2 === "murder") {
+	} else if (picked === "murder") {
 		yield* new_(T("/obj/item/weapon/melee/energy/sword/saber"), this);
 		yield* new_(T("/obj/item/clothing/glasses/thermal/syndi"), this);
 		yield* new_(T("/obj/item/weapon/card/emag"), this);
 		yield* new_(T("/obj/item/clothing/shoes/chameleon"), this);
 		yield* new_(T("/obj/item/device/encryptionkey/syndicate"), this);
 		yield* new_(T("/obj/item/weapon/grenade/syndieminibomb"), this);
-	} else if (pickweight_2 === "implant") {
+	} else if (picked === "implant") {
 		yield* new_(T("/obj/item/weapon/implanter/freedom"), this);
 		yield* new_(T("/obj/item/weapon/implanter/uplink/precharged"), this);
 		yield* new_(T("/obj/item/weapon/implanter/emp"), this);
 		yield* new_(T("/obj/item/weapon/implanter/adrenalin"), this);
 		yield* new_(T("/obj/item/weapon/implanter/explosive"), this);
 		yield* new_(T("/obj/item/weapon/implanter/storage"), this);
-	} else if (pickweight_2 === "hacker") {
+	} else if (picked === "hacker") {
 		yield* new_(T("/obj/item/weapon/aiModule/syndicate"), this);
 		yield* new_(T("/obj/item/weapon/card/emag"), this);
 		yield* new_(T("/obj/item/device/encryptionkey/binary"), this);
 		yield* new_(T("/obj/item/weapon/aiModule/toyAI"), this);
 		yield* new_(T("/obj/item/device/multitool/ai_detect"), this);
-	} else if (pickweight_2 === "lordsingulo") {
+	} else if (picked === "lordsingulo") {
 		yield* new_(T("/obj/item/device/sbeacondrop"), this);
 		yield* new_(T("/obj/item/clothing/suit/space/syndicate/black/red"), this);
 		yield* new_(T("/obj/item/clothing/head/helmet/space/syndicate/black/red"), this);
 		yield* new_(T("/obj/item/weapon/card/emag"), this);
-	} else if (pickweight_2 === "sabotage") {
+	} else if (picked === "sabotage") {
 		yield* new_(T("/obj/item/weapon/grenade/plastic/c4"), this);
 		yield* new_(T("/obj/item/weapon/grenade/plastic/c4"), this);
 		yield* new_(T("/obj/item/device/doorCharge"), this);
@@ -88,21 +88,21 @@ rt.def("/obj/item/weapon/storage/box/syndicate/proc/PopulateContents", function*
 		yield* new_(T("/obj/item/weapon/cartridge/virus/syndicate"), this);
 		yield* new_(T("/obj/item/weapon/storage/toolbox/syndicate"), this);
 		yield* new_(T("/obj/item/pizzabox/bomb"));
-	} else if (pickweight_2 === "darklord") {
+	} else if (picked === "darklord") {
 		yield* new_(T("/obj/item/weapon/twohanded/dualsaber"), this);
 		yield* new_(T("/obj/item/weapon/dnainjector/telemut/darkbundle"), this);
 		yield* new_(T("/obj/item/clothing/suit/hooded/chaplain_hoodie"), this);
 		yield* new_(T("/obj/item/weapon/card/id/syndicate"), this);
 		yield* new_(T("/obj/item/clothing/shoes/chameleon"), this);
 		yield* new_(T("/obj/item/weapon/spellbook/oneuse/summonitem"), this);
-	} else if (pickweight_2 === "sniper") {
+	} else if (picked === "sniper") {
 		yield* new_(T("/obj/item/weapon/gun/ballistic/automatic/sniper_rifle"), this);
 		yield* new_(T("/obj/item/ammo_box/magazine/sniper_rounds/penetrator"), this);
 		yield* new_(T("/obj/item/clothing/glasses/thermal/syndi"), this);
 		yield* new_(T("/obj/item/clothing/gloves/color/latex/nitrile"), this);
 		yield* new_(T("/obj/item/clothing/mask/gas/clown_hat"), this);
 		yield* new_(T("/obj/item/clothing/under/suit_jacket/really_black"), this);
-	} else if (pickweight_2 === "metaops") {
+	} else if (picked === "metaops") {
 		yield* new_(T("/obj/item/clothing/suit/space/hardsuit/syndi"), this);
 		yield* new_(T("/obj/item/weapon/gun/ballistic/automatic/shotgun/bulldog/unrestricted"), this);
 		yield* new_(T("/obj/item/weapon/implanter/explosive"), this);
@@ -111,7 +111,7 @@ rt.def("/obj/item/weapon/storage/box/syndicate/proc/PopulateContents", function*
 		yield* new_(T("/obj/item/weapon/grenade/plastic/c4"), this);
 		yield* new_(T("/obj/item/weapon/grenade/plastic/c4"), this);
 		yield* new_(T("/obj/item/weapon/card/emag"), this);
-	} else if (pickweight_2 === "ninja") {
+	} else if (picked === "ninja") {
 		yield* new_(T("/obj/item/weapon/katana"), this);
 		yield* new_(T("/obj/item/weapon/implanter/adrenalin"), this);
 		yield* new_(T("/obj/item/weapon/throwing_star"), this);

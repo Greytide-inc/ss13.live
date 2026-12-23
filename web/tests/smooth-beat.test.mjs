@@ -17,7 +17,12 @@ install(vm);
 vm.runGlobalInit();
 
 let failures = 0;
-const ok = (what, cond, detail = "") => { if (!cond) { failures++; console.log(`FAIL ${what}${detail ? ` (${detail})` : ""}`); } };
+const ok = (what, cond, detail = "") => {
+	if (!cond) {
+		failures++;
+		console.log(`FAIL ${what}${detail ? ` (${detail})` : ""}`);
+	}
+};
 const call = (src, name, args = []) => vm.call(rt.P(`/datum/controller/subsystem/proc/${name}`), args, src);
 const items = (L) => [...L.items];
 rt.world().tick_lag = 0.5;
@@ -30,25 +35,36 @@ for (const path of ["mobs", "obj", "npcpool"]) {
 	const L = rt.list(...things);
 	for (const spread of [1, 0]) {
 		SS.setVar("beat_spread", spread);
-		const runs = new Map(), busyTicks = new Set();
+		const runs = new Map(),
+			busyTicks = new Set();
 		SS.setVar("beat_last", null);
 		vm.sched.time = 1000;
 		call(SS, "beat_take", [L]); // the first fire only starts the clock
-		for (let t = 0; t < 2 * slices; t++) { // two whole beats
+		for (let t = 0; t < 2 * slices; t++) {
+			// two whole beats
 			vm.sched.time = 1000 + (t + 1) * 0.5;
 			const got = items(call(SS, "beat_take", [L]));
-			for (const x of got) { runs.set(x, (runs.get(x) ?? 0) + 1); busyTicks.add(t); }
+			for (const x of got) {
+				runs.set(x, (runs.get(x) ?? 0) + 1);
+				busyTicks.add(t);
+			}
 			ok(`${path}: beat_rounds`, SS.getVar("beat_rounds") === Math.floor((1000 + (t + 1) * 0.5) / 20));
 		}
-		ok(`${path} spread ${spread}: each thing runs once per beat`, things.every((x) => runs.get(x) === 2), [...new Set(runs.values())].join(","));
+		ok(
+			`${path} spread ${spread}: each thing runs once per beat`,
+			things.every((x) => runs.get(x) === 2),
+			[...new Set(runs.values())].join(","),
+		);
 		const want = spread ? 2 * slices : 2;
 		ok(`${path} spread ${spread}: ticks with work`, busyTicks.size === want, `${busyTicks.size}, want ${want}`);
 	}
 }
-{ // beat_take_also: another beat over the same game time as beat_take
+{
+	// beat_take_also: another beat over the same game time as beat_take
 	const SS = vm.newObject(tree.getType("/datum/controller/subsystem/npcpool"));
 	const things = Array.from({ length: 50 }, () => vm.newObject(tree.getType("/datum/callback")));
-	const L = rt.list(...things), runs = new Map();
+	const L = rt.list(...things),
+		runs = new Map();
 	vm.sched.time = 2000;
 	call(SS, "beat_take", [L]);
 	for (let t = 0; t < 80; t++) {
@@ -56,7 +72,11 @@ for (const path of ["mobs", "obj", "npcpool"]) {
 		call(SS, "beat_take", [L]);
 		for (const x of items(call(SS, "beat_take_also", [L, 5]))) runs.set(x, (runs.get(x) ?? 0) + 1);
 	}
-	ok("beat_take_also: each thing runs once per quick beat (8 in 4 s)", things.every((x) => runs.get(x) === 8), [...new Set(things.map((x) => runs.get(x)))].join(","));
+	ok(
+		"beat_take_also: each thing runs once per quick beat (8 in 4 s)",
+		things.every((x) => runs.get(x) === 8),
+		[...new Set(things.map((x) => runs.get(x)))].join(","),
+	);
 }
 ok("no runtime errors", errors.length === 0, errors.join("; "));
 console.log(failures ? `smooth-beat: ${failures} failed` : "smooth-beat: ok");

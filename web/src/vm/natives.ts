@@ -5,8 +5,9 @@
 // Natives get their arguments already bound (named args placed, padded with null to the declared
 // count). Default values from DMStandard are NOT applied for natives, so each handles null itself.
 
-import type { NativeProc, VM } from "./interpreter.js";
-import { lessThan } from "./interpreter.js";
+import type { NativeProc } from "./frame.js";
+import type { VM } from "./interpreter.js";
+import { lessThan } from "./operators.js";
 import { DMList, live } from "./objects.js";
 import { OverlayList } from "./appearances.js";
 import { DMType } from "./objtree.js";
@@ -156,7 +157,10 @@ export function installNatives(vm: VM): void {
 		let e = Math.trunc(num(end, 0)) + s - 1;
 		if (e === 0 || e > l.len + 1) e = l.len + 1;
 		if (e < s) return "";
-		return l.items.slice(s - 1, e - 1).map((x) => stringify(live(x))).join(stringify(glue));
+		return l.items
+			.slice(s - 1, e - 1)
+			.map((x) => stringify(live(x)))
+			.join(stringify(glue));
 	});
 
 	// ---- type checks ----
@@ -191,17 +195,19 @@ export function installNatives(vm: VM): void {
 	});
 	def("/proc/text2num", (_vm, [t]) => text2num(t));
 	// replacetext is case-insensitive, replacetextEx case-sensitive. Unverified: Start/End, regex needles.
-	const replaceText = (caseSensitive: boolean): NativeProc => (vm, [hay = null, needle = null, repl = null, start = null, end = null]) => {
-		if (typeof hay !== "string") return hay;
-		if (isRegex(vm, needle)) return regexReplace(vm, needle, hay, repl, start, end);
-		if (needle !== null && typeof needle !== "string") throw new NotImplementedError("replacetext with a regex");
-		const n = needle ?? "";
-		if (n === "") return hay;
-		const r = stringify(repl);
-		if (caseSensitive) return hay.split(n).join(r);
-		const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-		return hay.replace(new RegExp(esc, "gi"), () => r);
-	};
+	const replaceText =
+		(caseSensitive: boolean): NativeProc =>
+		(vm, [hay = null, needle = null, repl = null, start = null, end = null]) => {
+			if (typeof hay !== "string") return hay;
+			if (isRegex(vm, needle)) return regexReplace(vm, needle, hay, repl, start, end);
+			if (needle !== null && typeof needle !== "string") throw new NotImplementedError("replacetext with a regex");
+			const n = needle ?? "";
+			if (n === "") return hay;
+			const r = stringify(repl);
+			if (caseSensitive) return hay.split(n).join(r);
+			const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			return hay.replace(new RegExp(esc, "gi"), () => r);
+		};
 	def("/proc/replacetext", replaceText(false));
 	def("/proc/replacetextEx", replaceText(true));
 

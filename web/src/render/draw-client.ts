@@ -191,7 +191,7 @@ async function main(): Promise<void> {
 		const bg = new PIXI.Graphics();
 		for (let by = 0; by < TILE; by += 8) {
 			for (let bx = 0; bx < TILE; bx += 8) {
-				const light = ((bx / 8 + by / 8) % 2) === 0;
+				const light = (bx / 8 + by / 8) % 2 === 0;
 				bg.rect(bx, by, 8, 8).fill(light ? 0x333333 : 0x2a2a2a);
 			}
 		}

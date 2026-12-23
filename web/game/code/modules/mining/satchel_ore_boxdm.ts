@@ -15,7 +15,9 @@ rt.type(12956, "/obj/structure/ore_box", "/obj/structure", {
 
 // satchel_ore_boxdm.dm:13
 rt.def("/obj/structure/ore_box/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let S: Value = null, O: Value = null, C: Value = null;
+	let S: Value = null;
+	let O: Value = null;
+	let C: Value = null;
 	if (rt.istype(W, T("/obj/item/weapon/ore"))) {
 		if (!(yield* user.drop_item())) {
 			return f.dot;
@@ -65,7 +67,9 @@ rt.def("/obj/structure/ore_box/proc/attack_robot", function attack_robot(f: Fram
 
 // satchel_ore_boxdm.dm:45
 rt.def("/obj/structure/ore_box/proc/show_contents", function show_contents(f: Frame, user: Value) {
-	let O: Value = null, i: Value = null, _T: Value = null;
+	let O: Value = null;
+	let i: Value = null;
+	let _T: Value = null;
 	let dat: Value = "<b>The contents of the ore box reveal...</b><br>";
 	let oretypes: Value = list();
 	for (O of each(this.contents, T("/obj/item/weapon/ore"))) {

@@ -40,7 +40,9 @@ rt.def("/obj/item/weapon/extraction_pack/proc/examine", function examine(f: Fram
 
 // fulton.dm:20
 rt.def("/obj/item/weapon/extraction_pack/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let B: Value = null, EP: Value = null, A: Value = null;
+	let B: Value = null;
+	let EP: Value = null;
+	let A: Value = null;
 	let possible_beacons: Value = list();
 	for (B of each(GLOB.total_extraction_beacons)) {
 		if (rt.isIn(f, (EP = B).beacon_network, this.beacon_networks)) {
@@ -62,7 +64,16 @@ rt.def("/obj/item/weapon/extraction_pack/proc/attack_self", function* attack_sel
 
 // fulton.dm:41
 rt.def("/obj/item/weapon/extraction_pack/proc/afterattack", function* afterattack(f: Frame, A: Value, user: Value, flag: Value, params: Value) {
-	let area: Value = null, B: Value = null, balloon: Value = null, balloon2: Value = null, balloon3: Value = null, M: Value = null, holder_obj: Value = null, L: Value = null, flooring_near_beacon: Value = null, floor: Value = null;
+	let area: Value = null;
+	let B: Value = null;
+	let balloon: Value = null;
+	let balloon2: Value = null;
+	let balloon3: Value = null;
+	let M: Value = null;
+	let holder_obj: Value = null;
+	let L: Value = null;
+	let flooring_near_beacon: Value = null;
+	let floor: Value = null;
 	if (!this.beacon) {
 		to_chat(user, `${this} is not linked to a beacon, and cannot be used.`);
 		return f.dot;
@@ -210,7 +221,9 @@ rt.def("/obj/structure/extraction_point/proc/Destroy", function* Destroy(f: Fram
 
 // fulton.dm:177
 rt.def("/obj/item/weapon/extraction_pack/proc/check_for_living_mobs", function check_for_living_mobs(f: Frame, A: Value) {
-	let L: Value = null, thing: Value = null, L_1: Value = null;
+	let L: Value = null;
+	let thing: Value = null;
+	let L_1: Value = null;
 	if (rt.istype(A, T("/mob/living"))) {
 		if ((L = A).stat != 2) {
 			return 1;

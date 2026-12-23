@@ -26,7 +26,8 @@ rt.def("/mob/living/simple_animal/hostile/boss/proc/<init>", function _init_(f: 
 
 // boss.dm:15
 rt.def("/mob/living/simple_animal/hostile/boss/proc/Initialize", function* Initialize(f: Frame) {
-	let ab: Value = null, AB: Value = null;
+	let ab: Value = null;
+	let AB: Value = null;
 	yield* parent_proc();
 	this.atb = (yield* new_(T("/datum/boss_active_timed_battle")));
 	this.atb.point_regen_delay = this.point_regen_delay;
@@ -43,7 +44,8 @@ rt.def("/mob/living/simple_animal/hostile/boss/proc/Initialize", function* Initi
 
 // boss.dm:32
 rt.def("/mob/living/simple_animal/hostile/boss/proc/Destroy", function* Destroy(f: Frame) {
-	let ab: Value = null, AB: Value = null;
+	let ab: Value = null;
+	let AB: Value = null;
 	yield* qdel(this.atb);
 	this.atb = null;
 	for (ab of each(this.boss_abilities)) {
@@ -112,7 +114,8 @@ rt.def("/datum/boss_active_timed_battle/proc/New", function New(f: Frame) {
 
 // boss.dm:97
 rt.def("/datum/boss_active_timed_battle/proc/assign_abilities", function assign_abilities(f: Frame, L: Value) {
-	let ab: Value = null, AB: Value = null;
+	let ab: Value = null;
+	let AB: Value = null;
 	if (!L) {
 		return 0;
 	}
@@ -142,7 +145,8 @@ rt.def("/datum/boss_active_timed_battle/proc/refund", function refund(f: Frame, 
 
 // boss.dm:118
 rt.def("/datum/boss_active_timed_battle/proc/process", function* process(f: Frame) {
-	let ab: Value = null, AB: Value = null;
+	let ab: Value = null;
+	let AB: Value = null;
 	if (rt.worldTime(f) >= this.next_point_time) {
 		this.next_point_time = rt.worldTime(f) + this.point_regen_delay;
 		this.points = min(100, ++this.points);

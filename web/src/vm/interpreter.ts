@@ -1,6 +1,8 @@
 // The VM: objects, lists, field access, the GC, natives, and the thread driver that steps translated generator procs
 // (src/translate/runtime.ts). the bytecode interpreter that started this file is gone; every proc is translated
 // TypeScript (game/), a native, or has no body. A sleeping thread is its frames left in place on a Thread.
+// Split out by job: frame.ts (Frame, enumerators), operators.ts (arithmetic), format-string.ts (text macros),
+// runtime-errors.ts (the /exception and runtime log).
 
 import type { IconImage, IconRecipe } from "../dmi/icon-ops.js";
 import type { DmiState } from "../dmi/dmi.js";
@@ -8,30 +10,13 @@ import { stress } from "./stress-log.js";
 import { installSavefile } from "./savefile.js";
 import { orderedVarNames } from "./varnames.js";
 import { LOOK_VARS, normColor, normLookVar } from "./look.js";
-import { IMPROPER, PROPER } from "./markers.js";
 import { Clients } from "./clients.js";
 import { Appearances, DMAppearance, OverlayList } from "./appearances.js";
 import { DMProc, DMType, ListLiteral, NOT_PLAIN, ObjectTree } from "./objtree.js";
 import type { JsonValue } from "./json.js";
 import { ArgsType } from "./args-type.js";
-import {
-	ArgsList,
-	DMList,
-	DMObject,
-	VarsList,
-	listAdd,
-	listAnd,
-	listOr,
-	listSubtract,
-	listXor,
-	live,
-	ScreenList,
-	releaseRefs,
-	ROOT_SHAPE,
-	taggedDatums,
-	FieldIC,
-} from "./objects.js";
-import { decRef, GCFlag, GCNode, heap, incRef, pin, PERMANENT_RC } from "./gc.js";
+import { DMList, DMObject, VarsList, live, ScreenList, releaseRefs, ROOT_SHAPE, taggedDatums, FieldIC } from "./objects.js";
+import { decRef, GCFlag, GCNode, heap, incRef, pin } from "./gc.js";
 import { Collector } from "./collector.js";
 import { initAtomNow, loadCompiledMaps } from "./map-load.js";
 import { animate, type AnimEvent } from "./animate.js";
@@ -41,257 +26,26 @@ import { installIoNatives, WorldLogOut } from "./natives-io.js";
 import { installTextNatives } from "./natives-text.js";
 import { installMiscNatives } from "./natives-misc.js";
 import { Random } from "./random.js";
-import { forgetRef, fromRef, refOf } from "./refs.js";
+import { forgetRef, fromRef } from "./refs.js";
 import { Vfs } from "../vfs/vfs.js";
+import {
+	EndProc,
+	Frame,
+	GenRequest,
+	ListEnumerator,
+	MOVE_HOOKS,
+	genFramePool,
+	srcDeleted,
+	type NativeProc,
+	type PromptReq,
+	type RuntimeErrorRecord,
+} from "./frame.js";
+import { RuntimeErrors } from "./runtime-errors.js";
 import { ProcAttr } from "./json.js";
 import { Scheduler, Thread, realTime, timeOfDay } from "./scheduler.js";
 import { diffHook } from "./clockhook.js";
 import { DMAtom, GameMap, Kind, isAtom } from "./world.js";
-import {
-	asDMError,
-	DMRuntimeError,
-	NotImplementedError,
-	describe,
-	formatNumber,
-	stringify,
-	toInt,
-	type Value,
-} from "./value.js";
-
-/** A BYOND built-in implemented in TS. `src` is the object for methods like /list/proc/Add. */
-export type NativeProc = (vm: VM, args: Value[], src: Value, usr: Value) => Value;
-
-/** An input()/alert() waiting for the page. `thread` is the parked thread once run() has parked it. */
-export interface PromptReq { thread?: Thread }
-
-export class RangeEnumerator {
-	current: number;
-	constructor(start: number, readonly end: number, readonly step: number) {
-		this.current = start - step;
-	}
-	next(): number | undefined {
-		this.current += this.step;
-		const ok = this.step > 0 ? this.current <= this.end : this.current >= this.end;
-		return ok ? this.current : undefined;
-	}
-}
-
-/** `for(x in L)`: walks a snapshot of the list's items (changes during the loop aren't seen, as in BYOND). */
-export class ListEnumerator {
-	private i = 0;
-	constructor(
-		readonly items: Value[],
-		readonly list: DMList | null,
-		/** `for(var/T/x in L)` only yields objects of type T. */
-		readonly filter: DMType | null,
-		readonly vm: VM,
-		/** An `in world` loop: its snapshot doesn't keep atoms alive, and atoms freed meanwhile are skipped. */
-		readonly world = false,
-	) {}
-	private heapItems: GCNode[] | null = null;
-	/** The snapshot's items the collector must see (not turfs or areas; found once, the snapshot never changes). */
-	collectable(): GCNode[] {
-		if (this.heapItems === null) {
-			this.heapItems = [];
-			if (!this.world) for (const v of this.items) if (v instanceof GCNode && v.rc < PERMANENT_RC) this.heapItems.push(v);
-		}
-		return this.heapItems;
-	}
-	/** makes this (finished) enumerator walk a new snapshot (a copy of `from`; runtime.ts pools enumerators). */
-	refill(from: Value[] | null, list: DMList | null, filter: DMType | null): void {
-		const w = this as unknown as { items: Value[]; list: DMList | null; filter: DMType | null };
-		w.items = from === null ? [] : from.slice(); // a copy (slice is a memcpy; refilling one array element by element was slower)
-		w.list = list;
-		w.filter = filter;
-		this.i = 0;
-		this.heapItems = null;
-	}
-	/** done with (runtime.ts's pool): drops what it refers to. */
-	release(): void {
-		const w = this as unknown as { items: Value[]; list: DMList | null };
-		w.list = null;
-		w.items = NONE;
-		this.heapItems = null;
-	}
-	next(): Value | undefined {
-		while (this.i < this.items.length) {
-			const v = live(this.items[this.i++]);
-			if (this.world && ((v as DMAtom).gcFlags & GCFlag.Collected)) continue;
-			if (this.filter === null) return v;
-			const t = this.vm.typeOf(v);
-			if (t !== null && t.isSubtypeOf(this.filter)) return v;
-		}
-		return undefined;
-	}
-}
-
-type Enumerator = RangeEnumerator | ListEnumerator;
-
-function srcDeleted(f: Frame): boolean {
-	const s = f.src;
-	return s !== null && typeof s === "object" && s instanceof DMObject && s.deleted;
-}
-
-/**
- * the one thing a translated generator proc yields to the thread driver: "suspend this thread here". A native it
- * called (sleep(), input()...) has set VM.yieldDelay (and yieldPrompt); `value` is what that call returns once the proc
- * resumes (an input() answer replaces it: answerPrompt). Calls, `new`, `del` and `waitfor = 0` callees never come here:
- * the runtime makes them itself (translate/runtime.ts), and a `waitfor = 0` callee that suspends moves to a thread of its
- * own there (VM.detach).
- */
-export class GenRequest {
-	constructor(readonly value: Value) {}
-}
-
-/** Hooks the built-in Move() calls: a sleep inside one doesn't hold Move() up. */
-
-export const MOVE_HOOKS = new Set(["Bump", "Enter", "Exit", "Exited", "Entered", "Crossed", "Uncrossed", "Cross", "Uncross"]);
-
-/** Thrown into (or by) a translated proc when its src was deleted under it: the proc ends, returning `.` (as VM.deliver does for bytecode). */
-export class EndProc {
-	constructor(readonly frame: Frame) {}
-}
-
-/** the shared empty array of frames that have no locals or enumerators yet (frozen: a write would be a bug). */
-export const NONE: Value[] = Object.freeze([]) as unknown as Value[];
-/** finished generator-proc frames nothing refers to any more, reused by enter() and runtime.ts callGen (filled by runtime.ts). */
-export const genFramePool: Frame[] = [];
-
-/**
- * A running proc: a translated plain proc's (runtime.ts callPlain: not on any thread), a translated generator proc's (on a
- * thread, `gen` set), or a stand-in for a plain caller at the bottom of a temporary thread (runtime.ts tempThread: `rethrow`).
- */
-export class Frame {
-	/** only a frame that waits to start a named tail ([TAIL_MARK, name, ...values], runtime.ts sleepThen/spawnTail),
-	 * or holds an object being made (runtime.ts newHeld); NONE otherwise (translated procs keep their locals in JS). */
-	locals: Value[] = NONE;
-	/** `.`: the default return value. */
-	dot: Value = null;
-	/** for-loop enumerators (runtime.ts forList/forRange): NONE until the first loop. */
-	enumerators: (Enumerator | null)[] = NONE as unknown as (Enumerator | null)[];
-	/** False for `set waitfor = 0` procs: when something above them sleeps, their caller carries on. */
-	waitfor: boolean;
-	/** How many translated `try` blocks are open in this (generator or stand-in) frame (runtime.ts tryOpen/tryClose). */
-	tries = 0;
-	/**
-	 * a generator frame that suspended: what it resumes with (a native's result, an input() answer). A stand-in: what its
-	 * callee returned. undefined: nothing waiting (a generator frame that hasn't started, or waits on a frame above it).
-	 */
-	resume: Value | undefined = undefined;
-	/** for a plain frame, vm.running.length when it was called (runtime.ts fullStack). */
-	depth = 0;
-	private argsView: ArgsList | null = null;
-	/** The object bare var names (`n` for `src.n`) resolve on. Measured: bound at the first such access
-	 * in the proc, so after `src = other` they follow `other` only if none was used before. */
-	boundSrc: Value | undefined = undefined;
-	/**
-	 * Measured (gc.dm): a proc keeps a reference to the last object or list it read a var of, wrote a
-	 * var of or called a proc on through `x.y` / `x:y`, until its next such access or until it returns
-	 * (sleeping doesn't drop it). So `a.v = 1; a = null` doesn't free a yet.
-	 */
-	lastDeref: Value = null;
-	/** a translated generator proc running in this frame, stepped by VM.stepGen. */
-	gen: Generator<GenRequest, Value, Value> | null = null;
-	/** the translated proc's JS locals, for the GC. */
-	vars: (() => Value[]) | null = null;
-	/** A stand-in frame of a temporary thread (runtime.ts tempThread): not shown in call stacks; an error a try of its caught
-	 * is thrown on to the plain caller's JS (VM.handleError). */
-	rethrow = false;
-	/** an error caught by a translated `try` in this (gen) frame, thrown into the generator at its next step. */
-	pendingError: DMRuntimeError | EndProc | null = null;
-	fieldSrc(): Value {
-		return this.boundSrc === undefined ? (this.boundSrc = this.src) : this.boundSrc;
-	}
-
-	constructor(
-		readonly proc: DMProc,
-		readonly args: Value[],
-		/** Writable: `src = x` and `usr = x` just rebind them for the rest of the proc (measured). */
-		public src: Value,
-		public usr: Value,
-	) {
-		this.waitfor = (proc.attributes & ProcAttr.DisableWaitfor) === 0;
-	}
-
-	/** this finished frame, made as new for another call: same as `new Frame(proc, args, src, usr)` (runtime.ts keeps
-	 * pools of them: callPlain's frames, generator frames, the stand-ins). */
-	/** reuse() for a pooled callPlain frame: those never have a generator, tries, resume value, rethrow or pending error. */
-	reusePlain(proc: DMProc, args: Value[], src: Value, usr: Value): this {
-		const w = this as unknown as { proc: DMProc; args: Value[] };
-		w.proc = proc;
-		w.args = args;
-		this.src = src;
-		this.usr = usr;
-		this.locals = NONE;
-		this.dot = null;
-		this.enumerators = NONE as unknown as (Enumerator | null)[];
-		this.waitfor = (proc.attributes & ProcAttr.DisableWaitfor) === 0;
-		this.argsView = null;
-		this.boundSrc = undefined;
-		this.lastDeref = null;
-		this.vars = null;
-		return this;
-	}
-	reuse(proc: DMProc, args: Value[], src: Value, usr: Value): this {
-		const w = this as unknown as { proc: DMProc; args: Value[] };
-		w.proc = proc;
-		w.args = args;
-		this.src = src;
-		this.usr = usr;
-		this.locals = NONE;
-		this.dot = null;
-		this.enumerators = NONE as unknown as (Enumerator | null)[];
-		this.waitfor = (proc.attributes & ProcAttr.DisableWaitfor) === 0;
-		this.tries = 0;
-		this.resume = undefined;
-		this.argsView = null;
-		this.boundSrc = undefined;
-		this.lastDeref = null;
-		this.gen = null;
-		this.vars = null;
-		this.rethrow = false;
-		this.pendingError = null;
-		return this;
-	}
-
-	/**
-	 * `spawn`: a copy of this frame for the new thread. Measured: args, locals and `.` are copied at the
-	 * spawn (later changes on either side aren't seen by the other; lists are still shared), and open
-	 * try blocks are copied too (a throw in the spawned code is caught by the enclosing try's catch).
-	 */
-	cloneForSpawn(): Frame {
-		const c = new Frame(this.proc, this.args.slice(), this.src, this.usr);
-		if (this.locals !== NONE) c.locals = this.locals.slice();
-		c.dot = this.dot;
-		c.waitfor = this.waitfor;
-		c.enumerators = this.enumerators.slice();
-		c.tries = this.tries;
-		return c;
-	}
-
-	/** `args`: a list sharing this frame's argument array. */
-	get argsList(): ArgsList {
-		return (this.argsView ??= new ArgsList(this.args));
-	}
-}
-
-export interface RuntimeErrorRecord {
-	message: string;
-	proc: string;
-	/** "game/code/.../x.ts:12": where it happened (translated code: off the JS stack), else its proc's first line. */
-	source: string;
-	/** Innermost first, as BYOND prints it. */
-	callStack: string[];
-}
-
-/**
- * Proc display name as BYOND prints it in "proc name: ..." (underscores become spaces).
- * Unverified for verbs with `set name`.
- */
-/** BYOND's proc path in runtime dumps: "/datum/browser/New" (no "/proc/"); global procs "/proc/name" (unverified). */
-function byondProcPath(p: DMProc): string {
-	return p.owner && p.owner.path !== "/" ? `${p.owner.path}/${p.name}` : `/proc/${p.name}`;
-}
+import { asDMError, DMRuntimeError, NotImplementedError, describe, stringify, type Value } from "./value.js";
 
 /** `verbs += x` puts a verb at the front and ignores one already there (measured: tests/dm/verbs.dm). */
 export class VerbList extends DMList {
@@ -311,12 +65,20 @@ function implicitName(t: DMType): string {
 const SPECIAL_LISTS = new Set(["overlays", "underlays", "verbs", "screen", "images"]);
 /** var names getField/setField always handle in full (atom built-ins, appearance and list vars; see
  * getFieldFull/setFieldFull). Any other declared var of a type with no `special` hooks is a plain read/write. */
-const NOT_PLAIN_READ: ReadonlySet<string> = new Set([...SPECIAL_LISTS, "loc", "contents", "x", "y", "z", "type", "parent_type", "appearance", "vars", "transform"]);
+const NOT_PLAIN_READ: ReadonlySet<string> = new Set([
+	...SPECIAL_LISTS,
+	"loc",
+	"contents",
+	"x",
+	"y",
+	"z",
+	"type",
+	"parent_type",
+	"appearance",
+	"vars",
+	"transform",
+]);
 const NOT_PLAIN_WRITE: ReadonlySet<string> = new Set([...NOT_PLAIN_READ, ...LOOK_VARS, "dir", "key", "ckey"]);
-
-function procDisplayName(p: DMProc): string {
-	return p.name.replace(/_/g, " ");
-}
 
 export class VM {
 	readonly globals: Value[];
@@ -361,6 +123,8 @@ export class VM {
 	flushSavefiles: () => void = () => {};
 	/** Where `world.log << x` goes while world.log is null (BYOND: DreamDaemon's output). One call per line. */
 	worldLog: (text: string) => void = (text) => console.log(text);
+	/** Where the VM's own warnings go ([vm-gc] use after free, [vm-dump]); a host can send them elsewhere. */
+	warnLog: (text: string) => void = (text) => console.error(text);
 	/** What reading `world.log` gives while it is null, so `world.log << x` reaches worldLog. */
 	readonly worldLogOut = new WorldLogOut();
 	/** The seedable generator behind rand/prob/pick (see random.ts). */
@@ -409,7 +173,10 @@ export class VM {
 		this.world = worldType ? this.allocObject(worldType) : null;
 		// Measured: a movable type declared with `dir = 0` reads (and initial()s) as SOUTH (2).
 		const movable = tree.getType("/atom/movable");
-		if (movable) tree.addVarFixup((t) => { if (t.vars.get("dir") === 0 && t.isSubtypeOf(movable)) t.vars.set("dir", 2); });
+		if (movable)
+			tree.addVarFixup((t) => {
+				if (t.vars.get("dir") === 0 && t.isSubtypeOf(movable)) t.vars.set("dir", 2);
+			});
 		// 511 has these on every atom/movable (DMStandard lacks them, or puts step_x/step_y on /atom with a null default).
 		const atom = tree.getType("/atom");
 		if (atom) {
@@ -477,10 +244,12 @@ export class VM {
 	private hasSpecialLists(t: DMType): boolean {
 		let b = this.specialListTypes.get(t);
 		if (b === undefined) {
-			b = this.atomKind(t) !== 0 || ["/image", "/client"].some((p) => {
-				const pt = this.tree.getType(p);
-				return pt !== undefined && t.isSubtypeOf(pt);
-			});
+			b =
+				this.atomKind(t) !== 0 ||
+				["/image", "/client"].some((p) => {
+					const pt = this.tree.getType(p);
+					return pt !== undefined && t.isSubtypeOf(pt);
+				});
 			this.specialListTypes.set(t, b);
 		}
 		return b;
@@ -513,7 +282,14 @@ export class VM {
 	}
 
 	private makeSpecialList(o: DMObject, name: string): DMList {
-		const l = name === "verbs" ? new VerbList() : name === "screen" && o.type.path.startsWith("/client") ? new ScreenList() : (name === "overlays" || name === "underlays") && this.appearances.ownsOverlayLists(o) ? new OverlayList(o) : new DMList();
+		const l =
+			name === "verbs"
+				? new VerbList()
+				: name === "screen" && o.type.path.startsWith("/client")
+					? new ScreenList()
+					: (name === "overlays" || name === "underlays") && this.appearances.ownsOverlayLists(o)
+						? new OverlayList(o)
+						: new DMList();
 		if (name === "verbs") for (const v of this.typeVerbs(o.type)) l.push(v);
 		o.setVar(name, l);
 		return l;
@@ -702,7 +478,11 @@ export class VM {
 	/** Finishes the current tick, advances the clock one tick, and runs the threads due in it. */
 	runTick(): void {
 		this.finishTick();
-		if (diffHook.gcTickOnly) { diffHook.atTick = true; this.gcSafePoint(); diffHook.atTick = false; } // diff mode
+		if (diffHook.gcTickOnly) {
+			diffHook.atTick = true;
+			this.gcSafePoint();
+			diffHook.atTick = false;
+		} // diff mode
 		else this.gcSafePoint();
 		this.sched.advance();
 		if (this.walkers.size) this.runWalkers();
@@ -894,8 +674,7 @@ export class VM {
 			const kind = what instanceof DMType ? this.atomKind(what) : 0;
 			if (kind !== Kind.Turf && kind !== Kind.Area) this.gcSafePoint();
 			items = this.map.atomsOfKind(kind);
-		}
-		else if (container instanceof DMAtom && !container.deleted) items = this.map.contentsItems(container);
+		} else if (container instanceof DMAtom && !container.deleted) items = this.map.contentsItems(container);
 		else return null;
 		if (what instanceof DMType) {
 			for (const x of items) {
@@ -981,7 +760,8 @@ export class VM {
 		const o = kind ? new DMAtom(type, kind) : new DMObject(type);
 		// `pinned` is a connected client: never freed, and its Del() is never run by a free, so it must not turn on delWatch
 		// (that makes every proc return scan its locals for Del candidates, ~2% of a game tick once anyone has joined)
-		if (pinned || kind === Kind.Turf || kind === Kind.Area || type.path === "/world") pin(o); // never freed
+		if (pinned || kind === Kind.Turf || kind === Kind.Area || type.path === "/world")
+			pin(o); // never freed
 		else if (!this.delWatch && this.gc.delProcOf(type) !== null) this.delWatch = true;
 		this.resetVars(o);
 		if (kind) this.map.addAtom(o as DMAtom);
@@ -1044,15 +824,23 @@ export class VM {
 			this.defaultTags = false;
 			for (const t of this.tree.types.values()) {
 				const v = t.vars.get("tag");
-				if (v !== undefined && v !== null) { this.defaultTags = true; break; }
+				if (v !== undefined && v !== null) {
+					this.defaultTags = true;
+					break;
+				}
 			}
 		}
-		let atom: DMAtom | null = null, datum: DMObject | null = null, several = this.defaultTags;
+		let atom: DMAtom | null = null,
+			datum: DMObject | null = null,
+			several = this.defaultTags;
 		if (!several) {
 			for (const d of taggedDatums) {
 				if (d.deleted || d.getVar("tag") !== what) continue;
 				if (d instanceof DMAtom) {
-					if (atom !== null) { several = true; break; }
+					if (atom !== null) {
+						several = true;
+						break;
+					}
 					atom = d;
 				} else datum ??= d;
 			}
@@ -1073,7 +861,7 @@ export class VM {
 		this.gcChecked.add(k);
 		const top = this.running[this.running.length - 1]?.frames;
 		const where = top?.length ? top[top.length - 1].proc.path : "(host)";
-		console.error(`[vm-gc] use after free: ${k} in ${where}`);
+		this.warnLog(`[vm-gc] use after free: ${k} in ${where}`);
 	}
 
 	/** Reads `owner.name`. a datum var with no special handling (most reads) takes a short path through
@@ -1105,7 +893,7 @@ export class VM {
 		const c = t.readCache ?? (t.readCache = new Map());
 		let d = c.get(name);
 		if (d === undefined) {
-			d = t.vars.has(name) && !NOT_PLAIN_READ.has(name) ? t.vars.get(name) ?? null : NOT_PLAIN;
+			d = t.vars.has(name) && !NOT_PLAIN_READ.has(name) ? (t.vars.get(name) ?? null) : NOT_PLAIN;
 			c.set(name, d);
 		}
 		return d;
@@ -1115,7 +903,8 @@ export class VM {
 	 * so V8 inlines it: hits only, the rest is readICMiss. */
 	readIC(o: Value, ic: FieldIC): Value {
 		if (o instanceof DMObject && ic.kind === 0 && o.deleted === false) {
-			const s = o.shape, t = o.type;
+			const s = o.shape,
+				t = o.type;
 			let v: Value;
 			if (s === ic.s0 && t === ic.t0) v = ic.i0 < 0 ? ic.d0 : o.vals![ic.i0];
 			else if (s === ic.s1 && t === ic.t1) v = ic.i1 < 0 ? ic.d1 : o.vals![ic.i1];
@@ -1129,31 +918,61 @@ export class VM {
 
 	private readICMiss(o: Value, ic: FieldIC): Value {
 		if (o instanceof DMObject && o.deleted === false) {
-			const s = o.shape, t = o.type;
+			const s = o.shape,
+				t = o.type;
 			// Only what getField's own short path handles: the cache then holds what it would return.
 			if (t.special === null && o !== this.world && !heap.check) {
-				if (ic.kind === 1) { if (!(o instanceof DMAppearance)) return t; }
-				else if (ic.kind === 2) { if (o instanceof DMAtom) return o.loc; }
-				else if (ic.kind !== 0) {
+				if (ic.kind === 1) {
+					if (!(o instanceof DMAppearance)) return t;
+				} else if (ic.kind === 2) {
+					if (o instanceof DMAtom) return o.loc;
+				} else if (ic.kind !== 0) {
 					// an atom's x/y/z/contents, as getFieldFull reads them (these never take the plain path: NOT_PLAIN_READ)
 					if (o instanceof DMAtom) {
 						switch (ic.kind) {
-							case 3: return o.kind === Kind.Turf ? o.x : this.map.coords(o)[0];
-							case 4: return o.kind === Kind.Turf ? o.y : this.map.coords(o)[1];
-							case 5: return o.kind === Kind.Turf ? o.z : this.map.coords(o)[2];
-							default: return this.map.contentsList(o);
+							case 3:
+								return o.kind === Kind.Turf ? o.x : this.map.coords(o)[0];
+							case 4:
+								return o.kind === Kind.Turf ? o.y : this.map.coords(o)[1];
+							case 5:
+								return o.kind === Kind.Turf ? o.z : this.map.coords(o)[2];
+							default:
+								return this.map.contentsList(o);
 						}
 					}
-				}
-				else {
+				} else {
 					const d = this.plainDefault(t, ic.name);
 					if (d !== NOT_PLAIN) {
 						const i = s.index.get(ic.name) ?? -1;
 						switch (ic.n) {
-							case 0: ic.t0 = t; ic.s0 = s; ic.i0 = i; ic.d0 = d; ic.n = 1; break;
-							case 1: ic.t1 = t; ic.s1 = s; ic.i1 = i; ic.d1 = d; ic.n = 2; break;
-							case 2: ic.t2 = t; ic.s2 = s; ic.i2 = i; ic.d2 = d; ic.n = 3; break;
-							default: ic.t3 = t; ic.s3 = s; ic.i3 = i; ic.d3 = d; ic.n = 0; break;
+							case 0:
+								ic.t0 = t;
+								ic.s0 = s;
+								ic.i0 = i;
+								ic.d0 = d;
+								ic.n = 1;
+								break;
+							case 1:
+								ic.t1 = t;
+								ic.s1 = s;
+								ic.i1 = i;
+								ic.d1 = d;
+								ic.n = 2;
+								break;
+							case 2:
+								ic.t2 = t;
+								ic.s2 = s;
+								ic.i2 = i;
+								ic.d2 = d;
+								ic.n = 3;
+								break;
+							default:
+								ic.t3 = t;
+								ic.s3 = s;
+								ic.i3 = i;
+								ic.d3 = d;
+								ic.n = 0;
+								break;
 						}
 						return live(i < 0 ? d : o.vals![i]);
 					}
@@ -1192,19 +1011,31 @@ export class VM {
 		if (owner === this.world && owner !== null) {
 			const sched = this.sched;
 			switch (name) {
-				case "time": return sched.time;
-				case "tick_lag": return sched.tickLag;
-				case "fps": return sched.fps;
-				case "tick_usage": return sched.tickUsage();
-				case "cpu": return sched.lastTickUsage;
-				case "timeofday": return timeOfDay();
-				case "realtime": return realTime();
-				case "maxx": return this.map.maxx;
-				case "maxy": return this.map.maxy;
-				case "maxz": return this.map.maxz;
+				case "time":
+					return sched.time;
+				case "tick_lag":
+					return sched.tickLag;
+				case "fps":
+					return sched.fps;
+				case "tick_usage":
+					return sched.tickUsage();
+				case "cpu":
+					return sched.lastTickUsage;
+				case "timeofday":
+					return timeOfDay();
+				case "realtime":
+					return realTime();
+				case "maxx":
+					return this.map.maxx;
+				case "maxy":
+					return this.map.maxy;
+				case "maxz":
+					return this.map.maxz;
 				// Every atom in the world, a new list each read (tg reads it once: the MC stat tab's "Instances:" count).
-				case "contents": return new DMList([...this.map.atoms]);
-				case "log": return owner.getVar("log") ?? this.worldLogOut;
+				case "contents":
+					return new DMList([...this.map.atoms]);
+				case "log":
+					return owner.getVar("log") ?? this.worldLogOut;
 				case "params": {
 					// Measured (tg's server tools bridge): a list, empty without command-line params.
 					let p = owner.getVar("params");
@@ -1215,15 +1046,23 @@ export class VM {
 		}
 		if (owner instanceof DMAtom && !owner.deleted) {
 			switch (name) {
-				case "loc": return owner.loc;
-				case "contents": return this.map.contentsList(owner);
-				case "x": return owner.kind === Kind.Turf ? owner.x : this.map.coords(owner)[0];
-				case "y": return owner.kind === Kind.Turf ? owner.y : this.map.coords(owner)[1];
-				case "z": return owner.kind === Kind.Turf ? owner.z : this.map.coords(owner)[2];
+				case "loc":
+					return owner.loc;
+				case "contents":
+					return this.map.contentsList(owner);
+				case "x":
+					return owner.kind === Kind.Turf ? owner.x : this.map.coords(owner)[0];
+				case "y":
+					return owner.kind === Kind.Turf ? owner.y : this.map.coords(owner)[1];
+				case "z":
+					return owner.kind === Kind.Turf ? owner.z : this.map.coords(owner)[2];
 			}
 		}
 		if (owner instanceof DMObject) {
-			if (owner.deleted) { this.deletedUse(owner, name); throw new DMRuntimeError(`Cannot read null.${name}`); }
+			if (owner.deleted) {
+				this.deletedUse(owner, name);
+				throw new DMRuntimeError(`Cannot read null.${name}`);
+			}
 			if (owner.type.special) {
 				const r = owner.type.special.get(owner, name);
 				if (r !== undefined) return r;
@@ -1234,20 +1073,31 @@ export class VM {
 			if (g !== undefined) return live(this.globals[g]);
 			if (owner.hasVar(name)) {
 				switch (name) {
-					case "type": return owner instanceof DMAppearance ? this.appearances.imageTypeOr(owner.type) : owner.type;
-					case "parent_type": return owner.type.parent;
-					case "appearance": return this.appearances.read(owner);
-					case "overlays": case "underlays":
+					case "type":
+						return owner instanceof DMAppearance ? this.appearances.imageTypeOr(owner.type) : owner.type;
+					case "parent_type":
+						return owner.type.parent;
+					case "appearance":
+						return this.appearances.read(owner);
+					case "overlays":
+					case "underlays":
 						// Measured: a snapshot has no readable overlays/underlays.
 						if (owner instanceof DMAppearance) throw new DMRuntimeError(`undefined variable /var/${name}`);
 						break;
-					case "vars": return owner.varsViewWith(this.globals, this.varNames(owner.type), (n, v) => this.setField(owner, n, v), owner instanceof DMAtom || owner.type.lookVars ? () => this.identityMatrix() : null);
+					case "vars":
+						return owner.varsViewWith(
+							this.globals,
+							this.varNames(owner.type),
+							(n, v) => this.setField(owner, n, v),
+							owner instanceof DMAtom || owner.type.lookVars ? () => this.identityMatrix() : null,
+						);
 				}
 				const v = owner.getVar(name);
 				if (v === null) {
 					if (SPECIAL_LISTS.has(name) && this.hasSpecialLists(owner.type)) return this.makeSpecialList(owner, name);
 					// Measured: a null transform reads as a new identity matrix (mutating it changes nothing).
-					if (name === "transform" && (owner instanceof DMAtom || owner.type.lookVars) && !(owner instanceof DMAppearance)) return this.identityMatrix();
+					if (name === "transform" && (owner instanceof DMAtom || owner.type.lookVars) && !(owner instanceof DMAppearance))
+						return this.identityMatrix();
 				}
 				return live(v);
 			}
@@ -1270,7 +1120,14 @@ export class VM {
 	/** Writes `owner.name = v`. a datum var with no special handling takes a short path through the type's
 	 * writeCache; everything else goes to setFieldFull. */
 	setField(owner: Value, name: string, v: Value): void {
-		if (owner instanceof DMObject && owner.deleted === false && owner !== this.world && !heap.check && owner.type.special === null && this.plainWrite(owner.type, name)) {
+		if (
+			owner instanceof DMObject &&
+			owner.deleted === false &&
+			owner !== this.world &&
+			!heap.check &&
+			owner.type.special === null &&
+			this.plainWrite(owner.type, name)
+		) {
 			owner.setVar(name, v);
 			return;
 		}
@@ -1292,14 +1149,19 @@ export class VM {
 			if (!owner.hasVar(name)) throw new DMRuntimeError(`undefined variable ${owner.type.path}/var/${name}`);
 			if (name === "type" || name === "parent_type" || name === "vars") throw new DMRuntimeError(`Cannot modify ${owner.type.path}.${name}.`); // unverified
 			switch (name) {
-				case "appearance": this.appearances.write(owner, v); return;
-				case "overlays": case "underlays":
+				case "appearance":
+					this.appearances.write(owner, v);
+					return;
+				case "overlays":
+				case "underlays":
 					if (this.appearances.ownsOverlayLists(owner)) {
 						owner.setVar(name, v === null ? null : this.appearances.newOverlayList(owner, v));
 						return;
 					}
 					break;
-				case "dir": this.appearances.noteDirWrite(owner, false); break;
+				case "dir":
+					this.appearances.noteDirWrite(owner, false);
+					break;
 				case "transform":
 					// Measured: the atom keeps a copy of the matrix (later changes to the original don't show).
 					if ((owner instanceof DMAtom || owner.type.lookVars) && v instanceof DMObject && v.type.path === "/matrix") {
@@ -1337,15 +1199,25 @@ export class VM {
 			case "fps":
 				if (typeof v === "number" && v > 0) this.sched.tickLag = 10 / v;
 				return true;
-			case "time": case "tick_usage": case "cpu": case "timeofday": case "realtime":
+			case "time":
+			case "tick_usage":
+			case "cpu":
+			case "timeofday":
+			case "realtime":
 				return true;
 			case "log":
 				owner.setVar("log", v === this.worldLogOut ? null : v);
 				return true;
 			// Measured: growing adds world.turf cells in world.area; shrinking drops cells.
-			case "maxx": this.map.resize(typeof v === "number" ? v : 0, this.map.maxy, this.map.maxz); return true;
-			case "maxy": this.map.resize(this.map.maxx, typeof v === "number" ? v : 0, this.map.maxz); return true;
-			case "maxz": this.map.resize(this.map.maxx, this.map.maxy, typeof v === "number" ? v : 0); return true;
+			case "maxx":
+				this.map.resize(typeof v === "number" ? v : 0, this.map.maxy, this.map.maxz);
+				return true;
+			case "maxy":
+				this.map.resize(this.map.maxx, typeof v === "number" ? v : 0, this.map.maxz);
+				return true;
+			case "maxz":
+				this.map.resize(this.map.maxx, this.map.maxy, typeof v === "number" ? v : 0);
+				return true;
 		}
 		return false;
 	}
@@ -1358,19 +1230,24 @@ export class VM {
 				// can't be moved this way (unverified: ignored).
 				if (owner.isMovable) this.map.setLoc(owner, isAtom(v) ? v : null);
 				return true;
-			case "x": case "y": case "z": {
+			case "x":
+			case "y":
+			case "z": {
 				// Measured: on a movable, moves it to the turf at the new coordinates (a 0 coordinate
 				// counts as 1: an off-map obj with x set to 4 lands on (4,1,1)). Turfs: ignored.
 				// Measured (q6-area): on an area it's a runtime error.
 				if (owner.kind === Kind.Area) throw new DMRuntimeError(`Cannot write to atom.${name}.`);
 				if (!owner.isMovable || typeof v !== "number") return true;
 				const [cx, cy, cz] = this.map.coords(owner);
-				const nx = name === "x" ? v : cx, ny = name === "y" ? v : cy, nz = name === "z" ? v : cz;
+				const nx = name === "x" ? v : cx,
+					ny = name === "y" ? v : cy,
+					nz = name === "z" ? v : cz;
 				const t = this.map.turfAt(nx || 1, ny || 1, nz || 1);
 				if (t) this.map.setLoc(owner, t);
 				return true;
 			}
-			case "key": case "ckey":
+			case "key":
+			case "ckey":
 				// Setting a mob's key moves the client with that key to it (vm/clients.ts).
 				if (owner.kind === Kind.Mob && this.clients.setMobKey(owner, name, v)) return true;
 				break;
@@ -1462,7 +1339,10 @@ export class VM {
 	private runThread(thread: Thread): void {
 		const frames = thread.frames;
 		while (frames.length > 0) {
-			if (--this.stopCountdown <= 0) { this.stopCountdown = 4096; if (this.onStopCheck) this.onStopCheck(); }
+			if (--this.stopCountdown <= 0) {
+				this.stopCountdown = 4096;
+				if (this.onStopCheck) this.onStopCheck();
+			}
 			const top = frames[frames.length - 1];
 			if (srcDeleted(top) && !(top.pendingError instanceof EndProc)) {
 				// Woke up (or started) with its src deleted: the proc ends, returning `.` (see deliver).
@@ -1602,7 +1482,11 @@ export class VM {
 
 	private enqueue(t: Thread, delay: number): void {
 		const p = this.yieldPrompt;
-		if (p) { this.yieldPrompt = null; p.thread = t; this.sched.parked.add(t); } else this.sched.schedule(t, delay);
+		if (p) {
+			this.yieldPrompt = null;
+			p.thread = t;
+			this.sched.parked.add(t);
+		} else this.sched.schedule(t, delay);
 	}
 
 	/** Puts (part of) a thread to sleep. Returns true if the thread itself can carry on. */
@@ -1713,44 +1597,15 @@ export class VM {
 		}
 	}
 
-	/**
-	 * The /exception a `catch` gets for a runtime error. Measured: name is the message, desc is
-	 * "proc name: <name with spaces> (<path>)\n", file and line are null (no debug info).
-	 */
+	/** The /exception a `catch` gets for a runtime error (runtime-errors.ts). */
 	makeException(message: string, frames: Frame[], err?: unknown): Value {
-		const f = frames[frames.length - 1];
-		const t = this.tree.getType("/exception");
-		if (!t) return message;
-		const e = this.allocObject(t);
-		e.setVar("name", message);
-		if (!this.debugInfo) {
-			e.setVar("desc", `proc name: ${procDisplayName(f.proc)} (${f.proc.path})\n`);
-			return e;
-		}
-		// With DEBUG (tg defines it): the shape of the boot log real BYOND 511 wrote (recorded 2026-09).
-		const src = this.sourceOf(f, err);
-		const colon = src.lastIndexOf(":");
-		const file = src.slice(0, colon);
-		const line = parseInt(src.slice(colon + 1), 10) || 0;
-		e.setVar("file", file.slice(file.lastIndexOf("/") + 1));
-		e.setVar("line", line);
-		const lines = [
-			`proc name: ${procDisplayName(f.proc)} (${byondProcPath(f.proc)})`,
-			`  source file: ${file.slice(file.lastIndexOf("/") + 1)},${line}`,
-			`  usr: ${this.debugDescribe(f.usr)}`,
-			`  src: ${this.debugDescribe(f.src)}`,
-			`  call stack:`,
-		];
-		for (let i = frames.length - 1; i >= 0; i--) {
-			const fr = frames[i];
-			const args = fr.args.slice(0, Math.max(fr.proc.argNames.length, 0)).map((a) => this.debugDescribe(a, true)).join(", ");
-			if (fr.proc === this.tree.globalInitProc) lines.push(`world: ()`);
-			else if (fr.src === null) lines.push(`${procDisplayName(fr.proc)}(${args})`); // unverified for global procs
-			else lines.push(`${this.debugDescribe(fr.src)}: ${procDisplayName(fr.proc)}(${args})`);
-		}
-		e.setVar("desc", lines.join("\n"));
-		return e;
+		return this.errors.makeException(message, frames, err);
 	}
+	/** Logs a runtime error (runtime-errors.ts). */
+	reportError(message: string, frames: Frame[], alsoInto?: RuntimeErrorRecord[], err?: unknown): void {
+		this.errors.reportError(message, frames, alsoInto, err);
+	}
+	private readonly errors = new RuntimeErrors(this);
 
 	/** Set when the program was compiled with DEBUG: exceptions get file/line and a full call stack. */
 	debugInfo = false;
@@ -1770,74 +1625,11 @@ export class VM {
 	 *  starts again from world/New; here the host sees this after the tick and starts the next world (boot-worker.ts). */
 	rebootRequested: { reason: string; time: number } | null = null;
 
-	/** How BYOND's DEBUG runtime dump shows a value: "name (type)", atoms on the map with "(x,y,z)". */
-	private debugDescribe(v: Value, asArg = false): string {
-		v = live(v);
-		if (v === null) return "null";
-		if (v === this.world) return "world";
-		if (typeof v === "string") return asArg ? `"${v}"` : v;
-		if (v instanceof DMAtom) {
-			const [x, y, z] = v.kind === Kind.Turf ? [v.x, v.y, v.z] : this.map.coords(v);
-			return `${stringify(v)}${x ? ` (${x},${y},${z})` : ""} (${v.type.path})`;
-		}
-		if (v instanceof DMObject) return `${stringify(v)} (${v.type.path})`;
-		if (v instanceof DMList) return "/list (/list)";
-		return stringify(v);
-	}
-
 	/**
 	 * hook from src/translate/runtime.ts: where error `err` happened in translated proc frame `f` (game/ file:line from
 	 * the JS stack), or null if the stack doesn't show it.
 	 */
 	translatedSource: ((f: Frame, err: unknown) => string | null) | null = null;
-
-	/** Where frame f is: (translated) where `err` was thrown, else its proc's first line. */
-	private sourceOf(f: Frame, err: unknown): string {
-		// the /exception (makeException) and the log line (reportError) ask for the same error: found once
-		const key = err !== null && typeof err === "object" ? err : null;
-		const known = key !== null ? this.errorSources.get(key) : undefined;
-		if (known !== undefined && known.frame === f) return known.where;
-		const where = this.translatedSource?.(f, err ?? new Error()) ?? f.proc.sourceStart();
-		if (key !== null) this.errorSources.set(key, { frame: f, where });
-		return where;
-	}
-	private readonly errorSources = new WeakMap<object, { frame: Frame; where: string }>();
-
-	reportError(message: string, frames: Frame[], alsoInto?: RuntimeErrorRecord[], err?: unknown): void {
-		const f = frames[frames.length - 1];
-		const where = this.sourceOf(f, err);
-		const rec: RuntimeErrorRecord = {
-			message,
-			proc: f.proc.path,
-			source: where,
-			callStack: frames.map((fr) => fr.proc.path).reverse(),
-		};
-		this.runtimeErrors.push(rec);
-		alsoInto?.push(rec);
-		if (this.dumpSrcOn && rec.proc.includes(this.dumpSrcOn)) this.dumpSrc(f.src);
-		this.onRuntimeError(rec);
-	}
-
-	/** Debug aid: VM_DUMP_SRC=<text> prints src's written vars (and each atom var's position, pixel
-	 * offsets, transform and icon) to stderr on any runtime in a proc whose path contains <text>. */
-	private readonly dumpSrcOn = typeof process !== "undefined" ? process.env.VM_DUMP_SRC ?? "" : "";
-	private dumpSrc(src: Value): void {
-		src = live(src);
-		if (!(src instanceof DMObject)) return;
-		const d = (v: Value): string => {
-			v = live(v);
-			if (v instanceof DMObject && !(v instanceof DMAtom) && v.type.path === "/matrix")
-				return `matrix(${["a", "b", "c", "d", "e", "f"].map((k) => String(v.getVar(k))).join(",")})`;
-			return this.debugDescribe(v, true);
-		};
-		const parts = [...src.ownVars()].map(([k, v]) => `${k}=${d(v)}`);
-		for (const [k, v0] of src.ownVars()) {
-			const v = live(v0);
-			if (v instanceof DMAtom)
-				parts.push(`${k}{${["pixel_x", "pixel_y", "transform", "icon", "icon_state"].map((n) => `${n}=${d(v.getVar(n))}`).join(" ")}}`);
-		}
-		console.error(`[vm-dump] ${this.debugDescribe(src)}: ${parts.join(" | ")}`);
-	}
 
 	/** `del`: marks the object deleted. An atom also leaves the map, and its contents are deleted (measured). */
 	markDeleted(o: DMObject): void {
@@ -1908,8 +1700,9 @@ export class VM {
 		}
 		// only a stand-in takes a callee's value (a generator caller's own callees run inside its generator; the one other
 		// frame below another is New() under an (init) proc, VM.newObject, whose value is thrown away).
-		if (caller) { if (caller.gen === null) caller.resume = value; }
-		else thread.result = value;
+		if (caller) {
+			if (caller.gen === null) caller.resume = value;
+		} else thread.result = value;
 	}
 
 	/** for(x in src): Op.CreateListEnumerator / CreateFilteredListEnumerator (also called directly by translated code). */
@@ -2028,320 +1821,6 @@ export class VM {
 		throw new Error(`bad argument type ${type}`);
 	}
 }
-
-// ---- primitive operators ----------------------------------------------------------------------
-
-/** for(x in start to end step s) (Op.CreateRangeEnumerator; also called by translated code). */
-export function rangeEnumerator(start: Value, end: Value, step: Value): RangeEnumerator {
-	if (typeof step !== "number") throw new DMRuntimeError(`Invalid step ${describe(step)}, must be a number`);
-	if (typeof end !== "number") throw new DMRuntimeError(`Invalid end ${describe(end)}, must be a number`);
-	if (typeof start !== "number") throw new DMRuntimeError(`Invalid start ${describe(start)}, must be a number`);
-	return new RangeEnumerator(start, end, step);
-}
-
-export function num(v: Value): number {
-	return typeof v === "number" ? v : 0;
-}
-
-/**
- * Built-in operators on objects (matrices): set by natives-misc. Returns undefined when it doesn't
- * apply, and the operator then raises its usual error. Checked only after the number/list paths.
- */
-export const objectOperators: { hook: ((op: "+" | "-" | "*" | "/", a: Value, b: Value) => Value | undefined) | null } = { hook: null };
-function objectOp(op: "+" | "-" | "*" | "/", a: Value, b: Value): Value | undefined {
-	return objectOperators.hook ? objectOperators.hook(op, a, b) : undefined;
-}
-
-// BYOND 511 wording, measured: + and - say "type mismatch", * and / say "Undefined operation".
-function typeMismatch(a: Value, op: string, b: Value): DMRuntimeError {
-	return new DMRuntimeError(`type mismatch: ${describe(a)} ${op} ${describe(b)}`);
-}
-function undefinedOp(a: Value, op: string, b: Value): DMRuntimeError {
-	return new DMRuntimeError(`Undefined operation: ${describe(a)} ${op} ${describe(b)}`);
-}
-
-export function add(a: Value, b: Value): Value {
-	if (typeof a === "number" && typeof b === "number") return a + b;
-	if (a instanceof DMList) return listAdd(a, b);
-	if (typeof a === "string" && typeof b === "string") return a + b;
-	if (a === null) return b;
-	if (b === null) return a;
-	const o = objectOp("+", a, b);
-	if (o !== undefined) return o;
-	throw typeMismatch(a, "+", b);
-}
-
-export function subtract(a: Value, b: Value): Value {
-	if (typeof a === "number" && typeof b === "number") return a - b;
-	if (a instanceof DMList) return listSubtract(a, b);
-	if (a === null && (typeof b === "number" || b === null)) return -num(b);
-	if (b === null && typeof a === "number") return a;
-	const o = objectOp("-", a, b);
-	if (o !== undefined) return o;
-	throw typeMismatch(a, "-", b);
-}
-
-export function multiply(a: Value, b: Value): Value {
-	if ((typeof a === "number" || a === null) && (typeof b === "number" || b === null)) {
-		const x = num(a);
-		const y = num(b);
-		// Measured: BYOND 511 gives 0 (not NaN) for inf * 0.
-		if (x === 0 || y === 0) return 0;
-		return x * y;
-	}
-	// Measured: an object operand says "type mismatch", while text and lists say "Undefined operation".
-	if (a instanceof DMObject || b instanceof DMObject) {
-		const o = objectOp("*", a, b);
-		if (o !== undefined) return o;
-		throw typeMismatch(a, "*", b);
-	}
-	throw undefinedOp(a, "*", b);
-}
-
-export function divide(a: Value, b: Value): Value {
-	if (a === null) return 0;
-	if (typeof a === "number" && (typeof b === "number" || b === null)) {
-		const y = num(b);
-		if (y === 0) throw new DMRuntimeError("Division by zero");
-		return a / y;
-	}
-	const o = objectOp("/", a, b);
-	if (o !== undefined) return o;
-	throw undefinedOp(a, "/", b);
-}
-
-/** `%` works on integers (C semantics: truncate both, result takes the dividend's sign). */
-export function modulus(a: Value, b: Value): Value {
-	if ((typeof a === "number" || a === null) && (typeof b === "number" || b === null)) {
-		const y = toInt(b);
-		if (y === 0) throw new DMRuntimeError("Division by zero");
-		return toInt(a) % y;
-	}
-	throw typeMismatch(a, "%", b);
-}
-
-export function power(a: Value, b: Value): Value {
-	if ((typeof a === "number" || a === null) && (typeof b === "number" || b === null)) return Math.pow(num(a), num(b));
-	throw typeMismatch(a, "**", b);
-}
-
-// BYOND 511 bitwise operators work on the low 16 bits (measured: ~0 == 65535, 65536|0 == 0).
-// On a list: intersection, union and symmetric difference (see objects.ts).
-export function bitAnd(a: Value, b: Value): Value {
-	if (a instanceof DMList) return listAnd(a, b);
-	return toInt(a) & toInt(b) & 0xffff;
-}
-export function bitOr(a: Value, b: Value): Value {
-	if (a instanceof DMList) return listOr(a, b);
-	return (toInt(a) | toInt(b)) & 0xffff;
-}
-export function bitXor(a: Value, b: Value): Value {
-	if (a instanceof DMList) return listXor(a, b);
-	return (toInt(a) ^ toInt(b)) & 0xffff;
-}
-// Shifts: the left operand is cut to 16 bits, then shifted as a 32-bit signed int with the count
-// taken mod 32 (x86); a count <= 0 leaves the 16-bit value unshifted. (All measured in 511.)
-export function shiftLeft(a: Value, b: Value): Value {
-	const x = toInt(a) & 0xffff;
-	const c = toInt(b);
-	return c <= 0 ? x : x << (c & 31);
-}
-export function shiftRight(a: Value, b: Value): Value {
-	const x = toInt(a) & 0xffff;
-	const c = toInt(b);
-	return c <= 0 ? x : x >> (c & 31);
-}
-
-/** `<`. null acts as 0 against numbers and as "" against text. */
-export function lessThan(a: Value, b: Value): boolean {
-	if (typeof a === "number") {
-		if (typeof b === "number") return a < b;
-		if (b === null) return a < 0;
-	} else if (typeof a === "string") {
-		if (typeof b === "string") return a < b;
-		if (b === null) return false;
-	} else if (a === null) {
-		if (typeof b === "number") return 0 < b;
-		if (typeof b === "string") return b !== "";
-		if (b === null) return false;
-	}
-	throw new DMRuntimeError(`type mismatch: cannot compare ${describe(a)} to ${describe(b)}`);
-}
-
-/**
- * The `<`, `>`, `<=`, `>=` operators (sd1). Measured in BYOND 511 (tests/dm/compare_null.dm):
- * a null left operand is "" against text and 0 otherwise; a null right operand is always 0, so
- * `"a" < null` is a type mismatch ("cannot compare "a" to 0") while `null < "a"` is true.
- * `null <= 0` is true (tg's shuttle timeLeft relies on it). Numbers take the fast path.
- * (lessThan above stays as min()/max()'s ordering.)
- */
-function cmpSlow(a: Value, b: Value, op: number): boolean {
-	if (a === null) a = typeof b === "string" ? "" : 0;
-	if (b === null) b = 0;
-	if ((typeof a === "number" && typeof b === "number") || (typeof a === "string" && typeof b === "string")) {
-		switch (op) {
-			case 0: return a < b;
-			case 1: return a > b;
-			case 2: return a <= b;
-			default: return a >= b;
-		}
-	}
-	throw new DMRuntimeError(`type mismatch: cannot compare ${describe(a)} to ${describe(b)}`);
-}
-export function cmpLt(a: Value, b: Value): boolean {
-	return typeof a === "number" && typeof b === "number" ? a < b : cmpSlow(a, b, 0);
-}
-export function cmpGt(a: Value, b: Value): boolean {
-	return typeof a === "number" && typeof b === "number" ? a > b : cmpSlow(a, b, 1);
-}
-export function cmpLe(a: Value, b: Value): boolean {
-	return typeof a === "number" && typeof b === "number" ? a <= b : cmpSlow(a, b, 2);
-}
-export function cmpGe(a: Value, b: Value): boolean {
-	return typeof a === "number" && typeof b === "number" ? a >= b : cmpSlow(a, b, 3);
-}
-
-// ---- string formatting ------------------------------------------------------------------------
-
-// Format markers are 0xFF00 | suffix, see DMCompiler/Bytecode/StringFormatEncoder.cs.
-const FMT_WITH_ARTICLE = 0, FMT_NO_ARTICLE = 1, FMT_NO_STRINGIFY = 2, FMT_REF = 3;
-const FMT_ROMAN_LOWER = 18, FMT_ROMAN_UPPER = 19;
-/** Roman numerals (unverified above 99 and for 0/negatives: 0 prints "", a minus sign is kept). */
-function toRoman(n: number, upper: boolean): string {
-	let v = Math.trunc(Math.abs(n));
-	let s = n < 0 ? "-" : "";
-	for (const [k, r] of [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]] as const) {
-		while (v >= k) {
-			s += r;
-			v -= k;
-		}
-	}
-	return upper ? s : s.toLowerCase();
-}
-const FMT_PROPER = 16, FMT_IMPROPER = 17, FMT_ORDINAL = 20, FMT_PLURAL = 21;
-const FMT_THE_UPPER = 4, FMT_THE_LOWER = 5, FMT_A_UPPER = 6, FMT_A_LOWER = 7;
-
-/**
- * The noun an embedded value names, for articles: an atom's name, or text. A name is proper if it
- * starts with a capital letter, unless it carries the \proper / \improper marker (vm/markers.ts;
- * the compiler's one-character markers are converted when the object tree loads).
- */
-function nounOf(v: Value): { text: string; proper: boolean; plural: boolean } | null {
-	let raw: string;
-	let plural = false;
-	if (v instanceof DMAtom && !v.deleted) {
-		const n = v.getVar("name");
-		raw = typeof n === "string" ? n : "";
-		plural = v.getVar("gender") === "plural";
-	} else if (typeof v === "string") {
-		raw = v;
-	} else {
-		return null;
-	}
-	// Measured (web/tests/dm/look.dm): the marker stays in the output ("the \improper Yak").
-	const proper = raw.includes(PROPER) ? true : raw.includes(IMPROPER) ? false : /^[A-Z]/.test(raw);
-	return { text: raw, proper, plural };
-}
-const FMT_NAMES = [
-	"[]", "[] (no article)", "no-stringify", "\\ref", "\\The", "\\the", "\\A", "\\a", "\\He", "\\he", "\\His", "\\his",
-	"\\him", "\\himself", "\\His (pronoun)", "\\his (pronoun)", "\\proper", "\\improper", "\\i", "\\I", "\\th", "\\s",
-	"\\icon", "\\red", "\\blue", "\\green", "\\black", "\\yellow", "\\navy", "\\teal", "\\cyan", "\\b", "\\italic",
-];
-
-export function formatString(template: string, vals: Value[]): string {
-	let out = "";
-	let next = 0;
-	let prev = -1;
-	let roman = 0;
-	for (let i = 0; i < template.length; i++) {
-		const c = template.charCodeAt(i);
-		if ((c & 0xff00) !== 0xff00) {
-			out += template[i];
-			continue;
-		}
-		const kind = c & 0xff;
-		switch (kind) {
-			case FMT_WITH_ARTICLE: {
-				// Measured: an atom with an improper name gets "the" ("The" at the very start of the text).
-				const v = vals[next];
-				const noun = nounOf(v);
-				if (noun && v instanceof DMAtom) out += (noun.proper ? "" : out.length === 0 ? "The " : "the ") + noun.text;
-				else out += stringify(v);
-				prev = next++;
-				break;
-			}
-			case FMT_NO_ARTICLE: {
-				// Used right after a text macro like \the; objects print their name, text prints as-is.
-				const v = vals[next];
-				if (roman !== 0) {
-					out += typeof v === "number" ? toRoman(v, roman === FMT_ROMAN_UPPER) : stringify(v);
-					roman = 0;
-					prev = next++;
-					break;
-				}
-				const noun = nounOf(v);
-				if (noun) out += noun.text;
-				else if (v !== null && typeof v !== "number") throw new NotImplementedError(`[] after a text macro on ${describe(v)}`);
-				else out += stringify(v);
-				prev = next++;
-				break;
-			}
-			case FMT_THE_UPPER:
-			case FMT_THE_LOWER:
-			case FMT_A_UPPER:
-			case FMT_A_LOWER: {
-				// \the, \The, \a, \an, \A: measured on atoms ("the apple", "an apple"). Proper nouns
-				// (capitalised, or marked \proper) take no article; gender "plural" takes "some" (unverified).
-				const noun = nounOf(vals[next]);
-				if (!noun || noun.proper) break;
-				let art: string;
-				if (kind === FMT_THE_UPPER || kind === FMT_THE_LOWER) art = "the ";
-				else if (noun.plural) art = "some ";
-				else art = /^[aeiou]/i.test(noun.text) ? "an " : "a ";
-				if (kind === FMT_THE_UPPER || kind === FMT_A_UPPER) art = art[0].toUpperCase() + art.slice(1);
-				out += art;
-				break;
-			}
-			case FMT_NO_STRINGIFY:
-				prev = next++;
-				break;
-			case FMT_PROPER:
-			case FMT_IMPROPER:
-				break;
-			case FMT_PLURAL: {
-				const v = vals[prev];
-				if (!(typeof v === "number" && v === 1)) out += "s";
-				break;
-			}
-			case FMT_ORDINAL: {
-				const v = vals[prev];
-				if (typeof v === "number") {
-					// Measured: the number is reprinted as an integer (2.5\th -> 2nd); 11-13 take "th".
-					const n = Math.trunc(v);
-					out = out.slice(0, out.length - formatNumber(v).length) + n;
-					const m100 = Math.abs(n) % 100, m10 = Math.abs(n) % 10;
-					out += m100 >= 11 && m100 <= 13 ? "th" : m10 === 1 ? "st" : m10 === 2 ? "nd" : m10 === 3 ? "rd" : "th";
-				} else {
-					throw new NotImplementedError(`\\th after ${describe(v)}`);
-				}
-				break;
-			}
-			case FMT_ROMAN_LOWER:
-			case FMT_ROMAN_UPPER:
-				// \roman[x] / \Roman[x]: the next [] prints x as a Roman numeral.
-				roman = kind;
-				break;
-			case FMT_REF:
-				out += refOf(vals[next]);
-				prev = next++;
-				break;
-			default:
-				throw new NotImplementedError(`text macro ${FMT_NAMES[kind] ?? kind}`);
-		}
-	}
-	return out;
-}
-
 
 /** `list(k = v, ...)` from [k, v, k, v...] (Op.CreateAssociativeList; also the translated runtime's rt.alist). */
 export function assocList(kv: Value[]): DMList {

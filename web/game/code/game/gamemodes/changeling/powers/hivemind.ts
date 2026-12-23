@@ -44,7 +44,9 @@ rt.type(11233, "/obj/effect/proc_holder/changeling/hivemind_upload", "/obj/effec
 
 // hivemind.dm:31
 rt.def("/obj/effect/proc_holder/changeling/hivemind_upload/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let prof: Value = null, chosen_name: Value = null, chosen_dna: Value = null;
+	let prof: Value = null;
+	let chosen_name: Value = null;
+	let chosen_dna: Value = null;
 	let changeling: Value = user.mind.changeling;
 	let names: Value = list();
 	for (prof of each(changeling.stored_profiles, T("/datum/changelingprofile"))) {
@@ -92,7 +94,9 @@ rt.def("/obj/effect/proc_holder/changeling/hivemind_download/proc/can_sting", fu
 
 // hivemind.dm:72
 rt.def("/obj/effect/proc_holder/changeling/hivemind_download/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let prof: Value = null, S: Value = null, chosen_prof: Value = null;
+	let prof: Value = null;
+	let S: Value = null;
+	let chosen_prof: Value = null;
 	let changeling: Value = user.mind.changeling;
 	let names: Value = list();
 	for (prof of each(GLOB.hivemind_bank, T("/datum/changelingprofile"))) {

@@ -6,7 +6,8 @@ const { T } = rt;
 
 // inventory.dm:12
 rt.def("/mob/living/silicon/robot/proc/uneq_module", function* uneq_module(f: Frame, O: Value) {
-	let S: Value = null, _T: Value = null;
+	let S: Value = null;
+	let _T: Value = null;
 	if (!O) {
 		return 0;
 	}
@@ -84,7 +85,8 @@ rt.def("/mob/living/silicon/robot/proc/activate_module", function* activate_modu
 
 // inventory.dm:81
 rt.def("/mob/living/silicon/robot/proc/observer_screen_update", function observer_screen_update(f: Frame, I: Value, _add: Value) {
-	let M: Value = null, observe: Value = null;
+	let M: Value = null;
+	let observe: Value = null;
 	_add ??= 1;
 	if (!(this.observers && rt.len(f, this.observers))) return f.dot;
 	for (M of each(this.observers)) {
@@ -227,7 +229,8 @@ rt.def("/mob/living/silicon/robot/proc/toggle_module", function toggle_module(f:
 
 // inventory.dm:192
 rt.def("/mob/living/silicon/robot/proc/cycle_modules", function cycle_modules(f: Frame) {
-	let slot_start: Value = null, slot_num: Value = null;
+	let slot_start: Value = null;
+	let slot_num: Value = null;
 	if (slot_start = this.get_selected_module()) {
 		this.deselect_module(slot_start);
 	}

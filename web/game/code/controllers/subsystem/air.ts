@@ -68,7 +68,6 @@ rt.def("/datum/controller/subsystem/air/proc/<init>", function _init_(f: Frame) 
 
 // air.dm:45
 rt.def("/datum/controller/subsystem/air/proc/stat_entry", function* stat_entry(f: Frame, msg: Value) {
-	let $0: any;
 	msg += "C:{";
 	msg += `AT:${round(this.cost_turfs, 1)}|`;
 	msg += `EG:${round(this.cost_groups, 1)}|`;
@@ -84,12 +83,7 @@ rt.def("/datum/controller/subsystem/air/proc/stat_entry", function* stat_entry(f
 	msg += `PN:${rt.len(f, this.networks)}|`;
 	msg += `HP:${rt.len(f, this.high_pressure_delta)}|`;
 	msg += `AS:${rt.len(f, this.active_super_conductivity)}|`;
-	if (this.cost) {
-		$0 = rt.len(f, this.active_turfs) / this.cost;
-	} else {
-		$0 = 0;
-	}
-	yield* parent_proc((msg += `AT/MS:${round($0, 0.1)}`));
+	yield* parent_proc((msg += `AT/MS:${round(this.cost ? (rt.len(f, this.active_turfs) / this.cost) : 0, 0.1)}`));
 	return f.dot;
 }, true);
 
@@ -410,7 +404,13 @@ rt.def("/datum/controller/subsystem/air/proc/StopLoadingMap", function StopLoadi
 
 // air.dm:285
 rt.def("/datum/controller/subsystem/air/proc/setup_allturfs", function* setup_allturfs(f: Frame) {
-	let thing: Value = null, _T: Value = null, _T_5: Value = null, new_turfs_to_check: Value = null, _T_7: Value = null, thing_7: Value = null, EG: Value = null;
+	let thing: Value = null;
+	let _T: Value = null;
+	let _T_5: Value = null;
+	let new_turfs_to_check: Value = null;
+	let _T_7: Value = null;
+	let thing_7: Value = null;
+	let EG: Value = null;
 	let turfs_to_init: Value = block(rt.locate(1, 1, 1), rt.locate(rt.world().maxx, rt.world().maxy, rt.world().maxz));
 	let active_turfs: Value = this.active_turfs;
 	let times_fired: Value = rt.incField(f, this, "times_fired", 1, false);
@@ -461,7 +461,8 @@ rt.def("/datum/controller/subsystem/air/proc/setup_allturfs", function* setup_al
 
 // air.dm:329
 rt.def("/turf/open/proc/resolve_active_graph", function resolve_active_graph(f: Frame) {
-	let ET: Value = null, ET_EG: Value = null;
+	let ET: Value = null;
+	let ET_EG: Value = null;
 	f.dot = list();
 	let EG: Value = this.excited_group;
 	if (this.blocks_air || !this.air) {
@@ -521,7 +522,8 @@ rt.def("/datum/controller/subsystem/air/proc/setup_pipenets", function* setup_pi
 
 // air.dm:368
 rt.def("/datum/controller/subsystem/air/proc/setup_template_machinery", function* setup_template_machinery(f: Frame, atmos_machines: Value) {
-	let A: Value = null, AM: Value = null;
+	let A: Value = null;
+	let AM: Value = null;
 	for (A of each(atmos_machines)) {
 		yield* (AM = A).atmosinit();
 		if (rt.tickUsage(f) > GLOB.current_ticklimit) {

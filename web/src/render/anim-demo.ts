@@ -54,7 +54,8 @@ const DEMOS: Demo[] = [
 		dir: 2,
 		loopOverride: 2,
 		appearAfterDs: 30,
-		note: "same sprite as the first cell, but with loop overridden to 2 and drawn blank for its first " +
+		note:
+			"same sprite as the first cell, but with loop overridden to 2 and drawn blank for its first " +
 			"3s. When it appears it starts fresh at frame 0 on its OWN clock -- watch it be out of step " +
 			"with the always-running loop=0 carp above, then play 0,1,2,1 twice and freeze on frame " +
 			"0 (rewind+loop stop rule), while the loop=0 carp keeps going forever.",

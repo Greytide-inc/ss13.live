@@ -75,7 +75,8 @@ rt.def("/obj/item/target/clown/proc/bullet_act", function* bullet_act(f: Frame) 
 
 // shooting_range.dm:65
 rt.def("/obj/item/target/proc/bullet_act", function* bullet_act(f: Frame, _P: Value) {
-	let C: Value = null, bullet_hole: Value = null;
+	let C: Value = null;
+	let bullet_hole: Value = null;
 	let p_x: Value = _P.p_x + pick(0, 0, 0, 0, 0, -1, 1);
 	let p_y: Value = _P.p_y + pick(0, 0, 0, 0, 0, -1, 1);
 	let decaltype: Value = 1;

@@ -6,7 +6,11 @@ const { T } = rt;
 
 // global_lists.dm:7
 rt.def("/proc/make_datum_references_lists", function* make_datum_references_lists(f: Frame) {
-	let spath: Value = null, S: Value = null, path: Value = null, D: Value = null, E: Value = null;
+	let spath: Value = null;
+	let S: Value = null;
+	let path: Value = null;
+	let D: Value = null;
+	let E: Value = null;
 	yield* init_sprite_accessory_subtypes(T("/datum/sprite_accessory/hair"), GLOB.hair_styles_list, GLOB.hair_styles_male_list, GLOB.hair_styles_female_list);
 	yield* init_sprite_accessory_subtypes(T("/datum/sprite_accessory/facial_hair"), GLOB.facial_hair_styles_list, GLOB.facial_hair_styles_male_list, GLOB.facial_hair_styles_female_list);
 	yield* init_sprite_accessory_subtypes(T("/datum/sprite_accessory/underwear"), GLOB.underwear_list, GLOB.underwear_m, GLOB.underwear_f);

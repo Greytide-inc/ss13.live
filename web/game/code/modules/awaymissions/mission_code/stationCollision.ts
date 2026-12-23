@@ -154,7 +154,10 @@ rt.def("/obj/singularity/narsie/sc_Narsie/proc/process", function* process(f: Fr
 
 // stationCollision.dm:152
 rt.def("/obj/singularity/narsie/sc_Narsie/proc/consume", function* consume(f: Frame, A: Value) {
-	let L: Value = null, O: Value = null, _T: Value = null, O_1: Value = null;
+	let L: Value = null;
+	let O: Value = null;
+	let _T: Value = null;
+	let O_1: Value = null;
 	if (is_type_in_list(A, this.uneatable)) {
 		return 0;
 	}

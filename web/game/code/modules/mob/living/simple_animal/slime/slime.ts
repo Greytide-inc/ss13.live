@@ -79,7 +79,9 @@ rt.def("/mob/living/simple_animal/slime/proc/<init>", function _init_(f: Frame) 
 
 // slime.dm:80
 rt.def("/mob/living/simple_animal/slime/proc/Initialize", function* Initialize(f: Frame) {
-	let F: Value = null, R: Value = null, E: Value = null;
+	let F: Value = null;
+	let R: Value = null;
+	let E: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = "grey";
 	}
@@ -116,8 +118,7 @@ rt.def("/mob/living/simple_animal/slime/proc/set_colour", function set_colour(f:
 rt.def("/mob/living/simple_animal/slime/proc/update_name", function update_name(f: Frame) {
 	if (!GLOB.slime_name_regex.Find(this.name)) return f.dot;
 	this.number = rand(1, 1000);
-	let $0: any = this.colour;
-	this.name = `${$0} ${this.is_adult ? "adult" : "baby"} slime (${this.number})`;
+	this.name = `${this.colour} ${this.is_adult ? "adult" : "baby"} slime (${this.number})`;
 	this.real_name = this.name;
 	return f.dot;
 });
@@ -126,8 +127,7 @@ rt.def("/mob/living/simple_animal/slime/proc/update_name", function update_name(
 rt.def("/mob/living/simple_animal/slime/proc/regenerate_icons", function regenerate_icons(f: Frame) {
 	let icon_text: Value = null;
 	this.cut_overlays();
-	let $0: any = this.colour;
-	this.icon_dead = `${(icon_text = `${$0} ${this.is_adult ? "adult" : "baby"} slime`)} dead`;
+	this.icon_dead = `${(icon_text = `${this.colour} ${this.is_adult ? "adult" : "baby"} slime`)} dead`;
 	if (this.stat != 2) {
 		this.icon_state = icon_text;
 		if (this.mood && !this.stat) {
@@ -372,7 +372,8 @@ rt.def("/mob/living/simple_animal/slime/proc/attack_alien", function* attack_ali
 
 // slime.dm:309
 rt.def("/mob/living/simple_animal/slime/proc/attackby", function* attackby(f: Frame, W: Value, user: Value, params: Value) {
-	let S: Value = null, force_effect: Value = null;
+	let S: Value = null;
+	let force_effect: Value = null;
 	if (this.stat == 2 && rt.len(f, this.surgeries)) {
 		if (user.a_intent == "help") {
 			for (S of each(this.surgeries, T("/datum/surgery"))) {

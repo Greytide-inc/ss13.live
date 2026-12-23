@@ -32,8 +32,10 @@ rt.def("/datum/preferences/proc/random_character", function* random_character(f:
 
 // preferences_setup.dm:26
 rt.def("/datum/preferences/proc/update_preview_icon", function* update_preview_icon(f: Frame) {
-	let mannequin: Value = null, previewJob: Value = null, highDeptFlag: Value = null, job: Value = null;
-	let $e: any;
+	let mannequin: Value = null;
+	let previewJob: Value = null;
+	let highDeptFlag: Value = null;
+	let job: Value = null;
 	if (this.job_engsec_high) {
 		if (this.job_engsec_high === 512) {
 			this.preview_icon = icon(rt.rsc("icons/mob/ai.dmi"), "AI", 2);

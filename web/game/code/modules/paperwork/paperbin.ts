@@ -79,7 +79,8 @@ rt.def("/obj/item/weapon/paper_bin/proc/fire_act", function* fire_act(f: Frame, 
 
 // paperbin.dm:50
 rt.def("/obj/item/weapon/paper_bin/proc/MouseDrop", function* MouseDrop(f: Frame, over_object: Value) {
-	let M: Value = null, H: Value = null;
+	let M: Value = null;
+	let H: Value = null;
 	if (!rt.istype((M = f.usr), T("/mob/living")) || M.incapacitated() || !this.Adjacent(M)) {
 		return f.dot;
 	}
@@ -212,7 +213,8 @@ rt.def("/obj/item/weapon/paper_bin/bundlenatural/proc/fire_act", function* fire_
 
 // paperbin.dm:159
 rt.def("/obj/item/weapon/paper_bin/bundlenatural/proc/attackby", function* attackby(f: Frame, W: Value, user: Value) {
-	let _T: Value = null, _P: Value = null;
+	let _T: Value = null;
+	let _P: Value = null;
 	if (W.is_sharp()) {
 		to_chat(user, fmt("<span class='notice'>You snip ％！, spilling paper everywhere.</span>", [this]));
 		_T = rt.getStep(f, this.loc, 0);

@@ -1,8 +1,8 @@
 // snap-census - What a world snapshot holds: objects per class, and Arrays/Maps/Sets by the field that holds them
-// (count, total entries, empty). Usage (from web/, after npm run build): node --max-old-space-size=6000 tools/snap-census.mjs dist/web/build/world.snap.gz
+// (count, total entries, empty). Usage (from web/, after npm run build): node --max-old-space-size=6000 tools/archive/snap-census.mjs dist/web/build/world.snap.gz
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { snapshotObjects } from "../build/dist/src/vm/snapshot.js";
+import { snapshotObjects } from "../../build/dist/src/vm/snapshot.js";
 const bytes = gunzipSync(readFileSync(process.argv[2]));
 const N = 8_000_000;
 const kind = new Uint8Array(N), size = new Uint32Array(N); // 1 array 2 map 3 set

@@ -123,18 +123,12 @@ rt.type(6297, "/obj/item/weapon/reagent_containers/food/snacks/grown/firelemon",
 
 // citrus.dm:109
 rt.def("/obj/item/weapon/reagent_containers/food/snacks/grown/firelemon/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let message: Value = null, C: Value = null;
-	let $2: any;
+	let message: Value = null;
+	let C: Value = null;
 	let A: Value = get_area(user);
 	user.visible_message(`<span class='warning'>${user} primes the ${this}!</span>`, `<span class='userdanger'>You prime the ${this}!</span>`);
 	let $0: any = `${key_name_admin(user)}${fmt("(<a href='?_src_=holder;adminmoreinfo=＃'>?</a>)", [user])} ${fmt("(<a href='?_src_=holder;adminplayerobservefollow=＃'>FLW</a>)", [user])}`;
-	let $1: any = A;
-	if (user) {
-		$2 = `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}`;
-	} else {
-		$2 = "nonexistent location";
-	}
-	GLOB.bombers += (message = `${$0} primed a combustible lemon for detonation at ${$1} ${`${$2}`}`);
+	GLOB.bombers += (message = `${$0} primed a combustible lemon for detonation at ${A} ${`${user ? `${`(${user.x},${user.y},${user.z})`} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${user.x};Y=${user.y};Z=${user.z}'>JMP</a>)`}` : "nonexistent location"}`}`);
 	message_admins(message);
 	log_game(`${key_name(user)} primed a combustible lemon for detonation at ${A} ${`(${user.x},${user.y},${user.z})`}.`);
 	if (rt.istype(user, T("/mob/living/carbon"))) {

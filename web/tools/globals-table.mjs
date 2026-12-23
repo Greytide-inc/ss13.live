@@ -11,7 +11,9 @@ export function globalNames(file = resolve(web, "game/_globals.ts")) {
 }
 /** keys[i] = the source key of global i; index = key -> i. */
 export function globalKeys(names = globalNames()) {
-	const seen = new Map(), keys = [], index = new Map();
+	const seen = new Map(),
+		keys = [],
+		index = new Map();
 	for (const n of names) {
 		const c = (seen.get(n) ?? 0) + 1;
 		seen.set(n, c);

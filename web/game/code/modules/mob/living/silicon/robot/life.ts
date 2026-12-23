@@ -50,7 +50,8 @@ rt.def("/mob/living/silicon/robot/proc/use_power", function* use_power(f: Frame)
 
 // life.dm:34
 rt.def("/mob/living/silicon/robot/proc/handle_robot_hud_updates", function* handle_robot_hud_updates(f: Frame) {
-	let tra: Value = null, I: Value = null;
+	let tra: Value = null;
+	let I: Value = null;
 	if (!this.client) {
 		return f.dot;
 	}

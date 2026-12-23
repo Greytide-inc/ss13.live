@@ -41,7 +41,8 @@ rt.def("/mob/living/simple_animal/hostile/spawner/lavaland/proc/<init>", functio
 
 // necropolis_tendril.dm:37
 rt.def("/mob/living/simple_animal/hostile/spawner/lavaland/proc/Initialize", function* Initialize(f: Frame) {
-	let F: Value = null, M: Value = null;
+	let F: Value = null;
+	let M: Value = null;
 	f.dot = (yield* parent_proc());
 	this.emitted_light = (yield* new_(T("/obj/effect/light_emitter/tendril"), this.loc));
 	for (F of each(block(rt.locate(max(this.x - 1, 1), max(this.y - 1, 1), this.z), rt.locate(min(this.x + 1, rt.world().maxx), min(this.y + 1, rt.world().maxy), this.z)))) {
@@ -108,7 +109,8 @@ rt.def("/obj/effect/collapse/proc/Destroy", function* Destroy(f: Frame) {
 
 // necropolis_tendril.dm:94
 rt.def("/obj/effect/collapse/proc/collapse", function* collapse(f: Frame) {
-	let M: Value = null, _T: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	for (M of each(range(7, this), T("/mob"))) {
 		shake_camera(M, 15, 1);
 	}

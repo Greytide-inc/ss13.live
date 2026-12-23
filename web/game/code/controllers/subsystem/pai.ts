@@ -37,8 +37,10 @@ rt.def("/datum/controller/subsystem/pai/proc/<init>", function _init_(f: Frame) 
 
 // pai.dm:12
 rt.def("/datum/controller/subsystem/pai/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let candidate: Value = null, card: Value = null, pai: Value = null, p: Value = null;
-	let $e: any;
+	let candidate: Value = null;
+	let card: Value = null;
+	let pai: Value = null;
+	let p: Value = null;
 	if (rt.at(href_list, "download")) {
 		candidate = rt.locateIn(f, rt.at(href_list, "candidate"), rt.world());
 		if ((card = rt.locateIn(f, rt.at(href_list, "device"), rt.world())).pai) {
@@ -125,7 +127,8 @@ rt.def("/datum/controller/subsystem/pai/proc/Topic", function* Topic(f: Frame, h
 
 // pai.dm:84
 rt.def("/datum/controller/subsystem/pai/proc/recruitWindow", function recruitWindow(f: Frame, M: Value) {
-	let candidate: Value = null, c: Value = null;
+	let candidate: Value = null;
+	let c: Value = null;
 	for (c of each(this.candidates, T("/datum/paiCandidate"))) {
 		if (c.key == M.key) {
 			candidate = c;
@@ -172,7 +175,9 @@ rt.def("/datum/controller/subsystem/pai/proc/check_ready", function check_ready(
 
 // pai.dm:145
 rt.def("/datum/controller/subsystem/pai/proc/findPAI", function* findPAI(f: Frame, p: Value, user: Value) {
-	let G: Value = null, c: Value = null, c_2: Value = null;
+	let G: Value = null;
+	let c: Value = null;
+	let c_2: Value = null;
 	if (!this.ghost_spam) {
 		this.ghost_spam = 1;
 		for (G of each(GLOB.player_list, T("/mob/dead/observer"))) {

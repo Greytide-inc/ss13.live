@@ -13,7 +13,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobaluplink_items", function Ini
 
 // uplink_item.dm:4
 rt.def("/proc/initialize_global_uplink_items", function* initialize_global_uplink_items(f: Frame) {
-	let item: Value = null, I: Value = null;
+	let item: Value = null;
+	let I: Value = null;
 	GLOB.uplink_items = list();
 	for (item of each(typesof(T("/datum/uplink_item")) - T("/datum/uplink_item"))) {
 		if (!(I = (yield* new_(item))).item) {
@@ -29,7 +30,14 @@ rt.def("/proc/initialize_global_uplink_items", function* initialize_global_uplin
 
 // uplink_item.dm:14
 rt.def("/proc/get_uplink_items", function* get_uplink_items(f: Frame, gamemode: Value) {
-	let category: Value = null, item: Value = null, I: Value = null, i: Value = null, I_3: Value = null, A: Value = null, discount: Value = null, disclaimer: Value = null;
+	let category: Value = null;
+	let item: Value = null;
+	let I: Value = null;
+	let i: Value = null;
+	let I_3: Value = null;
+	let A: Value = null;
+	let discount: Value = null;
+	let disclaimer: Value = null;
 	let $e: any;
 	if (!rt.len(f, GLOB.uplink_items)) {
 		yield* initialize_global_uplink_items();
@@ -140,7 +148,9 @@ rt.def("/datum/uplink_item/proc/spawn_item", function* spawn_item(f: Frame, loc:
 
 // uplink_item.dm:98
 rt.def("/datum/uplink_item/proc/buy", function* buy(f: Frame, user: Value, U: Value) {
-	let B: Value = null, I: Value = null, H: Value = null;
+	let B: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	if (!rt.istype(U, T("/obj/item/device/uplink"))) {
 		return f.dot;
 	}
@@ -1265,7 +1275,9 @@ rt.def("/datum/uplink_item/badass/surplus/proc/<init>", function _init_(f: Frame
 
 // uplink_item.dm:1382
 rt.def("/datum/uplink_item/badass/surplus/proc/spawn_item", function* spawn_item(f: Frame, loc: Value, U: Value) {
-	let category: Value = null, item: Value = null, I: Value = null;
+	let category: Value = null;
+	let item: Value = null;
+	let I: Value = null;
 	let uplink_items: Value = (yield* get_uplink_items(GLOB.SSticker.mode));
 	let crate_value: Value = 50;
 	let C: Value = (yield* new_(T("/obj/structure/closet/crate"), loc));
@@ -1295,7 +1307,9 @@ rt.type(4409, "/datum/uplink_item/badass/random", "/datum/uplink_item/badass", {
 
 // uplink_item.dm:1410
 rt.def("/datum/uplink_item/badass/random/proc/spawn_item", function* spawn_item(f: Frame, loc: Value, U: Value) {
-	let category: Value = null, item: Value = null, I: Value = null;
+	let category: Value = null;
+	let item: Value = null;
+	let I: Value = null;
 	let uplink_items: Value = (yield* get_uplink_items(GLOB.SSticker.mode));
 	let possible_items: Value = list();
 	for (category of each(uplink_items)) {

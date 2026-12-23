@@ -88,7 +88,9 @@ rt.def("/obj/machinery/computer/sat_control/proc/toggle", function toggle(f: Fra
 
 // shield.dm:70
 rt.def("/obj/machinery/computer/sat_control/proc/ui_data", function ui_data(f: Frame) {
-	let data: Value = null, S: Value = null, G: Value = null;
+	let data: Value = null;
+	let S: Value = null;
+	let G: Value = null;
 	rt.setAt((data = list()), "satellites", list());
 	for (S of each(GLOB.machines, T("/obj/machinery/satellite"))) {
 		rt.modAt(data, "satellites", list(rt.alist(f, ["id", S.id, "active", S.active, "mode", S.mode])), add);
@@ -158,22 +160,8 @@ rt.def("/obj/machinery/satellite/proc/update_icon", function update_icon(f: Fram
 
 // shield.dm:129
 rt.def("/obj/machinery/satellite/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let $0: any, $1: any, $2: any, $3: any;
 	if (rt.istype(I, T("/obj/item/device/multitool"))) {
-		$0 = user;
-		$1 = this.id;
-		if (this.active) {
-
-			$2 = "PRIMARY";
-		} else {
-			$2 = "STANDBY";
-		}
-		if (this.emagged) {
-			$3 = "DEBUG_MODE //";
-		} else {
-			$3 = "";
-		}
-		to_chat($0, fmt("<span class='notice'>// NTSAT-＀ // Mode : ＀ //＀</span>", [$1, $2, $3]));
+		to_chat(user, fmt("<span class='notice'>// NTSAT-＀ // Mode : ＀ //＀</span>", [this.id, this.active ? "PRIMARY" : "STANDBY", this.emagged ? "DEBUG_MODE //" : ""]));
 	} else {
 		return (yield* parent_proc());
 	}

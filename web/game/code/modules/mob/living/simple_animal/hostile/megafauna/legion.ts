@@ -79,7 +79,8 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/legion/proc/adjustHealth", f
 
 // legion.dm:69
 rt.def("/mob/living/simple_animal/hostile/megafauna/legion/proc/AttackingTarget", function* AttackingTarget(f: Frame) {
-	let L: Value = null, A: Value = null;
+	let L: Value = null;
+	let A: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!(f.dot && rt.istype(this.target, T("/mob/living/carbon/human")))) return f.dot;
 	if ((L = this.target).stat != 1) return f.dot;
@@ -111,7 +112,9 @@ rt.def("/mob/living/simple_animal/hostile/megafauna/legion/proc/OpenFire", funct
 
 // legion.dm:102
 rt.def("/mob/living/simple_animal/hostile/megafauna/legion/proc/death", function* death(f: Frame) {
-	let L: Value = null, last_legion: Value = null, other: Value = null;
+	let L: Value = null;
+	let last_legion: Value = null;
+	let other: Value = null;
 	if (this.health > 0) {
 		return f.dot;
 	}
@@ -167,7 +170,9 @@ rt.type(7395, "/obj/item/weapon/staff/storm", "/obj/item/weapon/staff", {
 
 // legion.dm:169
 rt.def("/obj/item/weapon/staff/storm/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let A: Value = null, V: Value = null, W: Value = null;
+	let A: Value = null;
+	let V: Value = null;
+	let W: Value = null;
 	if (this.storm_cooldown > rt.worldTime(f)) {
 		to_chat(user, "<span class='warning'>The staff is still recharging!</span>");
 		return f.dot;

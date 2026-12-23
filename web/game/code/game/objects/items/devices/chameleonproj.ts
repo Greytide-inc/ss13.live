@@ -100,7 +100,8 @@ rt.def("/obj/item/device/chameleon/proc/toggle", function* toggle(f: Frame) {
 
 // chameleonproj.dm:69
 rt.def("/obj/item/device/chameleon/proc/disrupt", function* disrupt(f: Frame, delete_dummy: Value) {
-	let M: Value = null, spark_system: Value = null;
+	let M: Value = null;
+	let spark_system: Value = null;
 	delete_dummy ??= 1;
 	if (!this.active_dummy) return f.dot;
 	for (M of each(this.active_dummy, T("/mob"))) {
@@ -127,7 +128,8 @@ rt.tail("/obj/item/device/chameleon/proc/disrupt: spawn at game/objects/items/de
 
 // chameleonproj.dm:83
 rt.def("/obj/item/device/chameleon/proc/eject_all", function* eject_all(f: Frame) {
-	let A: Value = null, M: Value = null;
+	let A: Value = null;
+	let M: Value = null;
 	for (A of each(this.active_dummy, T("/atom/movable"))) {
 		A.loc = this.active_dummy.loc;
 		if (ismob(A)) {

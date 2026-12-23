@@ -67,7 +67,8 @@ rt.type(5043, "/mob/living/simple_animal/bot/secbot/beepsky", "/mob/living/simpl
 
 // secbot.dm:53
 rt.def("/mob/living/simple_animal/bot/secbot/beepsky/proc/explode", function* explode(f: Frame) {
-	let Tsec: Value = null, S: Value = null;
+	let Tsec: Value = null;
+	let S: Value = null;
 	yield* new_(T("/obj/item/weapon/stock_parts/cell/potato"), (Tsec = rt.getStep(f, this, 0)));
 	yield* (S = (yield* new_(T("/obj/item/weapon/reagent_containers/food/drinks/drinkingglass/shotglass"), Tsec))).reagents.add_reagent("whiskey", 15);
 	S.on_reagent_change();
@@ -77,7 +78,8 @@ rt.def("/mob/living/simple_animal/bot/secbot/beepsky/proc/explode", function* ex
 
 // secbot.dm:66
 rt.def("/mob/living/simple_animal/bot/secbot/proc/Initialize", function* Initialize(f: Frame) {
-	let J: Value = null, secsensor: Value = null;
+	let J: Value = null;
+	let secsensor: Value = null;
 	yield* parent_proc();
 	this.icon_state = `secbot${this.on}`;
 	rt.spawnTail(f, 3, "/mob/living/simple_animal/bot/secbot/proc/Initialize: spawn at modules/mob/living/simple_animal/bot/secbot.dm:68", J, secsensor);
@@ -129,16 +131,19 @@ rt.def("/mob/living/simple_animal/bot/secbot/proc/set_custom_texts", function se
 // secbot.dm:101
 rt.def("/mob/living/simple_animal/bot/secbot/proc/get_controls", function get_controls(f: Frame, user: Value) {
 	let dat: Value = null;
-	let $1: any, $2: any, $3: any, $4: any, $5: any, $6: any;
+	let $1: any;
+	let $2: any;
+	let $3: any;
+	let $4: any;
 	dat += this.hack(user);
 	dat += this.showpai(user);
-	let $0: any = this;
+	let status: any = this;
 	if (this.on) {
 		$1 = "On";
 	} else {
 		$1 = "Off";
 	}
-	$0 = fmt("<A href='?src=＃;power=1'>＀</A>", [$0, $1]);
+	status = fmt("<A href='?src=＃;power=1'>＀</A>", [status, $1]);
 	if (this.locked) {
 		$1 = "locked";
 	} else {
@@ -149,10 +154,10 @@ rt.def("/mob/living/simple_animal/bot/secbot/proc/get_controls", function get_co
 	} else {
 		$2 = "closed";
 	}
-	dat += `\n<TT><B>Securitron v1.6 controls</B></TT><BR><BR>\nStatus: ${$0}<BR>\nBehaviour controls are ${$1}<BR>\nMaintenance panel panel is ${$2}`;
+	dat += `\n<TT><B>Securitron v1.6 controls</B></TT><BR><BR>\nStatus: ${status}<BR>\nBehaviour controls are ${$1}<BR>\nMaintenance panel panel is ${$2}`;
 	if (!this.locked || rt.istype(user, T("/mob/living/silicon")) || IsAdminGhost(user)) {
-		$0 = this;
-		$0 = fmt("<A href='?src=＃;operation=idcheck'>＀</A>", [$0, this.idcheck ? "Yes" : "No"]);
+		status = this;
+		status = fmt("<A href='?src=＃;operation=idcheck'>＀</A>", [status, this.idcheck ? "Yes" : "No"]);
 		$1 = this;
 		$1 = fmt("<A href='?src=＃;operation=weaponscheck'>＀</A>", [$1, this.weaponscheck ? "Yes" : "No"]);
 		$2 = this;
@@ -161,13 +166,7 @@ rt.def("/mob/living/simple_animal/bot/secbot/proc/get_controls", function get_co
 		$3 = fmt("<A href='?src=＃;operation=switchmode'>＀</A>", [$3, this.arrest_type ? "Detain" : "Arrest"]);
 		$4 = this;
 		$4 = fmt("<A href='?src=＃;operation=declarearrests'>＀</A>", [$4, this.declare_arrests ? "Yes" : "No"]);
-		$5 = this;
-		if (this.auto_patrol) {
-			$6 = "On";
-		} else {
-			$6 = "Off";
-		}
-		dat += `<BR>\nArrest Unidentifiable Persons: ${$0}<BR>\nArrest for Unauthorized Weapons: ${$1}<BR>\nArrest for Warrant: ${$2}<BR>\nOperating Mode: ${$3}<BR>\nReport Arrests${$4}<BR>\nAuto Patrol: ${fmt("<A href='?src=＃;operation=patrol'>＀</A>", [$5, $6])}`;
+		dat += `<BR>\nArrest Unidentifiable Persons: ${status}<BR>\nArrest for Unauthorized Weapons: ${$1}<BR>\nArrest for Warrant: ${$2}<BR>\nOperating Mode: ${$3}<BR>\nReport Arrests${$4}<BR>\nAuto Patrol: ${fmt("<A href='?src=＃;operation=patrol'>＀</A>", [this, this.auto_patrol ? "On" : "Off"])}`;
 	}
 	return dat;
 });
@@ -291,7 +290,8 @@ rt.def("/mob/living/simple_animal/bot/secbot/proc/UnarmedAttack", function* Unar
 
 // secbot.dm:215
 rt.def("/mob/living/simple_animal/bot/secbot/proc/hitby", function* hitby(f: Frame) {
-	let I: Value = null, H: Value = null;
+	let I: Value = null;
+	let H: Value = null;
 	if (f.args[1] === null) {
 		f.args[1] = 0;
 	}
@@ -335,8 +335,9 @@ rt.tail("/mob/living/simple_animal/bot/secbot/proc/cuff: spawn at modules/mob/li
 
 // secbot.dm:238
 rt.def("/mob/living/simple_animal/bot/secbot/proc/stun_attack", function* stun_attack(f: Frame, C: Value) {
-	let threat: Value = null, H: Value = null, location: Value = null;
-	let $0: any;
+	let threat: Value = null;
+	let H: Value = null;
+	let location: Value = null;
 	let judgement_criteria: Value = this.judgement_criteria();
 	playsound(this.loc, rt.rsc("sound/weapons/egloves.ogg"), 50, 1, -1);
 	this.icon_state = "secbot-c";
@@ -354,12 +355,7 @@ rt.def("/mob/living/simple_animal/bot/secbot/proc/stun_attack", function* stun_a
 	add_logs(this, C, "stunned");
 	if (this.declare_arrests) {
 		location = get_area(this);
-		if (this.arrest_type) {
-			$0 = "Detaining";
-		} else {
-			$0 = "Arresting";
-		}
-		yield* this.speak(`${$0} level ${threat} scumbag <b>${C}</b> in ${location}.`, this.radio_channel);
+		yield* this.speak(`${this.arrest_type ? "Detaining" : "Arresting"} level ${threat} scumbag <b>${C}</b> in ${location}.`, this.radio_channel);
 	}
 	C.visible_message(`<span class='danger'>${this} has stunned ${C}!</span>`, `<span class='userdanger'>${this} has stunned you!</span>`);
 	return f.dot;

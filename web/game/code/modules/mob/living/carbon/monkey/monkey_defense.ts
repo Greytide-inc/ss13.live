@@ -17,7 +17,8 @@ rt.def("/mob/living/carbon/monkey/proc/help_shake_act", function* help_shake_act
 
 // monkey_defense.dm:9
 rt.def("/mob/living/carbon/monkey/proc/attack_paw", function* attack_paw(f: Frame, M: Value) {
-	let affecting: Value = null, dmg: Value = null;
+	let affecting: Value = null;
+	let dmg: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	let dam_zone: Value = pick("chest", "l_hand", "r_hand", "l_leg", "r_leg");
 	if (!(affecting = this.get_bodypart(ran_zone(dam_zone)))) {
@@ -49,7 +50,8 @@ rt.def("/mob/living/carbon/monkey/proc/attack_larva", function* attack_larva(f: 
 
 // monkey_defense.dm:35
 rt.def("/mob/living/carbon/monkey/proc/attack_hand", function* attack_hand(f: Frame, M: Value) {
-	let damage: Value = null, affecting: Value = null;
+	let damage: Value = null;
+	let affecting: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -99,7 +101,9 @@ rt.def("/mob/living/carbon/monkey/proc/attack_hand", function* attack_hand(f: Fr
 
 // monkey_defense.dm:84
 rt.def("/mob/living/carbon/monkey/proc/attack_alien", function* attack_alien(f: Frame, M: Value) {
-	let damage: Value = null, affecting: Value = null, I: Value = null;
+	let damage: Value = null;
+	let affecting: Value = null;
+	let I: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	if (M.a_intent == "harm") {
 		if (prob(95) && this.health > 0) {
@@ -141,17 +145,15 @@ rt.def("/mob/living/carbon/monkey/proc/attack_alien", function* attack_alien(f: 
 			I = null;
 		}
 	}
-	let $0: any = M;
-	let $1: any = this;
-	let $2: any = "disarmed";
-	add_logs($0, $1, $2, `${I ? fmt(" removing ％！", [I]) : ""}`);
+	add_logs(M, this, "disarmed", `${I ? fmt(" removing ％！", [I]) : ""}`);
 	yield* this.updatehealth();
 	return f.dot;
 }, true);
 
 // monkey_defense.dm:133
 rt.def("/mob/living/carbon/monkey/proc/attack_animal", function* attack_animal(f: Frame, M: Value) {
-	let dam_zone: Value = null, affecting: Value = null;
+	let dam_zone: Value = null;
+	let affecting: Value = null;
 	f.dot = (yield* parent_proc());
 	if (!f.dot) return f.dot;
 	let damage: Value = rand(M.melee_damage_lower, M.melee_damage_upper);
@@ -168,7 +170,8 @@ rt.def("/mob/living/carbon/monkey/proc/attack_animal", function* attack_animal(f
 
 // monkey_defense.dm:148
 rt.def("/mob/living/carbon/monkey/proc/attack_slime", function* attack_slime(f: Frame, M: Value) {
-	let dam_zone: Value = null, affecting: Value = null;
+	let dam_zone: Value = null;
+	let affecting: Value = null;
 	if (!(yield* parent_proc())) return f.dot;
 	let damage: Value = rand(5, 35);
 	if (M.is_adult) {
@@ -212,8 +215,8 @@ rt.def("/mob/living/carbon/monkey/proc/acid_act", function* acid_act(f: Frame, a
 
 // monkey_defense.dm:181
 rt.def("/mob/living/carbon/monkey/proc/ex_act", function* ex_act(f: Frame, severity: Value, target: Value, origin: Value) {
-	let X: Value = null, BP: Value = null;
-	let $e: any;
+	let X: Value = null;
+	let BP: Value = null;
 	if (origin && rt.istype(origin, T("/datum/spacevine_mutation")) && isvineimmune(this)) {
 		return f.dot;
 	}

@@ -46,7 +46,10 @@ rt.def("/datum/controller/subsystem/atoms/proc/Initialize", function* Initialize
 
 // atoms.dm:27
 rt.def("/datum/controller/subsystem/atoms/proc/InitializeAtoms", function* InitializeAtoms(f: Frame, atoms: Value) {
-	let count: Value = null, I: Value = null, A: Value = null, A_2: Value = null;
+	let count: Value = null;
+	let I: Value = null;
+	let A: Value = null;
+	let A_2: Value = null;
 	if (this.initialized == INITIALIZATION_INSSATOMS) {
 		return f.dot;
 	}
@@ -156,7 +159,8 @@ rt.def("/datum/controller/subsystem/atoms/proc/Recover", function* Recover(f: Fr
 
 // atoms.dm:118
 rt.def("/datum/controller/subsystem/atoms/proc/setupGenetics", function* setupGenetics(f: Frame) {
-	let A: Value = null, B: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	let avnums: Value = (yield* new_(T("/list"), DNA_STRUC_ENZYMES_BLOCKS));
 	let i: Value = 1;
 	while (i <= DNA_STRUC_ENZYMES_BLOCKS) {
@@ -187,7 +191,8 @@ rt.def("/datum/controller/subsystem/atoms/proc/setupGenetics", function* setupGe
 
 // atoms.dm:137
 rt.def("/datum/controller/subsystem/atoms/proc/InitLog", function InitLog(f: Frame) {
-	let path: Value = null, fails: Value = null;
+	let path: Value = null;
+	let fails: Value = null;
 	f.dot = "";
 	for (path of each(this.BadInitializeCalls)) {
 		f.dot += `Path : ${path} \n`;

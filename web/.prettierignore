@@ -1,0 +1,12 @@
+# Prettier formats the engine only: src/, tools/, tests/ (npm run format). Never web/game: translate-tg.mjs
+# relies on its lines and columns staying put. Test fixtures are inputs, kept as they are.
+game/
+build/
+dist/
+node_modules/
+tests/fixtures/
+tools/archive/
+*.json
+*.md
+*.html
+*.css

@@ -112,7 +112,10 @@ rt.def("/obj/item/weapon/gun/medbeam/proc/process", function* process(f: Frame) 
 
 // medbeam.dm:88
 rt.def("/obj/item/weapon/gun/medbeam/proc/los_check", function* los_check(f: Frame, user: Value, target: Value) {
-	let dummy: Value = null, turf: Value = null, AM: Value = null, B: Value = null;
+	let dummy: Value = null;
+	let turf: Value = null;
+	let AM: Value = null;
+	let B: Value = null;
 	let user_turf: Value = user.loc;
 	if (this.mounted) {
 		user_turf = rt.getStep(f, user, 0);

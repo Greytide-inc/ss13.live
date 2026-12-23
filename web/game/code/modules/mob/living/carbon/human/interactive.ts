@@ -38,8 +38,6 @@ rt.type(4813, "/mob/living/carbon/human/interactive", "/mob/living/carbon/human"
 	targetInterestShift: 5,
 	functions: null,
 	restrictedJob: 0,
-	forceProcess: 0,
-	lastProc: 0,
 	walkdebug: 0,
 	debugexamine: 0,
 	showexaminetext: 1,
@@ -163,8 +161,30 @@ rt.def("/client/proc/resetSNPC", function resetSNPC(f: Frame, A: Value) {
 
 // interactive.dm:170
 rt.def("/client/proc/customiseSNPC", function* customiseSNPC(f: Frame, A: Value) {
-	let choice: Value = null, job: Value = null, j: Value = null, J: Value = null, W: Value = null, W_2: Value = null, validchoices: Value = null, M: Value = null, chosen: Value = null, toDoppel: Value = null, cType: Value = null, cjob: Value = null, W_3: Value = null, shouldDoppel: Value = null, validchoices_4: Value = null, M_5: Value = null, chosen_5: Value = null, toDoppel_6: Value = null, doTrait: Value = null, tType: Value = null, cType_6: Value = null, value: Value = null, doTele: Value = null;
-	let $0: any, $e: any;
+	let choice: Value = null;
+	let job: Value = null;
+	let j: Value = null;
+	let J: Value = null;
+	let W: Value = null;
+	let W_2: Value = null;
+	let validchoices: Value = null;
+	let M: Value = null;
+	let chosen: Value = null;
+	let toDoppel: Value = null;
+	let cType: Value = null;
+	let cjob: Value = null;
+	let W_3: Value = null;
+	let shouldDoppel: Value = null;
+	let validchoices_4: Value = null;
+	let M_5: Value = null;
+	let chosen_5: Value = null;
+	let toDoppel_6: Value = null;
+	let doTrait: Value = null;
+	let tType: Value = null;
+	let cType_6: Value = null;
+	let value: Value = null;
+	let doTele: Value = null;
+	let picked: Value = null;
 	if (!this.holder) {
 		return f.dot;
 	}
@@ -176,11 +196,11 @@ rt.def("/client/proc/customiseSNPC", function* customiseSNPC(f: Frame, A: Value)
 	if (!(choice = (yield* g.op(f, "Prompt", [1], [null, null, null, "Customization Choices", list("Service NPC", "Security NPC", "Random", "Custom")])))) return f.dot;
 	if (choice == "Service NPC" || choice == "Security NPC") {
 		if (choice == "Service NPC") {
-			$0 = pick("Bartender", "Cook", "Botanist", "Janitor");
+			picked = pick("Bartender", "Cook", "Botanist", "Janitor");
 		} else {
-			$0 = pick("Warden", "Detective", "Security Officer");
+			picked = pick("Warden", "Detective", "Security Officer");
 		}
-		job = $0;
+		job = picked;
 		for (j of each(GLOB.SSjob.occupations)) {
 			if ((J = j).title == job) {
 				_T.myjob = J;
@@ -263,8 +283,8 @@ rt.def("/client/proc/customiseSNPC", function* customiseSNPC(f: Frame, A: Value)
 
 // interactive.dm:252
 rt.def("/mob/living/carbon/human/interactive/proc/doSetup", function* doSetup(f: Frame) {
-	let X: Value = null, BP: Value = null;
-	let $e: any;
+	let X: Value = null;
+	let BP: Value = null;
 	this.Path_ID = (yield* new_(T("/obj/item/weapon/card/id"), this));
 	let C: Value = (yield* new_(T("/datum/job/captain")));
 	this.Path_ID.access = C.get_access();
@@ -353,7 +373,9 @@ rt.def("/mob/living/carbon/human/interactive/proc/doSetup", function* doSetup(f:
 
 // interactive.dm:346
 rt.def("/mob/living/carbon/human/interactive/proc/makeTraitor", function* makeTraitor(f: Frame, inPers: Value) {
-	let A: Value = null, S: Value = null, targetType: Value = null;
+	let A: Value = null;
+	let S: Value = null;
+	let targetType: Value = null;
 	this.isTraitor = 1;
 	this.traitorScale = this.slyness + this.smartness + rand(-10, 10);
 	this.traitorType = inPers;
@@ -613,8 +635,18 @@ rt.def("/mob/living/carbon/human/interactive/proc/Hear", function* Hear(f: Frame
 
 // interactive.dm:537
 rt.def("/mob/living/carbon/human/interactive/proc/doProcess", function* doProcess(f: Frame) {
-	let dir: Value = null, _T: Value = null, D: Value = null, AL: Value = null, l_hand: Value = null, r_hand: Value = null, Proc: Value = null, D_0: Value = null, W: Value = null, STR: Value = null, W_1: Value = null, choice: Value = null;
-	let $e: any;
+	let dir: Value = null;
+	let _T: Value = null;
+	let D: Value = null;
+	let AL: Value = null;
+	let l_hand: Value = null;
+	let r_hand: Value = null;
+	let Proc: Value = null;
+	let D_0: Value = null;
+	let W: Value = null;
+	let STR: Value = null;
+	let W_1: Value = null;
+	let choice: Value = null;
 	if (this.interest < 0 || this.inactivity_period < 0) {
 		if (this.interest < 0) {
 			this.interest = 0;
@@ -820,7 +852,8 @@ rt.def("/mob/living/carbon/human/interactive/proc/dressup", function* dressup(f:
 
 // interactive.dm:724
 rt.def("/mob/living/carbon/human/interactive/proc/favouredObjIn", function favouredObjIn(f: Frame, inList: Value) {
-	let i: Value = null, path: Value = null;
+	let i: Value = null;
+	let path: Value = null;
 	let outList: Value = list();
 	for (i of each(inList)) {
 		path = null;
@@ -857,7 +890,8 @@ rt.def("/mob/living/carbon/human/interactive/proc/tryWalk", function* tryWalk(f:
 
 // interactive.dm:773
 rt.def("/mob/living/carbon/human/interactive/proc/walk2derpless", function* walk2derpless(f: Frame, target: Value) {
-	let spark_system: Value = null, i: Value = null;
+	let spark_system: Value = null;
+	let i: Value = null;
 	if (!target) {
 		return 0;
 	}
@@ -948,7 +982,9 @@ rt.def("/mob/living/carbon/human/interactive/proc/shouldModulePass", function sh
 
 // interactive.dm:837
 rt.def("/mob/living/carbon/human/interactive/proc/chatter", function* chatter(f: Frame, obj: Value) {
-	let what: Value = null, toSay: Value = null, i: Value = null;
+	let what: Value = null;
+	let toSay: Value = null;
+	let i: Value = null;
 	let verbs_use: Value = pick(strings("npc_chatter.json", "verbs_use"));
 	let verbs_touch: Value = pick(strings("npc_chatter.json", "verbs_touch"));
 	let verbs_move: Value = pick(strings("npc_chatter.json", "verbs_move"));
@@ -1012,7 +1048,8 @@ rt.def("/mob/living/carbon/human/interactive/proc/chatter", function* chatter(f:
 
 // interactive.dm:898
 rt.def("/mob/living/carbon/human/interactive/proc/getAllContents", function getAllContents(f: Frame) {
-	let A: Value = null, B: Value = null;
+	let A: Value = null;
+	let B: Value = null;
 	let allContents: Value = list();
 	for (A of each(this.contents, T("/atom"))) {
 		allContents += A;
@@ -1059,7 +1096,9 @@ rt.def("/mob/living/carbon/human/interactive/proc/npcDrop", function npcDrop(f: 
 
 // interactive.dm:930
 rt.def("/mob/living/carbon/human/interactive/proc/traitor", function* traitor(f: Frame, obj: Value) {
-	let M: Value = null, I: Value = null, choice: Value = null;
+	let M: Value = null;
+	let I: Value = null;
+	let choice: Value = null;
 	if (this.traitorType == SNPC_PSYCHO) {
 		this.traitorTarget = pick(this.nearby);
 	}
@@ -1103,7 +1142,16 @@ rt.def("/mob/living/carbon/human/interactive/proc/traitor", function* traitor(f:
 
 // interactive.dm:971
 rt.def("/mob/living/carbon/human/interactive/proc/botany", function* botany(f: Frame, obj: Value) {
-	let internalBag: Value = null, HP: Value = null, tester: Value = null, A: Value = null, seedType: Value = null, SEED: Value = null, change: Value = null, GF: Value = null, SF: Value = null, toLoad: Value = null;
+	let internalBag: Value = null;
+	let HP: Value = null;
+	let tester: Value = null;
+	let A: Value = null;
+	let seedType: Value = null;
+	let SEED: Value = null;
+	let change: Value = null;
+	let GF: Value = null;
+	let SF: Value = null;
+	let toLoad: Value = null;
 	if (this.shouldModulePass()) {
 		return f.dot;
 	}
@@ -1222,7 +1270,11 @@ rt.def("/mob/living/carbon/human/interactive/proc/botany", function* botany(f: F
 
 // interactive.dm:1075
 rt.def("/mob/living/carbon/human/interactive/proc/bartend", function* bartend(f: Frame, obj: Value) {
-	let RT: Value = null, serveTarget: Value = null, H: Value = null, drinkChoice: Value = null, D: Value = null;
+	let RT: Value = null;
+	let serveTarget: Value = null;
+	let H: Value = null;
+	let drinkChoice: Value = null;
+	let D: Value = null;
 	if (this.shouldModulePass()) {
 		return f.dot;
 	}
@@ -1253,8 +1305,10 @@ rt.def("/mob/living/carbon/human/interactive/proc/bartend", function* bartend(f:
 
 // interactive.dm:1106
 rt.def("/mob/living/carbon/human/interactive/proc/shitcurity", function* shitcurity(f: Frame, obj: Value) {
-	let C: Value = null, perpname: Value = null, R: Value = null, I: Value = null;
-	let $e: any;
+	let C: Value = null;
+	let perpname: Value = null;
+	let R: Value = null;
+	let I: Value = null;
 	let allContents: Value = this.getAllContents();
 	for (C of each(this.nearby, T("/mob/living/carbon/human"))) {
 		perpname = C.get_face_name(C.get_id_name());
@@ -1277,7 +1331,16 @@ rt.def("/mob/living/carbon/human/interactive/proc/shitcurity", function* shitcur
 
 // interactive.dm:1124
 rt.def("/mob/living/carbon/human/interactive/proc/clowning", function* clowning(f: Frame, obj: Value) {
-	let clownTarget: Value = null, S: Value = null, C: Value = null, pranksNearby: Value = null, _T: Value = null, A: Value = null, A_5: Value = null, hasPranked: Value = null, A_6: Value = null, B: Value = null;
+	let clownTarget: Value = null;
+	let S: Value = null;
+	let C: Value = null;
+	let pranksNearby: Value = null;
+	let _T: Value = null;
+	let A: Value = null;
+	let A_5: Value = null;
+	let hasPranked: Value = null;
+	let A_6: Value = null;
+	let B: Value = null;
 	if (this.shouldModulePass()) {
 		return f.dot;
 	}
@@ -1341,7 +1404,10 @@ rt.def("/mob/living/carbon/human/interactive/proc/clowning", function* clowning(
 
 // interactive.dm:1181
 rt.def("/mob/living/carbon/human/interactive/proc/healpeople", function* healpeople(f: Frame, obj: Value) {
-	let M: Value = null, A: Value = null, HPS: Value = null, C: Value = null;
+	let M: Value = null;
+	let A: Value = null;
+	let HPS: Value = null;
+	let C: Value = null;
 	let shouldTryHeal: Value = 0;
 	let allContents: Value = this.getAllContents();
 	for (A of each(allContents)) {
@@ -1394,7 +1460,8 @@ rt.def("/mob/living/carbon/human/interactive/proc/healpeople", function* healpeo
 
 // interactive.dm:1221
 rt.def("/mob/living/carbon/human/interactive/proc/dojanitor", function* dojanitor(f: Frame, obj: Value) {
-	let S: Value = null, TC: Value = null;
+	let S: Value = null;
+	let TC: Value = null;
 	if (this.shouldModulePass()) {
 		return f.dot;
 	}
@@ -1442,7 +1509,27 @@ rt.def("/mob/living/carbon/human/interactive/proc/cookingwithmagic", function* c
 
 // interactive.dm:1260
 rt.def("/mob/living/carbon/human/interactive/proc/souschef", function* souschef(f: Frame, obj: Value) {
-	let RP: Value = null, KK: Value = null, foundCustom: Value = null, DP: Value = null, customType: Value = null, A: Value = null, SF: Value = null, FC: Value = null, toMake: Value = null, choice: Value = null, toCook: Value = null, toDisplay: Value = null, toGrab: Value = null, RT: Value = null, toCheck: Value = null, counted: Value = null, S: Value = null, toPlop: Value = null, A_15: Value = null, O: Value = null, newSnack: Value = null;
+	let RP: Value = null;
+	let KK: Value = null;
+	let foundCustom: Value = null;
+	let DP: Value = null;
+	let customType: Value = null;
+	let A: Value = null;
+	let SF: Value = null;
+	let FC: Value = null;
+	let toMake: Value = null;
+	let choice: Value = null;
+	let toCook: Value = null;
+	let toDisplay: Value = null;
+	let toGrab: Value = null;
+	let RT: Value = null;
+	let toCheck: Value = null;
+	let counted: Value = null;
+	let S: Value = null;
+	let toPlop: Value = null;
+	let A_15: Value = null;
+	let O: Value = null;
+	let newSnack: Value = null;
 	if (this.shouldModulePass()) {
 		return f.dot;
 	}
@@ -1622,7 +1709,21 @@ rt.def("/mob/living/carbon/human/interactive/proc/compareFaction", function comp
 
 // interactive.dm:1439
 rt.def("/mob/living/carbon/human/interactive/proc/combat", function* combat(f: Frame, obj: Value) {
-	let M: Value = null, best: Value = null, test: Value = null, a: Value = null, R: Value = null, G: Value = null, M_3: Value = null, A: Value = null, W: Value = null, G_4: Value = null, _P: Value = null, stunning: Value = null, A_7: Value = null, shouldFire: Value = null, stunCheck: Value = null;
+	let M: Value = null;
+	let best: Value = null;
+	let test: Value = null;
+	let a: Value = null;
+	let R: Value = null;
+	let G: Value = null;
+	let M_3: Value = null;
+	let A: Value = null;
+	let W: Value = null;
+	let G_4: Value = null;
+	let _P: Value = null;
+	let stunning: Value = null;
+	let A_7: Value = null;
+	let shouldFire: Value = null;
+	let stunCheck: Value = null;
 	this.enforce_hands();
 	if (this.canmove) {
 		if (this.graytide || rt.bitAnd(this.TRAITS, TRAIT_MEAN) || this.retal) {

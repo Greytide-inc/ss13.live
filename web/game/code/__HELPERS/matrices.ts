@@ -21,7 +21,10 @@ rt.def("/matrix/proc/TurnTo", function TurnTo(f: Frame, old_angle: Value, new_an
 
 // matrices.dm:6
 rt.def("/atom/proc/SpinAnimation", function SpinAnimation(f: Frame, speed: Value, loops: Value, clockwise: Value, segments: Value) {
-	let i: Value = null, M: Value = null, last: Value = null, i_3: Value = null;
+	let i: Value = null;
+	let M: Value = null;
+	let last: Value = null;
+	let i_3: Value = null;
 	let $e: any;
 	speed ??= 10;
 	loops ??= -1;

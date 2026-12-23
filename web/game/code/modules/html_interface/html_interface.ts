@@ -90,38 +90,15 @@ rt.def("/datum/html_interface/proc/createWindow", function createWindow(f: Frame
 	return f.dot;
 });
 
-// html_interface.dm:166
-rt.def("/datum/html_interface/proc/getTitle", function getTitle(f: Frame) {
-	return this.title;
-});
-
 // html_interface.dm:173
 rt.def("/datum/html_interface/proc/setTitle", function* setTitle(f: Frame, title: Value, ignore_cache: Value) {
-	let hclient: Value = null, client: Value = null;
+	let hclient: Value = null;
+	let client: Value = null;
 	ignore_cache ??= 0;
 	this.title = title;
 	for (client of each(this.clients)) {
 		if ((hclient = (yield* this._getClient(rt.index(this.clients, client)))) && hclient.active) {
 			this._renderTitle(rt.index(this.clients, client), ignore_cache);
-		}
-	}
-	return f.dot;
-}, true);
-
-// html_interface.dm:180
-rt.def("/datum/html_interface/proc/executeJavaScript", function* executeJavaScript(f: Frame, jscript: Value, hclient: Value) {
-	let client: Value = null;
-	if (hclient) {
-		if (rt.istype((hclient = (yield* this.getClient(hclient))), T("/datum/html_interface_client"))) {
-			if (hclient.is_loaded) {
-				rt.op(f, "OutputControl", [], [hclient.client, list2params(list(jscript)), fmt("browser_＃.browser:eval", [this])], false);
-			}
-		}
-	} else {
-		for (client of each(this.clients)) {
-			if (rt.index(this.clients, client)) {
-				yield* this.executeJavaScript(jscript, rt.index(this.clients, client));
-			}
 		}
 	}
 	return f.dot;
@@ -151,7 +128,8 @@ rt.def("/datum/html_interface/proc/callJavaScript", function* callJavaScript(f: 
 
 // html_interface.dm:204
 rt.def("/datum/html_interface/proc/updateLayout", function* updateLayout(f: Frame, layout: Value) {
-	let hclient: Value = null, client: Value = null;
+	let hclient: Value = null;
+	let client: Value = null;
 	this.layout = layout;
 	for (client of each(this.clients)) {
 		if ((hclient = (yield* this._getClient(rt.index(this.clients, client)))) && hclient.active) {
@@ -163,7 +141,8 @@ rt.def("/datum/html_interface/proc/updateLayout", function* updateLayout(f: Fram
 
 // html_interface.dm:214
 rt.def("/datum/html_interface/proc/updateContent", function* updateContent(f: Frame, id: Value, content: Value, ignore_cache: Value) {
-	let hclient: Value = null, client: Value = null;
+	let hclient: Value = null;
+	let client: Value = null;
 	ignore_cache ??= 0;
 	rt.setAt(this.content_elements, id, content);
 	for (client of each(this.clients)) {
@@ -258,7 +237,8 @@ rt.def("/datum/html_interface/proc/disableFor", function disableFor(f: Frame, hc
 
 // html_interface.dm:280
 rt.def("/datum/html_interface/proc/isUsed", function* isUsed(f: Frame) {
-	let hclient: Value = null, key: Value = null;
+	let hclient: Value = null;
+	let key: Value = null;
 	if (this.clients && rt.len(f, this.clients) > 0) {
 		for (key of each(this.clients)) {
 			if (hclient = (yield* this._getClient(rt.index(this.clients, key)))) {
@@ -327,7 +307,8 @@ rt.def("/datum/html_interface/proc/_renderTitle", function _renderTitle(f: Frame
 
 // html_interface.dm:329
 rt.def("/datum/html_interface/proc/_renderLayout", function _renderLayout(f: Frame, hclient: Value, ignore_loaded: Value) {
-	let html: Value = null, id: Value = null;
+	let html: Value = null;
+	let id: Value = null;
 	ignore_loaded ??= 0;
 	if (!(hclient && (ignore_loaded || hclient.is_loaded))) return f.dot;
 	if ((html = this.layout) == hclient.layout) return f.dot;

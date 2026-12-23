@@ -25,7 +25,9 @@ rt.def("/datum/personal_crafting/proc/<init>", function _init_(f: Frame) {
 
 // craft.dm:54
 rt.def("/datum/personal_crafting/proc/check_contents", function check_contents(f: Frame, R: Value, contents: Value) {
-	let A: Value = null, needed_amount: Value = null, B: Value = null;
+	let A: Value = null;
+	let needed_amount: Value = null;
+	let B: Value = null;
 	let $e: any;
 	rt.forList(f, 0, R.reqs);
 	loop3: while (true) {
@@ -59,8 +61,11 @@ rt.def("/datum/personal_crafting/proc/check_contents", function check_contents(f
 
 // craft.dm:73
 rt.def("/datum/personal_crafting/proc/get_environment", function get_environment(f: Frame, user: Value) {
-	let I: Value = null, A: Value = null, _T: Value = null, B: Value = null, AM: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let B: Value = null;
+	let AM: Value = null;
 	f.dot = list();
 	for (I of each(user.held_items, T("/obj/item"))) {
 		f.dot += I;
@@ -85,8 +90,10 @@ rt.def("/datum/personal_crafting/proc/get_environment", function get_environment
 
 // craft.dm:89
 rt.def("/datum/personal_crafting/proc/get_surroundings", function get_surroundings(f: Frame, user: Value) {
-	let I: Value = null, S: Value = null, RC: Value = null, A: Value = null;
-	let $e: any;
+	let I: Value = null;
+	let S: Value = null;
+	let RC: Value = null;
+	let A: Value = null;
 	f.dot = list();
 	for (I of each(this.get_environment(user), T("/obj/item"))) {
 		if (I.secondary_flags ? rt.index(I.secondary_flags, "hologram") : 0) {
@@ -112,7 +119,10 @@ rt.def("/datum/personal_crafting/proc/get_surroundings", function get_surroundin
 
 // craft.dm:105
 rt.def("/datum/personal_crafting/proc/check_tools", function check_tools(f: Frame, user: Value, R: Value, contents: Value) {
-	let I: Value = null, SI: Value = null, A: Value = null, I_2: Value = null;
+	let I: Value = null;
+	let SI: Value = null;
+	let A: Value = null;
+	let I_2: Value = null;
 	let $e: any;
 	if (!rt.len(f, R.tools)) {
 		return 1;
@@ -146,7 +156,8 @@ rt.def("/datum/personal_crafting/proc/check_tools", function check_tools(f: Fram
 
 // craft.dm:124
 rt.def("/datum/personal_crafting/proc/construct_item", function* construct_item(f: Frame, user: Value, R: Value) {
-	let parts: Value = null, I: Value = null;
+	let parts: Value = null;
+	let I: Value = null;
 	let contents: Value = this.get_surroundings(user);
 	let send_feedback: Value = 1;
 	if (this.check_contents(R, contents)) {
@@ -172,7 +183,22 @@ rt.def("/datum/personal_crafting/proc/construct_item", function* construct_item(
 
 // craft.dm:171
 rt.def("/datum/personal_crafting/proc/del_reqs", function* del_reqs(f: Frame, R: Value, user: Value) {
-	let surroundings: Value = null, data: Value = null, amt: Value = null, A: Value = null, RG: Value = null, RGNT: Value = null, RC: Value = null, S: Value = null, SD: Value = null, I: Value = null, M: Value = null, A_5: Value = null, RG_6: Value = null, ST: Value = null, AM: Value = null, DL: Value = null;
+	let surroundings: Value = null;
+	let data: Value = null;
+	let amt: Value = null;
+	let A: Value = null;
+	let RG: Value = null;
+	let RGNT: Value = null;
+	let RC: Value = null;
+	let S: Value = null;
+	let SD: Value = null;
+	let I: Value = null;
+	let M: Value = null;
+	let A_5: Value = null;
+	let RG_6: Value = null;
+	let ST: Value = null;
+	let AM: Value = null;
+	let DL: Value = null;
 	let $e: any;
 	let Deletion: Value = list();
 	f.dot = list();
@@ -288,7 +314,8 @@ rt.def("/datum/personal_crafting/proc/ui_interact", function* ui_interact(f: Fra
 
 // craft.dm:275
 rt.def("/datum/personal_crafting/proc/ui_data", function ui_data(f: Frame, user: Value) {
-	let rec: Value = null, R: Value = null;
+	let rec: Value = null;
+	let R: Value = null;
 	let data: Value = list();
 	let subs: Value = list();
 	let cur_subcategory: Value = "";
@@ -325,7 +352,8 @@ rt.def("/datum/personal_crafting/proc/ui_data", function ui_data(f: Frame, user:
 
 // craft.dm:309
 rt.def("/datum/personal_crafting/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let TR: Value = null, fail_msg: Value = null;
+	let TR: Value = null;
+	let fail_msg: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -417,7 +445,9 @@ rt.def("/datum/personal_crafting/proc/prev_subcat", function prev_subcat(f: Fram
 
 // craft.dm:380
 rt.def("/datum/personal_crafting/proc/build_recipe_data", function build_recipe_data(f: Frame, R: Value) {
-	let data: Value = null, a: Value = null, A: Value = null;
+	let data: Value = null;
+	let a: Value = null;
+	let A: Value = null;
 	rt.setAt((data = list()), "name", R.name);
 	rt.setAt(data, "ref", fmt("＃", [R]));
 	let req_text: Value = "";

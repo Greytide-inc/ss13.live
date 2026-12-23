@@ -87,7 +87,8 @@ rt.def("/mob/living/silicon/ai/proc/holopad_talk", function* holopad_talk(f: Fra
 
 // say.dm:67
 rt.def("/mob/living/silicon/ai/verb/announcement_help", function* announcement_help(f: Frame) {
-	let word: Value = null, popup: Value = null;
+	let word: Value = null;
+	let popup: Value = null;
 	if (f.usr.stat == 2) {
 		return f.dot;
 	}
@@ -107,7 +108,8 @@ rt.def("/mob/living/silicon/ai/verb/announcement_help", function* announcement_h
 
 // say.dm:90
 rt.def("/mob/living/silicon/ai/proc/announcement", function* announcement(f: Frame) {
-	let message: Value = null, word: Value = null;
+	let message: Value = null;
+	let word: Value = null;
 	if (GLOB.announcing_vox > rt.worldTime(f)) {
 		to_chat(this, `<span class='notice'>Please wait ${round((GLOB.announcing_vox - rt.worldTime(f)) / 10)} seconds.</span>`);
 		return f.dot;
@@ -152,7 +154,10 @@ rt.def("/mob/living/silicon/ai/proc/announcement", function* announcement(f: Fra
 
 // say.dm:144
 rt.def("/proc/play_vox_word", function play_vox_word(f: Frame, word: Value, z_level: Value, only_listener: Value) {
-	let sound_file: Value = null, voice: Value = null, M: Value = null, _T: Value = null;
+	let sound_file: Value = null;
+	let voice: Value = null;
+	let M: Value = null;
+	let _T: Value = null;
 	word = lowertext(word);
 	if (rt.index(GLOB.vox_sounds, word)) {
 		sound_file = rt.index(GLOB.vox_sounds, word);

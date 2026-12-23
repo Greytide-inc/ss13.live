@@ -6,14 +6,19 @@
 // strongly (strengthAt) follows where the mob is drawn, worked out from the light's power and range as lighting_source.dm does.
 // A lighting tile's colour matrix (lighting_object.dm update) holds its four corners' light, a row each: SW, SE, NW, NE (r, g, b, 0).
 
-export interface CarriedSource { power: number; range: number; lum: [number, number, number] }
+export interface CarriedSource {
+	power: number;
+	range: number;
+	lum: [number, number, number];
+}
 export interface CarriedLight {
 	mob: number;
 	sources: CarriedSource[];
 	/** the light's colour, its largest channel 1: what strengthAt is a strength of */
 	colour: [number, number, number];
 	/** the sources' applied turf minus the mob's server tile */
-	ax: number; ay: number;
+	ax: number;
+	ay: number;
 	/** each corner the light reaches (half tiles from the applied turf, odd) -> [r, g, b] it shows without the light */
 	bases: Map<number, [number, number, number]>;
 	/** the tiles that touch a lit corner, relative to the applied turf */
@@ -25,23 +30,33 @@ const ck = (cx: number, cy: number): number => (cx + 4096) * 8192 + cy + 4096;
 /** u.light as sent: [mob, ax, ay, n, n x (power, range, r, g, b), then per corner cx, cy, r, g, b without it]; null for []. */
 export function parseLight(a: number[]): CarriedLight | null {
 	if (a.length < 4) return null;
-	const sources: CarriedSource[] = [], sum = [0, 0, 0];
+	const sources: CarriedSource[] = [],
+		sum = [0, 0, 0];
 	for (let j = 0; j < a[3]; j++) {
-		const o = 4 + 5 * j, s: CarriedSource = { power: a[o], range: a[o + 1], lum: [a[o + 2], a[o + 3], a[o + 4]] };
+		const o = 4 + 5 * j,
+			s: CarriedSource = { power: a[o], range: a[o + 1], lum: [a[o + 2], a[o + 3], a[o + 4]] };
 		sources.push(s);
 		for (let k = 0; k < 3; k++) sum[k] += s.power * s.lum[k];
 	}
-	const top = Math.max(...sum), colour: [number, number, number] = top > 0 ? [sum[0] / top, sum[1] / top, sum[2] / top] : [1, 1, 1];
+	const top = Math.max(...sum),
+		colour: [number, number, number] = top > 0 ? [sum[0] / top, sum[1] / top, sum[2] / top] : [1, 1, 1];
 	const start = 4 + 5 * a[3];
 	if (a.length < start + 5) return null;
-	const bases = new Map<number, [number, number, number]>(), seen = new Set<number>(), tiles: [number, number][] = [];
+	const bases = new Map<number, [number, number, number]>(),
+		seen = new Set<number>(),
+		tiles: [number, number][] = [];
 	for (let i = start; i + 4 < a.length; i += 5) {
-		const cx = a[i], cy = a[i + 1];
+		const cx = a[i],
+			cy = a[i + 1];
 		bases.set(ck(cx, cy), [a[i + 2], a[i + 3], a[i + 4]]);
-		for (const tx of [(cx - 1) / 2, (cx + 1) / 2]) for (const ty of [(cy - 1) / 2, (cy + 1) / 2]) {
-			const k = ck(tx, ty);
-			if (!seen.has(k)) { seen.add(k); tiles.push([tx, ty]); }
-		}
+		for (const tx of [(cx - 1) / 2, (cx + 1) / 2])
+			for (const ty of [(cy - 1) / 2, (cy + 1) / 2]) {
+				const k = ck(tx, ty);
+				if (!seen.has(k)) {
+					seen.add(k);
+					tiles.push([tx, ty]);
+				}
+			}
 	}
 	return { mob: a[0], sources, colour, ax: a[1], ay: a[2], bases, tiles };
 }
@@ -58,7 +73,12 @@ export function strengthAt(l: CarriedLight, cx: number, cy: number, px: number, 
 }
 
 /** The tile's corners in matrix row order (SW, SE, NW, NE), as offsets in half tiles from the applied turf. */
-export const cornersOf = (tx: number, ty: number): [number, number][] => [[2 * tx - 1, 2 * ty - 1], [2 * tx + 1, 2 * ty - 1], [2 * tx - 1, 2 * ty + 1], [2 * tx + 1, 2 * ty + 1]];
+export const cornersOf = (tx: number, ty: number): [number, number][] => [
+	[2 * tx - 1, 2 * ty - 1],
+	[2 * tx + 1, 2 * ty - 1],
+	[2 * tx - 1, 2 * ty + 1],
+	[2 * tx + 1, 2 * ty + 1],
+];
 
 const flat = (k: number): number[] => [k, k, k, 0, k, k, k, 0, k, k, k, 0, k, k, k, 0, 0, 0, 0, 1];
 

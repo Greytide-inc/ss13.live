@@ -23,7 +23,8 @@ rt.def("/datum/pipeline/proc/New", function New(f: Frame) {
 
 // datum_pipeline.dm:17
 rt.def("/datum/pipeline/proc/Destroy", function* Destroy(f: Frame) {
-	let _P: Value = null, C: Value = null;
+	let _P: Value = null;
+	let C: Value = null;
 	GLOB.SSair.networks -= this;
 	if (this.air && this.air.volume) {
 		this.temporarily_store_air();
@@ -49,7 +50,11 @@ rt.def("/datum/pipeline/proc/process", function* process(f: Frame) {
 
 // datum_pipeline.dm:34
 rt.def("/datum/pipeline/proc/build_pipeline", function build_pipeline(f: Frame, base: Value) {
-	let E: Value = null, borderline: Value = null, result: Value = null, _P: Value = null, item: Value = null;
+	let E: Value = null;
+	let borderline: Value = null;
+	let result: Value = null;
+	let _P: Value = null;
+	let item: Value = null;
 	let volume: Value = 0;
 	if (rt.istype(base, T("/obj/machinery/atmospherics/pipe"))) {
 		volume = (E = base).volume;
@@ -118,7 +123,10 @@ rt.def("/datum/pipeline/proc/addMachineryMember", function addMachineryMember(f:
 
 // datum_pipeline.dm:89
 rt.def("/datum/pipeline/proc/addMember", function* addMember(f: Frame, A: Value, N: Value) {
-	let _P: Value = null, adjacent: Value = null, I: Value = null, E: Value = null;
+	let _P: Value = null;
+	let adjacent: Value = null;
+	let I: Value = null;
+	let E: Value = null;
 	if (rt.istype(A, T("/obj/machinery/atmospherics/pipe"))) {
 		(_P = A).parent = this;
 		adjacent = _P.pipeline_expansion();
@@ -141,7 +149,8 @@ rt.def("/datum/pipeline/proc/addMember", function* addMember(f: Frame, A: Value,
 
 // datum_pipeline.dm:106
 rt.def("/datum/pipeline/proc/merge", function* merge(f: Frame, E: Value) {
-	let S: Value = null, C: Value = null;
+	let S: Value = null;
+	let C: Value = null;
 	this.air.volume += E.air.volume;
 	this.members.Add(E.members);
 	for (S of each(E.members, T("/obj/machinery/atmospherics/pipe"))) {
@@ -187,7 +196,17 @@ rt.def("/datum/pipeline/proc/temporarily_store_air", function temporarily_store_
 
 // datum_pipeline.dm:145
 rt.def("/datum/pipeline/proc/temperature_interact", function temperature_interact(f: Frame, target: Value, share_volume: Value, thermal_conductivity: Value) {
-	let target_temperature: Value = null, target_heat_capacity: Value = null, modeled_location: Value = null, delta_temperature: Value = null, heat: Value = null, sharer_heat_capacity: Value = null, self_temperature_delta: Value = null, sharer_temperature_delta: Value = null, heat_9: Value = null, delta_temperature_4: Value = null, heat_5: Value = null;
+	let target_temperature: Value = null;
+	let target_heat_capacity: Value = null;
+	let modeled_location: Value = null;
+	let delta_temperature: Value = null;
+	let heat: Value = null;
+	let sharer_heat_capacity: Value = null;
+	let self_temperature_delta: Value = null;
+	let sharer_temperature_delta: Value = null;
+	let heat_9: Value = null;
+	let delta_temperature_4: Value = null;
+	let heat_5: Value = null;
 	let total_heat_capacity: Value = this.air.heat_capacity();
 	let partial_heat_capacity: Value = total_heat_capacity * (share_volume / this.air.volume);
 	if (rt.istype(target, T("/turf/open"))) {
@@ -235,8 +254,9 @@ rt.def("/datum/pipeline/proc/return_air", function return_air(f: Frame) {
 
 // datum_pipeline.dm:207
 rt.def("/datum/pipeline/proc/reconcile_air", function reconcile_air(f: Frame) {
-	let _P: Value = null, V: Value = null, C: Value = null;
-	let $e: any;
+	let _P: Value = null;
+	let V: Value = null;
+	let C: Value = null;
 	let GL: Value = list();
 	let PL: Value = list();
 	PL += this;

@@ -69,7 +69,10 @@ rt.def("/obj/item/weapon/reagent_containers/food/drinks/proc/attack", function* 
 
 // drinks.dm:55
 rt.def("/obj/item/weapon/reagent_containers/food/drinks/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, proximity: Value) {
-	let trans: Value = null, refill: Value = null, trans_1: Value = null, bro: Value = null;
+	let trans: Value = null;
+	let refill: Value = null;
+	let trans_1: Value = null;
+	let bro: Value = null;
 	if (!proximity) {
 		return f.dot;
 	}

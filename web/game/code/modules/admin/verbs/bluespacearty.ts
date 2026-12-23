@@ -6,7 +6,8 @@ const { T } = rt;
 
 // bluespacearty.dm:2
 rt.def("/client/proc/bluespace_artillery", function* bluespace_artillery(f: Frame, M: Value) {
-	let target: Value = null, _T: Value = null;
+	let target: Value = null;
+	let _T: Value = null;
 	if (!this.holder || !check_rights(8)) {
 		return f.dot;
 	}

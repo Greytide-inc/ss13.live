@@ -41,7 +41,10 @@ rt.def("/obj/structure/sign/proc/play_attack_sound", function play_attack_sound(
 
 // signs.dm:28
 rt.def("/obj/structure/sign/proc/attackby", function* attackby(f: Frame, O: Value, user: Value, params: Value) {
-	let SB: Value = null, sign_types: Value = null, sign_type: Value = null, newsign: Value = null;
+	let SB: Value = null;
+	let sign_types: Value = null;
+	let sign_type: Value = null;
+	let newsign: Value = null;
 	if (rt.istype(O, T("/obj/item/weapon/wrench")) && this.buildable_sign) {
 		user.visible_message(`<span class='notice'>${user} starts removing ${this}...</span>`, `<span class='notice'>You start unfastening ${this}.</span>`);
 		playsound(this, O.usesound, 50, 1);

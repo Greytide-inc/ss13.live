@@ -147,7 +147,10 @@ rt.def("/obj/item/weapon/gun/proc/emp_act", function* emp_act(f: Frame, severity
 
 // gun.dm:133
 rt.def("/obj/item/weapon/gun/proc/afterattack", function* afterattack(f: Frame, target: Value, user: Value, flag: Value, params: Value) {
-	let L: Value = null, shot_leg: Value = null, H: Value = null, G: Value = null;
+	let L: Value = null;
+	let shot_leg: Value = null;
+	let H: Value = null;
+	let G: Value = null;
 	if (this.firing_burst) {
 		return f.dot;
 	}
@@ -323,7 +326,9 @@ rt.tail("/obj/item/weapon/gun/proc/process_fire: spawn at modules/projectiles/gu
 
 // gun.dm:275
 rt.def("/obj/item/weapon/gun/proc/update_icon", function update_icon(f: Frame) {
-	let state: Value = null, flashlight_overlay: Value = null, knife_overlay: Value = null;
+	let state: Value = null;
+	let flashlight_overlay: Value = null;
+	let knife_overlay: Value = null;
 	parent_proc();
 	this.cut_overlays();
 	if (this.gun_light && this.can_flashlight) {
@@ -372,7 +377,8 @@ rt.def("/obj/item/weapon/gun/proc/attack_obj", function* attack_obj(f: Frame, O:
 
 // gun.dm:311
 rt.def("/obj/item/weapon/gun/proc/attackby", function* attackby(f: Frame, I: Value, user: Value, params: Value) {
-	let S: Value = null, K: Value = null;
+	let S: Value = null;
+	let K: Value = null;
 	if (user.a_intent == "harm") {
 		return (yield* parent_proc());
 	}
@@ -440,8 +446,7 @@ rt.def("/obj/item/weapon/gun/proc/toggle_gunlight", function* toggle_gunlight(f:
 	}
 	let user: Value = f.usr;
 	this.gun_light.on = (!this.gun_light.on ? 1 : 0);
-	let $0: any = user;
-	to_chat($0, `<span class='notice'>You toggle the gunlight ${this.gun_light.on ? "on" : "off"}.</span>`);
+	to_chat(user, `<span class='notice'>You toggle the gunlight ${this.gun_light.on ? "on" : "off"}.</span>`);
 	playsound(user, rt.rsc("sound/weapons/empty.ogg"), 100, 1);
 	yield* this.update_gunlight(user);
 	return f.dot;
@@ -449,7 +454,8 @@ rt.def("/obj/item/weapon/gun/proc/toggle_gunlight", function* toggle_gunlight(f:
 
 // gun.dm:371
 rt.def("/obj/item/weapon/gun/proc/update_gunlight", function* update_gunlight(f: Frame, user: Value) {
-	let X: Value = null, A: Value = null;
+	let X: Value = null;
+	let A: Value = null;
 	if (this.gun_light) {
 		if (this.gun_light.on) {
 			this.set_light(this.gun_light.brightness_on);
@@ -562,7 +568,8 @@ rt.def("/datum/action/toggle_scope_zoom/proc/Remove", function* Remove(f: Frame,
 
 // gun.dm:461
 rt.def("/obj/item/weapon/gun/proc/zoom", function* zoom(f: Frame, user: Value, forced_zoom: Value) {
-	let _x: Value = null, _y: Value = null;
+	let _x: Value = null;
+	let _y: Value = null;
 	if (!user || !user.client) {
 		return f.dot;
 	}

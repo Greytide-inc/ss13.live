@@ -37,7 +37,8 @@ rt.def("/obj/mecha/medical/odysseus/proc/moved_inside", function* moved_inside(f
 
 // odysseus.dm:28
 rt.def("/obj/mecha/medical/odysseus/proc/go_out", function* go_out(f: Frame) {
-	let H: Value = null, A: Value = null;
+	let H: Value = null;
+	let A: Value = null;
 	if (rt.istype(this.occupant, T("/mob/living/carbon/human")) && this.builtin_hud_user) {
 		H = this.occupant;
 		(A = rt.index(GLOB.huds, DATA_HUD_MEDICAL_ADVANCED)).remove_hud_from(H);

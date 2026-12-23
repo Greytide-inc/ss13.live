@@ -46,7 +46,8 @@ rt.def("/datum/verbs/proc/New", function* New(f: Frame) {
 
 // verbs.dm:41
 rt.def("/datum/verbs/proc/Set_parent", function Set_parent(f: Frame, _parent: Value) {
-	let thing: Value = null, verbparenttype: Value = null;
+	let thing: Value = null;
+	let verbparenttype: Value = null;
 	this.parent = _parent;
 	if (!this.abstract) return f.dot;
 	this.parent.Add_children(this.children);
@@ -65,7 +66,8 @@ rt.def("/datum/verbs/proc/Set_parent", function Set_parent(f: Frame, _parent: Va
 
 // verbs.dm:52
 rt.def("/datum/verbs/proc/Add_children", function Add_children(f: Frame, kids: Value) {
-	let thing: Value = null, item: Value = null;
+	let thing: Value = null;
+	let item: Value = null;
 	if (this.abstract && this.parent) {
 		this.parent.Add_children(kids);
 		return f.dot;
@@ -94,7 +96,13 @@ rt.def("/datum/verbs/proc/Load_verbs", function Load_verbs(f: Frame, verb_parent
 
 // verbs.dm:71
 rt.def("/datum/verbs/proc/Generate_list", function Generate_list(f: Frame) {
-	let thing: Value = null, child: Value = null, childlist: Value = null, childname: Value = null, tree: Value = null, verbpath: Value = null, entry: Value = null;
+	let thing: Value = null;
+	let child: Value = null;
+	let childlist: Value = null;
+	let childname: Value = null;
+	let tree: Value = null;
+	let verbpath: Value = null;
+	let entry: Value = null;
 	f.dot = list();
 	if (rt.length(this.children)) {
 		for (thing of each(this.children)) {

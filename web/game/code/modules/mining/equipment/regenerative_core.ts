@@ -169,8 +169,8 @@ rt.def("/obj/item/organ/regenerative_core/legion/proc/Initialize", function* Ini
 
 // regenerative_core.dm:114
 rt.def("/obj/item/organ/regenerative_core/proc/update_icon", function* update_icon(f: Frame) {
-	let X: Value = null, A: Value = null;
-	let $e: any;
+	let X: Value = null;
+	let A: Value = null;
 	this.icon_state = this.inert ? "legion_soul_inert" : "legion_soul";
 	this.cut_overlays();
 	if (!this.inert && !this.preserved) {

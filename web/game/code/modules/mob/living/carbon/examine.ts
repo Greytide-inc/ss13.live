@@ -6,8 +6,9 @@ const { T, fmt } = rt;
 
 // examine.dm:2
 rt.def("/mob/living/carbon/proc/examine", function examine(f: Frame, user: Value) {
-	let I: Value = null, t: Value = null, temp: Value = null;
-	let $0: any, $1: any, $2: any, $3: any, $e: any;
+	let I: Value = null;
+	let t: Value = null;
+	let temp: Value = null;
 	let t_He: Value = this.p_they(1);
 	let t_His: Value = this.p_their(1);
 	let t_his: Value = this.p_their();
@@ -30,15 +31,8 @@ rt.def("/mob/living/carbon/proc/examine", function examine(f: Frame, user: Value
 	for (I of each(this.held_items, T("/obj/item"))) {
 		if (!rt.bitAnd(I.flags, ABSTRACT)) {
 			if (I.blood_DNA) {
-				$0 = t_He;
-				$1 = t_is;
-				$2 = bicon(I);
-				if (I.gender == "plural") {
-					$3 = "some";
-				} else {
-					$3 = "a";
-				}
-				msg += `<span class='warning'>${$0} ${$1} holding ${$2} ${$3} blood-stained ${I.name} in ${t_his} ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
+				const icon_html = bicon(I);
+				msg += `<span class='warning'>${t_He} ${t_is} holding ${icon_html} ${(I.gender == "plural") ? "some" : "a"} blood-stained ${I.name} in ${t_his} ${this.get_held_index_name(this.get_held_index_of_item(I))}!</span>\n`;
 			} else {
 				msg += fmt("＀ ＀ holding ＀ ＇！ in ＀ ＀.\n", [t_He, t_is, bicon(I), I, t_his, this.get_held_index_name(this.get_held_index_of_item(I))]);
 			}

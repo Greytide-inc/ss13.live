@@ -6,7 +6,9 @@ const { T } = rt;
 
 // empulse.dm:2
 rt.def("/proc/empulse", function* empulse(f: Frame, epicenter: Value, heavy_range: Value, light_range: Value, log: Value) {
-	let A: Value = null, _T: Value = null, distance: Value = null;
+	let A: Value = null;
+	let _T: Value = null;
+	let distance: Value = null;
 	log ??= 0;
 	if (!epicenter) {
 		return f.dot;

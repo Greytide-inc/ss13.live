@@ -67,15 +67,19 @@ rt.def("/datum/antagonist/ninja/proc/equip_space_ninja", function* equip_space_n
 rt.def("/datum/antagonist/ninja/proc/addMemories", function addMemories(f: Frame) {
 	this.owner.store_memory("I am an elite mercenary assassin of the mighty Spider Clan. A <font color='red'><B>SPACE NINJA</B></font>!");
 	this.owner.store_memory("Surprise is my weapon. Shadows are my armor. Without them, I am nothing. (//initialize your suit by right clicking on it, to use abilities like stealth)!");
-	let $0: any = this.owner;
-	$0.store_memory(`Officially, ${this.helping_station ? "Nanotrasen" : "The Syndicate"} are my employer.`);
+	this.owner.store_memory(`Officially, ${this.helping_station ? "Nanotrasen" : "The Syndicate"} are my employer.`);
 	return f.dot;
 });
 
 // ninja.dm:60
 rt.def("/datum/antagonist/ninja/proc/addObjectives", function* addObjectives(f: Frame, quantity: Value) {
-	let M: Value = null, O: Value = null, index: Value = null, M_3: Value = null, is_bad_guy: Value = null, O_5: Value = null, selected: Value = null;
-	let $e: any;
+	let M: Value = null;
+	let O: Value = null;
+	let index: Value = null;
+	let M_3: Value = null;
+	let is_bad_guy: Value = null;
+	let O_5: Value = null;
+	let selected: Value = null;
 	quantity ??= 6;
 	let possible_targets: Value = list();
 	for (M of each(GLOB.SSticker.minds, T("/datum/mind"))) {
@@ -91,15 +95,15 @@ rt.def("/datum/antagonist/ninja/proc/addObjectives", function* addObjectives(f: 
 	}
 	let objectives: Value = list(1, 2, 3, 4);
 	while (rt.len(f, this.owner.objectives) < quantity) {
-		const pick_n_take_2 = pick_n_take(objectives);
-		if (pick_n_take_2 === 1) {
+		const pick_n_take_result = pick_n_take(objectives);
+		if (pick_n_take_result === 1) {
 			(O = (yield* new_(T("/datum/objective/download")))).owner = this.owner;
 			O.gen_amount_goal();
 			this.owner.objectives += O;
-		} else if (pick_n_take_2 === 2) {
+		} else if (pick_n_take_result === 2) {
 			(O = (yield* new_(T("/datum/objective/steal/special")))).owner = this.owner;
 			this.owner.objectives += O;
-		} else if (pick_n_take_2 === 3) {
+		} else if (pick_n_take_result === 3) {
 			if (!rt.len(f, possible_targets)) {
 				continue;
 			}
@@ -118,7 +122,7 @@ rt.def("/datum/antagonist/ninja/proc/addObjectives", function* addObjectives(f: 
 				O_5.explanation_text = fmt("Protect ％！, the ＀, from harm.", [M_3.current.real_name, M_3.assigned_role]);
 				this.owner.objectives += O_5;
 			}
-		} else if (pick_n_take_2 === 4) {
+		} else if (pick_n_take_result === 4) {
 			if (!rt.len(f, possible_targets)) {
 				continue;
 			}
@@ -171,18 +175,10 @@ rt.def("/proc/is_ninja", function is_ninja(f: Frame, M: Value) {
 
 // ninja.dm:144
 rt.def("/datum/antagonist/ninja/proc/greet", function greet(f: Frame) {
-	let $1: any;
 	rt.op(f, "OutputReference", [rt.R.field("current")], [this.owner, sound(rt.rsc("sound/effects/ninja_greeting.ogg"))], false);
 	to_chat(this.owner.current, "I am an elite mercenary assassin of the mighty Spider Clan. A <font color='red'><B>SPACE NINJA</B></font>!");
 	to_chat(this.owner.current, "Surprise is my weapon. Shadows are my armor. Without them, I am nothing. (//initialize your suit by right clicking on it, to use abilities like stealth)!");
-	let $0: any = this.owner.current;
-	if (this.helping_station) {
-
-		$1 = "Nanotrasen";
-	} else {
-		$1 = "The Syndicate";
-	}
-	to_chat($0, `Officially, ${$1} are my employer.`);
+	to_chat(this.owner.current, `Officially, ${this.helping_station ? "Nanotrasen" : "The Syndicate"} are my employer.`);
 	return f.dot;
 });
 

@@ -5,7 +5,6 @@ const { T, P } = rt;
 
 
 rt.type(11776, "/obj/effect/overlay/beam", "/obj/effect/overlay", {
-	BeamSource: null,
 	name: "beam",
 	icon: rt.rsc("icons/effects/beam.dmi"),
 	icon_state: "b_beam",

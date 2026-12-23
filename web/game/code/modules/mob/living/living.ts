@@ -6,7 +6,8 @@ const { T, fmt } = rt;
 
 // living.dm:2
 rt.def("/mob/living/proc/Initialize", function* Initialize(f: Frame) {
-	let D: Value = null, medhud: Value = null;
+	let D: Value = null;
+	let medhud: Value = null;
 	f.dot = (yield* parent_proc());
 	yield* this.generateStaticOverlay();
 	if (rt.len(f, this.staticOverlays)) {
@@ -47,7 +48,10 @@ rt.def("/mob/living/proc/prepare_data_huds", function* prepare_data_huds(f: Fram
 
 // living.dm:30
 rt.def("/mob/living/proc/Destroy", function* Destroy(f: Frame) {
-	let s: Value = null, S: Value = null, D: Value = null, I: Value = null;
+	let s: Value = null;
+	let S: Value = null;
+	let D: Value = null;
+	let I: Value = null;
 	if (rt.length(this.status_effects)) {
 		for (s of each(this.status_effects)) {
 			if ((S = s).on_remove_on_mob_delete) {
@@ -108,7 +112,9 @@ rt.def("/mob/living/proc/generateStaticOverlay", function* generateStaticOverlay
 
 // living.dm:85
 rt.def("/mob/living/proc/Bump", function* Bump(f: Frame, A: Value, yes: Value) {
-	let M: Value = null, O: Value = null, AM: Value = null;
+	let M: Value = null;
+	let O: Value = null;
+	let AM: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}
@@ -139,7 +145,14 @@ rt.def("/mob/living/proc/Bumped", function Bumped(f: Frame, AM: Value) {
 
 // living.dm:109
 rt.def("/mob/living/proc/MobBump", function* MobBump(f: Frame, M: Value) {
-	let L: Value = null, _P: Value = null, mob_swap: Value = null, oldloc: Value = null, oldMloc: Value = null, M_passmob: Value = null, src_passmob: Value = null, I: Value = null;
+	let L: Value = null;
+	let _P: Value = null;
+	let mob_swap: Value = null;
+	let oldloc: Value = null;
+	let oldMloc: Value = null;
+	let M_passmob: Value = null;
+	let src_passmob: Value = null;
+	let I: Value = null;
 	yield* this.spreadFire(M);
 	if (this.now_pushing) {
 		return 1;
@@ -209,7 +222,9 @@ rt.def("/mob/living/proc/MobBump", function* MobBump(f: Frame, M: Value) {
 
 // living.dm:186
 rt.def("/mob/living/proc/PushAM", function* PushAM(f: Frame, AM: Value) {
-	let W: Value = null, win: Value = null, current_dir: Value = null;
+	let W: Value = null;
+	let win: Value = null;
+	let current_dir: Value = null;
 	if (this.now_pushing) {
 		return 1;
 	}
@@ -271,15 +286,9 @@ rt.def("/mob/living/pointed", function* pointed(f: Frame, A: Value) {
 
 // living.dm:231
 rt.def("/mob/living/verb/succumb", function* succumb(f: Frame, whispered: Value) {
-	let $1: any;
 	if (!this.InCritical()) return f.dot;
 	let $0: any = this;
-	if (whispered) {
-		$1 = "whispered his final words";
-	} else {
-		$1 = "succumbed to death";
-	}
-	$0.log_message(`Has ${$1} with ${round(this.health, 0.1)} points of health!`, "Attack log");
+	$0.log_message(`Has ${whispered ? "whispered his final words" : "succumbed to death"} with ${round(this.health, 0.1)} points of health!`, "Attack log");
 	yield* this.adjustOxyLoss(this.health - -100);
 	yield* this.updatehealth();
 	if (!whispered) {
@@ -315,15 +324,16 @@ rt.def("/mob/living/proc/mob_sleep", function* mob_sleep(f: Frame) {
 // living.dm:298
 rt.def("/mob/living/proc/lay_down", function* lay_down(f: Frame) {
 	this.resting = (!this.resting ? 1 : 0);
-	let $0: any = this;
-	to_chat($0, `<span class='notice'>You are now ${this.resting ? "resting" : "getting up"}.</span>`);
+	to_chat(this, `<span class='notice'>You are now ${this.resting ? "resting" : "getting up"}.</span>`);
 	yield* this.update_canmove();
 	return f.dot;
 }, true, { verb: { name: "Rest", category: "IC" } });
 
 // living.dm:304
 rt.def("/mob/living/proc/get_contents", function get_contents(f: Frame, Storage: Value) {
-	let S: Value = null, U: Value = null, F: Value = null;
+	let S: Value = null;
+	let U: Value = null;
+	let F: Value = null;
 	let L: Value = list();
 	if (Storage) {
 		return (L += Storage.return_inv());
@@ -343,7 +353,8 @@ rt.def("/mob/living/proc/get_contents", function get_contents(f: Frame, Storage:
 
 // living.dm:331
 rt.def("/mob/living/proc/get_organ_target", function get_organ_target(f: Frame) {
-	let t: Value = null, def_zone: Value = null;
+	let t: Value = null;
+	let def_zone: Value = null;
 	let shooter: Value = this;
 	if (rt.isIn(f, (t = shooter.zone_selected), list("eyes", "mouth"))) {
 		t = "head";
@@ -365,7 +376,8 @@ rt.def("/mob/living/proc/updatehealth", function* updatehealth(f: Frame) {
 
 // living.dm:350
 rt.def("/mob/living/proc/revive", function* revive(f: Frame, full_heal: Value, admin_revive: Value) {
-	let S: Value = null, spell: Value = null;
+	let S: Value = null;
+	let spell: Value = null;
 	full_heal ??= 0;
 	admin_revive ??= 0;
 	if (full_heal) {
@@ -430,7 +442,9 @@ rt.def("/mob/living/proc/can_be_revived", function can_be_revived(f: Frame) {
 
 // living.dm:422
 rt.def("/mob/living/proc/Move", function* Move(f: Frame, newloc: Value, direct: Value) {
-	let pullee: Value = null, pull_dir: Value = null, M: Value = null;
+	let pullee: Value = null;
+	let pull_dir: Value = null;
+	let M: Value = null;
 	if (this.buckled && this.buckled.loc != newloc) {
 		if (!this.buckled.anchored) {
 			return (yield* this.buckled.Move(newloc, direct));
@@ -501,7 +515,10 @@ rt.def("/mob/living/proc/movement_delay", function movement_delay(f: Frame) {
 
 // living.dm:475
 rt.def("/mob/living/proc/makeTrail", function* makeTrail(f: Frame, _T: Value) {
-	let C: Value = null, trail_type: Value = null, newdir: Value = null, TH: Value = null;
+	let C: Value = null;
+	let trail_type: Value = null;
+	let newdir: Value = null;
+	let TH: Value = null;
 	if (!this.has_gravity()) {
 		return f.dot;
 	}
@@ -556,7 +573,9 @@ rt.def("/mob/living/proc/getTrail", function getTrail(f: Frame) {
 
 // living.dm:516
 rt.def("/mob/living/proc/experience_pressure_difference", function experience_pressure_difference(f: Frame, pressure_difference: Value, direction: Value, pressure_resistance_prob_delta: Value) {
-	let _T: Value = null, t: Value = null, AM: Value = null;
+	let _T: Value = null;
+	let t: Value = null;
+	let AM: Value = null;
 	pressure_resistance_prob_delta ??= 0;
 	if (this.client && this.client.move_delay >= rt.worldTime(f) + rt.world().tick_lag * 2) {
 		pressure_resistance_prob_delta -= 30;
@@ -715,7 +734,8 @@ rt.def("/mob/living/proc/stripPanelUnequip", function* stripPanelUnequip(f: Fram
 
 // living.dm:656
 rt.def("/mob/living/proc/stripPanelEquip", function* stripPanelEquip(f: Frame, what: Value, who: Value, where: Value) {
-	let where_list: Value = null, final_where: Value = null;
+	let where_list: Value = null;
+	let final_where: Value = null;
 	if ((what = this.get_active_held_item()) && rt.bitAnd(what.flags, NODROP)) {
 		to_chat(this, fmt("<span class='warning'>You can't put ％！ on ＀, it's stuck to your hand!</span>", [what.name, who]));
 		return f.dot;
@@ -770,7 +790,10 @@ rt.def("/mob/living/proc/do_jitter_animation", function do_jitter_animation(f: F
 
 // living.dm:702
 rt.def("/mob/living/proc/get_temperature", function get_temperature(f: Frame, environment: Value) {
-	let M: Value = null, heat_turf: Value = null, C: Value = null, G: Value = null;
+	let M: Value = null;
+	let heat_turf: Value = null;
+	let C: Value = null;
+	let G: Value = null;
 	let loc_temp: Value = T0C;
 	if (rt.istype(this.loc, T("/obj/mecha"))) {
 		loc_temp = (M = this.loc).return_temperature();
@@ -805,7 +828,8 @@ rt.def("/mob/living/proc/get_standard_pixel_y_offset", function get_standard_pix
 
 // living.dm:734
 rt.def("/mob/living/proc/Stat", function* Stat(f: Frame) {
-	let G: Value = null, B: Value = null;
+	let G: Value = null;
+	let B: Value = null;
 	yield* parent_proc();
 	if (!statpanel("Status")) return f.dot;
 	if (!(GLOB.SSticker && GLOB.SSticker.mode)) return f.dot;
@@ -856,7 +880,8 @@ rt.def("/mob/living/proc/can_track", function can_track(f: Frame, user: Value) {
 
 // living.dm:777
 rt.def("/mob/living/proc/harvest", function* harvest(f: Frame, user: Value) {
-	let path: Value = null, i: Value = null;
+	let path: Value = null;
+	let i: Value = null;
 	if (!this || this.gc_destroyed) {
 		return f.dot;
 	}
@@ -975,7 +1000,8 @@ rt.def("/mob/living/proc/throw_at", function* throw_at(f: Frame) {
 
 // living.dm:853
 rt.def("/mob/living/proc/wabbajack_act", function* wabbajack_act(f: Frame, new_mob: Value) {
-	let para: Value = null, G: Value = null;
+	let para: Value = null;
+	let G: Value = null;
 	new_mob.name = this.real_name;
 	new_mob.real_name = this.real_name;
 	if (this.mind) {

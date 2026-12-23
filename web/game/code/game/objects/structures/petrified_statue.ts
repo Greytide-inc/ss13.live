@@ -66,7 +66,8 @@ rt.def("/obj/structure/statue/petrified/proc/handle_atom_del", function handle_a
 
 // petrified_statue.dm:47
 rt.def("/obj/structure/statue/petrified/proc/Destroy", function* Destroy(f: Frame) {
-	let S: Value = null, O: Value = null;
+	let S: Value = null;
+	let O: Value = null;
 	if (rt.istype(this.loc, T("/mob/living/simple_animal/hostile/statue"))) {
 		yield* this.forceMove((S = this.loc).loc);
 		if (S.mind) {

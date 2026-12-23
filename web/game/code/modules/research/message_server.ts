@@ -181,8 +181,7 @@ rt.def("/obj/machinery/message_server/proc/send_rc_message", function send_rc_me
 
 // message_server.dm:116
 rt.def("/obj/machinery/message_server/proc/attack_hand", function attack_hand(f: Frame, user: Value) {
-	let $0: any = user;
-	to_chat($0, `You toggle PDA message passing from ${this.active ? "On" : "Off"} to ${this.active ? "Off" : "On"}`);
+	to_chat(user, `You toggle PDA message passing from ${this.active ? "On" : "Off"} to ${this.active ? "Off" : "On"}`);
 	this.active = (!this.active ? 1 : 0);
 	this.update_icon();
 	return f.dot;

@@ -60,8 +60,7 @@ rt.def("/mob/dead/new_player/proc/Stat", function* Stat(f: Frame) {
 	let time_remaining: Value = null;
 	yield* parent_proc();
 	if (!statpanel("Lobby")) return f.dot;
-	let $0: any = "Game Mode:";
-	stat($0, GLOB.SSticker.hide_mode ? "Secret" : `${GLOB.master_mode}`);
+	stat("Game Mode:", GLOB.SSticker.hide_mode ? "Secret" : `${GLOB.master_mode}`);
 	stat("Map:", GLOB.SSmapping.config.map_name);
 	if (GLOB.SSticker.current_state != GAME_STATE_PREGAME) return f.dot;
 	if ((time_remaining = GLOB.SSticker.GetTimeLeft()) >= 0) {
@@ -76,7 +75,9 @@ rt.def("/mob/dead/new_player/proc/Stat", function* Stat(f: Frame) {
 
 // new_player.dm:92
 rt.def("/mob/dead/new_player/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let relevant_cap: Value = null, tready: Value = null, queue_position: Value = null;
+	let relevant_cap: Value = null;
+	let tready: Value = null;
+	let queue_position: Value = null;
 	if (this != f.usr) {
 		return 0;
 	}
@@ -209,7 +210,8 @@ rt.def("/mob/dead/new_player/proc/make_me_an_observer", function* make_me_an_obs
 
 // new_player.dm:295
 rt.def("/mob/dead/new_player/proc/IsJobAvailable", function* IsJobAvailable(f: Frame, rank: Value) {
-	let job: Value = null, J: Value = null;
+	let job: Value = null;
+	let J: Value = null;
 	if (!(job = (yield* GLOB.SSjob.GetJob(rank)))) {
 		return 0;
 	}
@@ -235,7 +237,9 @@ rt.def("/mob/dead/new_player/proc/IsJobAvailable", function* IsJobAvailable(f: F
 
 // new_player.dm:317
 rt.def("/mob/dead/new_player/proc/AttemptLateSpawn", function* AttemptLateSpawn(f: Frame, rank: Value) {
-	let equip: Value = null, Spl: Value = null, humanc: Value = null;
+	let equip: Value = null;
+	let Spl: Value = null;
+	let humanc: Value = null;
 	if (is_creative()) return yield* this.make_me_an_observer(); // tg_js: creative starts you as a ghost
 	if (!(yield* this.IsJobAvailable(rank))) {
 		yield* alert(this, `${rank} is not available. Please try another.`);
@@ -298,7 +302,8 @@ rt.def("/mob/dead/new_player/proc/AttemptLateSpawn", function* AttemptLateSpawn(
 
 // new_player.dm:383
 rt.def("/mob/dead/new_player/proc/AddEmploymentContract", function* AddEmploymentContract(f: Frame, employee: Value) {
-	let C: Value = null, employmentCabinet: Value = null;
+	let C: Value = null;
+	let employmentCabinet: Value = null;
 	for (C of each(GLOB.employmentCabinets)) {
 		if (!(employmentCabinet = C).virgin) {
 			yield* employmentCabinet.addFile(employee);
@@ -309,8 +314,13 @@ rt.def("/mob/dead/new_player/proc/AddEmploymentContract", function* AddEmploymen
 
 // new_player.dm:390
 rt.def("/mob/dead/new_player/proc/LateChoices", function* LateChoices(f: Frame) {
-	let job: Value = null, amt: Value = null, amt_count: Value = null, a: Value = null, job_6: Value = null, position_class: Value = null, popup: Value = null;
-	let $e: any;
+	let job: Value = null;
+	let amt: Value = null;
+	let amt_count: Value = null;
+	let a: Value = null;
+	let job_6: Value = null;
+	let position_class: Value = null;
+	let popup: Value = null;
 	let mills: Value = rt.worldTime(f) - GLOB.SSticker.round_start_time;
 	let mins: Value = mills % 36000 / 600;
 	let hours: Value = mills / 36000;

@@ -46,7 +46,8 @@ rt.def("/datum/round_event/ghost_role/blob/proc/announce", function* announce(f:
 
 // blob.dm:27
 rt.def("/datum/round_event/ghost_role/blob/proc/spawn_role", function* spawn_role(f: Frame) {
-	let candidates: Value = null, BC: Value = null;
+	let candidates: Value = null;
+	let BC: Value = null;
 	if (!rt.len(f, GLOB.blobstart)) {
 		return MAP_ERROR;
 	}

@@ -15,7 +15,9 @@ rt.type(11226, "/obj/effect/proc_holder/changeling/biodegrade", "/obj/effect/pro
 
 // biodegrade.dm:11
 rt.def("/obj/effect/proc_holder/changeling/biodegrade/proc/sting_action", function* sting_action(f: Frame, user: Value) {
-	let O: Value = null, S: Value = null, C: Value = null;
+	let O: Value = null;
+	let S: Value = null;
+	let C: Value = null;
 	let used: Value = 0;
 	if (!user.restrained() && rt.istype(user.loc, T("/turf/open"))) {
 		to_chat(user, "<span class='warning'>We are already free!</span>");

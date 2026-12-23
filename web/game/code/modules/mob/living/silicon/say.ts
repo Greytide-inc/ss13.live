@@ -11,7 +11,12 @@ rt.def("/mob/living/silicon/proc/get_spans", function get_spans(f: Frame) {
 
 // say.dm:6
 rt.def("/mob/living/proc/robot_talk", function robot_talk(f: Frame, message: Value) {
-	let S: Value = null, M: Value = null, renderedAI: Value = null, following: Value = null, ai: Value = null, link: Value = null;
+	let S: Value = null;
+	let M: Value = null;
+	let renderedAI: Value = null;
+	let following: Value = null;
+	let ai: Value = null;
+	let link: Value = null;
 	log_say(`${key_name(this)} : ${message}`);
 	this.log_message(message, "Say log");
 	let desig: Value = "Default Cyborg";

@@ -25,7 +25,11 @@ rt.def("/datum/outfit/abductor/proc/get_team_console", function get_team_console
 
 // abduction_outfits.dm:14
 rt.def("/datum/outfit/abductor/proc/link_to_console", function link_to_console(f: Frame, H: Value, team_number: Value) {
-	let S: Value = null, console: Value = null, V: Value = null, B: Value = null, G: Value = null;
+	let S: Value = null;
+	let console: Value = null;
+	let V: Value = null;
+	let B: Value = null;
+	let G: Value = null;
 	if (!team_number && is_species(H, T("/datum/species/abductor"))) {
 		team_number = (S = H.dna.species).team;
 	}

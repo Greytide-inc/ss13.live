@@ -16,7 +16,6 @@ rt.type(10329, "/obj/machinery/power/supermatter_shard", "/obj/machinery/power",
 	emergency_point: 700,
 	emergency_alert: "CRYSTAL DELAMINATION IMMINENT.",
 	explosion_point: 900,
-	emergency_issued: 0,
 	explosion_power: 12,
 	temp_factor: 30,
 	lastwarning: 0,
@@ -114,7 +113,8 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/get_spans", function get_spa
 
 // supermatter.dm:177
 rt.def("/obj/machinery/power/supermatter_shard/proc/get_status", function get_status(f: Frame) {
-	let _T: Value = null, air: Value = null;
+	let _T: Value = null;
+	let air: Value = null;
 	if (!(_T = rt.getStep(f, this, 0))) {
 		return SUPERMATTER_ERROR;
 	}
@@ -150,7 +150,9 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/get_integrity", function get
 
 // supermatter.dm:210
 rt.def("/obj/machinery/power/supermatter_shard/proc/explode", function* explode(f: Frame) {
-	let M: Value = null, S: Value = null, E: Value = null;
+	let M: Value = null;
+	let S: Value = null;
+	let E: Value = null;
 	let _T: Value = rt.getStep(f, this, 0);
 	for (M of each(GLOB.mob_list, T("/mob"))) {
 		if (M.z == this.z) {
@@ -178,8 +180,19 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/explode", function* explode(
 
 // supermatter.dm:231
 rt.def("/obj/machinery/power/supermatter_shard/proc/process_atmos", function* process_atmos(f: Frame) {
-	let _T: Value = null, removed: Value = null, removed_matter: Value = null, l: Value = null, D: Value = null, rads: Value = null, stability: Value = null, mob: Value = null, L: Value = null, H: Value = null, rads_7: Value = null;
-	let $0: any, $1: any, $2: any, $e: any;
+	let _T: Value = null;
+	let removed: Value = null;
+	let removed_matter: Value = null;
+	let l: Value = null;
+	let D: Value = null;
+	let rads: Value = null;
+	let stability: Value = null;
+	let mob: Value = null;
+	let L: Value = null;
+	let H: Value = null;
+	let rads_7: Value = null;
+	let timeofday: Value = null;
+	let $2: any;
 	if ((_T = this.loc) === null) {
 		return PROCESS_KILL;
 	}
@@ -298,25 +311,23 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/process_atmos", function* pr
 		}
 	}
 	if (this.damage > this.warning_point) {
-		$0 = rt.world().timeofday;
-		$1 = 864000;
+		timeofday = rt.world().timeofday;
 		if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 			$2 = update_midnight_rollover();
 		} else {
 			$2 = GLOB.midnight_rollovers;
 		}
-		if (($0 + $1 * $2 - this.lastwarning) / 10 >= WARNING_DELAY) {
+		if ((timeofday + 864000 * $2 - this.lastwarning) / 10 >= WARNING_DELAY) {
 			stability = num2text(round(this.damage / this.explosion_point * 100));
 			if (this.damage > this.emergency_point) {
 				yield* this.radio.talk_into(this, `${this.emergency_alert} Instability: ${stability}%`, this.common_channel, this.get_spans(), (yield* this.get_default_language()));
-				$0 = rt.world().timeofday;
-				$1 = 864000;
+				timeofday = rt.world().timeofday;
 				if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 					$2 = update_midnight_rollover();
 				} else {
 					$2 = GLOB.midnight_rollovers;
 				}
-				this.lastwarning = $0 + $1 * $2;
+				this.lastwarning = timeofday + 864000 * $2;
 				if (!this.has_reached_emergency) {
 					this.investigate_log("has reached the emergency point for the first time.", "supermatter");
 					message_admins(`${this} has reached the emergency point ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}.`);
@@ -324,24 +335,22 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/process_atmos", function* pr
 				}
 			} else if (this.damage >= this.damage_archived) {
 				yield* this.radio.talk_into(this, `${this.warning_alert} Instability: ${stability}%`, this.engineering_channel, this.get_spans(), (yield* this.get_default_language()));
-				$0 = rt.world().timeofday;
-				$1 = 864000;
+				timeofday = rt.world().timeofday;
 				if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 					$2 = update_midnight_rollover();
 				} else {
 					$2 = GLOB.midnight_rollovers;
 				}
-				this.lastwarning = $0 + $1 * $2 - 300;
+				this.lastwarning = timeofday + 864000 * $2 - 300;
 			} else {
 				yield* this.radio.talk_into(this, `${this.safe_alert} Instability: ${stability}%`, this.engineering_channel, this.get_spans(), (yield* this.get_default_language()));
-				$0 = rt.world().timeofday;
-				$1 = 864000;
+				timeofday = rt.world().timeofday;
 				if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 					$2 = update_midnight_rollover();
 				} else {
 					$2 = GLOB.midnight_rollovers;
 				}
-				this.lastwarning = $0 + $1 * $2;
+				this.lastwarning = timeofday + 864000 * $2;
 			}
 			if (this.power > POWER_PENALTY_THRESHOLD) {
 				yield* this.radio.talk_into(this, "Warning: Hyperstructure has reached dangerous power level.", this.engineering_channel, this.get_spans(), (yield* this.get_default_language()));
@@ -426,7 +435,8 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/blob_act", function* blob_ac
 
 // supermatter.dm:470
 rt.def("/obj/machinery/power/supermatter_shard/proc/attack_tk", function* attack_tk(f: Frame, user: Value) {
-	let C: Value = null, rip_u: Value = null;
+	let C: Value = null;
+	let rip_u: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon"))) return f.dot;
 	to_chat((C = user), "<span class='userdanger'>That was a really dumb idea.</span>");
 	yield* (rip_u = C.get_bodypart("head")).dismember("fire");
@@ -516,7 +526,8 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/Bumped", function* Bumped(f:
 
 // supermatter.dm:542
 rt.def("/obj/machinery/power/supermatter_shard/proc/Consume", function* Consume(f: Frame, AM: Value) {
-	let user: Value = null, L: Value = null;
+	let user: Value = null;
+	let L: Value = null;
 	if (rt.istype(AM, T("/mob/living"))) {
 		user = AM;
 		message_admins(`${this} has consumed ${key_name_admin(user)} ${`(<a href='?_src_=holder;adminplayerobservecoodjump=1;X=${this.x};Y=${this.y};Z=${this.z}'>JMP</a>)`}.`);
@@ -544,7 +555,9 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/Consume", function* Consume(
 
 // supermatter.dm:582
 rt.def("/obj/machinery/power/supermatter_shard/proc/supermatter_pull", function* supermatter_pull(f: Frame, center: Value, pull_range: Value) {
-	let _P: Value = null, pulled_object: Value = null, H: Value = null;
+	let _P: Value = null;
+	let pulled_object: Value = null;
+	let H: Value = null;
 	pull_range ??= 10;
 	yield* playsound(this.loc, rt.rsc("sound/weapons/marauder.ogg"), 100, 1, { extrarange: 7 });
 	for (_P of each(orange(pull_range, center), T("/atom"))) {
@@ -566,7 +579,8 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/supermatter_pull", function*
 
 // supermatter.dm:596
 rt.def("/obj/machinery/power/supermatter_shard/proc/supermatter_anomaly_gen", function* supermatter_anomaly_gen(f: Frame, anomalycenter: Value, type: Value, anomalyrange: Value) {
-	let L: Value = null, A: Value = null;
+	let L: Value = null;
+	let A: Value = null;
 	type ??= "flux_anomaly";
 	anomalyrange ??= 5;
 	if (!(L = pick(orange(anomalyrange, anomalycenter)))) return f.dot;
@@ -582,7 +596,18 @@ rt.def("/obj/machinery/power/supermatter_shard/proc/supermatter_anomaly_gen", fu
 
 // supermatter.dm:609
 rt.def("/obj/machinery/power/supermatter_shard/proc/supermatter_zap", function* supermatter_zap(f: Frame, zapstart: Value, range: Value, power: Value) {
-	let target_atom: Value = null, target_mob: Value = null, target_machine: Value = null, target_structure: Value = null, Z: Value = null, H: Value = null, A: Value = null, X: Value = null, M: Value = null, Y: Value = null, O: Value = null, zapdir: Value = null;
+	let target_atom: Value = null;
+	let target_mob: Value = null;
+	let target_machine: Value = null;
+	let target_structure: Value = null;
+	let Z: Value = null;
+	let H: Value = null;
+	let A: Value = null;
+	let X: Value = null;
+	let M: Value = null;
+	let Y: Value = null;
+	let O: Value = null;
+	let zapdir: Value = null;
 	range ??= 3;
 	f.dot = zapstart.dir;
 	if (power < 1000) {

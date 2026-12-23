@@ -41,7 +41,9 @@ rt.def("/obj/machinery/door_timer/proc/New", function* New(f: Frame) {
 
 // brigdoors.dm:48
 rt.def("/obj/machinery/door_timer/proc/Initialize", function* Initialize(f: Frame) {
-	let M: Value = null, F: Value = null, C: Value = null;
+	let M: Value = null;
+	let F: Value = null;
+	let C: Value = null;
 	yield* parent_proc();
 	if (this.id !== null) {
 		for (M of each(urange(20, this), T("/obj/machinery/door/window/brigdoor"))) {
@@ -101,7 +103,8 @@ rt.def("/obj/machinery/door_timer/proc/power_change", function power_change(f: F
 
 // brigdoors.dm:88
 rt.def("/obj/machinery/door_timer/proc/timer_start", function* timer_start(f: Frame) {
-	let door: Value = null, C: Value = null;
+	let door: Value = null;
+	let C: Value = null;
 	if (rt.bitAnd(this.stat, 3)) {
 		return 0;
 	}
@@ -128,7 +131,8 @@ rt.def("/obj/machinery/door_timer/proc/timer_start", function* timer_start(f: Fr
 
 // brigdoors.dm:111
 rt.def("/obj/machinery/door_timer/proc/timer_end", function* timer_end(f: Frame, forced: Value) {
-	let door: Value = null, C: Value = null;
+	let door: Value = null;
+	let C: Value = null;
 	forced ??= 0;
 	if (rt.bitAnd(this.stat, 3)) {
 		return 0;
@@ -163,9 +167,7 @@ rt.def("/obj/machinery/door_timer/proc/timer_end", function* timer_end(f: Frame,
 // brigdoors.dm:140
 rt.def("/obj/machinery/door_timer/proc/time_left", function time_left(f: Frame, seconds: Value) {
 	seconds ??= 0;
-	let $0: any = 0;
-	let $1: any = this.timer_duration;
-	f.dot = max($0, $1 - (this.activation_time ? rt.worldTime(f) - this.activation_time : 0));
+	f.dot = max(0, this.timer_duration - (this.activation_time ? rt.worldTime(f) - this.activation_time : 0));
 	if (!seconds) return f.dot;
 	f.dot /= 10;
 	return f.dot;
@@ -201,7 +203,9 @@ rt.def("/obj/machinery/door_timer/proc/ui_interact", function* ui_interact(f: Fr
 
 // brigdoors.dm:161
 rt.def("/obj/machinery/door_timer/proc/update_icon", function update_icon(f: Frame) {
-	let disp1: Value = null, time_left: Value = null, disp2: Value = null;
+	let disp1: Value = null;
+	let time_left: Value = null;
+	let disp2: Value = null;
 	if (rt.bitAnd(this.stat, 2)) {
 		this.icon_state = "frame";
 		return f.dot;
@@ -261,8 +265,10 @@ rt.def("/obj/machinery/door_timer/proc/ui_data", function ui_data(f: Frame) {
 
 // brigdoors.dm:212
 rt.def("/obj/machinery/door_timer/proc/ui_act", function* ui_act(f: Frame, action: Value, params: Value) {
-	let value: Value = null, F: Value = null, preset: Value = null, preset_time: Value = null;
-	let $e: any;
+	let value: Value = null;
+	let F: Value = null;
+	let preset: Value = null;
+	let preset_time: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

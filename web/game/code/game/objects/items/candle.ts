@@ -37,8 +37,7 @@ rt.def("/obj/item/candle/proc/update_icon", function update_icon(f: Frame) {
 	} else {
 		i = 3;
 	}
-	let $0: any = i;
-	this.icon_state = `candle${$0}${this.lit ? "_lit" : ""}`;
+	this.icon_state = `candle${i}${this.lit ? "_lit" : ""}`;
 	return f.dot;
 });
 

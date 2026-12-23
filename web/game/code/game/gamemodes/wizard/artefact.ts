@@ -146,7 +146,6 @@ rt.def("/obj/item/device/necromantic_stone/proc/<init>", function _init_(f: Fram
 
 // artefact.dm:139
 rt.def("/obj/item/device/necromantic_stone/proc/attack", function* attack(f: Frame, M: Value, user: Value) {
-	let $0: any;
 	if (!rt.istype(M, T("/mob/living/carbon/human"))) {
 		return (yield* parent_proc());
 	}
@@ -172,18 +171,14 @@ rt.def("/obj/item/device/necromantic_stone/proc/attack", function* attack(f: Fra
 	to_chat(M, `<span class='userdanger'>You have been revived by </span><B>${user.real_name}!</B>`);
 	to_chat(M, `<span class='userdanger'>${user.p_they(1)} ${user.p_are()} your master now, assist them even if it costs you your new life!</span>`);
 	yield* this.equip_roman_skeleton(M);
-	if (this.unlimited) {
-		$0 = ".";
-	} else {
-		$0 = `, ${rt.len(f, this.spooky_scaries)}/3 active thralls.`;
-	}
-	this.desc = `A shard capable of resurrecting humans as skeleton thralls${$0}`;
+	this.desc = `A shard capable of resurrecting humans as skeleton thralls${this.unlimited ? "." : `, ${rt.len(f, this.spooky_scaries)}/3 active thralls.`}`;
 	return f.dot;
 }, true);
 
 // artefact.dm:172
 rt.def("/obj/item/device/necromantic_stone/proc/check_spooky", function* check_spooky(f: Frame) {
-	let X: Value = null, H: Value = null;
+	let X: Value = null;
+	let H: Value = null;
 	if (this.unlimited) {
 		return f.dot;
 	}
@@ -260,7 +255,13 @@ rt.def("/obj/item/weapon/multisword/proc/Destroy", function* Destroy(f: Frame) {
 
 // artefact.dm:229
 rt.def("/obj/item/weapon/multisword/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let faction_check: Value = null, F: Value = null, G: Value = null, hijack_objective: Value = null, candidates: Value = null, C: Value = null, M: Value = null;
+	let faction_check: Value = null;
+	let F: Value = null;
+	let G: Value = null;
+	let hijack_objective: Value = null;
+	let candidates: Value = null;
+	let C: Value = null;
+	let M: Value = null;
 	if (user.mind.special_role == "apprentice") {
 		to_chat(user, "<span class='warning'>You know better than to touch your teacher's stuff.</span>");
 		return f.dot;
@@ -312,7 +313,9 @@ rt.def("/obj/item/weapon/multisword/proc/attack_self", function* attack_self(f: 
 
 // artefact.dm:275
 rt.def("/obj/item/weapon/multisword/proc/spawn_copy", function* spawn_copy(f: Frame, C: Value, _T: Value, user: Value) {
-	let all_species: Value = null, speciestype: Value = null, S: Value = null;
+	let all_species: Value = null;
+	let speciestype: Value = null;
+	let S: Value = null;
 	let M: Value = (yield* new_(T("/mob/living/carbon/human"), _T));
 	yield* C.prefs.copy_to(M, { icon_updates: 0 });
 	M.key = C.key;
@@ -341,8 +344,14 @@ rt.def("/obj/item/weapon/multisword/proc/spawn_copy", function* spawn_copy(f: Fr
 
 // artefact.dm:299
 rt.def("/obj/item/weapon/multisword/proc/equip_copy", function* equip_copy(f: Frame, M: Value) {
-	let sword: Value = null, randomize: Value = null, hat: Value = null, X: Value = null, affecting: Value = null, carried_item: Value = null, I: Value = null, W: Value = null;
-	let $e: any;
+	let sword: Value = null;
+	let randomize: Value = null;
+	let hat: Value = null;
+	let X: Value = null;
+	let affecting: Value = null;
+	let carried_item: Value = null;
+	let I: Value = null;
+	let W: Value = null;
 	(sword = (yield* new_(T("/obj/item/weapon/multisword")))).assigned = this.assigned;
 	sword.faction = list(`${this.assigned}`);
 	const subject = (randomize = pick("mobster", "roman", "wizard", "cyborg", "syndicate", "assistant", "animu", "cultist", "highlander", "clown", "killer", "pirate", "soviet", "officer", "gladiator"));
@@ -537,7 +546,8 @@ rt.def("/obj/item/voodoo/proc/check_eye", function* check_eye(f: Frame, user: Va
 
 // artefact.dm:494
 rt.def("/obj/item/voodoo/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let wgw: Value = null, _T: Value = null;
+	let wgw: Value = null;
+	let _T: Value = null;
 	if (!this.target && rt.len(f, this.possible)) {
 		this.target = (yield* g.op(f, "Prompt", [1], [null, "Voodoo", "Select your victim!", user, this.possible]));
 		return f.dot;
@@ -644,7 +654,8 @@ rt.def("/obj/item/warpwhistle/proc/interrupted", function interrupted(f: Frame, 
 
 // artefact.dm:581
 rt.def("/obj/item/warpwhistle/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let _T: Value = null, potential_T: Value = null;
+	let _T: Value = null;
+	let potential_T: Value = null;
 	if (!rt.istype(user, T("/mob/living/carbon")) || this.on_cooldown) {
 		return f.dot;
 	}

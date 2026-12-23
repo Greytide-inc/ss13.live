@@ -66,9 +66,7 @@ rt.def("/obj/machinery/keycard_auth/proc/ui_interact", function* ui_interact(f: 
 rt.def("/obj/machinery/keycard_auth/proc/ui_data", function ui_data(f: Frame) {
 	let data: Value = null;
 	rt.setAt((data = list()), "waiting", this.waiting);
-	let $0: any = data;
-	let $1: any = "auth_required";
-	rt.setAt($0, $1, this.event_source ? this.event_source.event : 0);
+	rt.setAt(data, "auth_required", this.event_source ? this.event_source.event : 0);
 	rt.setAt(data, "red_alert", seclevel2num(get_security_level()) >= SEC_LEVEL_RED ? 1 : 0);
 	rt.setAt(data, "emergency_maint", GLOB.emergency_access);
 	rt.setAt(data, "bsa_unlock", GLOB.bsa_unlock);
@@ -172,7 +170,8 @@ rt.def("/datum/controller/global_vars/proc/InitGlobalemergency_access", function
 
 // keycard_authentication.dm:113
 rt.def("/proc/make_maint_all_access", function make_maint_all_access(f: Frame) {
-	let A: Value = null, D: Value = null;
+	let A: Value = null;
+	let D: Value = null;
 	for (A of each(rt.world(), T("/area/maintenance"))) {
 		D = null;
 		for (D of each(A, T("/obj/machinery/door/airlock"))) {
@@ -187,7 +186,8 @@ rt.def("/proc/make_maint_all_access", function make_maint_all_access(f: Frame) {
 
 // keycard_authentication.dm:121
 rt.def("/proc/revoke_maint_all_access", function revoke_maint_all_access(f: Frame) {
-	let A: Value = null, D: Value = null;
+	let A: Value = null;
+	let D: Value = null;
 	for (A of each(rt.world(), T("/area/maintenance"))) {
 		D = null;
 		for (D of each(A, T("/obj/machinery/door/airlock"))) {
@@ -202,13 +202,7 @@ rt.def("/proc/revoke_maint_all_access", function revoke_maint_all_access(f: Fram
 
 // keycard_authentication.dm:129
 rt.def("/proc/toggle_bluespace_artillery", function toggle_bluespace_artillery(f: Frame) {
-	let $0: any;
 	GLOB.bsa_unlock = (!GLOB.bsa_unlock ? 1 : 0);
-	if (GLOB.bsa_unlock) {
-		$0 = "unlocked";
-	} else {
-		$0 = "locked";
-	}
-	minor_announce(`Bluespace Artillery firing protocols have been ${$0}`, "Weapons Systems Update:");
+	minor_announce(`Bluespace Artillery firing protocols have been ${GLOB.bsa_unlock ? "unlocked" : "locked"}`, "Weapons Systems Update:");
 	return f.dot;
 });

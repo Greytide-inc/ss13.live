@@ -102,7 +102,11 @@ rt.def("/client/proc/vv_get_class", function vv_get_class(f: Frame, var_value: V
 
 // modifyvariables.dm:56
 rt.def("/client/proc/vv_get_value", function* vv_get_value(f: Frame, _class: Value, default_class: Value, current_value: Value, restricted_classes: Value, extra_classes: Value, classes: Value) {
-	let type: Value = null, error: Value = null, subtypes: Value = null, things: Value = null, value: Value = null;
+	let type: Value = null;
+	let error: Value = null;
+	let subtypes: Value = null;
+	let things: Value = null;
+	let value: Value = null;
 	f.dot = rt.alist(f, ["class", _class, "value", null]);
 	if (!_class) {
 		if (!classes) {
@@ -298,7 +302,11 @@ rt.def("/client/proc/vv_subtype_prompt", function* vv_subtype_prompt(f: Frame, t
 
 // modifyvariables.dm:273
 rt.def("/client/proc/vv_reference_list", function* vv_reference_list(f: Frame, type: Value, subtypes: Value) {
-	let fancytype: Value = null, thing: Value = null, D: Value = null, fancytype_6: Value = null, shorttype: Value = null;
+	let fancytype: Value = null;
+	let thing: Value = null;
+	let D: Value = null;
+	let fancytype_6: Value = null;
+	let shorttype: Value = null;
 	f.dot = list();
 	let types: Value = list(type);
 	if (subtypes) {
@@ -329,7 +337,9 @@ rt.def("/client/proc/vv_reference_list", function* vv_reference_list(f: Frame, t
 
 // modifyvariables.dm:306
 rt.def("/client/proc/mod_list_add_ass", function* mod_list_add_ass(f: Frame, O: Value) {
-	let _class: Value = null, varsvars: Value = null, V: Value = null;
+	let _class: Value = null;
+	let varsvars: Value = null;
+	let V: Value = null;
 	let L: Value = (yield* this.vv_get_value({ restricted_classes: list("Restore to Default") }));
 	if (!(_class = rt.at(L, "class"))) {
 		return f.dot;
@@ -346,8 +356,9 @@ rt.def("/client/proc/mod_list_add_ass", function* mod_list_add_ass(f: Frame, O: 
 
 // modifyvariables.dm:321
 rt.def("/client/proc/mod_list_add", function* mod_list_add(f: Frame, L: Value, O: Value, original_name: Value, objectvar: Value) {
-	let _class: Value = null, varsvars: Value = null, V: Value = null;
-	let $e: any;
+	let _class: Value = null;
+	let varsvars: Value = null;
+	let V: Value = null;
 	let LL: Value = (yield* this.vv_get_value({ restricted_classes: list("Restore to Default") }));
 	if (!(_class = rt.at(LL, "class"))) {
 		return f.dot;
@@ -372,8 +383,7 @@ rt.def("/client/proc/mod_list_add", function* mod_list_add(f: Frame, L: Value, O
 			return f.dot;
 		}
 	}
-	let $0: any = this;
-	log_world(`### ListVarEdit by ${$0}: ${O ? O.type : "/list"} ${objectvar}: ADDED=${var_value}`);
+	log_world(`### ListVarEdit by ${this}: ${O ? O.type : "/list"} ${objectvar}: ADDED=${var_value}`);
 	log_admin(`${key_name(this)} modified ${original_name}'s ${objectvar}: ADDED=${var_value}`);
 	message_admins(`${key_name_admin(this)} modified ${original_name}'s ${objectvar}: ADDED=${var_value}`);
 	return f.dot;
@@ -381,8 +391,22 @@ rt.def("/client/proc/mod_list_add", function* mod_list_add(f: Frame, L: Value, O
 
 // modifyvariables.dm:349
 rt.def("/client/proc/mod_list", function* mod_list(f: Frame, L: Value, O: Value, original_name: Value, objectvar: Value, index: Value, autodetect_class: Value) {
-	let confirm: Value = null, i: Value = null, key: Value = null, value: Value = null, variable: Value = null, assoc_key: Value = null, prompt: Value = null, variable_5: Value = null, dir_text: Value = null, original_var: Value = null, _class: Value = null, LL: Value = null, varsvars: Value = null, V: Value = null;
-	let $0: any, $e: any;
+	let confirm: Value = null;
+	let i: Value = null;
+	let key: Value = null;
+	let value: Value = null;
+	let variable: Value = null;
+	let assoc_key: Value = null;
+	let prompt: Value = null;
+	let variable_5: Value = null;
+	let dir_text: Value = null;
+	let original_var: Value = null;
+	let _class: Value = null;
+	let LL: Value = null;
+	let varsvars: Value = null;
+	let V: Value = null;
+	let $0: any;
+	let $e: any;
 	autodetect_class ??= 0;
 	if (!check_rights(1024)) {
 		return f.dot;
@@ -556,8 +580,17 @@ rt.def("/client/proc/mod_list", function* mod_list(f: Frame, L: Value, O: Value,
 
 // modifyvariables.dm:508
 rt.def("/client/proc/modify_variables", function* modify_variables(f: Frame, O: Value, param_var_name: Value, autodetect_class: Value) {
-	let _class: Value = null, variable: Value = null, names: Value = null, V: Value = null, prompt: Value = null, _default: Value = null, dir_text: Value = null, value: Value = null, varsvars: Value = null, V_8: Value = null, msg: Value = null;
-	let $e: any;
+	let _class: Value = null;
+	let variable: Value = null;
+	let names: Value = null;
+	let V: Value = null;
+	let prompt: Value = null;
+	let _default: Value = null;
+	let dir_text: Value = null;
+	let value: Value = null;
+	let varsvars: Value = null;
+	let V_8: Value = null;
+	let msg: Value = null;
 	autodetect_class ??= 0;
 	if (!check_rights(1024)) {
 		return f.dot;

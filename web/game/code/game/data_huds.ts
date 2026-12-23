@@ -138,7 +138,8 @@ rt.def("/proc/RoundHealth", function RoundHealth(f: Frame, M: Value) {
 
 // data_huds.dm:130
 rt.def("/mob/living/carbon/proc/update_suit_sensors", function* update_suit_sensors(f: Frame) {
-	let B: Value = null, _T: Value = null;
+	let B: Value = null;
+	let _T: Value = null;
 	yield* (B = rt.index(GLOB.huds, DATA_HUD_MEDICAL_BASIC)).update_suit_sensors(this);
 	if (!(_T = rt.getStep(f, this, 0))) return f.dot;
 	yield* GLOB.crewmonitor.queueUpdate(_T.z);
@@ -214,7 +215,10 @@ rt.def("/mob/living/carbon/human/proc/sec_hud_set_ID", function* sec_hud_set_ID(
 
 // data_huds.dm:198
 rt.def("/mob/living/carbon/human/proc/sec_hud_set_implants", function sec_hud_set_implants(f: Frame) {
-	let holder: Value = null, i: Value = null, I: Value = null, IC: Value = null;
+	let holder: Value = null;
+	let i: Value = null;
+	let I: Value = null;
+	let IC: Value = null;
 	for (i of each(list("7", "5", "6"))) {
 		(holder = rt.index(this.hud_list, i)).icon_state = null;
 	}
@@ -241,7 +245,8 @@ rt.def("/mob/living/carbon/human/proc/sec_hud_set_implants", function sec_hud_se
 
 // data_huds.dm:220
 rt.def("/mob/living/carbon/human/proc/sec_hud_set_security_status", function sec_hud_set_security_status(f: Frame) {
-	let perpname: Value = null, R: Value = null;
+	let perpname: Value = null;
+	let R: Value = null;
 	let holder: Value = rt.at(this.hud_list, "4");
 	let I: Value = icon(this.icon, this.icon_state, this.dir);
 	holder.pixel_y = I.Height() - rt.world().icon_size;
@@ -395,7 +400,8 @@ rt.def("/obj/mecha/proc/diag_hud_set_mechstat", function diag_hud_set_mechstat(f
 
 // data_huds.dm:350
 rt.def("/obj/mecha/proc/diag_hud_set_mechtracking", function diag_hud_set_mechtracking(f: Frame) {
-	let new_icon_state: Value = null, _T: Value = null;
+	let new_icon_state: Value = null;
+	let _T: Value = null;
 	let holder: Value = rt.at(this.hud_list, "13");
 	let I: Value = icon(this.icon, this.icon_state, this.dir);
 	holder.pixel_y = I.Height() - rt.world().icon_size;

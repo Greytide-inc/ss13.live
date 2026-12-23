@@ -20,7 +20,10 @@ vm.runGlobalInit();
 vm.natives.set("/proc/winexists", () => 1); // the page has its asset_cache_browser window: the send waits for the page's answer
 
 let failures = 0;
-for (const [proc, what] of [["/proc/send_asset", "a file"], ["/proc/send_asset_list", "a list of files"]]) {
+for (const [proc, what] of [
+	["/proc/send_asset", "a file"],
+	["/proc/send_asset_list", "a list of files"],
+]) {
 	errors.length = 0;
 	const c = vm.newBare(tree.getType("/client"), [], null);
 	for (const v of ["cache", "sending", "completed_asset_jobs"]) c.setVar(v, rt.list());
@@ -32,6 +35,8 @@ for (const [proc, what] of [["/proc/send_asset", "a file"], ["/proc/send_asset_l
 	for (let i = 0; i < 60; i++) vm.runTick();
 	const ok = waiting && errors.length === 0;
 	if (!ok) failures++;
-	console.log(`${ok ? "ok  " : "FAIL"} a player leaves while ${what} is being sent: ${ok ? "no runtimes" : !waiting ? "the send never waited" : errors.slice(0, 3).join(" | ")}`);
+	console.log(
+		`${ok ? "ok  " : "FAIL"} a player leaves while ${what} is being sent: ${ok ? "no runtimes" : !waiting ? "the send never waited" : errors.slice(0, 3).join(" | ")}`,
+	);
 }
 process.exit(failures ? 1 : 0);

@@ -98,8 +98,11 @@ rt.def("/obj/machinery/launchpad/proc/isAvailable", function isAvailable(f: Fram
 
 // launch_pad.dm:70
 rt.def("/obj/machinery/launchpad/proc/doteleport", function* doteleport(f: Frame, user: Value, sending: Value) {
-	let ROI: Value = null, L: Value = null, _T: Value = null, C: Value = null, Q: Value = null;
-	let $0: any, $e: any;
+	let ROI: Value = null;
+	let L: Value = null;
+	let _T: Value = null;
+	let C: Value = null;
+	let Q: Value = null;
 	if (this.teleporting) {
 		to_chat(user, "<span class='warning'>ERROR: Launchpad busy.</span>");
 		return f.dot;
@@ -179,15 +182,7 @@ rt.def("/obj/machinery/launchpad/proc/doteleport", function* doteleport(f: Frame
 	} else {
 		log_msg += "nothing";
 	}
-	if (sending) {
-		$0 = "to";
-	} else {
-		$0 = "from";
-	}
-	let $1: any = target_x;
-	let $2: any = target_y;
-	let $3: any = this.z;
-	this.investigate_log((log_msg += ` ${$0} ${$1}, ${$2}, ${$3} (${A ? A.name : "null area"})`).Join(), "telesci");
+	this.investigate_log((log_msg += ` ${sending ? "to" : "from"} ${target_x}, ${target_y}, ${this.z} (${A ? A.name : "null area"})`).Join(), "telesci");
 	yield* this.updateDialog();
 	return f.dot;
 }, true);
@@ -357,8 +352,7 @@ rt.def("/obj/item/device/launchpad_remote/proc/ui_interact", function* ui_intera
 rt.def("/obj/item/device/launchpad_remote/proc/ui_data", function ui_data(f: Frame, user: Value) {
 	let data: Value = null;
 	let $0: any = (data = list());
-	let $1: any = "has_pad";
-	rt.setAt($0, $1, this.pad ? 1 : 0);
+	rt.setAt($0, "has_pad", this.pad ? 1 : 0);
 	if (this.pad) {
 		rt.setAt(data, "pad_closed", this.pad.closed);
 	}

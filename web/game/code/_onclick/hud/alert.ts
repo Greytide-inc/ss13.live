@@ -23,7 +23,6 @@ rt.type(4808, "/mob", "/atom/movable", {
 	actions: null,
 	stat: 0,
 	zone_selected: null,
-	macro_default: "default",
 	macro_hotkeys: "hotkeys",
 	damageoverlaytemp: 0,
 	computer_id: null,
@@ -75,7 +74,6 @@ rt.type(4808, "/mob", "/atom/movable", {
 	research_scanner: 0,
 	mapobjs: null,
 	in_throw_mode: 0,
-	music_lastplayed: "null",
 	job: null,
 	radiation: 0,
 	voice_name: "unidentifiable voice",
@@ -118,7 +116,9 @@ rt.type(4808, "/mob", "/atom/movable", {
 
 // alert.dm:18
 rt.def("/mob/proc/throw_alert", function* throw_alert(f: Frame, category: Value, type: Value, severity: Value, new_master: Value, override: Value) {
-	let thealert: Value = null, old_layer: Value = null, old_plane: Value = null;
+	let thealert: Value = null;
+	let old_layer: Value = null;
+	let old_plane: Value = null;
 	override ??= 0;
 	if (!category) {
 		return f.dot;
@@ -283,7 +283,8 @@ rt.def("/obj/screen/alert/bloodsense/proc/Destroy", function* Destroy(f: Frame) 
 
 // alert.dm:280
 rt.def("/obj/screen/alert/bloodsense/proc/process", function process(f: Frame) {
-	let blood_target: Value = null, final: Value = null;
+	let blood_target: Value = null;
+	let final: Value = null;
 	if (GLOB.blood_target) {
 		if (!rt.getStep(f, GLOB.blood_target, 0)) {
 			GLOB.blood_target = null;
@@ -390,8 +391,18 @@ rt.def("/obj/screen/alert/clockwork/scripture_reqs/proc/Destroy", function* Dest
 
 // alert.dm:371
 rt.def("/obj/screen/alert/clockwork/scripture_reqs/proc/process", function* process(f: Frame) {
-	let current_state: Value = null, i: Value = null, G: Value = null, gate_area: Value = null, validservants: Value = null, unconverted_ais_exist: Value = null, L: Value = null, req_servants: Value = null, req_caches: Value = null, req_cv: Value = null, req_ai: Value = null, textlist: Value = null;
-	let $e: any;
+	let current_state: Value = null;
+	let i: Value = null;
+	let G: Value = null;
+	let gate_area: Value = null;
+	let validservants: Value = null;
+	let unconverted_ais_exist: Value = null;
+	let L: Value = null;
+	let req_servants: Value = null;
+	let req_caches: Value = null;
+	let req_cv: Value = null;
+	let req_ai: Value = null;
+	let textlist: Value = null;
 	if (GLOB.clockwork_gateway_activated) {
 		yield* this.mob_viewer.clear_alert("scripturereq");
 		return f.dot;
@@ -482,8 +493,16 @@ rt.type(11048, "/obj/screen/alert/clockwork/infodump", "/obj/screen/alert/clockw
 
 // alert.dm:446
 rt.def("/obj/screen/alert/clockwork/infodump/proc/MouseEntered", function MouseEntered(f: Frame, location: Value, control: Value, params: Value) {
-	let servants: Value = null, validservants: Value = null, unconverted_ais_exist: Value = null, textlist: Value = null, L: Value = null, G: Value = null, gate_area: Value = null, i: Value = null, i_4: Value = null;
-	let $0: any, $1: any, $e: any;
+	let servants: Value = null;
+	let validservants: Value = null;
+	let unconverted_ais_exist: Value = null;
+	let textlist: Value = null;
+	let L: Value = null;
+	let G: Value = null;
+	let gate_area: Value = null;
+	let i: Value = null;
+	let i_4: Value = null;
+	let $e: any;
 	if (GLOB.ratvar_awakens) {
 		this.desc = "<font size=3><b>CHETR<br>NYY<br>HAGEHUGF-NAQ-UBABE<br>RATVAR.</b></font>";
 	} else {
@@ -502,24 +521,12 @@ rt.def("/obj/screen/alert/clockwork/infodump/proc/MouseEntered", function MouseE
 			if (validservants > 1) {
 				textlist = list(`<b>${servants}</b> Servants, <b>${validservants}</b> of which count towards scripture.<br>`);
 			} else {
-				$0 = servants;
-				if (validservants) {
-					$1 = `<b>${validservants}</b> of which counts`;
-				} else {
-					$1 = "none of which count";
-				}
-				textlist = list(`<b>${$0}</b> Servants, ${$1} towards scripture.<br>`);
+				textlist = list(`<b>${servants}</b> Servants, ${validservants ? `<b>${validservants}</b> of which counts` : "none of which count"} towards scripture.<br>`);
 			}
 		} else {
-			$0 = servants;
-			textlist = list(`<b>${$0}</b> Servant, who ${validservants ? "counts" : "does not count"} towards scripture.<br>`);
+			textlist = list(`<b>${servants}</b> Servant, who ${validservants ? "counts" : "does not count"} towards scripture.<br>`);
 		}
-		if (GLOB.clockwork_caches) {
-			$0 = `${GLOB.clockwork_caches}</b> Tinkerer's Caches.`;
-		} else {
-			$0 = "No Tinkerer's Caches, construct one!</b>";
-		}
-		textlist += `<b>${$0}<br><b>${GLOB.clockwork_construction_value}</b> Construction Value.<br>`;
+		textlist += `<b>${GLOB.clockwork_caches ? `${GLOB.clockwork_caches}</b> Tinkerer's Caches.` : "No Tinkerer's Caches, construct one!</b>"}<br><b>${GLOB.clockwork_construction_value}</b> Construction Value.<br>`;
 		textlist += `<b>${Floor(servants * 0.2)}</b> Tinkerer's Daemons can be active at once. <b>${rt.length(GLOB.active_daemons)}</b> are active.<br>`;
 		rt.forList(f, 0, GLOB.all_clockwork_objects, T("/obj/structure/destructible/clockwork/massive/celestial_gateway"));
 		if (($e = rt.next(f, 0)) !== undefined) {
@@ -607,7 +614,8 @@ rt.type(11061, "/obj/screen/alert/notify_action", "/obj/screen/alert", {
 
 // alert.dm:594
 rt.def("/obj/screen/alert/notify_action/proc/Click", function* Click(f: Frame) {
-	let G: Value = null, _T: Value = null;
+	let G: Value = null;
+	let _T: Value = null;
 	if (!f.usr || !f.usr.client) {
 		return f.dot;
 	}
@@ -640,7 +648,9 @@ rt.def("/obj/screen/alert/restrained/proc/Click", function* Click(f: Frame) {
 
 // alert.dm:633
 rt.def("/datum/hud/proc/reorganize_alerts", function reorganize_alerts(f: Frame) {
-	let icon_pref: Value = null, i: Value = null, alert: Value = null;
+	let icon_pref: Value = null;
+	let i: Value = null;
+	let alert: Value = null;
 	let alerts: Value = this.mymob.alerts;
 	if (!this.hud_shown) {
 		i = 1;

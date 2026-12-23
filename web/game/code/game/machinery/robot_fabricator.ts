@@ -89,7 +89,11 @@ rt.def("/obj/machinery/robotic_fabricator/proc/attack_hand", function* attack_ha
 
 // robot_fabricator.dm:77
 rt.def("/obj/machinery/robotic_fabricator/proc/Topic", function* Topic(f: Frame, href: Value, href_list: Value) {
-	let part_type: Value = null, build_type: Value = null, build_time: Value = null, build_cost: Value = null, building: Value = null;
+	let part_type: Value = null;
+	let build_type: Value = null;
+	let build_time: Value = null;
+	let build_cost: Value = null;
+	let building: Value = null;
 	if (yield* parent_proc()) {
 		return f.dot;
 	}

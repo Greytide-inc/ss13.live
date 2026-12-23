@@ -8,7 +8,9 @@ rt.type(334, "/datum/round_event/wizard/robelesscasting", "/datum/round_event/wi
 
 // aid.dm:12
 rt.def("/datum/round_event/wizard/robelesscasting/proc/start", function start(f: Frame) {
-	let L: Value = null, spell_improved: Value = null, S: Value = null;
+	let L: Value = null;
+	let spell_improved: Value = null;
+	let S: Value = null;
 	for (L of each(GLOB.mob_list, T("/mob/living"))) {
 		if (L.mind && rt.len(f, L.mind.spell_list) != 0) {
 			spell_improved = 0;
@@ -31,8 +33,8 @@ rt.type(335, "/datum/round_event/wizard/improvedcasting", "/datum/round_event/wi
 
 // aid.dm:32
 rt.def("/datum/round_event/wizard/improvedcasting/proc/start", function start(f: Frame) {
-	let L: Value = null, S: Value = null;
-	let $e: any;
+	let L: Value = null;
+	let S: Value = null;
 	for (L of each(GLOB.mob_list, T("/mob/living"))) {
 		if (L.mind && rt.len(f, L.mind.spell_list) != 0) {
 			S = null;

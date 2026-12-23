@@ -32,7 +32,8 @@ rt.def("/obj/item/weapon/nullrod/proc/attack_self", function* attack_self(f: Fra
 
 // holy_weapons.dm:22
 rt.def("/obj/item/weapon/nullrod/proc/reskin_holy_weapon", function* reskin_holy_weapon(f: Frame, M: Value) {
-	let V: Value = null, A: Value = null;
+	let V: Value = null;
+	let A: Value = null;
 	if (GLOB.SSreligion.holy_weapon_type) {
 		return f.dot;
 	}
@@ -136,7 +137,9 @@ rt.type(7257, "/obj/item/weapon/nullrod/scythe/talking", "/obj/item/weapon/nullr
 
 // holy_weapons.dm:213
 rt.def("/obj/item/weapon/nullrod/scythe/talking/proc/attack_self", function* attack_self(f: Frame, user: Value) {
-	let theghost: Value = null, S: Value = null, input: Value = null;
+	let theghost: Value = null;
+	let S: Value = null;
+	let input: Value = null;
 	if (this.possessed) {
 		return f.dot;
 	}

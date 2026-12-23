@@ -112,7 +112,10 @@ rt.def("/obj/structure/table/abductor/wabbajack/proc/Destroy", function* Destroy
 
 // special.dm:77
 rt.def("/obj/structure/table/abductor/wabbajack/proc/process", function* process(f: Frame) {
-	let M: Value = null, C: Value = null, i: Value = null, L: Value = null;
+	let M: Value = null;
+	let C: Value = null;
+	let i: Value = null;
+	let L: Value = null;
 	let $e: any;
 	let area: Value = orange(4, this);
 	if (!this.our_statue) {
@@ -229,7 +232,8 @@ rt.type(12201, "/obj/structure/table/wood/bar", "/obj/structure/table/wood", {
 
 // special.dm:191
 rt.def("/obj/structure/table/wood/bar/proc/Crossed", function* Crossed(f: Frame, AM: Value) {
-	let M: Value = null, throwtarget: Value = null;
+	let M: Value = null;
+	let throwtarget: Value = null;
 	if (rt.istype(AM, T("/mob/living")) && !this.is_barstaff(AM)) {
 		M = AM;
 		throwtarget = get_edge_target_turf(this, this.boot_dir);
@@ -251,7 +255,8 @@ rt.def("/obj/structure/table/wood/bar/proc/shuttleRotate", function* shuttleRota
 
 // special.dm:207
 rt.def("/obj/structure/table/wood/bar/proc/is_barstaff", function is_barstaff(f: Frame, user: Value) {
-	let H: Value = null, ID: Value = null;
+	let H: Value = null;
+	let ID: Value = null;
 	f.dot = 0;
 	if (rt.istype(user, T("/mob/living/carbon/human"))) {
 		if ((H = user).mind && H.mind.assigned_role == "Bartender") {
@@ -268,7 +273,9 @@ rt.type(11816, "/obj/effect/forcefield/luxury_shuttle", "/obj/effect/forcefield"
 
 // special.dm:223
 rt.def("/obj/effect/forcefield/luxury_shuttle/proc/CanPass", function* CanPass(f: Frame, mover: Value, target: Value, height: Value) {
-	let C: Value = null, S: Value = null, I: Value = null;
+	let C: Value = null;
+	let S: Value = null;
+	let I: Value = null;
 	height ??= 0;
 	if (rt.isIn(f, mover, GLOB.approved_passengers)) {
 		return 1;

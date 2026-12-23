@@ -243,7 +243,8 @@ rt.def("/obj/machinery/readybutton/proc/update_icon", function update_icon(f: Fr
 
 // items.dm:204
 rt.def("/obj/machinery/readybutton/proc/begin_event", function* begin_event(f: Frame) {
-	let W: Value = null, M: Value = null;
+	let W: Value = null;
+	let M: Value = null;
 	this.eventstarted = 1;
 	for (W of each(this.currentarea, T("/obj/structure/window"))) {
 		if (rt.bitAnd(W.flags, NODECONSTRUCT)) {

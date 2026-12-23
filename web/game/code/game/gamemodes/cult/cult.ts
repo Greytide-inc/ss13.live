@@ -71,7 +71,8 @@ rt.def("/datum/game_mode/cult/proc/<init>", function _init_(f: Frame) {
 
 // cult.dm:55
 rt.def("/datum/game_mode/cult/proc/pre_setup", function pre_setup(f: Frame) {
-	let cultists_number: Value = null, cultist: Value = null;
+	let cultists_number: Value = null;
+	let cultist: Value = null;
 	let $e: any;
 	this.cult_objectives += "sacrifice";
 	if (GLOB.config.protect_roles_from_antagonist) {
@@ -99,7 +100,13 @@ rt.def("/datum/game_mode/cult/proc/pre_setup", function pre_setup(f: Frame) {
 
 // cult.dm:81
 rt.def("/datum/game_mode/cult/proc/post_setup", function* post_setup(f: Frame) {
-	let possible_targets: Value = null, player: Value = null, sacjob: Value = null, sacface: Value = null, reshape: Value = null, summon: Value = null, cult_mind: Value = null;
+	let possible_targets: Value = null;
+	let player: Value = null;
+	let sacjob: Value = null;
+	let sacface: Value = null;
+	let reshape: Value = null;
+	let summon: Value = null;
+	let cult_mind: Value = null;
 	this.modePlayer += this.cultists_to_cult;
 	if (rt.isIn(f, "sacrifice", this.cult_objectives)) {
 		if (!rt.len(f, (possible_targets = this.get_unconvertables()))) {
@@ -169,7 +176,8 @@ rt.def("/datum/game_mode/proc/equip_cultist", function* equip_cultist(f: Frame, 
 
 // cult.dm:134
 rt.def("/datum/game_mode/proc/cult_give_item", function* cult_give_item(f: Frame, item_path: Value, mob: Value) {
-	let where: Value = null, B: Value = null;
+	let where: Value = null;
+	let B: Value = null;
 	let slots: Value = rt.alist(f, ["backpack", slot_in_backpack, "left pocket", slot_l_store, "right pocket", slot_r_store]);
 	let _T: Value = (yield* new_(item_path, mob));
 	let item_name: Value = rt.initial(f, item_path, "name");
@@ -278,7 +286,8 @@ rt.def("/datum/game_mode/cult/proc/check_survive", function check_survive(f: Fra
 
 // cult.dm:216
 rt.def("/datum/game_mode/cult/proc/declare_completion", function declare_completion(f: Frame) {
-	let obj_count: Value = null, explanation: Value = null;
+	let obj_count: Value = null;
+	let explanation: Value = null;
 	if (!this.check_cult_victory()) {
 		GLOB.SSticker.mode_result = "win - cult win";
 		to_chat(rt.world(), "<span class='greentext'>The cult has succeeded! Nar-sie has snuffed out another torch in the void!</span>");
@@ -327,7 +336,8 @@ rt.def("/datum/game_mode/cult/proc/declare_completion", function declare_complet
 
 // cult.dm:263
 rt.def("/datum/game_mode/proc/datum_cult_completion", function datum_cult_completion(f: Frame) {
-	let obj_count: Value = null, explanation: Value = null;
+	let obj_count: Value = null;
+	let explanation: Value = null;
 	let $e: any;
 	let text: Value = "";
 	let cult_fail: Value = 0;

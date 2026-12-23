@@ -36,14 +36,13 @@ rt.def("/datum/controller/subsystem/time_track/proc/New", function* New(f: Frame
 rt.def("/datum/controller/subsystem/time_track/proc/fire", function fire(f: Frame) {
 	let tick_drift: Value = null;
 	let $2: any;
-	let $0: any = rt.world().timeofday;
-	let $1: any = 864000;
+	let timeofday: any = rt.world().timeofday;
 	if (GLOB.rollovercheck_last_timeofday != rt.world().timeofday) {
 		$2 = update_midnight_rollover();
 	} else {
 		$2 = GLOB.midnight_rollovers;
 	}
-	let current_realtime: Value = $0 + $1 * $2;
+	let current_realtime: Value = timeofday + 864000 * $2;
 	let current_byondtime: Value = rt.worldTime(f);
 	let current_tickcount: Value = rt.worldTime(f) / rt.world().tick_lag;
 	if (!this.first_run) {

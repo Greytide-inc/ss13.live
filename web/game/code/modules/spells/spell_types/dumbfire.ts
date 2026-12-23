@@ -6,7 +6,6 @@ const { T, P } = rt;
 
 rt.type(11383, "/obj/effect/proc_holder/spell/dumbfire", "/obj/effect/proc_holder/spell", {
 	projectile_type: "",
-	activate_on_collision: 1,
 	proj_icon: rt.rsc("icons/obj/projectiles.dmi"),
 	proj_icon_state: "spell",
 	proj_name: "a spell projectile",
@@ -40,7 +39,14 @@ rt.def("/obj/effect/proc_holder/spell/dumbfire/proc/choose_targets", function* c
 
 // dumbfire.dm:34
 rt.def("/obj/effect/proc_holder/spell/dumbfire/proc/cast", function cast(f: Frame, targets: Value, user: Value) {
-	let target: Value = null, projectile: Value = null, projectile_type: Value = null, current_loc: Value = null, i: Value = null, L: Value = null, trail: Value = null, M: Value = null;
+	let target: Value = null;
+	let projectile: Value = null;
+	let projectile_type: Value = null;
+	let current_loc: Value = null;
+	let i: Value = null;
+	let L: Value = null;
+	let trail: Value = null;
+	let M: Value = null;
 	user ??= f.usr;
 	this.playMagSound();
 	for (target of each(targets, T("/turf"))) {
